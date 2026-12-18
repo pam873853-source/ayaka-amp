@@ -719,25 +719,6 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 }
 @media (prefers-reduced-motion: reduce) { .ld-hero h1.ld-h1-out .ld-ch { animation: none !important; transform: none; opacity: 1; } }
 
-/* =====================================================================
-   SALURAN WHATSAPP & GITHUB
-   ===================================================================== */
-.ld-social { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.ld-soc { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: var(--shs); transition: transform .25s var(--E), box-shadow .25s, border-color .2s; }
-.ld-soc:hover { transform: translateY(-3px); box-shadow: var(--sh); border-color: var(--ink); }
-.ld-soc:active { transform: scale(.98); }
-.ld-soc-ic { width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; }
-.ld-soc-wa .ld-soc-ic { background: #25d366; }
-.ld-soc-gh .ld-soc-ic { background: #181717; }
-html[data-theme="dark"] .ld-soc-gh .ld-soc-ic { background: #f4f4f5; color: #0b0b0c; }
-.ld-soc-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.ld-soc-txt b { font-size: 15px; font-weight: 800; }
-.ld-soc-txt small { font-size: 12px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ld-soc .ld-arr { font-weight: 800; transition: transform .2s; }
-.ld-soc:hover .ld-arr { transform: translateX(4px); }
-
-.side-soc { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; border-radius: 12px; font-size: 11px; font-weight: 800; text-decoration: none; border: 1px solid var(--line); background: var(--paper); color: var(--ink); transition: transform .12s, border-color .2s; }
-.side-soc:active { transform: scale(.96); }
-.side-soc i { font-size: 15px; }
-.side-soc-wa i { color: #25d366; }
-.side-soc:hover { border-color: var(--ink); }
+/* Footer: ikon kecil WhatsApp & GitHub */
+.ld-foot-ic { white-space: nowrap; }
+.ld-foot-ic i { font-size: .95em; margin-right: 4px; }
