@@ -233,13 +233,14 @@ window.addEventListener('ayaka-admin-change', renderMaintenanceOverlay);
 
 // ---------------- 3. TOTAL PENGUNJUNG ----------------
 export async function registerVisitOnce() {
-    // Dihitung sekali setiap website dibuka (tab baru / kunjungan baru). Refresh di tab yang sama tidak menambah.
-    let counted = false;
-    try { counted = sessionStorage.getItem('ayaka-visit-counted') === '1'; } catch (e) {}
-    if (counted) return;
+    // Server yang menentukan unik/tidak (cookie + ID perangkat). Refresh tidak menambah angka;
+    // hanya perangkat baru yang menambah +1.
     try {
         const r = await neonDb.registerVisit(window.__userId);
-        try { sessionStorage.setItem('ayaka-visit-counted', '1'); } catch (e) {}
+        if (r.visitorId && r.visitorId !== window.__userId) {
+            window.__userId = r.visitorId;
+            try { localStorage.setItem('ayaka-visitor-id', r.visitorId); } catch (e) {}
+        }
         siteState.totalVisits = r.totalVisits;
         renderVisits();
     } catch (e) { /* maintenance / jaringan: coba lagi di kunjungan berikutnya */ }

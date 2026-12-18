@@ -59,21 +59,80 @@ export async function blockIfMaintenance(res) {
     return false;
 }
 
-// ---------- Total pengunjung ----------
-export async function incrementVisits() {
+// ---------- Total pengunjung (unik per perangkat) ----------
+// Satu perangkat/browser = 1 pengunjung. Refresh, buka tab baru, atau kembali besok
+// TIDAK menambah angka. Identitas: cookie HttpOnly `ayk_vid` (1 tahun) + ID localStorage
+// dari klien. Cadangan: sidik jari hash(IP + User-Agent) dalam 24 jam untuk browser
+// yang menghapus penyimpanan setiap dibuka (mis. browser dalam aplikasi / mode incognito).
+const VID_COOKIE = 'ayk_vid';
+const FP_WINDOW_MS = 24 * 60 * 60 * 1000;
+let visitorsReady = false;
+
+async function ensureVisitorTable() {
+    if (visitorsReady) return;
     await ensureSiteTables();
+    await sql`CREATE TABLE IF NOT EXISTS site_visitors (
+        visitor_id  TEXT PRIMARY KEY,
+        fingerprint TEXT,
+        first_seen  BIGINT NOT NULL,
+        last_seen   BIGINT NOT NULL,
+        hits        INTEGER NOT NULL DEFAULT 1,
+        user_agent  TEXT
+    )`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_site_visitors_fp ON site_visitors(fingerprint, last_seen)`;
+    // Hitungan lama (site_stats.total_visits) tidak akurat → dihapus, mulai dari 0
+    await sql`DELETE FROM site_stats WHERE key = 'total_visits'`;
+    visitorsReady = true;
+}
+
+const cleanId = (v) => (typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v) ? v : null);
+
+function clientIp(req) {
+    const xf = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+    return xf || req.headers?.['x-real-ip'] || req.socket?.remoteAddress || '';
+}
+
+export async function registerUniqueVisitor(req, res, clientId) {
+    await ensureVisitorTable();
     const now = Date.now();
-    const rows = await sql`INSERT INTO site_stats (key, value, updated_at) VALUES ('total_visits', 1, ${now})
-        ON CONFLICT (key) DO UPDATE SET value = site_stats.value + 1, updated_at = ${now}
-        RETURNING value`;
-    return Number(rows?.[0]?.value || 0);
+    const cookieId = cleanId(readCookie(req, VID_COOKIE));
+    const bodyId = cleanId(clientId);
+    const ua = String(req.headers?.['user-agent'] || '').slice(0, 300);
+    const fp = crypto.createHash('sha256').update(clientIp(req) + '|' + ua).digest('hex').slice(0, 32);
+
+    // 1) Sudah dikenal lewat cookie atau ID localStorage?
+    let id = cookieId || bodyId;
+    let known = [];
+    const ids = [cookieId, bodyId].filter(Boolean);
+    if (ids.length) known = await sql`SELECT visitor_id FROM site_visitors WHERE visitor_id = ANY(${ids}) LIMIT 1`;
+    // 2) Belum → cek sidik jari 24 jam terakhir (penyimpanan browser terhapus)
+    if (!known.length) known = await sql`SELECT visitor_id FROM site_visitors WHERE fingerprint = ${fp} AND last_seen > ${now - FP_WINDOW_MS} ORDER BY last_seen DESC LIMIT 1`;
+
+    let isNew = false;
+    if (known.length) {
+        id = known[0].visitor_id;
+        await sql`UPDATE site_visitors SET last_seen = ${now}, hits = hits + 1, fingerprint = ${fp} WHERE visitor_id = ${id}`;
+    } else {
+        id = id || crypto.randomUUID();
+        const ins = await sql`INSERT INTO site_visitors (visitor_id, fingerprint, first_seen, last_seen, hits, user_agent)
+            VALUES (${id}, ${fp}, ${now}, ${now}, 1, ${ua})
+            ON CONFLICT (visitor_id) DO UPDATE SET last_seen = ${now}, hits = site_visitors.hits + 1
+            RETURNING (xmax = 0) AS inserted`;
+        isNew = Boolean(ins?.[0]?.inserted);
+    }
+    if (res && cookieId !== id) {
+        const prev = res.getHeader?.('Set-Cookie');
+        const c = `${VID_COOKIE}=${id}; Path=/; Max-Age=${365 * 24 * 3600}; HttpOnly; Secure; SameSite=Lax`;
+        res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c);
+    }
+    return { visitorId: id, isNew, totalVisits: await getTotalVisits() };
 }
 
 export async function getTotalVisits() {
     if (!sql) return 0;
-    await ensureSiteTables();
-    const rows = await sql`SELECT value FROM site_stats WHERE key = 'total_visits'`;
-    return Number(rows?.[0]?.value || 0);
+    await ensureVisitorTable();
+    const rows = await sql`SELECT COUNT(*)::int AS n FROM site_visitors`;
+    return Number(rows?.[0]?.n || 0);
 }
 
 // ---------- Cloudflare Turnstile ----------

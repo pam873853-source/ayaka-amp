@@ -142,3 +142,41 @@ CREATE TABLE IF NOT EXISTS vouchers (
 );
 CREATE INDEX IF NOT EXISTS idx_vouchers_code ON vouchers(code);
 CREATE INDEX IF NOT EXISTS idx_vouchers_used ON vouchers(used);
+-- ============================================================
+-- 9. SITE_SETTINGS — Mode Maintenance real-time (admin panel)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS site_settings (
+    key             TEXT PRIMARY KEY,               -- maintenance | maintenance_message
+    value           TEXT,
+    updated_at      BIGINT NOT NULL DEFAULT 0
+);
+
+-- ============================================================
+-- 10. SITE_STATS — Statistik umum situs (key/value)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS site_stats (
+    key             TEXT PRIMARY KEY,
+    value           BIGINT NOT NULL DEFAULT 0,
+    updated_at      BIGINT NOT NULL DEFAULT 0
+);
+-- Hitungan lama per-sesi (tidak akurat, naik saat refresh) dihapus
+DELETE FROM site_stats WHERE key = 'total_visits';
+
+-- ============================================================
+-- 11. SITE_VISITORS — Total Pengunjung (unik per perangkat)
+--     1 perangkat/browser = 1 baris. Refresh / tab baru / kunjungan
+--     ulang hanya menambah `hits`, bukan total pengunjung.
+--     Total pengunjung = SELECT COUNT(*) FROM site_visitors;
+-- ============================================================
+CREATE TABLE IF NOT EXISTS site_visitors (
+    visitor_id      TEXT PRIMARY KEY,               -- cookie ayk_vid / localStorage ayaka-visitor-id
+    fingerprint     TEXT,                           -- sha256(IP + User-Agent), cadangan 24 jam
+    first_seen      BIGINT NOT NULL,
+    last_seen       BIGINT NOT NULL,
+    hits            INTEGER NOT NULL DEFAULT 1,     -- jumlah buka/refresh dari perangkat ini
+    user_agent      TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_site_visitors_fp ON site_visitors(fingerprint, last_seen);
+
+-- Reset total pengunjung ke 0 (jalankan sekali bila ingin mulai dari nol lagi):
+-- TRUNCATE site_visitors;

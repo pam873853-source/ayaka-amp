@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { ensureSiteTables, getMaintenance, setMaintenance, incrementVisits, getTotalVisits, isHuman } from './_lib/guard.js';
+import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman } from './_lib/guard.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -162,9 +162,10 @@ export default async function handler(req, res) {
                 return res.status(200).json({ success: true, maintenance: m.enabled, maintenanceMessage: m.message, maintenanceUpdatedAt: m.updatedAt, totalVisits, serverTime: now });
             }
             case 'registerVisit': {
-                // +1 setiap kali website dibuka (sekali per tab/sesi browser)
-                const totalVisits = await incrementVisits();
-                return res.status(200).json({ success: true, totalVisits });
+                // +1 hanya untuk perangkat yang belum pernah berkunjung (unik per perangkat)
+                res.setHeader('Cache-Control', 'no-store');
+                const r = await registerUniqueVisitor(req, res, data.visitorId);
+                return res.status(200).json({ success: true, ...r });
             }
             case 'adminSetMaintenance': {
                 if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });

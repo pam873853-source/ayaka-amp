@@ -125,4 +125,4 @@ Admin Panel → **Mode Maintenance**. Status disimpan di tabel `site_settings` (
 
 ## 👥 Total pengunjung
 
-Setiap website dibuka (tab/kunjungan baru) memanggil `registerVisit` → `site_stats.total_visits + 1`.
+Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Perangkat baru = +1; refresh, tab baru, atau kunjungan ulang dari perangkat yang sama tidak menambah angka. Identitas memakai cookie HttpOnly `ayk_vid` (1 tahun) + ID localStorage, dengan cadangan hash IP+User-Agent 24 jam. Total = `SELECT COUNT(*) FROM site_visitors`.

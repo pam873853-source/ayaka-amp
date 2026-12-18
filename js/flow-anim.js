@@ -27,7 +27,7 @@
                 ['fe', 'REQ', 'POST /api/turnstile { token }'],
                 ['be', 'BE', 'siteverify Cloudflare → set cookie HttpOnly'],
                 ['fe', 'REQ', 'POST /api/db { action: "registerVisit" }'],
-                ['db', 'DB', 'UPDATE site_stats SET value = value + 1'],
+                ['db', 'DB', 'INSERT INTO site_visitors ON CONFLICT DO NOTHING'],
                 ['be', 'RES', '{ totalVisits: n }'],
                 ['fe', 'FE', 'Kartu TOTAL PENGUNJUNG diperbarui']
             ]
