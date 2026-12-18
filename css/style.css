@@ -937,3 +937,12 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 /* Turnstile di modal login admin */
 .admin-ts { min-height: 65px; display: flex; justify-content: center; }
 #btn-admin-login:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Endpoint PRO: kunci per-endpoint untuk akun Free */
+.api-pro-note { display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.4; margin: 10px 0; }
+.api-pro-note > span { flex: 1 1 180px; }
+.api-pro-note button { padding: 6px 10px; font-size: 11px; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; }
+.is-free .api-pro-note { display: flex; }
+.is-free .api-ep-body .api-run[data-run="magic-link"],
+.is-free .api-ep-body .api-run[data-run="activate"],
+.is-free .api-ep-body .api-run[data-run="bulk"] { opacity: .45; }

@@ -573,7 +573,7 @@
         <section class="neo-card p-5 space-y-1.5">
             <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">Endpoint</span>
             <h2 class="text-xl font-black pt-1">REST API Ayaka Sync</h2>
-            <p class="text-[11px] font-semibold text-gray-500">Khusus Plan Pro &amp; Enterprise. Lihat contoh kode cURL, JavaScript, Python, PHP, Node.js & Go, lalu uji langsung ke server.</p>
+            <p class="text-[11px] font-semibold text-gray-500">Endpoint send, verif &amp; bulk khusus Plan Pro; lainnya bisa dipakai akun Free. Lihat contoh kode cURL, JavaScript, Python, PHP, Node.js & Go, lalu uji langsung ke server.</p>
             <div class="flex flex-wrap gap-1.5 pt-2">
                 <a href="#doc-endpoints" class="doc-chip">Endpoints</a>
                 <a href="#doc-api" class="doc-chip">Base URL</a>
@@ -581,18 +581,7 @@
             </div>
         </section>
 
-        <section id="endpoint-lock" class="neo-card p-5 space-y-3 text-center" data-anim>
-            <span class="w-12 h-12 mx-auto rounded-2xl bg-zinc-900 text-yellow-400 flex items-center justify-center"><i class="fa-solid fa-lock text-lg"></i></span>
-            <span class="api-plan api-plan-pro mx-auto">KHUSUS PRO</span>
-            <h3 class="text-base font-black">Endpoint khusus Plan Pro &amp; Enterprise</h3>
-            <p id="endpoint-lock-msg" class="text-[11px] font-semibold text-gray-500">Akun kamu masih Plan Free. Upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="setActiveTab('plan')" class="neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-crown text-yellow-400"></i> Upgrade Plan</button>
-                <button type="button" id="endpoint-lock-login" onclick="setActiveTab('profil')" class="neo-btn py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-user"></i> Profil</button>
-            </div>
-        </section>
-
-        <div id="endpoint-content" class="space-y-4 hidden">
+        <div id="endpoint-content" class="space-y-4">
         <section class="space-y-3" id="doc-endpoints">
             <div class="px-1" data-anim>
                 <span class="mono-label">Endpoints</span>

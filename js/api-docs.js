@@ -306,6 +306,7 @@ function epBody(ep) {
             <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
             ${ep.auth ? '<span class="api-plan"><i class="fa-solid fa-key"></i>&nbsp;API key</span>' : '<span class="api-plan">publik</span>'}
         </div>
+        ${ep.plan === 'PRO' ? `<div class="api-pro-note"><i class="fa-solid fa-lock"></i><span>Endpoint ini khusus Plan Pro &amp; Enterprise. Akun Free tidak bisa mengakses.</span><button type="button" class="neo-btn-dark" onclick="setActiveTab('plan')"><i class="fa-solid fa-crown"></i> Lihat Plan</button></div>` : ''}
         ${fields}
         ${liteCode(`req-${ep.id}`, REQ_LANGS, 'curl', reqCode, ep)}
         <div class="api-actions">
@@ -440,6 +441,10 @@ function bind() {
         const run = e.target.closest('.api-run');
         if (run) {
             const ep = ENDPOINTS.find(x => x.id === run.dataset.run);
+            if (ep.plan === 'PRO' && !hasProAccess(userAccountState)) {
+                toast(userAccountState && userAccountState.isLoggedIn ? 'Endpoint ini khusus Plan Pro. Upgrade dulu di menu Plan.' : 'Login & upgrade ke Plan Pro untuk memakai endpoint ini.');
+                return;
+            }
             const wrap = run.closest('.api-ep-body');
             const out = wrap.querySelector('.api-live');
             let body = null;
@@ -527,16 +532,7 @@ function hasProAccess(u) {
 }
 function applyGate(u = userAccountState) {
     const ok = hasProAccess(u);
-    const lock = document.getElementById('endpoint-lock');
-    const content = document.getElementById('endpoint-content');
-    if (lock) lock.classList.toggle('hidden', ok);
-    if (content) content.classList.toggle('hidden', !ok);
-    const msg = document.getElementById('endpoint-lock-msg');
-    if (msg && !ok) msg.textContent = u && u.isLoggedIn
-        ? 'Akun kamu masih Plan Free. Upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.'
-        : 'Login dulu, lalu upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.';
-    const lb = document.getElementById('endpoint-lock-login');
-    if (lb) lb.innerHTML = u && u.isLoggedIn ? '<i class="fa-solid fa-user"></i> Profil' : '<i class="fa-solid fa-right-to-bracket"></i> Login';
+    document.getElementById('api-endpoints')?.classList.toggle('is-free', !ok);
     document.getElementById('api-key-lock')?.classList.toggle('hidden', ok);
     document.getElementById('api-key-pricing')?.classList.toggle('hidden', ok);
     const gen = document.getElementById('btn-api-generate');
