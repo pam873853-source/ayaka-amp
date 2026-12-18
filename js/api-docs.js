@@ -280,6 +280,7 @@ const REST_FOLDERS = [
 const REST_DESC = {
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
     'download/facebook': 'Ambil link download video Facebook (SD & HD).',
+    'download/tiktok': 'Download video TikTok tanpa watermark (HD/SD), lengkap dengan judul, cover, dan statistik.',
     'maker/brat': 'Buat gambar teks gaya "brat". Respon berupa gambar PNG.',
     'random/blue_archive': 'Gambar acak karakter Blue Archive. Respon berupa gambar.',
     'search/yts': 'Cari video YouTube berdasarkan kata kunci.',
@@ -289,6 +290,7 @@ const REST_DESC = {
 const REST_SAMPLE = {
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
     'download/facebook': { title: 'Facebook Video', description: 'No Description', sd: 'https://video.xx.fbcdn.net/...sd.mp4', hd: 'https://video.xx.fbcdn.net/...hd.mp4' },
+    'download/tiktok': { hd_resolution: 1080, sd_resolution: 576, status: 'tunnel', title: 'how many frogs did you find? 🐸', artist: 'TikTok', statistics: { play_count: 599903, digg_count: 99077, comment_count: 1339, share_count: 753 }, cover: 'https://p16-common-sign.tiktokcdn-eu.com/...jpeg', '...': '...' },
     'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
     'tools/shorturl': 'https://tinyurl.com/2998mnb9'

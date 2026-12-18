@@ -13,5 +13,20 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "TikTok Downloader",
+    "endpoint": "/api/v1/download/tiktok",
+    "filename": "tiktok",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "TikTok URL",
+        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
+      }
+    ],
+    "response": "json"
   }
 ]
