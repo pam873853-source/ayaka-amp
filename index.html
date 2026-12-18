@@ -294,6 +294,92 @@
                 </div>
             </div>
         </section>
+
+        <!-- ===== INFO LENGKAP DASHBOARD ===== -->
+        <section class="neo-card p-4 space-y-2 dash-info">
+            <span class="mono-label block">Tentang Layanan</span>
+            <h3 class="text-base font-black leading-tight">Selamat datang di Ayaka Motion</h3>
+            <p class="text-xs font-semibold text-gray-600 leading-relaxed">Ayaka Motion adalah layanan aktivasi <b class="text-black">Alight Motion Premium</b> yang berjalan otomatis lewat email. Cukup masukkan Gmail akun Alight Motion, verifikasi lewat magic link, dan status premium langsung aktif tanpa perlu install aplikasi mod.</p>
+            <p class="text-xs font-semibold text-gray-600 leading-relaxed">Semua data akun, limit, bill, dan sesi login disimpan di server dan tersinkron real-time di semua perangkat kamu.</p>
+        </section>
+
+        <section class="neo-card p-4 space-y-3 dash-info">
+            <div>
+                <span class="mono-label block">Panduan Singkat</span>
+                <h3 class="text-base font-black leading-tight">4 langkah aktivasi</h3>
+            </div>
+            <ol class="dash-steps">
+                <li><span>1</span><div><b>Login dulu</b><p>Buka Profil &amp; Sesi, isi nama dan email. Akun baru langsung dapat Plan Free 20 limit.</p></div></li>
+                <li><span>2</span><div><b>Kirim magic link</b><p>Di tab Aktivasi, masukkan Gmail akun Alight Motion lalu tekan Kirim Magic Link.</p></div></li>
+                <li><span>3</span><div><b>Tempel link verifikasi</b><p>Salin link dari email (jangan diklik), lalu tempel di menu Verifikasi dan pilih paket.</p></div></li>
+                <li><span>4</span><div><b>Premium aktif</b><p>Buka ulang aplikasi Alight Motion. Setiap aktivasi berhasil memakai 1 limit.</p></div></li>
+            </ol>
+            <button type="button" onclick="setActiveTab('docs')" class="w-full neo-btn py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-book-open"></i> Baca panduan lengkap</button>
+        </section>
+
+        <section class="neo-card p-4 space-y-3 dash-info">
+            <div>
+                <span class="mono-label block">Plan &amp; Harga</span>
+                <h3 class="text-base font-black leading-tight">Pilih plan sesuai kebutuhan</h3>
+            </div>
+            <div class="dash-plans">
+                <div class="dash-plan"><b>FREE</b><strong>Rp 0</strong><small>20 limit · permanen</small><p>Untuk mencoba layanan. Limit tidak reset.</p></div>
+                <div class="dash-plan is-hot"><b>PRO</b><strong>Rp 10.000</strong><small>500 limit · 1 bulan</small><p>1 bill. Buka fitur Bulk Akun.</p></div>
+                <div class="dash-plan"><b>ENTERPRISE</b><strong>Rp 15.000</strong><small>1000 limit · 1 tahun</small><p>12 bill bulanan. Paling hemat.</p></div>
+            </div>
+            <p class="dash-note">Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Perpanjang sebelum habis agar masa aktif disambung dan limit ditambah.</p>
+            <button type="button" onclick="setActiveTab('plan')" class="w-full neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-crown text-yellow-400"></i> Lihat &amp; upgrade plan</button>
+        </section>
+
+        <section class="neo-card p-4 space-y-3 dash-info">
+            <div>
+                <span class="mono-label block">Fitur</span>
+                <h3 class="text-base font-black leading-tight">Yang bisa kamu pakai</h3>
+            </div>
+            <div class="dash-feats">
+                <button type="button" onclick="setActiveTab('aktivasi')"><i class="fa-solid fa-bolt"></i><b>Aktivasi</b><small>Premium via magic link</small></button>
+                <button type="button" onclick="setActiveTab('bulk')"><i class="fa-solid fa-layer-group"></i><b>Bulk Akun</b><small>Khusus Pro &amp; Enterprise</small></button>
+                <button type="button" onclick="setActiveTab('riwayat')"><i class="fa-solid fa-clock-rotate-left"></i><b>Riwayat</b><small>Catatan aktivasi kamu</small></button>
+                <button type="button" onclick="setActiveTab('chat')"><i class="fa-solid fa-headset"></i><b>Ayaka CS</b><small>Tanya kendala 24 jam</small></button>
+                <button type="button" onclick="setActiveTab('endpoint')"><i class="fa-solid fa-code"></i><b>REST API</b><small>Integrasi ke aplikasi</small></button>
+                <button type="button" onclick="setActiveTab('profil')"><i class="fa-solid fa-user-shield"></i><b>Profil &amp; Sesi</b><small>Kelola perangkat login</small></button>
+            </div>
+        </section>
+
+        <section class="neo-card p-4 space-y-2 dash-info">
+            <span class="mono-label block">Tips Penting</span>
+            <h3 class="text-base font-black leading-tight">Biar aktivasi lancar</h3>
+            <ul class="dash-tips">
+                <li><i class="fa-solid fa-envelope-open-text"></i>Magic link belum masuk? Cek folder Spam atau Promosi di Gmail.</li>
+                <li><i class="fa-solid fa-link-slash"></i>Link verifikasi hanya bisa dipakai sekali dan punya batas waktu.</li>
+                <li><i class="fa-solid fa-qrcode"></i>QRIS berlaku 2 menit. Jangan bayar memakai QR yang sudah kedaluwarsa.</li>
+                <li><i class="fa-solid fa-user-lock"></i>Jangan bagikan email login ke orang lain. Kamu bisa keluarkan perangkat lain dari menu Profil.</li>
+            </ul>
+        </section>
+
+        <section class="neo-card p-4 space-y-2 dash-info">
+            <span class="mono-label block">FAQ</span>
+            <h3 class="text-base font-black leading-tight">Pertanyaan yang sering ditanya</h3>
+            <details class="dash-faq"><summary>Apakah aman untuk akun Alight Motion saya?</summary><p>Aman. Aktivasi hanya memakai magic link resmi dari email, jadi kamu tidak perlu memberikan password.</p></details>
+            <details class="dash-faq"><summary>Berapa lama premium aktif?</summary><p>Sesuai paket yang dipilih saat verifikasi, yaitu 1 bulan atau 1 tahun.</p></details>
+            <details class="dash-faq"><summary>Sudah bayar tapi plan belum aktif?</summary><p>Tekan Cek Status di halaman Plan, lalu kirim bukti bayar ke WhatsApp admin. Plan aktif otomatis setelah admin menandai lunas.</p></details>
+            <details class="dash-faq"><summary>Kenapa limit saya jadi 0?</summary><p>Masa aktif plan berbayar sudah habis sehingga akun kembali ke Plan Free. Perpanjang plan untuk mendapat limit lagi.</p></details>
+            <details class="dash-faq"><summary>Bisa login di beberapa perangkat?</summary><p>Bisa. Semua perangkat yang login tampil di menu Profil &amp; Sesi dan bisa dikeluarkan kapan saja.</p></details>
+        </section>
+
+        <section class="neo-card p-4 dash-info dash-help">
+            <img src="/images/ayaka-logo.webp" alt="Ayaka" width="48" height="48">
+            <div class="min-w-0 flex-1">
+                <b class="text-sm font-black block">Butuh bantuan?</b>
+                <p class="text-[11px] font-semibold text-gray-600 leading-snug">Tanya Ayaka CS dulu, atau hubungi admin lewat WhatsApp.</p>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="setActiveTab('chat')" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1"><i class="fa-solid fa-headset"></i> Ayaka CS</button>
+                    <a href="https://wa.me/6285888116002?text=Halo%20Admin%20Ayaka%20Motion%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener" class="neo-btn px-3 py-1.5 text-[10px] bg-emerald-300 flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Admin</a>
+                </div>
+            </div>
+        </section>
+
+        <p class="dash-foot">© 2026 Ayaka Motion · OLPI STORE · Semua transaksi diproses aman via QRIS</p>
     </main>
 
     <!-- ============ MODAL QR SUPPORT ============ -->

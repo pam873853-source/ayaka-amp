@@ -752,12 +752,50 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 
 /* ===== Ayaka CS chat ===== */
 .cs-row { display: flex; align-items: flex-end; gap: 8px; }
-.cs-ava { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 2px solid #000; object-fit: cover; background: #e0f2fe; }
-.cs-bubble { background: #fff; color: #000; border: 2px solid #000; border-radius: 16px 16px 16px 4px; padding: 10px 12px; box-shadow: 2px 2px 0 #000; }
-.cs-admin-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; color: #000; background: #6ee7b7; border: 2px solid #000; border-radius: 10px; box-shadow: 2px 2px 0 #000; text-decoration: none; }
-.cs-admin-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 #000; }
-.cs-quick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; scrollbar-width: none; }
+.cs-ava { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 1px solid var(--line2); object-fit: cover; background: var(--soft2); }
+.cs-bubble { background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; box-shadow: var(--shs); }
+.cs-bubble p, .cs-bubble span { color: var(--ink) !important; }
+.cs-bubble span { color: var(--t3) !important; }
+.cs-admin-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 7px 11px; font-size: 11px; font-weight: 700; color: #fff; background: #16a34a; border-radius: 10px; text-decoration: none; }
+.cs-admin-btn:active { transform: scale(.97); }
+.cs-quick { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .cs-quick::-webkit-scrollbar { display: none; }
-.cs-quick button { flex: 0 0 auto; font-size: 10px; font-weight: 800; padding: 5px 10px; border: 1.5px solid #000; border-radius: 999px; background: #fef9c3; color: #000; white-space: nowrap; }
+.cs-quick button { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 6px 11px; border: 1px solid var(--line2); border-radius: 999px; background: var(--paper); color: var(--ink); white-space: nowrap; }
 .ld-ic-img { padding: 0; overflow: hidden; }
 .ld-ic-img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Dashboard info lengkap ===== */
+.dash-info p { margin: 0; }
+.dash-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.dash-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.dash-steps li > span { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+.dash-steps b { font-size: 12.5px; font-weight: 800; display: block; color: var(--ink); }
+.dash-steps p { font-size: 11.5px; color: var(--t2); line-height: 1.5; margin-top: 1px; }
+.dash-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dash-plan { border: 1px solid var(--line); border-radius: 12px; padding: 9px; background: var(--soft); min-width: 0; }
+.dash-plan.is-hot { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.dash-plan.is-hot small, .dash-plan.is-hot p { color: var(--on-ink); opacity: .8; }
+.dash-plan b { font-size: 9px; font-weight: 800; letter-spacing: .08em; display: block; }
+.dash-plan strong { font-size: 12.5px; font-weight: 800; display: block; margin-top: 3px; }
+.dash-plan small { font-size: 9.5px; font-weight: 700; color: var(--t2); display: block; }
+.dash-plan p { font-size: 9.5px; color: var(--t3); line-height: 1.4; margin-top: 5px; }
+.dash-note { font-size: 10.5px; color: var(--t3); line-height: 1.5; }
+.dash-feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dash-feats button { text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--soft); color: var(--ink); display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; align-items: center; transition: transform .15s var(--E), border-color .15s; }
+.dash-feats button:hover { border-color: var(--line2); }
+.dash-feats button:active { transform: scale(.97); }
+.dash-feats i { grid-row: span 2; font-size: 14px; }
+.dash-feats b { font-size: 11.5px; font-weight: 800; }
+.dash-feats small { font-size: 9.5px; color: var(--t3); }
+.dash-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dash-tips li { display: flex; gap: 9px; font-size: 11.5px; color: var(--t2); line-height: 1.45; }
+.dash-tips i { margin-top: 3px; width: 14px; text-align: center; flex: 0 0 14px; color: var(--ink); }
+.dash-faq { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+.dash-faq summary { cursor: pointer; list-style: none; padding: 10px 12px; font-size: 11.5px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; }
+.dash-faq summary::-webkit-details-marker { display: none; }
+.dash-faq summary::after { content: '+'; font-weight: 800; }
+.dash-faq[open] summary::after { content: '–'; }
+.dash-faq p { padding: 0 12px 11px; font-size: 11.5px; color: var(--t2); line-height: 1.5; }
+.dash-help { display: flex; gap: 12px; align-items: center; }
+.dash-help img { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 12px; border: 1px solid var(--line2); object-fit: cover; background: var(--soft2); }
+.dash-foot { text-align: center; font-size: 10px; color: var(--t3); padding-bottom: 8px; }
