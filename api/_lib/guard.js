@@ -80,12 +80,37 @@ export async function getTotalVisits() {
 const COOKIE = 'ayk_human';
 const TTL_MS = 12 * 60 * 60 * 1000; // 12 jam
 
-export function turnstileEnabled() {
-    return Boolean(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
+// Bersihkan nilai env (spasi, tanda kutip, baris baru yang ikut tersalin)
+function cleanEnv(v) { return String(v || '').trim().replace(/^['"]+|['"]+$/g, '').trim(); }
+export const TS_SITE_KEY = () => cleanEnv(process.env.TURNSTILE_SITE_KEY);
+const TS_SECRET = () => cleanEnv(process.env.TURNSTILE_SECRET_KEY);
+
+// Cek sekali per cold start: apakah secret key diterima Cloudflare?
+let secretCheck = null; // { valid, codes, at }
+export async function checkSecret() {
+    if (!TS_SITE_KEY() || !TS_SECRET()) return { valid: false, codes: ['not-configured'] };
+    if (secretCheck && Date.now() - secretCheck.at < 10 * 60 * 1000) return secretCheck;
+    try {
+        const j = await verifyTurnstileToken('ayaka-selfcheck');
+        const codes = j['error-codes'] || [];
+        const bad = codes.includes('invalid-input-secret') || codes.includes('missing-input-secret');
+        secretCheck = { valid: !bad, codes, at: Date.now() };
+        if (bad) console.error('[turnstile] TURNSTILE_SECRET_KEY ditolak Cloudflare:', codes);
+    } catch (e) {
+        // Cloudflare tidak bisa dihubungi → anggap valid, verifikasi tetap jalan
+        secretCheck = { valid: true, codes: ['selfcheck-unreachable'], at: Date.now() };
+    }
+    return secretCheck;
+}
+
+// Aktif hanya bila site key + secret ada DAN secret diterima Cloudflare
+export async function turnstileEnabled() {
+    if (!TS_SITE_KEY() || !TS_SECRET()) return false;
+    return (await checkSecret()).valid;
 }
 
 function sign(payload) {
-    return crypto.createHmac('sha256', process.env.TURNSTILE_SECRET_KEY || '').update(payload).digest('base64url');
+    return crypto.createHmac('sha256', TS_SECRET()).update(payload).digest('base64url');
 }
 
 export function issueHumanCookie(res) {
@@ -105,8 +130,7 @@ function readCookie(req, name) {
     return null;
 }
 
-export function isHuman(req) {
-    if (!turnstileEnabled()) return true; // belum dikonfigurasi → tidak memblokir
+function validCookie(req) {
     const token = readCookie(req, COOKIE);
     if (!token) return false;
     const idx = token.lastIndexOf('.');
@@ -118,16 +142,21 @@ export function isHuman(req) {
     return Number.isFinite(exp) && exp > Date.now();
 }
 
+export async function isHuman(req) {
+    if (!(await turnstileEnabled())) return true; // belum / salah dikonfigurasi → tidak memblokir
+    return validCookie(req);
+}
+
 // Kembalikan true bila request diblokir karena belum lolos verifikasi Cloudflare
-export function blockIfNotHuman(req, res) {
-    if (isHuman(req)) return false;
+export async function blockIfNotHuman(req, res) {
+    if (await isHuman(req)) return false;
     res.status(403).json({ success: false, status: false, human: false, error: 'Verifikasi Cloudflare diperlukan. Muat ulang halaman.' });
     return true;
 }
 
 export async function verifyTurnstileToken(token, ip) {
     const body = new URLSearchParams();
-    body.append('secret', process.env.TURNSTILE_SECRET_KEY || '');
+    body.append('secret', TS_SECRET());
     body.append('response', String(token || ''));
     if (ip) body.append('remoteip', ip);
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });

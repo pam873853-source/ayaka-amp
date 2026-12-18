@@ -8,7 +8,7 @@ const HEADERS = {
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-    if (blockIfNotHuman(req, res)) return;
+    if (await blockIfNotHuman(req, res)) return;
     if (await blockIfMaintenance(res)) return;
     const { email } = req.body || {};
     if (!email) return res.status(400).json({ success: false, error: 'Missing email' });

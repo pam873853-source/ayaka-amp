@@ -1,13 +1,15 @@
-import { turnstileEnabled, isHuman, verifyTurnstileToken, issueHumanCookie } from './_lib/guard.js';
+import { turnstileEnabled, isHuman, verifyTurnstileToken, issueHumanCookie, checkSecret, TS_SITE_KEY } from './_lib/guard.js';
 
-// GET  /api/turnstile  → cek apakah browser ini sudah lolos verifikasi
-// POST /api/turnstile  { token } → validasi token Turnstile ke Cloudflare, lalu set cookie HttpOnly
+// GET  /api/turnstile  → status verifikasi browser ini (+ site key)
+// POST /api/turnstile  { token } → validasi token ke Cloudflare, lalu set cookie HttpOnly
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
-    const enabled = turnstileEnabled();
+    const enabled = await turnstileEnabled();
 
     if (req.method === 'GET') {
-        return res.status(200).json({ enabled, verified: isHuman(req) });
+        const out = { enabled, verified: await isHuman(req), siteKey: enabled ? TS_SITE_KEY() : null };
+        if (!enabled && TS_SITE_KEY()) { const c = await checkSecret(); out.misconfigured = true; out.codes = c.codes; }
+        return res.status(200).json(out);
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     if (!enabled) return res.status(200).json({ enabled: false, verified: true });

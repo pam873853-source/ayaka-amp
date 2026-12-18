@@ -41,17 +41,37 @@ function closeGate() {
     setTimeout(() => gate.remove(), 450);
 }
 
-function gateStatus(text, state) {
+function gateStatus(text, state, retry) {
     const el = $('cf-gate-status');
-    if (el) { el.textContent = text; el.dataset.state = state || ''; }
+    if (!el) return;
+    el.dataset.state = state || '';
+    const icon = state === 'wait' ? '<i class="fa-solid fa-spinner animate-spin"></i> ' : state === 'ok' ? '<i class="fa-solid fa-circle-check"></i> ' : state === 'error' ? '<i class="fa-solid fa-triangle-exclamation"></i> ' : '';
+    el.innerHTML = icon + '<span></span>';
+    el.querySelector('span').textContent = text;
+    const btn = $('cf-gate-retry');
+    if (btn) btn.classList.toggle('hidden', !retry);
+}
+
+// Arti kode error Turnstile (https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/)
+function explainTurnstileError(code) {
+    const c = String(code || '');
+    if (c.startsWith('1102')) return 'Domain ini belum didaftarkan di widget Turnstile (hostname). Hubungi admin.';
+    if (c.startsWith('1101') || c === '400020') return 'Site key Turnstile tidak valid. Hubungi admin.';
+    if (c.startsWith('1105')) return 'Browser ini tidak didukung. Perbarui browser atau buka lewat Chrome.';
+    if (c.startsWith('1106') || c.startsWith('1108') || c.startsWith('1109')) return 'Waktu verifikasi habis. Coba lagi.';
+    if (c.startsWith('2005')) return 'Widget Cloudflare diblokir (adblock / Private DNS / VPN). Matikan sementara lalu coba lagi.';
+    if (c.startsWith('3000') || c.startsWith('6000')) return 'Cloudflare belum yakin kamu manusia. Tekan Coba Lagi; bila tetap gagal, buka lewat Chrome tanpa mode hemat data / VPN.';
+    return 'Verifikasi terganggu. Tekan Coba Lagi.';
 }
 
 export async function humanGate(config) {
-    const siteKey = config?.turnstileSiteKey;
+    let siteKey = config?.turnstileSiteKey;
     try {
         const r = await fetch('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
         const j = await r.json();
+        if (j.misconfigured) console.warn('[turnstile] konfigurasi server salah, verifikasi dilewati:', j.codes);
         if (!j.enabled || j.verified) { closeGate(); return true; }
+        siteKey = j.siteKey || siteKey;
     } catch (e) {
         if (!siteKey) { closeGate(); return true; }
     }
@@ -60,13 +80,27 @@ export async function humanGate(config) {
     gateStatus('Memverifikasi bahwa kamu manusia…', 'wait');
     let ts;
     try { ts = await loadTurnstileScript(); }
-    catch (e) { gateStatus('Gagal memuat verifikasi Cloudflare. Periksa koneksi lalu muat ulang.', 'error'); return new Promise(() => {}); }
+    catch (e) {
+        gateStatus('Gagal memuat verifikasi Cloudflare. Periksa koneksi / matikan adblock lalu tekan Coba Lagi.', 'error', true);
+        const btn = $('cf-gate-retry'); if (btn) btn.onclick = () => location.reload();
+        return new Promise(() => {});
+    }
 
     return new Promise((resolve) => {
-        ts.render('#cf-turnstile', {
+        let widgetId = null, autoRetries = 0;
+        const MAX_AUTO = 3;
+        const reset = () => { try { ts.reset(widgetId); } catch (e) { try { ts.remove(widgetId); } catch (er) {} widgetId = render(); } };
+        const btn = $('cf-gate-retry');
+        if (btn) btn.onclick = () => { autoRetries = 0; gateStatus('Mengulang verifikasi…', 'wait'); reset(); };
+
+        const render = () => ts.render('#cf-turnstile', {
             sitekey: siteKey,
             theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
-            language: 'id',
+            language: 'auto',
+            retry: 'auto',
+            'retry-interval': 3000,
+            'refresh-expired': 'auto',
+            'refresh-timeout': 'auto',
             callback: async (token) => {
                 gateStatus('Memeriksa token ke server…', 'wait');
                 try {
@@ -75,23 +109,35 @@ export async function humanGate(config) {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ token })
                     });
-                    const j = await r.json();
+                    const j = await r.json().catch(() => ({}));
                     if (j.verified) {
                         gateStatus('Verifikasi berhasil. Selamat datang.', 'ok');
                         setTimeout(closeGate, 500);
                         resolve(true);
                     } else {
-                        gateStatus('Verifikasi gagal. Coba lagi.', 'error');
-                        try { ts.reset('#cf-turnstile'); } catch (e) {}
+                        const codes = (j.codes || []).join(', ');
+                        gateStatus('Server menolak token' + (codes ? ' (' + codes + ')' : '') + '. Tekan Coba Lagi.', 'error', true);
                     }
                 } catch (e) {
-                    gateStatus('Server tidak merespons. Coba lagi.', 'error');
-                    try { ts.reset('#cf-turnstile'); } catch (er) {}
+                    gateStatus('Server tidak merespons. Tekan Coba Lagi.', 'error', true);
                 }
             },
-            'expired-callback': () => { gateStatus('Token kedaluwarsa, ulangi verifikasi.', 'error'); try { ts.reset('#cf-turnstile'); } catch (e) {} },
-            'error-callback': () => { gateStatus('Terjadi kesalahan verifikasi. Muat ulang halaman.', 'error'); }
+            'expired-callback': () => { gateStatus('Token kedaluwarsa, memperbarui…', 'wait'); },
+            'timeout-callback': () => { gateStatus('Waktu habis, memperbarui…', 'wait'); },
+            'error-callback': (code) => {
+                console.warn('[turnstile] error', code);
+                const fatal = /^(1101|1102|1105)/.test(String(code)) || String(code) === '400020';
+                if (!fatal && autoRetries < MAX_AUTO) {
+                    autoRetries++;
+                    gateStatus(`Mengulang verifikasi otomatis (${autoRetries}/${MAX_AUTO})…`, 'wait');
+                    setTimeout(reset, 1200 * autoRetries);
+                } else {
+                    gateStatus(explainTurnstileError(code) + ` [kode ${code}]`, 'error', true);
+                }
+                return true; // error sudah ditangani
+            }
         });
+        widgetId = render();
     });
 }
 

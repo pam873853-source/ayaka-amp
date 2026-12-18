@@ -148,7 +148,7 @@ export default async function handler(req, res) {
     const PUBLIC_ACTIONS = ['getSiteStatus', 'leavePresence', 'updatePresence', 'getActiveVisitors', 'recordUptime', 'getUptimeStats'];
     const admin = isAdmin(data);
     if (!admin && !PUBLIC_ACTIONS.includes(action) && !action?.startsWith('admin')) {
-        if (!isHuman(req)) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare diperlukan. Muat ulang halaman.' });
+        if (!(await isHuman(req))) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare diperlukan. Muat ulang halaman.' });
         const m = await getMaintenance().catch(() => ({ enabled: false }));
         if (m.enabled) return res.status(503).json({ success: false, maintenance: true, error: m.message || 'Website sedang maintenance.' });
     }
