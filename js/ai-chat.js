@@ -50,7 +50,19 @@ function adminButton() {
     return a;
 }
 
-function appendChatBubble(sender, text, isTyping = false) {
+// Jaga-jaga: buang nomor/link WhatsApp dari teks AI; kontak admin cukup lewat tombol
+function stripAdminContact(t) {
+    let s = String(t || '');
+    s = s.replace(/\[([^\]]*)\]\((?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)[^)]*\)/gi, '');
+    s = s.replace(/(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\/[^\s)\]]*/gi, '');
+    s = s.replace(/\+?\(?62\)?[\s.-]?8\d{1,3}(?:[\s.-]?\d{2,5}){2,3}|\b08\d{2}(?:[\s.-]?\d{3,5}){2}/g, '');
+    s = s.replace(/\(\s*[\[\]()]*\s*\)/g, '').replace(/\[\s*\]/g, '');
+    s = s.replace(/((?:nomor\s+)?(?:WhatsApp|WA)\s+Admin)[ \t]*:[ \t]*(?=$|\n|[.,])/gim, '$1: tombol "Chat Admin via WhatsApp" di bawah');
+    s = s.replace(/[ \t]+([.,)])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n');
+    return s.trim();
+}
+
+function appendChatBubble(sender, text, isTyping = false, showAdmin = false) {
     const box = document.getElementById('ai-chat-messages');
     if (!box) return null;
     const wrapper = document.createElement('div');
@@ -69,8 +81,10 @@ function appendChatBubble(sender, text, isTyping = false) {
                     : `<p class="text-xs font-semibold text-black leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"></p>`}
             </div>`;
         if (!isTyping) {
+            const hadContact = text.replace(/\D/g, '').includes(ADMIN_WA.slice(2)) || /wa\.me/i.test(text);
+            text = stripAdminContact(text);
             fillText(wrapper.querySelector('p'), text);
-            if (text.replace(/\D/g, '').includes(ADMIN_WA.slice(2)) || /wa\.me/i.test(text)) wrapper.querySelector('.cs-bubble').appendChild(adminButton());
+            if (showAdmin || hadContact) wrapper.querySelector('.cs-bubble').appendChild(adminButton());
         }
     }
     box.appendChild(wrapper);
@@ -126,14 +140,14 @@ window.handleSendAiChat = async function(e) {
         typingBubble?.remove();
         if (data && data.status && data.result) {
             if (!data.filtered && !data.fallback) saveSession({ ...sess, started: true });
-            appendChatBubble('ai', data.result);
+            appendChatBubble('ai', data.result, false, !!data.showAdmin);
         } else {
-            appendChatBubble('ai', `Mohon maaf, Kak, Ayaka belum bisa menjawab saat ini 🙏 Silakan coba lagi, atau hubungi admin di WhatsApp +${ADMIN_WA}.`);
+            appendChatBubble('ai', 'Mohon maaf, Kak, Ayaka belum bisa menjawab saat ini 🙏 Silakan coba lagi, atau hubungi admin lewat tombol di bawah.', false, true);
         }
     } catch (err) {
         console.error("Ayaka AI error:", err);
         typingBubble?.remove();
-        appendChatBubble('ai', `Mohon maaf, Kak, koneksi ke Ayaka sedang terganggu 🙏 Silakan coba beberapa saat lagi, atau hubungi admin di WhatsApp +${ADMIN_WA}.`);
+        appendChatBubble('ai', 'Mohon maaf, Kak, koneksi ke Ayaka sedang terganggu 🙏 Silakan coba beberapa saat lagi, atau hubungi admin lewat tombol di bawah.', false, true);
     } finally {
         inputEl.disabled = false;
         if (btnEl) btnEl.disabled = false;

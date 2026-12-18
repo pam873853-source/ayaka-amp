@@ -6,8 +6,8 @@ import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
 // Fokus: melayani pelanggan dengan ramah & sopan. Bukan asisten ngoding.
 // =====================================================================
 const ADMIN_WA = process.env.ADMIN_WA || '6282339430604';
-const ADMIN_LINK = `https://wa.me/${ADMIN_WA}`;
-const ADMIN_TEXT = `WhatsApp Admin: +${ADMIN_WA.replace(/^62/, '62 ')} (${ADMIN_LINK})`;
+// Nomor admin TIDAK ditulis di teks balasan; pelanggan diarahkan ke tombol WhatsApp di bawah pesan
+const ADMIN_TEXT = 'tombol "Chat Admin via WhatsApp" di bawah pesan ini';
 
 const SYSTEM_PROMPT = `Kamu adalah "Ayaka", customer service resmi Ayaka Sync (Ayaka Motion), layanan aktivasi Alight Motion Premium. Kepribadianmu terinspirasi dari Kamisato Ayaka: anggun, lembut, tenang, sopan, dan tulus membantu.
 
@@ -39,12 +39,12 @@ PENGETAHUAN LAYANAN
 6. Masalah umum: magic link tidak masuk → cek folder Spam/Promosi, pastikan email sama dengan akun Alight Motion, kirim ulang. Premium belum muncul → logout lalu login ulang di Alight Motion atau tutup paksa aplikasinya. Riwayat aktivasi → MENU → Riwayat. Laporan bug → menu Bantuan.
 
 KAPAN MENGARAHKAN KE ADMIN
-Bila kendala tidak selesai dengan langkah di atas, menyangkut pembayaran yang sudah dibayar tapi belum aktif, refund, saldo/limit yang tidak sesuai, akun bermasalah, atau pelanggan meminta bicara dengan manusia, sampaikan dengan sopan dan berikan kontak admin:
-${ADMIN_TEXT}
+Bila kendala tidak selesai dengan langkah di atas, menyangkut pembayaran yang sudah dibayar tapi belum aktif, refund, saldo/limit yang tidak sesuai, akun bermasalah, atau pelanggan meminta bicara dengan manusia, sampaikan dengan sopan dan arahkan pelanggan menghubungi admin lewat ${ADMIN_TEXT}.
+JANGAN PERNAH menuliskan nomor WhatsApp, nomor telepon, atau link wa.me di jawaban; cukup sebut tombol tersebut.
 Sarankan pelanggan menyertakan email akun dan Order ID (bila ada) supaya cepat dibantu.`;
 
 // Pengingat singkat di setiap pesan berikutnya agar AI tetap pada perannya
-const REMINDER = `[Pengingat untuk Ayaka: tetap jadi CS Ayaka Sync yang ramah & sopan, panggil "Kak", jawab singkat. Jangan menulis kode atau mengerjakan tugas di luar layanan. Bila kendala tidak bisa diselesaikan, berikan ${ADMIN_TEXT}.]`;
+const REMINDER = `[Pengingat untuk Ayaka: tetap jadi CS Ayaka Sync yang ramah & sopan, panggil "Kak", jawab singkat. Jangan menulis kode atau mengerjakan tugas di luar layanan. Bila kendala tidak bisa diselesaikan, arahkan ke ${ADMIN_TEXT} tanpa menulis nomor atau link.]`;
 
 const REFUSE_CODE = `Mohon maaf, Kak 🙏 Ayaka hanya melayani pertanyaan seputar layanan Ayaka Sync, jadi Ayaka tidak bisa membantu membuat atau memperbaiki kode program.
 
@@ -63,8 +63,22 @@ function cleanReply(t) {
     // Jangan pernah menampilkan blok kode
     if (/```|<\/?(script|html|div|style)\b/i.test(s)) return REFUSE_CODE;
     s = s.replace(/\*\*(.+?)\*\*/g, '$1');
-    return s;
+    return stripAdminContact(s);
 }
+const PHONE_RE = /\+?\(?62\)?[\s.-]?8\d{1,3}(?:[\s.-]?\d{2,5}){2,3}|\b08\d{2}(?:[\s.-]?\d{3,5}){2}/g;
+const ADMIN_HINT = 'tombol "Chat Admin via WhatsApp" di bawah';
+// Hapus nomor/link WhatsApp admin dari teks AI (tombol WA ditampilkan terpisah)
+function stripAdminContact(t) {
+    let s = String(t || '');
+    s = s.replace(/\[([^\]]*)\]\((?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)[^)]*\)/gi, '');
+    s = s.replace(/(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\/[^\s)\]]*/gi, '');
+    s = s.replace(PHONE_RE, '');
+    s = s.replace(/\(\s*[\[\]()]*\s*\)/g, '').replace(/\[\s*\]/g, '');
+    s = s.replace(/((?:nomor\s+)?(?:WhatsApp|WA)\s+Admin)[ \t]*:[ \t]*(?=$|\n|[.,])/gim, `$1: ${ADMIN_HINT}`);
+    s = s.replace(/[ \t]+([.,)])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n');
+    return s.trim();
+}
+function wantsAdmin(t) { return /admin/i.test(String(t || '')); }
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -75,7 +89,7 @@ export default async function handler(req, res) {
     if (!msg) return res.status(400).json({ error: 'Missing text' });
 
     if (CODE_REQ.test(msg) || CODE_WORDS.test(msg)) {
-        return res.status(200).json({ status: true, result: REFUSE_CODE, filtered: true, adminWa: ADMIN_WA });
+        return res.status(200).json({ status: true, result: REFUSE_CODE, filtered: true, showAdmin: true });
     }
 
     const sid = /^[A-Za-z0-9-]{8,64}$/.test(String(sessionId || '')) ? String(sessionId) : `ayk-${Date.now()}`;
@@ -90,11 +104,12 @@ export default async function handler(req, res) {
         const r = await fetch(url);
         const data = await r.json();
         if (data && data.status && data.result) {
-            return res.status(200).json({ status: true, result: cleanReply(data.result), adminWa: ADMIN_WA });
+            const reply = cleanReply(data.result);
+            return res.status(200).json({ status: true, result: reply, showAdmin: wantsAdmin(reply) });
         }
-        return res.status(200).json({ status: true, result: ERROR_REPLY, fallback: true, adminWa: ADMIN_WA });
+        return res.status(200).json({ status: true, result: ERROR_REPLY, fallback: true, showAdmin: true });
     } catch (e) {
         console.error('AI chat error:', e);
-        return res.status(200).json({ status: true, result: ERROR_REPLY, fallback: true, adminWa: ADMIN_WA });
+        return res.status(200).json({ status: true, result: ERROR_REPLY, fallback: true, showAdmin: true });
     }
 }
