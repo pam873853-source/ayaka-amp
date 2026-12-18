@@ -32,8 +32,12 @@ function loadTurnstileScript() {
 function closeGate() {
     const gate = $('cf-gate');
     if (!gate) return;
+    const wasVisible = !gate.classList.contains('cf-gate-out') && getComputedStyle(gate).visibility !== 'hidden';
     gate.classList.add('cf-gate-out');
     document.documentElement.classList.remove('gate-open');
+    // Putar ulang animasi judul hero setelah gerbang verifikasi tertutup
+    const ld = $('landing');
+    if (wasVisible && ld && !ld.classList.contains('ld-hidden') && window.__playHeroTitle) window.__playHeroTitle();
     setTimeout(() => gate.remove(), 450);
 }
 

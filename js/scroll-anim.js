@@ -67,7 +67,7 @@
     if (landing) {
         const S = landing;
         // Hero intro + parallax
-        const heroKids = S.querySelectorAll('.ld-hero > *');
+        const heroKids = S.querySelectorAll('.ld-hero > *:not(h1)'); // h1 punya animasi per huruf sendiri
         // Intro sekali jalan; selesai → bersihkan style supaya teks selalu terlihat
         gsap.fromTo(heroKids, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, delay: 0.1, clearProps: 'opacity,transform' });
         // Parallax judul: hanya geser posisi (tidak menyentuh opacity) → saat scroll ke atas teks tetap muncul
