@@ -1,9 +1,15 @@
 import { historyLogs, renderHistory, initActivationChart } from './data.js';
 
 let activeTabName = 'dashboard';
-let startTime = localStorage.getItem('ayaka_uptime_start');
-if (!startTime) { startTime = Date.now(); localStorage.setItem('ayaka_uptime_start', startTime); }
-else startTime = parseInt(startTime, 10);
+// Up Time reset otomatis tiap Minggu 00:00 WITA (UTC+8) — sama untuk semua pengguna
+const UPTIME_TZ_MS = 8 * 3600000;
+function weeklyUptimeStart(now = Date.now()) {
+    const local = new Date(now + UPTIME_TZ_MS);
+    const day = local.getUTCDay(); // 0 = Minggu
+    const midnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+    return midnight - day * 86400000 - UPTIME_TZ_MS;
+}
+try { localStorage.removeItem('ayaka_uptime_start'); } catch (e) {}
 
 window.toggleSidebar = function(show) {
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -113,11 +119,15 @@ function updateLiveWidgets() {
     const dtEl = document.getElementById('current-date-time');
     if (dtEl) dtEl.textContent = fullDateStr;
 
-    const elapsedSec = Math.floor((Date.now() - startTime) / 1000);
-    const mins = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
-    const secs = (elapsedSec % 60).toString().padStart(2, '0');
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - weeklyUptimeStart()) / 1000));
+    const p2 = (n) => String(n).padStart(2, '0');
+    const d = Math.floor(elapsedSec / 86400), h = Math.floor(elapsedSec % 86400 / 3600);
+    const m = Math.floor(elapsedSec % 3600 / 60), sec = elapsedSec % 60;
     const uptimeEl = document.getElementById('live-uptime');
-    if (uptimeEl) uptimeEl.textContent = `${mins}:${secs}`;
+    if (uptimeEl) {
+        uptimeEl.textContent = d > 0 ? `${d}h ${p2(h)}:${p2(m)}` : `${p2(h)}:${p2(m)}:${p2(sec)}`;
+        uptimeEl.title = 'Reset otomatis setiap Minggu 00:00 WITA';
+    }
 }
 
 let frameCount = 0;
