@@ -1053,40 +1053,24 @@
             </button>
         </section>
 
-        <section id="doc-apikey" class="neo-card p-5 space-y-3 scroll-mt-48" data-anim>
-            <div class="flex items-center justify-between">
-                <span class="mono-label">API Key</span>
-                <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">amk_</span>
+        <section id="doc-apikey" class="ak-card scroll-mt-48" data-anim>
+            <h3 class="ak-title"><i class="fa-solid fa-key"></i> API Key</h3>
+            <p class="ak-desc">Kirim sebagai header <code>X-API-Key</code>. Jangan dibagikan &mdash; siapa pun yang punya key bisa memakai kuota harianmu.</p>
+            <div class="ak-row">
+                <input id="api-key-field" type="password" class="ak-field" value="" placeholder="Belum ada API key" readonly spellcheck="false" autocomplete="off">
+                <button type="button" id="btn-api-eye" class="ak-icon" title="Lihat / sembunyikan key" aria-label="Lihat key"><i class="fa-regular fa-eye"></i></button>
+                <button type="button" id="btn-api-copy" class="ak-icon" title="Salin key" aria-label="Salin key"><i class="fa-regular fa-copy"></i></button>
             </div>
-            <h3 class="text-base font-black">Buat API key kamu</h3>
-            <div class="grid grid-cols-1 gap-2">
-                <input id="api-key-email" type="email" class="neo-input w-full px-3.5 py-2.5 text-xs" placeholder="Email pemilik key">
-                <input id="api-key-label" type="text" class="neo-input w-full px-3.5 py-2.5 text-xs" placeholder="Label (opsional), misal bot-wa" maxlength="40">
-                <button type="button" id="btn-api-generate" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-key"></i> Generate API Key</button>
+            <div class="ak-actions">
+                <button type="button" id="btn-api-generate" class="ak-btn ak-btn-main"><i class="fa-solid fa-rotate"></i> Buat Key Baru</button>
+                <button type="button" onclick="setActiveTab('endpoint')" class="ak-btn">Docs</button>
             </div>
-            <div id="api-key-fresh" class="hidden api-fresh">
-                <span class="mono-label block">Key baru, simpan sekarang (hanya tampil sekali)</span>
-                <code class="block font-mono text-[12px] font-bold break-all pt-1"></code>
+            <div id="api-key-lock" class="ak-lock hidden">
+                <i class="fa-solid fa-lock"></i>
+                <span>API key khusus akun Plan Pro &amp; Enterprise. Akun Free belum bisa membuat key.</span>
             </div>
-            <div class="api-cur">
-                <div class="min-w-0"><span class="mono-label block">Key aktif di browser ini</span><code id="api-key-current" class="font-mono text-[11px] font-bold break-all">Belum ada API key</code></div>
-                <div class="flex gap-1.5 shrink-0">
-                    <button type="button" id="btn-api-copy" class="neo-btn px-2.5 py-1.5 text-[10px]" title="Salin key"><i class="fa-regular fa-copy"></i></button>
-                    <button type="button" id="btn-api-check" class="neo-btn px-2.5 py-1.5 text-[10px]">Cek</button>
-                </div>
-            </div>
-            <div class="flex gap-2">
-                <input id="api-key-input" type="text" class="neo-input flex-1 min-w-0 px-3 py-2 text-[11px] font-mono" placeholder="Punya key? tempel amk_… di sini" spellcheck="false">
-                <button type="button" id="btn-api-save" class="neo-btn px-3 py-2 text-[11px] shrink-0">Pakai</button>
-            </div>
-            <pre id="api-key-check" class="api-live hidden" data-lenis-prevent><code></code></pre>
-            <div class="flex items-center justify-between gap-2 pt-1">
-                <span class="text-[11px] font-bold">Gaya header di contoh kode</span>
-                <div class="api-seg">
-                    <button type="button" data-auth-style="x-api-key">X-API-Key</button>
-                    <button type="button" data-auth-style="bearer">Bearer</button>
-                </div>
-            </div>
+            <button type="button" id="api-key-pricing" onclick="setActiveTab('plan')" class="ak-btn ak-btn-main hidden"><i class="fa-solid fa-cart-shopping"></i> Lihat Pricing</button>
+            <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>
         </section>
     </main>
 

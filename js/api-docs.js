@@ -366,8 +366,8 @@ function refreshCodes() {
         if (!ep || !lang) return;
         block.querySelector('code').textContent = kind === 'req' ? reqCode(withVals(ep), lang) : resCode(ep, lang);
     });
-    const kEl = document.getElementById('api-key-current');
-    if (kEl) kEl.textContent = state.key ? state.key.slice(0, 10) + '•'.repeat(12) + state.key.slice(-4) : 'Belum ada API key';
+    const kEl = document.getElementById('api-key-field');
+    if (kEl) kEl.value = state.key || '';
     document.querySelectorAll('[data-auth-style]').forEach(b => b.classList.toggle('on', b.dataset.authStyle === state.authStyle));
 }
 
@@ -481,46 +481,39 @@ function bind() {
     });
 
     document.getElementById('btn-api-generate')?.addEventListener('click', async () => {
-        const emailEl = document.getElementById('api-key-email');
-        const labelEl = document.getElementById('api-key-label');
-        const email = (emailEl?.value || '').trim();
-        if (!email) { toast('Isi email dulu untuk membuat API key'); return; }
+        const u = userAccountState;
+        if (!u.isLoggedIn) { toast('Login dulu untuk membuat API key'); window.setActiveTab && window.setActiveTab('profil'); return; }
+        if (!hasProAccess(u)) { toast('API key khusus Plan Pro & Enterprise'); return; }
+        if (state.key && !(await window.showConfirm('Key baru akan dibuat dan menggantikan key yang tersimpan di browser ini.', { title: 'Buat key baru?', okText: 'Buat' }))) return;
         const btn = document.getElementById('btn-api-generate');
         btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat...';
         try {
-            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys'), { email, label: labelEl?.value || 'default' });
+            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys'), { email: u.email, label: 'profil' });
             if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); toast('API key berhasil dibuat'); }
             else toast(r.data?.message || 'Gagal membuat API key');
         } catch (er) { toast(er.message); }
         finally { btn.disabled = false; btn.innerHTML = old; }
     });
-    document.getElementById('btn-api-save')?.addEventListener('click', () => {
-        const v = (document.getElementById('api-key-input')?.value || '').trim();
-        if (!/^amk_[A-Za-z0-9]{32}$/.test(v)) { toast('Format key harus amk_ + 32 karakter'); return; }
-        setKey(v, false); toast('API key disimpan di browser ini');
+    document.getElementById('btn-api-eye')?.addEventListener('click', () => {
+        const f = document.getElementById('api-key-field'); const b = document.getElementById('btn-api-eye');
+        if (!f) return;
+        const show = f.type === 'password';
+        f.type = show ? 'text' : 'password';
+        b.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
     });
     document.getElementById('btn-api-copy')?.addEventListener('click', async () => {
         if (!state.key) { toast('Belum ada API key'); return; }
         try { await navigator.clipboard.writeText(state.key); toast('API key disalin'); } catch (e) { toast('Gagal menyalin'); }
-    });
-    document.getElementById('btn-api-check')?.addEventListener('click', async () => {
-        const out = document.getElementById('api-key-check');
-        try {
-            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'me'));
-            out.classList.remove('hidden');
-            out.querySelector('code').textContent = `// HTTP ${r.http}\n` + JSON.stringify(r.data, null, 2);
-        } catch (er) { out.classList.remove('hidden'); out.querySelector('code').textContent = '// ' + er.message; }
     });
 }
 
 function setKey(k, reveal) {
     state.key = k;
     if (k) localStorage.setItem(KEY_STORE, k); else localStorage.removeItem(KEY_STORE);
-    const fresh = document.getElementById('api-key-fresh');
-    if (fresh) {
-        if (reveal && k) { fresh.classList.remove('hidden'); fresh.querySelector('code').textContent = k; }
-        else fresh.classList.add('hidden');
-    }
+    const note = document.getElementById('api-key-note');
+    if (note) note.classList.toggle('hidden', !(reveal && k));
+    const f = document.getElementById('api-key-field');
+    if (f && reveal && k) { f.type = 'text'; const b = document.getElementById('btn-api-eye'); if (b) b.innerHTML = '<i class="fa-regular fa-eye-slash"></i>'; }
     refreshCodes();
 }
 
@@ -544,19 +537,16 @@ function applyGate(u = userAccountState) {
         : 'Login dulu, lalu upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.';
     const lb = document.getElementById('endpoint-lock-login');
     if (lb) lb.innerHTML = u && u.isLoggedIn ? '<i class="fa-solid fa-user"></i> Profil' : '<i class="fa-solid fa-right-to-bracket"></i> Login';
-    const em = document.getElementById('api-key-email');
-    if (em && !em.value && u && u.email) em.value = u.email;
+    document.getElementById('api-key-lock')?.classList.toggle('hidden', ok);
+    document.getElementById('api-key-pricing')?.classList.toggle('hidden', ok);
+    const gen = document.getElementById('btn-api-generate');
+    if (gen) gen.classList.toggle('is-off', !ok);
     if (ok !== applyGate.last) { applyGate.last = ok; relayout(); }
 }
 
 function init() {
     render(); bind(); refreshCodes();
     applyGate(); onAccountChange(applyGate); setInterval(applyGate, 5000);
-    const emailEl = document.getElementById('api-key-email');
-    try {
-        const s = JSON.parse(localStorage.getItem('ayaka_user_account_v2') || 'null');
-        if (emailEl && s?.email && !emailEl.value) emailEl.value = s.email;
-    } catch (e) {}
     window.dispatchEvent(new Event('apidocs:ready'));
 }
 

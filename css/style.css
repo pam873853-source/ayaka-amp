@@ -912,3 +912,24 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 html.side-over-landing #sidebar-backdrop { z-index: 90; }
 html.side-over-landing #sidebar-drawer { z-index: 91; }
 #endpoint-lock .api-plan { display: inline-flex; width: max-content; }
+
+/* ===== Kartu API Key di Profil (gaya ringkas) ===== */
+.ak-card { background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shs); }
+.ak-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
+.ak-title i { font-size: 18px; }
+.ak-desc { font-size: 12.5px; line-height: 1.55; opacity: .82; }
+.ak-desc code { font: 700 12px 'JetBrains Mono', monospace; opacity: 1; }
+.ak-row { display: flex; gap: 8px; }
+.ak-field { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: inherit; font: 600 12px 'JetBrains Mono', monospace; letter-spacing: .02em; outline: none; }
+html[data-theme="dark"] .ak-field { border-color: rgba(0,0,0,.15); background: rgba(0,0,0,.06); }
+.ak-field::placeholder { color: inherit; opacity: .5; }
+.ak-icon { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--on-ink); color: var(--ink); display: grid; place-items: center; font-size: 16px; transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .2s; }
+.ak-icon:active, .ak-btn:active { transform: scale(.94); }
+.ak-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ak-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: max-content; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); color: inherit; font-size: 12.5px; font-weight: 800; transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .2s; }
+html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
+.ak-btn-main { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink) !important; }
+.ak-btn.is-off { opacity: .45; }
+.ak-lock { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #ef4444; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.ak-lock i { margin-top: 3px; }
+.ak-note { font-size: 11px; opacity: .7; }
