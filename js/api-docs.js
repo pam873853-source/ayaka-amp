@@ -14,7 +14,7 @@ const state = {
 
 const ENDPOINTS = [
     {
-        id: 'status', method: 'GET', path: '/status', auth: false,
+        id: 'status', group: 'server', plan: 'FREE', method: 'GET', path: '/status', auth: false,
         title: 'Status server', desc: 'Cek API online. Tidak butuh API key.',
         params: [],
         sample: {
@@ -24,7 +24,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'keys', method: 'POST', path: '/keys', auth: false,
+        id: 'keys', group: 'apikey', plan: 'FREE', method: 'POST', path: '/keys', auth: false,
         title: 'Buat API key', desc: 'Generate API key baru (amk_ + 32 karakter acak). Maks 3 key aktif per email. Key hanya ditampilkan sekali.',
         params: [['email', 'string', 'wajib', 'Email pemilik key'], ['label', 'string', 'opsional', 'Nama key, misal "bot-wa"']],
         body: { email: 'kamu@gmail.com', label: 'bot-wa' },
@@ -35,7 +35,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'me', method: 'GET', path: '/me', auth: true,
+        id: 'me', group: 'apikey', plan: 'FREE', method: 'GET', path: '/me', auth: true,
         title: 'Info API key', desc: 'Validasi API key dan lihat sisa kuota harian.',
         params: [],
         sample: {
@@ -44,7 +44,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'magic-link', method: 'POST', path: '/magic-link', auth: true,
+        id: 'magic-link', group: 'am', plan: 'PRO', method: 'POST', path: '/magic-link', auth: true,
         title: 'Kirim magic link', desc: 'Langkah 1 aktivasi: kirim magic link login Alight Motion ke Gmail.',
         params: [['email', 'string', 'wajib', 'Gmail akun Alight Motion']],
         body: { email: 'kamu@gmail.com' },
@@ -55,7 +55,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'activate', method: 'POST', path: '/activate', auth: true,
+        id: 'activate', group: 'am', plan: 'PRO', method: 'POST', path: '/activate', auth: true,
         title: 'Verifikasi & aktivasi premium', desc: 'Langkah 2: tempel magic link dari email untuk mengaktifkan Alight Motion Premium.',
         params: [['email', 'string', 'wajib', 'Gmail yang sama dengan langkah 1'], ['link', 'string', 'wajib', 'Magic link lengkap / oobCode'], ['package', 'string', 'opsional', '"1y" (1 tahun, default) atau "1m" (1 bulan)']],
         body: { email: 'kamu@gmail.com', link: 'https://alightcreative.com/?oobCode=XXXX', package: '1y' },
@@ -65,7 +65,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'bulk', method: 'POST', path: '/bulk', auth: true,
+        id: 'bulk', group: 'am', plan: 'PRO', method: 'POST', path: '/bulk', auth: true,
         title: 'Bulk akun generator', desc: 'Generate akun Alight Motion Premium massal berdasarkan Order ID.',
         params: [['orderId', 'string', 'wajib', 'Order ID pesanan bulk']],
         body: { orderId: 'ORDER-123' },
@@ -75,7 +75,7 @@ const ENDPOINTS = [
         }
     },
     {
-        id: 'revoke', method: 'POST', path: '/keys/revoke', auth: true,
+        id: 'revoke', group: 'apikey', plan: 'FREE', method: 'POST', path: '/keys/revoke', auth: true,
         title: 'Nonaktifkan API key', desc: 'Matikan API key yang sedang dipakai (misal kalau bocor).',
         params: [],
         sample: {
@@ -247,6 +247,13 @@ ${json}
     return json;
 }
 
+const GROUPS = [
+    ['am', 'Alight Motion'],
+    ['apikey', 'API Key'],
+    ['server', 'Server']
+];
+const ui = { group: 'all', open: {} };
+
 const REQ_LANGS = [['curl', 'cURL'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP'], ['node', 'Node.js'], ['go', 'Go']];
 const RES_LANGS = [['json', 'JSON'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP']];
 
@@ -261,16 +268,8 @@ function codeBlock(id, langs, active, getter, ep) {
     </div>`;
 }
 
-function render() {
-    const root = document.getElementById('api-endpoints');
-    if (!root) return;
-    root.innerHTML = ENDPOINTS.map(ep => `
-    <article class="api-ep" id="ep-${ep.id}" data-anim>
-        <div class="api-ep-h">
-            <span class="api-m api-m-${ep.method.toLowerCase()}">${ep.method}</span>
-            <code class="api-path">/api/v1${ep.path}</code>
-            ${ep.auth ? '<span class="api-lock" title="Butuh API key"><i class="fa-solid fa-key"></i> key</span>' : '<span class="api-lock api-open">publik</span>'}
-        </div>
+function epBody(ep) {
+    return `
         <h4>${ep.title}</h4>
         <p class="api-desc">${ep.desc}</p>
         ${ep.params.length ? `<div class="api-params">${ep.params.map(p => `<div><code>${p[0]}</code><span>${p[1]}</span><em>${p[2]}</em><p>${p[3]}</p></div>`).join('')}</div>` : ''}
@@ -282,8 +281,47 @@ function render() {
             ${ep.body ? `<textarea class="neo-input api-body" data-lenis-prevent rows="${Object.keys(ep.body).length + 2}" spellcheck="false">${esc(JSON.stringify(ep.body, null, 2))}</textarea>` : ''}
             <button type="button" class="neo-btn-dark api-run" data-run="${ep.id}"><i class="fa-solid fa-play"></i> Coba langsung</button>
             <pre class="api-live hidden" data-lenis-prevent><code></code></pre>
+        </div>`;
+}
+
+function render() {
+    const root = document.getElementById('api-endpoints');
+    if (!root) return;
+    const count = (g) => ENDPOINTS.filter(e => e.group === g).length;
+    const pills = `
+    <div class="api-cats" data-lenis-prevent>
+        <button type="button" data-cat="all" class="${ui.group === 'all' ? 'on' : ''}">Semua <b>${ENDPOINTS.length}</b></button>
+        ${GROUPS.map(([g, l]) => `<button type="button" data-cat="${g}" class="${ui.group === g ? 'on' : ''}">${l} <b>${count(g)}</b></button>`).join('')}
+    </div>`;
+    const groups = GROUPS.filter(([g]) => ui.group === 'all' || ui.group === g).map(([g, l]) => `
+    <section class="api-grp" data-grp="${g}">
+        <button type="button" class="api-grp-h" data-grp-toggle="${g}" aria-expanded="true">
+            <span><b>${l}</b><small>${count(g)} endpoint</small></span>
+            <i class="fa-solid fa-chevron-up"></i>
+        </button>
+        <div class="api-grp-list">
+        ${ENDPOINTS.filter(e => e.group === g).map(ep => `
+        <article class="api-ep${ui.open[ep.id] ? ' open' : ''}" id="ep-${ep.id}">
+            <button type="button" class="api-ep-row" data-ep-toggle="${ep.id}" aria-expanded="${ui.open[ep.id] ? 'true' : 'false'}">
+                <span class="api-m api-m-${ep.method.toLowerCase()}">${ep.method}</span>
+                <span class="api-ep-txt">
+                    <code class="api-path">/api/v1${ep.path}</code>
+                    <span class="api-ep-sub">${ep.title}</span>
+                </span>
+                <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
+                <i class="fa-solid fa-chevron-down api-chev"></i>
+            </button>
+            <div class="api-ep-body">
+                <div class="api-ep-h">
+                    ${ep.auth ? '<span class="api-lock" title="Butuh API key"><i class="fa-solid fa-key"></i> key</span>' : '<span class="api-lock api-open">publik</span>'}
+                    ${ep.plan === 'PRO' ? '<span class="api-lock"><i class="fa-solid fa-crown"></i> akses Plan Pro</span>' : ''}
+                </div>
+                ${epBody(ep)}
+            </div>
+        </article>`).join('')}
         </div>
-    </article>`).join('');
+    </section>`).join('');
+    root.innerHTML = pills + groups;
 }
 
 function refreshCodes() {
@@ -318,6 +356,24 @@ function bind() {
     const root = document.getElementById('view-endpoint');
     if (!root) return;
     root.addEventListener('click', async (e) => {
+        const cat = e.target.closest('[data-cat]');
+        if (cat) { ui.group = cat.dataset.cat; render(); refreshCodes(); return; }
+        const gt = e.target.closest('[data-grp-toggle]');
+        if (gt) {
+            const sec = gt.closest('.api-grp');
+            const closed = sec.classList.toggle('closed');
+            gt.setAttribute('aria-expanded', closed ? 'false' : 'true');
+            return;
+        }
+        const et = e.target.closest('[data-ep-toggle]');
+        if (et) {
+            const id = et.dataset.epToggle;
+            ui.open[id] = !ui.open[id];
+            const art = et.closest('.api-ep');
+            art.classList.toggle('open', ui.open[id]);
+            et.setAttribute('aria-expanded', ui.open[id] ? 'true' : 'false');
+            return;
+        }
         const tab = e.target.closest('.api-tabs button[data-lang]');
         if (tab) {
             tab.parentElement.querySelectorAll('button[data-lang]').forEach(b => b.classList.toggle('on', b === tab));
