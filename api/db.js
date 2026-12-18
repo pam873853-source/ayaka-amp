@@ -97,6 +97,14 @@ async function ensureTables() {
     )`;
 
     // Indexes
+    // Kolom tambahan untuk sistem pesanan (Order ID GPA.)
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS order_id TEXT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS plan_limit INTEGER`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount_num INTEGER`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS expires_at BIGINT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS updated_at BIGINT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS applied BOOLEAN NOT NULL DEFAULT FALSE`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_order ON payments(order_id) WHERE order_id IS NOT NULL`;
     await sql`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_sessions_active ON sessions(is_active, last_seen)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_activations_timestamp ON activations(timestamp DESC)`;
@@ -104,6 +112,25 @@ async function ensureTables() {
     await sql`CREATE INDEX IF NOT EXISTS idx_uptime_check_at ON uptime(check_at DESC)`;
 
     tablesInitialized = true;
+}
+
+
+// ---------- Pesanan / Order ----------
+const ADMIN_USER = (process.env.ADMIN_USER || 'OLPI STORE').toUpperCase();
+const ADMIN_PASS = process.env.ADMIN_PASS || 'AYAKA12';
+function isAdmin(data) {
+    return String(data.adminUser || '').trim().toUpperCase() === ADMIN_USER && String(data.adminPass || '') === ADMIN_PASS;
+}
+const ORDER_RE = /^GPA\.[A-Z0-9]{6,24}$/;
+function orderRow(r) {
+    if (!r) return null;
+    return {
+        orderId: r.order_id, email: r.user_email, planKey: r.plan_key, planLabel: r.plan_label,
+        amount: r.amount, amountNum: r.amount_num == null ? null : Number(r.amount_num),
+        limit: r.plan_limit == null ? null : Number(r.plan_limit), status: r.status,
+        applied: Boolean(r.applied), createdAt: Number(r.timestamp), expiresAt: r.expires_at == null ? null : Number(r.expires_at),
+        updatedAt: r.updated_at == null ? null : Number(r.updated_at), dateString: r.date_string, notes: r.notes
+    };
 }
 
 export default async function handler(req, res) {
@@ -238,6 +265,69 @@ export default async function handler(req, res) {
                 const rows = await sql`SELECT user_email, plan_key, plan_label, amount, status, timestamp, date_string
                     FROM payments ORDER BY timestamp DESC LIMIT 50`;
                 return res.status(200).json({ rows: rows.map(r => ({ ...r, timestamp: Number(r.timestamp) })) });
+            }
+
+            // ---------- ORDERS (QRIS dinamis) ----------
+            case 'createOrder': {
+                const id = String(data.orderId || '').toUpperCase();
+                if (!ORDER_RE.test(id)) return res.status(400).json({ success: false, error: 'Order ID tidak valid' });
+                if (!data.userEmail) return res.status(400).json({ success: false, error: 'Email wajib' });
+                await sql`INSERT INTO payments (order_id, user_email, plan_key, plan_label, amount, amount_num, plan_limit, status, timestamp, expires_at, updated_at, date_string, session_id, notes)
+                    VALUES (${id}, ${data.userEmail}, ${data.planKey}, ${data.planLabel}, ${data.amount}, ${Number(data.amountNum) || null}, ${Number(data.limit) || null}, 'pending', ${now}, ${Number(data.expiresAt) || null}, ${now}, ${data.dateString || ''}, ${data.sessionId || null}, ${data.notes || null})
+                    ON CONFLICT (order_id) WHERE order_id IS NOT NULL DO NOTHING`;
+                // QR lama milik user yang belum dibayar & belum dikirim bukti → expired
+                if (data.replaceOrderId) {
+                    await sql`UPDATE payments SET status = 'expired', updated_at = ${now}
+                        WHERE order_id = ${String(data.replaceOrderId).toUpperCase()} AND user_email = ${data.userEmail} AND status = 'pending'`;
+                }
+                return res.status(200).json({ success: true, orderId: id });
+            }
+            case 'getOrder': {
+                const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} LIMIT 1`;
+                if (!r.length) return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
+                return res.status(200).json({ success: true, order: orderRow(r[0]) });
+            }
+            case 'getMyOrders': {
+                const r = await sql`SELECT * FROM payments WHERE user_email = ${data.email || ''} AND order_id IS NOT NULL ORDER BY timestamp DESC LIMIT 20`;
+                return res.status(200).json({ success: true, rows: r.map(orderRow) });
+            }
+            case 'markOrderWaiting': {
+                const r = await sql`UPDATE payments SET status = 'waiting', updated_at = ${now}
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status IN ('pending', 'waiting', 'expired')
+                    RETURNING *`;
+                if (!r.length) return res.status(409).json({ success: false, error: 'Status pesanan tidak bisa diubah' });
+                return res.status(200).json({ success: true, order: orderRow(r[0]) });
+            }
+            case 'cancelOrder': {
+                const r = await sql`UPDATE payments SET status = 'cancelled', updated_at = ${now}
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status IN ('pending', 'waiting', 'expired')
+                    RETURNING *`;
+                if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan sudah diproses, tidak bisa dibatalkan' });
+                return res.status(200).json({ success: true, order: orderRow(r[0]) });
+            }
+            case 'claimOrder': {
+                // Plan hanya boleh diterapkan sekali setelah admin menandai lunas
+                const r = await sql`UPDATE payments SET applied = TRUE, updated_at = ${now}
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status = 'paid' AND applied = FALSE
+                    RETURNING *`;
+                if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan belum lunas atau sudah diklaim' });
+                const o = orderRow(r[0]);
+                await sql`UPDATE users SET plan = ${o.planKey}, max_limit = ${o.limit || 0}, remaining_limit = ${o.limit || 0}, updated_at = ${now} WHERE email = ${o.email}`;
+                return res.status(200).json({ success: true, order: o });
+            }
+            case 'adminListOrders': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const r = await sql`SELECT * FROM payments WHERE order_id IS NOT NULL ORDER BY
+                    CASE status WHEN 'waiting' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, timestamp DESC LIMIT 60`;
+                return res.status(200).json({ success: true, rows: r.map(orderRow) });
+            }
+            case 'adminSetOrderStatus': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const st = String(data.status || '');
+                if (!['paid', 'rejected', 'pending'].includes(st)) return res.status(400).json({ success: false, error: 'Status tidak valid' });
+                const r = await sql`UPDATE payments SET status = ${st}, updated_at = ${now} WHERE order_id = ${String(data.orderId || '').toUpperCase()} RETURNING *`;
+                if (!r.length) return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
+                return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
 
             // ---------- VOUCHERS ----------

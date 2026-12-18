@@ -189,8 +189,11 @@ export default async function handler(req, res) {
                 const r = await verifyAndApply(email.trim(), link, productId);
                 try {
                     const now = Date.now();
-                    await sql`INSERT INTO activations (user_email, package_type, timestamp, date_string, sender_id, status, notes)
-                              VALUES (${r.email}, ${productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium'}, ${now}, ${new Date(now).toDateString()}, ${'api:' + key.key_prefix}, 'success', 'REST API v1')`;
+                    // Dicatat terpisah: aktivasi via REST API tidak ikut total aktivasi website
+                    await sql`CREATE TABLE IF NOT EXISTS api_activations (
+                        id SERIAL PRIMARY KEY, key_prefix TEXT, user_email TEXT, package_type TEXT, timestamp BIGINT NOT NULL)`;
+                    await sql`INSERT INTO api_activations (key_prefix, user_email, package_type, timestamp)
+                              VALUES (${key.key_prefix}, ${r.email}, ${productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium'}, ${now})`;
                 } catch (e) { /* log opsional */ }
                 return send(res, 200, {
                     message: 'Aktivasi premium berhasil',

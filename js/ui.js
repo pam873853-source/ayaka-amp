@@ -71,6 +71,7 @@ window.setActiveTab = function(tab) {
             }
         }
     });
+    if (tab === 'plan' && window.loadMyOrders) window.loadMyOrders();
     if (tab === 'riwayat') {
         renderHistory();
         setTimeout(initActivationChart, 50);

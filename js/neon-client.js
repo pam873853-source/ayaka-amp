@@ -8,7 +8,30 @@ async function dbCall(action, data = {}) {
     return res.json();
 }
 
+// Versi yang tetap mengembalikan pesan error dari server
+async function orderCall(action, data = {}) {
+    const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, data })
+    });
+    let j = {};
+    try { j = await res.json(); } catch (e) {}
+    if (!res.ok || j.success === false) throw new Error(j.error || `Server ${res.status}`);
+    return j;
+}
+
 export class NeonClient {
+    // Orders
+    async createOrder(d) { return orderCall('createOrder', d); }
+    async getOrder(orderId, email) { return (await orderCall('getOrder', { orderId, email })).order; }
+    async getMyOrders(email) { return (await orderCall('getMyOrders', { email })).rows || []; }
+    async markOrderWaiting(orderId, email) { return (await orderCall('markOrderWaiting', { orderId, email })).order; }
+    async cancelOrder(orderId, email) { return (await orderCall('cancelOrder', { orderId, email })).order; }
+    async claimOrder(orderId, email) { return (await orderCall('claimOrder', { orderId, email })).order; }
+    async adminListOrders(cred) { return (await orderCall('adminListOrders', cred)).rows || []; }
+    async adminSetOrderStatus(cred, orderId, status) { return (await orderCall('adminSetOrderStatus', { ...cred, orderId, status })).order; }
+
     isConfigured() { return true; }
 
     // Users

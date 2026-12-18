@@ -539,3 +539,35 @@ html[data-theme="dark"] .api-code { border-color: var(--line); background: #0808
     .bottom-nav > div, .ld-nav { background: var(--paper) !important; }
 }
 .api-ep { contain: layout paint; }
+
+/* =======================================================
+   STATUS PESANAN QRIS
+   ======================================================= */
+.pay-status-head { text-align: center; padding: 6px 0 2px; }
+.pay-status-head h3 { margin-top: 10px; }
+.pay-status-head p { margin-top: 4px; line-height: 1.5; }
+.pay-status-ic { width: 52px; height: 52px; border-radius: 17px; margin: 0 auto; display: grid; place-items: center; font-size: 21px; background: var(--ink); color: var(--paper); }
+.pay-status-ic.ok { background: #16a34a; color: #fff; }
+.pay-status-ic.danger { background: #dc2626; color: #fff; }
+.pay-sum { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pay-sum > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; font-size: 11.5px; }
+.pay-sum > div + div { border-top: 1px solid var(--line); }
+.pay-sum span:first-child { color: var(--t3); font-weight: 700; }
+.pay-sum b { font-weight: 800; text-align: right; word-break: break-all; }
+.order-chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; background: var(--ring); color: var(--ink); }
+.order-chip.st-waiting { background: #fef3c7; color: #92400e; }
+.order-chip.st-paid { background: #dcfce7; color: #166534; }
+.order-chip.st-rejected, .order-chip.st-cancelled { background: #fee2e2; color: #991b1b; }
+.order-chip.st-expired { background: var(--ring); color: var(--t3); }
+html[data-theme="dark"] .order-chip.st-waiting { background: rgba(245,158,11,.18); color: #fcd34d; }
+html[data-theme="dark"] .order-chip.st-paid { background: rgba(22,163,74,.2); color: #86efac; }
+html[data-theme="dark"] .order-chip.st-rejected, html[data-theme="dark"] .order-chip.st-cancelled { background: rgba(220,38,38,.2); color: #fca5a5; }
+.btn-cancel-pay, .btn-outline-pay, .btn-danger-pay { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.btn-outline-pay { width: 100%; padding: 11px 16px; border-radius: 13px; font-weight: 800; font-size: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); cursor: pointer; }
+.btn-danger-pay { width: 100%; padding: 10px 16px; border-radius: 13px; font-weight: 800; font-size: 12px; background: transparent; color: #dc2626; border: 1px solid rgba(220,38,38,.45); cursor: pointer; }
+.btn-wa { background: #16a34a; }
+.order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.order-row.admin { align-items: flex-start; }
+.btn-mini { padding: 6px 10px; border-radius: 10px; font-size: 10px; font-weight: 800; display: flex; align-items: center; gap: 5px; justify-content: center; cursor: pointer; border: 1px solid transparent; }
+.btn-mini.ok { background: #16a34a; color: #fff; }
+.btn-mini.no { background: transparent; color: #dc2626; border-color: rgba(220,38,38,.45); }

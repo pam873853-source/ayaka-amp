@@ -214,7 +214,7 @@
             <div class="neo-card p-2 bg-emerald-100 border-2 border-black flex items-center justify-center overflow-hidden">
                 <img src="/images/ayaka-store.png" alt="AYAKA STORE QR Code" class="w-full h-auto rounded-lg object-contain border border-black" loading="lazy">
             </div>
-            <p class="text-[11px] font-bold text-center text-gray-600">Scan QRIS, bayar, lalu tekan "Ya, saya sudah bayar". Plan langsung aktif.</p>
+            <p class="text-[11px] font-bold text-center text-gray-600">Scan QRIS, bayar, tekan Cek Status lalu kirim bukti ke WA admin. Plan aktif setelah admin verifikasi.</p>
             <button onclick="closeQrModal()" class="w-full neo-btn-dark py-2.5 text-xs">Tutup Pop-up</button>
         </div>
     </div>
@@ -371,7 +371,7 @@
                 <li>Sistem membuat <b>QRIS dinamis</b> khusus pesananmu, lengkap dengan nominal dan Order ID. Merchant: <b>OLPI STORE</b>.</li>
                 <li>Scan pakai DANA, GoPay, OVO, ShopeePay, m-banking, atau aplikasi berlogo QRIS lainnya. Nominal sudah terisi otomatis.</li>
                 <li>QR <b>berlaku 2 menit</b>. Kalau waktu habis, tekan <b>Buat QR Baru</b>.</li>
-                <li>Setelah bayar, tekan tombol <b>Ya, saya sudah bayar</b> yang muncul di bawah QR. Plan langsung aktif.</li>
+                <li>Setelah bayar, tekan <b>Cek Status</b> lalu <b>Kirim Bukti ke WA Admin</b>. Plan aktif otomatis setelah admin menandai lunas. Pesanan bisa dipantau di bagian Pesanan Saya.</li>
             </ol>
             <div class="doc-note"><i class="fa-solid fa-triangle-exclamation"></i><span>Jangan bayar memakai QR yang sudah kedaluwarsa. Pastikan nominal di aplikasi sama dengan Total Bayar.</span></div>
         </section>
@@ -684,6 +684,9 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                     <li>✓ Bebas Akses Fitur <b>Bulk Akun Generator</b></li>
                     <li>✓ Prioritas Server & Kecepatan Tinggi</li>
                     <li>✓ Pembayaran Instan via QRIS / QR Code</li>
+                    <li>✓ Akses <b>Bulk Akun via Endpoint</b> REST API</li>
+                    <li>✓ Bisa <b>atur Order ID</b> & pantau pesanan sendiri</li>
+                    <li>✓ Akses <b>REST API Key</b> (amk_) untuk bot / website</li>
                 </ul>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <!-- Memanggil handlePlanPayment agar harga otomatis terpotong -->
@@ -716,6 +719,10 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                     <li>✓ Bebas Akses Fitur <b>Bulk Akun Generator</b></li>
                     <li>✓ Semua Benefit Plan Pro + Jalur VIP</li>
                     <li>✓ Cocok untuk Reseller & Toko Digital</li>
+                    <li>✓ Akses penuh <b>Bulk Akun via Endpoint</b> REST API</li>
+                    <li>✓ Bisa <b>atur Order ID</b>, cek status & riwayat pesanan</li>
+                    <li>✓ Akses <b>REST API Key</b> (amk_) untuk bot WA, website & script</li>
+                    <li>✓ Aktivasi via Endpoint <b>terpisah</b> dari total aktivasi website</li>
                 </ul>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <!-- Memanggil handlePlanPayment agar harga otomatis terpotong -->
@@ -728,6 +735,18 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 </div>
             </div>
         </div>
+
+        <!-- PESANAN SAYA -->
+        <section class="neo-card p-4 space-y-3" id="my-orders-section">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="mono-label">Pesanan</span>
+                    <h3 class="text-base font-black">Pesanan Saya</h3>
+                </div>
+                <button type="button" onclick="loadMyOrders()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+            </div>
+            <div id="my-orders-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Belum ada pesanan.</p></div>
+        </section>
     </main>
 
     <!-- ============ PROFIL & SESI VIEW ============ -->
@@ -847,6 +866,23 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             </div>
         </section>
         
+        <!-- Verifikasi Pembayaran -->
+        <section class="neo-card p-4 space-y-3" id="admin-orders-section">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <span class="mono-label">Pembayaran QRIS</span>
+                    <h2 class="text-base font-black">Verifikasi Pesanan</h2>
+                    <p class="text-[10px] font-semibold text-gray-500">Cocokkan Order ID dari WA dengan mutasi DANA, lalu tandai Lunas.</p>
+                </div>
+                <button type="button" onclick="loadAdminOrders()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-rotate"></i> Muat</button>
+            </div>
+            <div class="api-seg" id="admin-order-filter">
+                <button type="button" data-f="active" class="on">Perlu cek</button>
+                <button type="button" data-f="all">Semua</button>
+            </div>
+            <div id="admin-orders-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Tekan Muat untuk melihat pesanan.</p></div>
+        </section>
+
         <button type="button" onclick="handleAdminLogout()" class="w-full neo-btn bg-red-400 hover:bg-red-500 py-3 text-xs flex items-center justify-center gap-2 mt-4">
             <i class="fa-solid fa-right-from-bracket"></i> Keluar dari Mode Admin
         </button>
@@ -860,6 +896,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 <span class="text-[10px] font-black uppercase bg-zinc-100 border border-black px-2 py-0.5 rounded">QRIS Dinamis</span>
                 <span id="pay-modal-price" class="text-xs font-black bg-yellow-300 border border-black px-2 py-0.5 rounded">Rp 0</span>
             </div>
+            <div id="pay-view-qr" class="space-y-3">
             <div>
                 <h3 id="pay-modal-title" class="text-base font-black">Pembayaran Plan</h3>
                 <p class="text-[11px] font-semibold text-gray-600">Scan QRIS di bawah pakai e-wallet / m-banking apa saja. Nominal sudah otomatis terisi. QR hanya berlaku <b>2 menit</b>.</p>
@@ -899,18 +936,30 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 </div>
             </div>
             <div class="pay-steps">
-                <div class="pay-step done" id="pay-step-1"><i>1</i>Scan QRIS di atas pakai e-wallet / m-banking</div>
-                <div class="pay-step" id="pay-step-2"><i>2</i>Bayar sesuai nominal sampai transaksi berhasil</div>
-                <div class="pay-step" id="pay-step-3"><i>3</i>Tekan tombol "Ya, saya sudah bayar"</div>
+                <div class="pay-step done"><i>1</i><span>Scan QRIS di atas pakai e-wallet / m-banking</span></div>
+                <div class="pay-step"><i>2</i><span>Bayar sesuai nominal sampai transaksi berhasil</span></div>
+                <div class="pay-step"><i>3</i><span>Tekan <b>Cek Status</b>, lalu kirim bukti ke WA admin</span></div>
             </div>
-            <div class="space-y-2 pt-1">
-                <div id="pay-wait" class="pay-wait"><i class="fa-solid fa-spinner animate-spin"></i><span>Menunggu kamu scan &amp; bayar QR… <b id="pay-wait-sec" class="font-mono">8</b> dtk</span></div>
-                <div id="pay-confirm-wrap"><div>
-                    <button type="button" id="btn-submit-payment-proof" onclick="handleConfirmPaid()" disabled class="btn-paid">
-                        <i class="fa-solid fa-circle-check"></i> Ya, saya sudah bayar
-                    </button>
-                </div></div>
-                <button type="button" onclick="closePlanPaymentModal()" class="btn-cancel-pay">Batalkan Pesanan</button>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closePlanPaymentModal()" class="btn-cancel-pay"><i class="fa-solid fa-xmark"></i> Tutup</button>
+                <button type="button" id="btn-check-status" onclick="checkOrderStatus()" class="btn-paid"><i class="fa-solid fa-magnifying-glass"></i> Cek Status</button>
+            </div>
+            </div>
+
+            <div id="pay-view-status" class="hidden space-y-3">
+                <div class="pay-status-head">
+                    <span id="pay-status-ic" class="pay-status-ic"><i class="fa-solid fa-hourglass-half"></i></span>
+                    <h3 id="pay-status-title" class="text-base font-black">Menunggu pembayaran</h3>
+                    <p id="pay-status-desc" class="text-[11px] font-semibold text-gray-500">-</p>
+                </div>
+                <div class="pay-sum">
+                    <div><span>Order ID</span><b id="pay-sum-order" class="font-mono">-</b></div>
+                    <div><span>Plan</span><b id="pay-sum-plan">-</b></div>
+                    <div><span>Total</span><b id="pay-sum-amount" class="font-mono">-</b></div>
+                    <div><span>Status</span><b><span id="pay-sum-status" class="order-chip">-</span></b></div>
+                </div>
+                <div id="pay-status-actions" class="grid gap-2"></div>
+                <p id="pay-status-poll" class="pay-wait hidden"><i class="fa-solid fa-rotate animate-spin"></i><span>Status dicek otomatis tiap 5 detik</span></p>
             </div>
         </div>
     </div>
@@ -1164,6 +1213,8 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             let p = document.getElementById('admin-password-input').value.trim();
 
             if (u === 'OLPI STORE' && p === 'AYAKA12') {
+                try { sessionStorage.setItem('ayaka-admin-cred', JSON.stringify({ adminUser: u, adminPass: p })); } catch (er) {}
+                setTimeout(() => window.loadAdminOrders && window.loadAdminOrders(), 300);
                 window.closeAdminLoginModal();
                 document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
                 
@@ -1183,6 +1234,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
         };
 
         window.handleAdminLogout = function() {
+            try { sessionStorage.removeItem('ayaka-admin-cred'); } catch (er) {}
             const sideNavAdmin = document.getElementById('side-nav-admin');
             if(sideNavAdmin) sideNavAdmin.classList.add('hidden');
             
