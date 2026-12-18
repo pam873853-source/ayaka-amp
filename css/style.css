@@ -1,135 +1,261 @@
-body {
-    background-color: #fef08a;
-    background-image: 
-        linear-gradient(to right, rgba(0, 0, 0, 0.05) 2px, transparent 2px),
-        linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 2px, transparent 2px);
-    background-size: 24px 24px;
-    color: #000000;
-    font-family: 'Inter', sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+/* =========================================================
+   AYAKA MOTION — Monochrome UI (hitam putih)
+   Light / Dark theme via html[data-theme]
+   ========================================================= */
+:root {
+    --base: #ffffff;
+    --paper: #ffffff;
+    --soft: #fafafa;
+    --soft2: #f3f3f3;
+    --ink: #0a0a0a;
+    --on-ink: #ffffff;
+    --line: #e5e5e5;
+    --line2: #d4d4d4;
+    --t2: #444444;
+    --t3: #737373;
+    --hdr: rgba(255, 255, 255, .9);
+    --ovl: rgba(10, 10, 10, .45);
+    --ring: rgba(10, 10, 10, .08);
+    --go-h: #262626;
+    --bad: #e5322d;
+    --sh: 0 1px 2px rgba(0, 0, 0, .04), 0 14px 34px -14px rgba(0, 0, 0, .19);
+    --shs: 0 1px 2px rgba(0, 0, 0, .04);
+    --E: cubic-bezier(.16, 1, .3, 1);
+    color-scheme: light;
+}
+html[data-theme="dark"] {
+    --base: #0b0b0c;
+    --paper: #151517;
+    --soft: #101012;
+    --soft2: #1d1d21;
+    --ink: #f4f4f5;
+    --on-ink: #0b0b0c;
+    --line: #2a2a2f;
+    --line2: #34343a;
+    --t2: #c4c4cb;
+    --t3: #8f8f98;
+    --hdr: rgba(11, 11, 12, .88);
+    --ovl: rgba(0, 0, 0, .62);
+    --ring: rgba(244, 244, 245, .08);
+    --go-h: #e4e4e7;
+    --sh: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -14px rgba(0, 0, 0, .7);
+    --shs: 0 1px 2px rgba(0, 0, 0, .3);
+    color-scheme: dark;
 }
 
-.neo-card {
-    background-color: #ffffff;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 16px;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-    will-change: transform;
+html { scroll-behavior: smooth; }
+html, body { background: var(--base) !important; }
+body {
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    transition: background-color .25s, color .25s;
 }
-.neo-card-yellow {
-    background-color: #facc15;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 16px;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-    will-change: transform;
+.font-mono, code, pre { font-family: 'JetBrains Mono', ui-monospace, monospace !important; }
+::selection { background: var(--ink); color: var(--on-ink); }
+
+/* ---------- Typography softening (dari font-black neo jadi bersih) ---------- */
+body .font-black { font-weight: 700 !important; }
+body .font-extrabold { font-weight: 700 !important; }
+body h1, body h2 { letter-spacing: -.02em; }
+body .tracking-widest { letter-spacing: .12em !important; }
+body .tracking-wider { letter-spacing: .06em !important; }
+body .tracking-tighter { letter-spacing: .02em !important; }
+
+/* ---------- Cards ---------- */
+.neo-card, .neo-card-yellow, .neo-card-dark {
+    background-color: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shs);
+    transition: transform .25s var(--E), box-shadow .25s, border-color .2s, background-color .2s;
 }
-.neo-card-dark {
-    background-color: #18181b;
-    color: #ffffff;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 16px;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-    will-change: transform;
+/* "yellow" card = aksen -> kartu soft abu */
+.neo-card-yellow { background-color: var(--soft2); border-color: var(--line); }
+/* "dark" card = invert */
+.neo-card-dark { background-color: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.neo-card[onclick]:hover, .neo-card-yellow[onclick]:hover { border-color: var(--ink); box-shadow: var(--sh); transform: translateY(-2px); }
+
+/* ---------- Buttons ---------- */
+.neo-btn, .neo-btn-yellow, .neo-btn-dark {
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform .12s, background-color .2s, border-color .2s, color .2s, box-shadow .2s;
 }
 .neo-btn {
-    background-color: #ffffff;
-    color: #000000;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 12px;
-    font-weight: 800;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    will-change: transform;
+    background-color: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
 }
-.neo-btn-yellow {
-    background-color: #facc15;
-    color: #000000;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 12px;
-    font-weight: 800;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    will-change: transform;
+.neo-btn:hover:not(:disabled) { border-color: var(--ink); }
+/* yellow = state aktif / primer -> hitam solid */
+.neo-btn-yellow, .neo-btn-dark {
+    background-color: var(--ink) !important;
+    color: var(--on-ink) !important;
+    border: 1px solid var(--ink) !important;
 }
-.neo-btn-dark {
-    background-color: #18181b;
-    color: #ffffff;
-    border: 3px solid #000000;
-    box-shadow: 4px 4px 0px #000000;
-    border-radius: 12px;
-    font-weight: 800;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    will-change: transform;
-}
+.neo-btn-yellow *, .neo-btn-dark * { color: inherit !important; }
+.neo-btn-yellow:hover:not(:disabled), .neo-btn-dark:hover:not(:disabled) { background-color: var(--go-h) !important; }
+.neo-btn:active:not(:disabled), .neo-btn-yellow:active:not(:disabled), .neo-btn-dark:active:not(:disabled) { transform: scale(.97); }
+.neo-btn:disabled, .neo-btn-yellow:disabled, .neo-btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Inputs ---------- */
 .neo-input {
-    background-color: #f4f4f5;
-    border: 3px solid #000000;
-    border-radius: 12px;
-    color: #000000;
+    background-color: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: var(--ink);
     font-weight: 600;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
-.neo-input:focus {
-    background-color: #ffffff;
-    outline: none;
-    box-shadow: 3px 3px 0px #000000;
+.neo-input::placeholder { color: var(--t3); }
+.neo-input:focus { background-color: var(--paper); border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px var(--ring); }
+select.neo-input option { background: var(--paper); color: var(--ink); }
+
+/* ---------- Header & nav ---------- */
+.app-header {
+    background: var(--hdr) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    margin: 0 -1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 .bottom-nav {
-    background-color: #ffffff;
-    border-top: 3px solid #000000;
-    box-shadow: 0 -4px 0px rgba(0, 0, 0, 0.1);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)) !important;
 }
-.tab-anim-enter { animation: popInTab 0.25s ease-out forwards; }
-@keyframes popInTab {
-    0% { opacity: 0; transform: scale(0.97) translateY(6px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
+.bottom-nav > div {
+    background: var(--hdr);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--sh);
+    padding: 6px;
 }
-@keyframes floatPlanet {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(5deg); }
+.bottom-nav .neo-btn { border-color: transparent; background: transparent; color: var(--t3); }
+.bottom-nav .neo-btn:hover { color: var(--ink); border-color: transparent; }
+.bottom-nav button { border-radius: 16px; }
+
+#sidebar-drawer {
+    background: var(--paper) !important;
+    border-right: 1px solid var(--line) !important;
+    box-shadow: var(--sh) !important;
 }
-@keyframes flyRocket {
-    0% { transform: translate3d(-30px, 30px, 0) rotate(-15deg); opacity: 0; }
-    15% { opacity: 1; }
-    85% { opacity: 1; }
-    100% { transform: translate3d(280px, -280px, 0) rotate(-15deg); opacity: 0; }
+#sidebar-drawer .neo-btn { border-color: transparent; }
+#sidebar-drawer .neo-btn:hover { background: var(--soft2); }
+
+/* Modal / overlay */
+body .bg-black\/60, body .bg-black\/65, body .bg-black\/80 { background-color: var(--ovl) !important; backdrop-filter: blur(4px); }
+
+/* Theme toggle */
+.theme-toggle {
+    width: 36px; height: 36px;
+    display: inline-grid; place-items: center;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color .2s, transform .12s;
 }
-@keyframes flyUfo {
-    0% { transform: translate3d(-50px, 80px, 0) rotate(-8deg); opacity: 0; }
-    20% { opacity: 1; transform: translate3d(60px, 30px, 0) rotate(4deg); }
-    50% { transform: translate3d(150px, 60px, 0) rotate(-4deg); }
-    80% { opacity: 1; transform: translate3d(240px, 15px, 0) rotate(8deg); }
-    100% { transform: translate3d(330px, -50px, 0) rotate(-8deg); opacity: 0; }
+.theme-toggle:hover { border-color: var(--ink); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle .fa-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .fa-sun { display: inline-block; }
+html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
+
+/* Label mono kecil ala referensi */
+.mono-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
+
+/* =========================================================
+   Override utilitas warna Tailwind -> monokrom
+   ========================================================= */
+/* Background putih/abu */
+body .bg-white, body .bg-zinc-50, body .bg-gray-50, body .bg-yellow-50, body .bg-sky-50 { background-color: var(--paper) !important; }
+body .bg-zinc-100, body .bg-gray-100, body .bg-zinc-200, body .bg-gray-200,
+body .bg-yellow-100, body .bg-emerald-100, body .bg-blue-100, body .bg-red-100,
+body .bg-emerald-200, body .bg-yellow-200 { background-color: var(--soft2) !important; }
+body .hover\:bg-yellow-100:hover, body .hover\:bg-zinc-100:hover, body .hover\:bg-gray-100:hover { background-color: var(--soft2) !important; }
+body .bg-\[\#fef08a\] { background-color: var(--base) !important; }
+
+/* Aksen warna (kuning/hijau/biru/dsb) -> hitam solid */
+body .bg-yellow-300, body .bg-yellow-400, body .bg-yellow-500, body .bg-amber-300, body .bg-amber-400,
+body .bg-emerald-300, body .bg-emerald-400, body .bg-blue-300, body .bg-blue-400,
+body .bg-zinc-900, body .bg-zinc-800, body .bg-black, body .bg-gray-900 {
+    background-color: var(--ink) !important;
+    color: var(--on-ink) !important;
+    border-color: var(--ink) !important;
 }
-@keyframes hoverUfo {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
+body .bg-yellow-300 *, body .bg-yellow-400 *, body .bg-emerald-300 *, body .bg-emerald-400 *, body .bg-blue-300 *,
+body .bg-zinc-900 *, body .bg-black * { color: inherit; }
+/* Merah (error/admin/destruktif) tetap minimal merah */
+body .bg-red-300, body .bg-red-400, body .bg-red-500, body .bg-rose-500 { background-color: var(--bad) !important; color: #fff !important; border-color: var(--bad) !important; }
+/* Dot status */
+body .bg-emerald-500 { background-color: var(--ink) !important; }
+
+/* Teks */
+body .text-black { color: var(--ink) !important; }
+body .text-white { color: var(--on-ink); }
+body .text-black\/70, body .text-gray-600, body .text-zinc-600 { color: var(--t2) !important; }
+body .text-gray-500, body .text-gray-400, body .text-zinc-400, body .text-zinc-500 { color: var(--t3) !important; }
+body .text-yellow-300, body .text-yellow-400, body .text-yellow-500, body .text-amber-300, body .text-amber-600,
+body .text-emerald-400, body .text-emerald-600, body .text-blue-600, body .text-blue-800 { color: inherit !important; }
+body .text-red-400, body .text-red-500, body .text-red-600, body .text-rose-400 { color: var(--bad) !important; }
+
+/* Border */
+body .border-black, body .border-zinc-900, body .border-gray-300, body .border-zinc-200 { border-color: var(--line) !important; }
+body .border-2, body .border-4 { border-width: 1px !important; }
+body .border-b-2, body .border-t-2 { border-color: var(--line) !important; }
+body .border-r-4 { border-right-width: 1px !important; }
+body .border-red-500 { border-color: var(--bad) !important; }
+body .border-emerald-500 { border-color: var(--ink) !important; }
+body .border-dashed { border-color: var(--line2) !important; }
+
+/* Hapus bayangan keras neo-brutalism */
+body [class*="shadow-[2px_2px"], body [class*="shadow-[3px_3px"], body [class*="shadow-[4px_4px"], body [class*="shadow-[6px"] { box-shadow: none !important; }
+
+/* Badge kecil (span ber-border & rounded) -> pill */
+body span.rounded.border, body span.rounded-lg.border-2 { border-radius: 999px !important; }
+
+/* Gambar QR tetap putih agar terbaca di dark mode */
+img[src*="qr"] { background: #fff; border-radius: 12px; }
+
+/* Grafik */
+canvas { filter: none; }
+
+/* ---------- Animasi ---------- */
+.tab-anim-enter { animation: fadeUp .35s var(--E) forwards; }
+@keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
 }
-@keyframes shootMeteor {
-    0% { transform: translate3d(120px, -80px, 0) scale(0.6); opacity: 0; }
-    20% { opacity: 1; }
-    70% { opacity: 1; }
-    100% { transform: translate3d(-200px, 240px, 0) scale(1.1); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-@keyframes floatCloud {
-    0%, 100% { transform: translateX(0px); }
-    50% { transform: translateX(12px); }
-}
-.anim-planet { animation: floatPlanet 4s ease-in-out infinite; will-change: transform; }
-.anim-rocket { animation: flyRocket 9s linear infinite; will-change: transform; }
-.anim-ufo { animation: flyUfo 13s ease-in-out infinite; will-change: transform; }
-.anim-ufo-hover { animation: hoverUfo 2s ease-in-out infinite; }
-.anim-meteor { animation: shootMeteor 6s linear infinite; will-change: transform; }
-.anim-cloud { animation: floatCloud 5s ease-in-out infinite; will-change: transform; }
+
+/* Konten di dalam elemen invert (latar hitam) harus kontras */
+body [class*="bg-"].bg-yellow-300, body [class*="bg-"].bg-yellow-400, body [class*="bg-"].bg-yellow-500,
+body [class*="bg-"].bg-amber-300, body [class*="bg-"].bg-amber-400, body [class*="bg-"].bg-emerald-300,
+body [class*="bg-"].bg-emerald-400, body [class*="bg-"].bg-blue-300, body [class*="bg-"].bg-blue-400,
+body [class*="bg-"].bg-zinc-900, body [class*="bg-"].bg-zinc-800, body [class*="bg-"].bg-black, body [class*="bg-"].bg-gray-900,
+.neo-card-dark { color: var(--on-ink) !important; }
+body .bg-yellow-300 .text-black, body .bg-yellow-400 .text-black, body .bg-yellow-500 .text-black,
+body .bg-emerald-300 .text-black, body .bg-emerald-400 .text-black, body .bg-blue-300 .text-black,
+body .bg-zinc-900 .text-black, body .bg-black .text-black, .neo-card-dark .text-black,
+body .bg-yellow-300 .text-black\/70, body .bg-yellow-300 .text-black\/60, body .bg-zinc-900 .text-gray-400, body .bg-zinc-900 .text-gray-500,
+.neo-card-dark .text-gray-400, .neo-card-dark .text-gray-500, .neo-card-dark .text-black\/70 { color: var(--on-ink) !important; }
+.neo-card-dark .text-gray-400, .neo-card-dark .text-gray-500 { opacity: .65; }
+body .text-black\/60 { color: var(--t3) !important; }
+body .text-gray-700, body .text-gray-800, body .text-zinc-700, body .text-zinc-800 { color: var(--t2) !important; }
+body .text-gray-300 { color: var(--t3) !important; }

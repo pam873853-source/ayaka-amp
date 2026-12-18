@@ -9,11 +9,11 @@ function appendChatBubble(sender, text, isTyping = false) {
     if (!box) return null;
     const wrapper = document.createElement('div');
     if (sender === 'user') {
-        wrapper.className = "self-end max-w-[85%] min-w-0 bg-zinc-900 text-white border-2 border-black rounded-2xl rounded-tr-none p-3 shadow-[2px_2px_0px_#000]";
+        wrapper.className = "self-end max-w-[85%] min-w-0 bg-zinc-900 rounded-2xl rounded-tr-md p-3";
         wrapper.innerHTML = `<p class="text-xs font-semibold leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"></p>`;
         wrapper.querySelector('p').textContent = text;
     } else {
-        wrapper.className = "self-start max-w-[85%] min-w-0 bg-yellow-100 border-2 border-black rounded-2xl rounded-tl-none p-3 shadow-[2px_2px_0px_#000]";
+        wrapper.className = "self-start max-w-[85%] min-w-0 bg-zinc-100 border border-black rounded-2xl rounded-tl-md p-3";
         if (isTyping) {
             wrapper.innerHTML = `
                 <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka AI</span>
@@ -39,7 +39,7 @@ window.resetAiChat = function() {
     if (!box) return;
     aiSessionInitialized = false;
     box.innerHTML = `
-        <div class="self-start max-w-[85%] min-w-0 bg-yellow-100 border-2 border-black rounded-2xl rounded-tl-none p-3 shadow-[2px_2px_0px_#000]">
+        <div class="self-start max-w-[85%] min-w-0 bg-zinc-100 border border-black rounded-2xl rounded-tl-md p-3">
             <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka AI</span>
             <p class="text-xs font-semibold text-black leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">Sesi chat di-reset! Yuk mulai obrolan baru bareng Ayaka AI 😉</p>
         </div>`;

@@ -102,27 +102,48 @@ export function initActivationChart() {
             if (diffHours >= 0 && diffHours < 6) dataCounts[5 - diffHours]++;
         });
     }
+    const css = getComputedStyle(document.documentElement);
+    const ink = (css.getPropertyValue('--ink') || '#0a0a0a').trim();
+    const paper = (css.getPropertyValue('--paper') || '#ffffff').trim();
+    const muted = (css.getPropertyValue('--t3') || '#737373').trim();
+    const isDark = document.documentElement.dataset.theme === 'dark';
     realTimeChart = new Chart(ctx, {
         type: 'line',
         data: {
             labels: hoursLabels,
             datasets: [{
                 label: 'Aktivasi', data: dataCounts,
-                borderColor: '#000000', backgroundColor: 'rgba(250, 204, 21, 0.4)',
-                borderWidth: 3, fill: true, tension: 0.3,
-                pointBackgroundColor: '#facc15', pointBorderColor: '#000000',
-                pointBorderWidth: 2, pointRadius: 4
+                borderColor: ink, backgroundColor: isDark ? 'rgba(244,244,245,0.08)' : 'rgba(10,10,10,0.06)',
+                borderWidth: 2, fill: true, tension: 0.35,
+                pointBackgroundColor: paper, pointBorderColor: ink,
+                pointBorderWidth: 2, pointRadius: 3.5
             }]
         },
         options: {
             responsive: true, maintainAspectRatio: false, animation: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 }, color: '#000' } },
-                y: { beginAtZero: true, ticks: { precision: 0, font: { weight: 'bold', size: 10 }, color: '#000' }, grid: { color: 'rgba(0,0,0,0.1)' } }
+                x: { grid: { display: false }, border: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: muted } },
+                y: { beginAtZero: true, border: { display: false }, ticks: { precision: 0, font: { family: 'JetBrains Mono', size: 10 }, color: muted }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } }
             }
         }
     });
+    if (!window.__ayakaChartThemeHook) {
+        window.__ayakaChartThemeHook = true;
+        window.addEventListener('themechange', () => {
+            if (!realTimeChart) return;
+            const c = getComputedStyle(document.documentElement);
+            const k = c.getPropertyValue('--ink').trim(), pp = c.getPropertyValue('--paper').trim(), m = c.getPropertyValue('--t3').trim();
+            const dk = document.documentElement.dataset.theme === 'dark';
+            const ds = realTimeChart.data.datasets[0];
+            ds.borderColor = k; ds.pointBorderColor = k; ds.pointBackgroundColor = pp;
+            ds.backgroundColor = dk ? 'rgba(244,244,245,0.08)' : 'rgba(10,10,10,0.06)';
+            realTimeChart.options.scales.x.ticks.color = m;
+            realTimeChart.options.scales.y.ticks.color = m;
+            realTimeChart.options.scales.y.grid.color = dk ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+            realTimeChart.update('none');
+        });
+    }
 }
 
 export function updateChartData() {

@@ -161,7 +161,7 @@ export function refreshPlanAndProfileUI() {
 
     if (profName) profName.textContent = userAccountState.isLoggedIn ? userAccountState.username : 'Guest User (Belum Login)';
     if (profEmail) profEmail.textContent = userAccountState.isLoggedIn ? userAccountState.email : 'Login dulu untuk dapat Plan Free';
-    if (profAvatar) profAvatar.textContent = userAccountState.isLoggedIn ? userAccountState.username.charAt(0).toUpperCase() : '👤';
+    if (profAvatar) profAvatar.textContent = userAccountState.isLoggedIn ? userAccountState.username.charAt(0).toUpperCase() : '?';
     if (profPlanTag) profPlanTag.textContent = userAccountState.isLoggedIn ? `PLAN ${planInfo.name}` : 'BELUM LOGIN';
     if (profLimitTag) profLimitTag.textContent = `${rem} / ${max} Limit`;
     if (profSessionId) profSessionId.textContent = userAccountState.sessionId || 'SES-GUEST';
