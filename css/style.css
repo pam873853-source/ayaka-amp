@@ -749,3 +749,15 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 .avatar-cam { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 999px; background: #000; color: #facc15; border: 2px solid #fff; font-size: 10px; display: grid; place-items: center; cursor: pointer; }
 .avatar-busy { position: absolute; inset: 0; border-radius: 16px; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; font-size: 16px; }
 .avatar-cam.hidden, .avatar-busy.hidden { display: none; }
+
+/* ===== Ayaka CS chat ===== */
+.cs-row { display: flex; align-items: flex-end; gap: 8px; }
+.cs-ava { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 2px solid #000; object-fit: cover; background: #e0f2fe; }
+.cs-bubble { background: #fff; color: #000; border: 2px solid #000; border-radius: 16px 16px 16px 4px; padding: 10px 12px; box-shadow: 2px 2px 0 #000; }
+.cs-admin-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; color: #000; background: #6ee7b7; border: 2px solid #000; border-radius: 10px; box-shadow: 2px 2px 0 #000; text-decoration: none; }
+.cs-admin-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 #000; }
+.cs-quick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; scrollbar-width: none; }
+.cs-quick::-webkit-scrollbar { display: none; }
+.cs-quick button { flex: 0 0 auto; font-size: 10px; font-weight: 800; padding: 5px 10px; border: 1.5px solid #000; border-radius: 999px; background: #fef9c3; color: #000; white-space: nowrap; }
+.ld-ic-img { padding: 0; overflow: hidden; }
+.ld-ic-img img { width: 100%; height: 100%; object-fit: cover; }

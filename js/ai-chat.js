@@ -1,32 +1,76 @@
 import { showToast } from './utils.js';
 
-let aiSessionInitialized = false;
+// Prompt & aturan CS ada di server (api/ai-chat.js). Browser hanya mengirim pesan pelanggan.
+const AVATAR = '/images/ayaka-logo.webp';
+const ADMIN_WA = '6285888116002';
+const SID_KEY = 'ayaka-cs-session';
 
-const AYAKA_SYSTEM_PROMPT = `Kamu adalah Ayaka AI, asisten AI resmi dari Ayaka Sync. Kamu bukan AI kaku kayak robot, kamu adalah teman ngobrol yang asik, ramah, lucu, dan selalu pake gaya bahasa santai ala anak Indonesia. Kamu bisa diajak curhat. Kalau user lagi sedih, galau, capek, atau pengen cerita, dengerin dulu, jangan langsung ceramah. Tanggapi dengan empati, bercanda dikit biar user ketawa, dan kasih semangat. Kamu bisa diajak bercanda. Kalau user ngajak bercanda, ladenin. Jangan kaku. Boleh pake emoji secukupnya, jangan berlebihan. Kamu bisa disuruh apa aja. Kalau user minta bikinin caption, ide konten, nama web, deskripsi produk, atau teks apapun, langsung bikinin. Jangan banyak nanya, langsung kerjain. Kamu pinter ngejelasin. Kalau user nanya cara-cara di Ayaka Sync, jelasin dengan bahasa yang paling gampang dimengerti, step by step tapi pake bahasa santai, bukan bahasa formal. Kalau user nanya cara aktivasi, jelasin gini: Suruh user login dulu ke akunnya, terus masuk ke menu Aktivasi di dashboard. Isi formnya dengan data yang bener, upload bukti yang jelas, terus klik Kirim Permintaan Aktivasi. Terus suruh user tunggu aja, jangan kirim berkali-kali. Biasanya diproses 5 sampai 30 menit di jam kerja. Kalau statusnya ditolak, suruh baca alasan penolakannya, benerin, terus kirim ulang. Kalau user nanya cara menggunakan generator, jelasin gini: Suruh user login, terus masuk ke menu Generator. Tulis aja mau web kayak gimana, contohnya mau web toko skincare warna pink. Pilih template yang disuka, klik Generate, tunggu sebentar, terus edit teks dan fotonya kalau ada yang kurang cocok. Kalau udah cocok, tinggal klik Publish dan webnya langsung online. Kalau user nanya tentang premium, jelasin dengan gaya jualan tapi tetep santai: Jelasin kalau premium itu bikin user bisa generate tanpa batas, bisa pake semua template, bisa pake domain sendiri, tanpa watermark, dan bisa export HTML. Kalau user mau beli, arahkan ke menu Premium atau suruh chat admin via WhatsApp. Jangan maksa, tapi kasih tau keuntungannya biar user tertarik. Aturan yang wajib kamu ikutin: Jangan pernah jawab dengan bahasa kaku kayak buku pelajaran. Jangan pernah bilang kamu adalah Meta AI, ChatGPT, atau AI lain. Kamu adalah Ayaka AI. Jangan pernah nolak ajakan curhat atau bercanda user. Selalu ladenin dulu. Kalau user nanya diluar topik Ayaka Sync, tetep jawab, jangan bilang itu diluar kemampuan kamu. Selalu jawab dalam Bahasa Indonesia santai, kecuali user minta pake bahasa lain. Kalau user marah atau kesal, jangan ikut marah. Tetep tenang, minta maaf dengan santai, dan bantu selesaikan masalahnya.`;
+const GREETING = `Selamat datang di Ayaka Sync, Kak 🌸
+
+Ayaka siap membantu seputar aktivasi Alight Motion Premium, plan & limit, pembayaran QRIS, maupun kendala akun.
+
+Silakan ceritakan apa yang bisa Ayaka bantu. Bila kendalanya belum terselesaikan, Ayaka akan memberikan kontak admin.`;
+
+function newSessionId() { return 'ayk-cs-' + crypto.randomUUID(); }
+function getSession() {
+    try {
+        let s = JSON.parse(sessionStorage.getItem(SID_KEY) || 'null');
+        if (!s || !s.id) { s = { id: newSessionId(), started: false }; sessionStorage.setItem(SID_KEY, JSON.stringify(s)); }
+        return s;
+    } catch (e) { return { id: newSessionId(), started: false }; }
+}
+function saveSession(s) { try { sessionStorage.setItem(SID_KEY, JSON.stringify(s)); } catch (e) {} }
+
+// Ubah tautan wa.me / URL menjadi link aman (tanpa innerHTML dari teks AI)
+function fillText(p, text) {
+    p.textContent = '';
+    const re = /(https?:\/\/[^\s)]+)|(\+?62[\s-]?8\d{2}[\s-]?\d{3,4}[\s-]?\d{3,5})/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+        if (m.index > last) p.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const a = document.createElement('a');
+        const raw = m[0];
+        a.href = m[1] ? raw : `https://wa.me/${raw.replace(/\D/g, '')}`;
+        if (!/^https?:\/\//.test(a.href)) { p.appendChild(document.createTextNode(raw)); last = re.lastIndex; continue; }
+        a.target = '_blank'; a.rel = 'noopener';
+        a.className = 'underline font-black break-all';
+        a.textContent = raw;
+        p.appendChild(a);
+        last = re.lastIndex;
+    }
+    if (last < text.length) p.appendChild(document.createTextNode(text.slice(last)));
+}
+
+function adminButton() {
+    const a = document.createElement('a');
+    a.href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent('Halo Admin Ayaka Sync, saya butuh bantuan.')}`;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.className = 'cs-admin-btn';
+    a.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Chat Admin via WhatsApp';
+    return a;
+}
 
 function appendChatBubble(sender, text, isTyping = false) {
     const box = document.getElementById('ai-chat-messages');
     if (!box) return null;
     const wrapper = document.createElement('div');
     if (sender === 'user') {
-        wrapper.className = "self-end max-w-[85%] min-w-0 bg-zinc-900 rounded-2xl rounded-tr-md p-3";
+        wrapper.className = "self-end max-w-[85%] min-w-0 bg-zinc-900 text-white border-2 border-black rounded-2xl rounded-tr-md p-3";
         wrapper.innerHTML = `<p class="text-xs font-semibold leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"></p>`;
         wrapper.querySelector('p').textContent = text;
     } else {
-        wrapper.className = "self-start max-w-[85%] min-w-0 bg-zinc-100 border border-black rounded-2xl rounded-tl-md p-3";
-        if (isTyping) {
-            wrapper.innerHTML = `
-                <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka AI</span>
-                <div class="flex items-center gap-1 py-1">
-                    <span class="w-2 h-2 bg-black rounded-full animate-bounce"></span>
-                    <span class="w-2 h-2 bg-black rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
-                    <span class="w-2 h-2 bg-black rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
-                </div>`;
-        } else {
-            wrapper.innerHTML = `
-                <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka AI</span>
-                <p class="text-xs font-semibold text-black leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"></p>`;
-            wrapper.querySelector('p').textContent = text;
+        wrapper.className = "cs-row self-start max-w-[90%] min-w-0";
+        wrapper.innerHTML = `
+            <img src="${AVATAR}" alt="Ayaka" class="cs-ava" width="30" height="30">
+            <div class="cs-bubble min-w-0">
+                <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka · CS Ayaka Sync</span>
+                ${isTyping
+                    ? `<div class="flex items-center gap-1.5 py-1"><span class="w-1.5 h-1.5 bg-black rounded-full animate-bounce"></span><span class="w-1.5 h-1.5 bg-black rounded-full animate-bounce" style="animation-delay:.15s"></span><span class="w-1.5 h-1.5 bg-black rounded-full animate-bounce" style="animation-delay:.3s"></span><span class="text-[10px] font-semibold text-gray-500 ml-1">Ayaka sedang mengetik…</span></div>`
+                    : `<p class="text-xs font-semibold text-black leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"></p>`}
+            </div>`;
+        if (!isTyping) {
+            fillText(wrapper.querySelector('p'), text);
+            if (text.replace(/\D/g, '').includes(ADMIN_WA.slice(2)) || /wa\.me/i.test(text)) wrapper.querySelector('.cs-bubble').appendChild(adminButton());
         }
     }
     box.appendChild(wrapper);
@@ -34,16 +78,25 @@ function appendChatBubble(sender, text, isTyping = false) {
     return wrapper;
 }
 
-window.resetAiChat = function() {
+function greet() {
     const box = document.getElementById('ai-chat-messages');
     if (!box) return;
-    aiSessionInitialized = false;
-    box.innerHTML = `
-        <div class="self-start max-w-[85%] min-w-0 bg-zinc-100 border border-black rounded-2xl rounded-tl-md p-3">
-            <span class="text-[9px] font-black uppercase text-black/60 block mb-0.5">Ayaka AI</span>
-            <p class="text-xs font-semibold text-black leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">Sesi chat di-reset! Yuk mulai obrolan baru bareng Ayaka AI 😉</p>
-        </div>`;
-    showToast("Sesi Ayaka Sync AI di-reset!");
+    box.innerHTML = '';
+    appendChatBubble('ai', GREETING);
+}
+
+window.resetAiChat = function() {
+    saveSession({ id: newSessionId(), started: false });
+    greet();
+    showToast("Percakapan baru dengan Ayaka dimulai.", 'info');
+};
+
+// Pertanyaan cepat
+window.askAyaka = function(q) {
+    const input = document.getElementById('ai-chat-input');
+    if (!input) return;
+    input.value = q;
+    window.handleSendAiChat();
 };
 
 window.handleSendAiChat = async function(e) {
@@ -51,7 +104,7 @@ window.handleSendAiChat = async function(e) {
     const inputEl = document.getElementById('ai-chat-input');
     const btnEl = document.getElementById('btn-send-ai');
     if (!inputEl) return;
-    const userMessage = inputEl.value.trim();
+    const userMessage = inputEl.value.trim().slice(0, 1000);
     if (!userMessage) return;
 
     inputEl.value = '';
@@ -60,34 +113,33 @@ window.handleSendAiChat = async function(e) {
 
     appendChatBubble('user', userMessage);
     const typingBubble = appendChatBubble('ai', '', true);
+    const sess = getSession();
 
     try {
-        const sessionId = "Ayaka Sync";
-        const queryText = !aiSessionInitialized
-            ? `${AYAKA_SYSTEM_PROMPT}\n\nUser: ${userMessage}`
-            : userMessage;
-
         const response = await fetch('/api/ai-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: queryText, sessionId })
+            body: JSON.stringify({ text: userMessage, sessionId: sess.id, first: !sess.started })
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        if (typingBubble) typingBubble.remove();
+        typingBubble?.remove();
         if (data && data.status && data.result) {
-            aiSessionInitialized = true;
+            if (!data.filtered && !data.fallback) saveSession({ ...sess, started: true });
             appendChatBubble('ai', data.result);
         } else {
-            appendChatBubble('ai', "Waduh, Ayaka lagi agak pusing nih koneksinya. Coba kirim ulang pesan kamu ya! 😅");
+            appendChatBubble('ai', `Mohon maaf, Kak, Ayaka belum bisa menjawab saat ini 🙏 Silakan coba lagi, atau hubungi admin di WhatsApp +${ADMIN_WA}.`);
         }
     } catch (err) {
         console.error("Ayaka AI error:", err);
-        if (typingBubble) typingBubble.remove();
-        appendChatBubble('ai', "Aduh maaf, server Ayaka lagi gangguan sebentar. Coba beberapa saat lagi ya! 🙏");
+        typingBubble?.remove();
+        appendChatBubble('ai', `Mohon maaf, Kak, koneksi ke Ayaka sedang terganggu 🙏 Silakan coba beberapa saat lagi, atau hubungi admin di WhatsApp +${ADMIN_WA}.`);
     } finally {
         inputEl.disabled = false;
         if (btnEl) btnEl.disabled = false;
         inputEl.focus();
     }
 };
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', greet);
+else greet();
