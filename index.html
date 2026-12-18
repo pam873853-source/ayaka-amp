@@ -52,8 +52,8 @@
     <!-- ============ SIDEBAR BACKDROP & DRAWER ============ -->
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-40 opacity-0 pointer-events-none transition-opacity duration-200"></div>
     <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-72 border-r border-black z-50 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between gap-4 p-4 overflow-y-auto shadow-[6px_0px_0px_#000]">
-        <div class="space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b-2 border-black">
+        <div class="space-y-4 side-top">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-black side-head">
                 <div class="flex items-center gap-2.5">
                     <img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="brand-logo w-10 h-10" width="40" height="40">
                     <div class="flex flex-col leading-none">
@@ -63,7 +63,7 @@
                 </div>
                 <button type="button" onclick="toggleSidebar(false)" class="w-9 h-9 neo-btn bg-white flex items-center justify-center font-black text-sm">✕</button>
             </div>
-            <div class="space-y-2.5 pt-1">
+            <div class="space-y-2.5 pt-1 side-menu" data-lenis-prevent>
                 <button type="button" onclick="toggleSidebar(false); showLanding()" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-globe text-base w-5 text-center"></i><span>Beranda</span>
                 </button>
@@ -101,7 +101,7 @@
                 </button>
             </div>
         </div>
-        <div class="space-y-2.5">
+        <div class="space-y-2.5 side-foot">
         <a href="https://ayakasync-am.my.id" target="_blank" rel="noopener" class="side-profile neo-card p-3 flex items-center gap-3">
             <img src="/images/ayaka-logo.webp" alt="Profil Ayaka Sync" class="brand-logo w-11 h-11 shrink-0" width="44" height="44">
             <span class="min-w-0 flex-1 leading-tight">
@@ -126,7 +126,7 @@
                 <span class="text-[10px] font-black uppercase text-gray-500">AYAKA SYNC AI</span>
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
             </div>
-            <p class="text-[10px] font-bold text-gray-600 leading-tight">Asisten pintar siap bantu curhat, tanya fitur, atau bikin teks kapan aja!</p>
+            <p class="text-[10px] font-bold text-gray-600 leading-tight">Customer service Ayaka siap bantu aktivasi, plan, dan kendala akun.</p>
             <button type="button" onclick="openQrModal(); toggleSidebar(false)" class="w-full neo-btn-dark py-2 text-[10px] flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-qrcode text-yellow-400"></i> Support QR Code
             </button>

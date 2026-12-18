@@ -824,3 +824,16 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 }
 #sidebar-drawer #sidebar-session-dot { background: #22c55e !important; border-color: #22c55e !important; }
 #sidebar-drawer .space-y-2\.5 span.bg-emerald-300 { background: rgba(34, 197, 94, .14) !important; color: #16a34a !important; border: 1px solid rgba(34, 197, 94, .35) !important; }
+
+/* ===== Sidebar: header & kartu bawah diam, hanya menu yang scroll ===== */
+#sidebar-drawer { overflow: hidden !important; justify-content: flex-start !important; gap: 12px !important; }
+#sidebar-drawer .side-top { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#sidebar-drawer .side-top > * + * { margin-top: 0 !important; }
+#sidebar-drawer .side-head { flex: 0 0 auto; }
+#sidebar-drawer .side-menu { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 12px 4px 8px 0 !important; margin-right: -4px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 14px), transparent 100%); }
+#sidebar-drawer .side-menu::-webkit-scrollbar { width: 4px; }
+#sidebar-drawer .side-menu::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+#sidebar-drawer .side-foot { flex: 0 0 auto; }
