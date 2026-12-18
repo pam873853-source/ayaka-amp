@@ -1,6 +1,8 @@
 // =======================================================
 // DOCS REST API — contoh kode multi-bahasa + playground
 // =======================================================
+import { userAccountState, onAccountChange, PLAN_CONFIG, serverNow } from './user-session.js';
+
 const BASE = 'https://ayakasync-am.my.id/api/v1';
 const CREATOR = 'ayakaapi';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
@@ -426,13 +428,6 @@ function bind() {
             try { await navigator.clipboard.writeText(code); cp.innerHTML = '<i class="fa-solid fa-check"></i>'; setTimeout(() => cp.innerHTML = '<i class="fa-regular fa-copy"></i>', 1200); } catch (er) { toast('Gagal menyalin'); }
             return;
         }
-        const st = e.target.closest('[data-auth-style]');
-        if (st) {
-            state.authStyle = st.dataset.authStyle;
-            localStorage.setItem('ayaka-api-auth', state.authStyle);
-            refreshCodes();
-            return;
-        }
         const rs = e.target.closest('.api-reset');
         if (rs) {
             const wrap = rs.closest('.api-ep-body');
@@ -474,6 +469,14 @@ function bind() {
         const i = e.target.closest('.api-in');
         if (!i) return;
         (vals[i.dataset.ep] = vals[i.dataset.ep] || {})[i.dataset.param] = i.value;
+        refreshCodes();
+    });
+
+    document.getElementById('doc-apikey')?.addEventListener('click', (e) => {
+        const st = e.target.closest('[data-auth-style]');
+        if (!st) return;
+        state.authStyle = st.dataset.authStyle;
+        localStorage.setItem('ayaka-api-auth', state.authStyle);
         refreshCodes();
     });
 
@@ -521,8 +524,34 @@ function setKey(k, reveal) {
     refreshCodes();
 }
 
+// ---------- Gerbang Plan Pro ----------
+function hasProAccess(u) {
+    if (!u || !u.isLoggedIn) return false;
+    const cfg = PLAN_CONFIG[u.plan];
+    if (!cfg || !cfg.canBulk) return false;
+    if (cfg.months && u.planExpiresAt && serverNow() >= u.planExpiresAt) return false;
+    return true;
+}
+function applyGate(u = userAccountState) {
+    const ok = hasProAccess(u);
+    const lock = document.getElementById('endpoint-lock');
+    const content = document.getElementById('endpoint-content');
+    if (lock) lock.classList.toggle('hidden', ok);
+    if (content) content.classList.toggle('hidden', !ok);
+    const msg = document.getElementById('endpoint-lock-msg');
+    if (msg && !ok) msg.textContent = u && u.isLoggedIn
+        ? 'Akun kamu masih Plan Free. Upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.'
+        : 'Login dulu, lalu upgrade ke Plan Pro untuk membuka REST API Ayaka Sync.';
+    const lb = document.getElementById('endpoint-lock-login');
+    if (lb) lb.innerHTML = u && u.isLoggedIn ? '<i class="fa-solid fa-user"></i> Profil' : '<i class="fa-solid fa-right-to-bracket"></i> Login';
+    const em = document.getElementById('api-key-email');
+    if (em && !em.value && u && u.email) em.value = u.email;
+    if (ok !== applyGate.last) { applyGate.last = ok; relayout(); }
+}
+
 function init() {
     render(); bind(); refreshCodes();
+    applyGate(); onAccountChange(applyGate); setInterval(applyGate, 5000);
     const emailEl = document.getElementById('api-key-email');
     try {
         const s = JSON.parse(localStorage.getItem('ayaka_user_account_v2') || 'null');

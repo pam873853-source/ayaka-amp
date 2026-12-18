@@ -907,3 +907,8 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-grp.anim-in { animation: apiIn .55s var(--ease-smooth) both; }
 .api-pills button { transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
 @media (prefers-reduced-motion: reduce) { .api-grp-list, .api-ep-wrap, .api-ep-body, .api-grp-h i, .api-chev { transition: none !important; } .api-grp.anim-in { animation: none; } }
+
+/* Sidebar dibuka dari landing page: tampil di atas landing */
+html.side-over-landing #sidebar-backdrop { z-index: 90; }
+html.side-over-landing #sidebar-drawer { z-index: 91; }
+#endpoint-lock .api-plan { display: inline-flex; width: max-content; }

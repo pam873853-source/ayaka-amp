@@ -15,8 +15,20 @@ window.toggleSidebar = function(show) {
     } else {
         backdrop.classList.add('opacity-0', 'pointer-events-none');
         drawer.classList.add('-translate-x-full');
+        setTimeout(() => document.documentElement.classList.remove('side-over-landing'), 260);
     }
 };
+
+// Sidebar bisa dibuka dari landing page; pilih menu = masuk ke console
+window.openSidebarFromLanding = function() {
+    document.documentElement.classList.add('side-over-landing');
+    window.toggleSidebar(true);
+};
+document.addEventListener('click', (e) => {
+    if (!document.documentElement.classList.contains('side-over-landing')) return;
+    const b = e.target.closest('#sidebar-drawer button[id^="side-nav-"]');
+    if (b && window.enterApp) window.enterApp();
+}, true);
 
 window.openQrModal = function() {
     const modal = document.getElementById('qr-modal');

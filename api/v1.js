@@ -7,6 +7,7 @@ import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
+import { enforceExpiry } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'ayakaapi';
@@ -94,6 +95,20 @@ async function authenticate(req, res) {
     return { ...row, requests_today: upd[0].requests_today };
 }
 
+// Endpoint Alight Motion (magic-link, activate, bulk) khusus Plan Pro & Enterprise
+const PRO_ROUTES = ['magic-link', 'send-magic-link', 'activate', 'verify', 'bulk'];
+async function requirePro(key, res) {
+    let rows = [];
+    try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; } catch (e) { rows = []; }
+    let user = rows[0];
+    if (user) { try { user = (await enforceExpiry(sql, user)).user; } catch (e) { /* abaikan */ } }
+    if (!user || !['pro', 'enterprise'].includes(user.plan)) {
+        fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync-am.my.id');
+        return false;
+    }
+    return true;
+}
+
 function getBody(req) {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
@@ -151,6 +166,7 @@ export default async function handler(req, res) {
 
         const key = await authenticate(req, res);
         if (!key) return;
+        if (PRO_ROUTES.includes(route) && !(await requirePro(key, res))) return;
 
         switch (route) {
             case 'me': {

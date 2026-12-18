@@ -97,7 +97,7 @@
         const view = document.querySelector('main[id^="view-"]:not(.hidden)');
         if (!view) return;
         const items = view.matches('#view-endpoint')
-            ? view.querySelectorAll(':scope > section, #doc-endpoints > [data-anim], #doc-endpoints > a, :scope > button')
+            ? view.querySelectorAll(':scope > section, #endpoint-content > section:not(#doc-endpoints), #doc-endpoints > [data-anim], #doc-endpoints > a, :scope > button')
             : view.querySelectorAll(':scope > *');
         items.forEach((el, i) => reveal(el, { delay: Math.min(i, 3) * 0.05 }));
         // grid di dalam section: stagger anak-anaknya
