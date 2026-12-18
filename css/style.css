@@ -711,3 +711,10 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 @media (prefers-reduced-motion: reduce) {
     .ld-hero h1 .ld-ch { transform: none; opacity: 1; animation: none !important; }
 }
+/* Saat judul keluar layar: huruf turun lagi, siap muncul ulang */
+.ld-hero h1.ld-h1-out .ld-ch { animation: ldCharDown .45s cubic-bezier(.7, 0, .84, 0) both; animation-delay: calc(var(--i) * .012s); }
+@keyframes ldCharDown {
+    from { transform: translateY(0) rotate(0); opacity: 1; }
+    to   { transform: translateY(110%) rotate(8deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ld-hero h1.ld-h1-out .ld-ch { animation: none !important; transform: none; opacity: 1; } }

@@ -1277,9 +1277,24 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 });
             }
             walk(h1);
-            window.__playHeroTitle=function(){ h1.classList.remove('ld-h1-play'); void h1.offsetWidth; h1.classList.add('ld-h1-play'); };
+            window.__playHeroTitle=function(){ h1.classList.remove('ld-h1-play','ld-h1-out'); void h1.offsetWidth; h1.classList.add('ld-h1-play'); };
+            // Ulangi animasi setiap judul masuk layar lagi (scroll ke bawah / ke atas)
+            if('IntersectionObserver' in window){
+                var shown=false;
+                new IntersectionObserver(function(entries){
+                    entries.forEach(function(en){
+                        if(ld.classList.contains('ld-hidden')) return;
+                        if(en.isIntersecting && en.intersectionRatio>=0.5){
+                            if(!shown){ shown=true; window.__playHeroTitle(); }
+                        } else if(en.intersectionRatio<0.5 && shown){
+                            shown=false; h1.classList.remove('ld-h1-play'); void h1.offsetWidth; h1.classList.add('ld-h1-out');
+                        }
+                    });
+                },{ root: ld, threshold:[0,0.5,1] }).observe(h1);
+                window.__heroShownReset=function(){ shown=true; };
+            }
         })();
-        var _show=show; show=function(){ _show(); if(window.__playHeroTitle) window.__playHeroTitle(); };
+        var _show=show; show=function(){ _show(); if(window.__playHeroTitle){ window.__playHeroTitle(); if(window.__heroShownReset) window.__heroShownReset(); } };
         if(skip) hide(); else show();
         window.showLanding=function(){ show(); };
         window.enterApp=function(tab){
