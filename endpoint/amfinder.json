@@ -1,0 +1,17 @@
+[
+  {
+    "name": "AM Preset Finder",
+    "endpoint": "/api/v1/amfinder/preset",
+    "filename": "preset",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video TikTok / YouTube berisi preset Alight Motion",
+        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
+      }
+    ],
+    "response": "json"
+  }
+]

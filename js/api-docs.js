@@ -275,7 +275,7 @@ const GROUPS = [
 // ---------- Ayaka Motion Rest Api: endpoint dari folder /endpoint/*.json ----------
 const REST_FOLDERS = [
     ['ai', 'AI'], ['download', 'Download'], ['maker', 'Maker'],
-    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools']
+    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder']
 ];
 const REST_DESC = {
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
@@ -290,6 +290,7 @@ const REST_DESC = {
     'random/blue_archive': 'Gambar acak karakter Blue Archive. Respon berupa gambar.',
     'search/yts': 'Cari video YouTube berdasarkan kata kunci.',
     'search/pinterest': 'Cari gambar Pinterest berdasarkan kata kunci.',
+    'amfinder/preset': 'Cari link preset Alight Motion dari video TikTok / YouTube (deskripsi, bio, komentar, link in bio), plus video tanpa watermark.',
     'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.'
 };
 const REST_SAMPLE = {
@@ -302,7 +303,8 @@ const REST_SAMPLE = {
     'download/spotify': { title: 'Never Gonna Give You Up', artist: 'Rick Astley', album: '', duration: '3:33', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273baf89eb11ec7c657805d2da0', spotify_url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT', type: 'url', extension: 'mp3', download_url: 'https://musicfab.io/api/spotify/audio/8d32481f-2d03-40b4-af30-3c80bfb63387/' },
     'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
-    'tools/shorturl': 'https://tinyurl.com/2998mnb9'
+    'tools/shorturl': 'https://tinyurl.com/2998mnb9',
+    'amfinder/preset': { video: 'https://o.uguu.se/xxxx.mp4', presets: [{ url: 'https://alightcreative.com/am/share/u/xxxx/p/xxxx', label: 'Preset 5MB' }], ok: true, found: true, author: 'creator', videoUrl: 'https://www.tiktok.com/@creator/video/123', description: 'preset am ...', stats: { plays: 1000, likes: 100 }, cover: 'https://p16-sign.tiktokcdn.com/...jpeg', authorDetail: {} }
 };
 async function loadRestEndpoints() {
     const lists = await Promise.all(REST_FOLDERS.map(([f]) =>

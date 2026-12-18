@@ -885,6 +885,182 @@ async function shortUrlHandler(req, res) {
   });
 }
 
+// router/amfinder/preset.ts
+import crypto from "node:crypto";
+var BASE2 = "https://amfinder.web.id";
+var UA3 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var BROWSER = {
+  "User-Agent": UA3,
+  "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+  "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+  "sec-ch-ua-mobile": "?0",
+  "sec-ch-ua-platform": '"Windows"',
+  "Sec-Fetch-Site": "same-origin",
+  "Sec-Fetch-Mode": "cors",
+  "Sec-Fetch-Dest": "empty",
+  "Referer": BASE2 + "/"
+};
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var Jar = class {
+  c = {};
+  take(h) {
+    const list = h.getSetCookie ? h.getSetCookie() : [];
+    for (const s of list) {
+      const kv = s.split(";")[0];
+      const i = kv.indexOf("=");
+      if (i > 0) this.c[kv.slice(0, i).trim()] = kv.slice(i + 1).trim();
+    }
+  }
+  get header() {
+    return Object.entries(this.c).map(([k, v]) => k + "=" + v).join("; ");
+  }
+};
+async function handshake(jar, body) {
+  const res = await fetch(BASE2 + "/api/v/9c72e41f", {
+    method: "POST",
+    headers: { ...BROWSER, "Content-Type": "application/json", "Accept": "*/*", "Origin": BASE2, ...jar.header ? { Cookie: jar.header } : {} },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(2e4)
+  });
+  jar.take(res.headers);
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.ok === false) throw new Error("Handshake ditolak: " + (j.error || "HTTP " + res.status));
+  return j;
+}
+async function getToken(jar) {
+  const did = crypto.randomUUID();
+  const t0 = Date.now();
+  const o = await handshake(jar, { did });
+  let c = 0;
+  const seed = "AM:" + String(o.salt).slice(0, 8) + ":" + String(o.p).slice(0, 4);
+  for (let i = 0; i < seed.length; i++) c = (c << 5) - c + seed.charCodeAt(i) * 131 | 0;
+  const env = { c: c || 1, sw: 1920, sh: 1080, cd: 24, dpr: 1, tz: "Asia/Jakarta", tzo: -420, hc: 8, mtp: 0, w: true, d: true };
+  let n = 23063;
+  const s = `${o.salt}:${o.p}:${env.tz}:${env.tzo}:${env.cd}`;
+  for (let e = 0; e < s.length; e++) {
+    n = (n << 5) - n + s.charCodeAt(e) * (e + 1) | 0;
+    n ^= n >>> 7;
+  }
+  const bstr = `v2#${o.p}#${o.cid}#${o.salt}#${env.c}#${env.sw}x${env.sh}#${env.tz}#${env.tzo}#${env.hc}#${env.dpr}#${n}`;
+  const bsig = crypto.createHash("sha256").update(bstr).digest("hex");
+  const msg = `${o.p}#${o.cid}#${did}#${o.ts}#${bsig}#${String(o.salt).slice(0, 8)}`;
+  const k2 = crypto.createHmac("sha256", Buffer.from(o.salt, "hex")).update(`${o.p}:am-pow-v2`).digest();
+  let u = Buffer.from(msg);
+  const rounds = Math.max(1, Math.min(1e5, Math.floor(o.rounds || 1)));
+  for (let i = 0; i < rounds; i++) u = crypto.createHmac("sha256", k2).update(u).digest();
+  const wait = 1200 - (Date.now() - t0);
+  if (wait > 0) await sleep(wait);
+  const r = await handshake(jar, { cid: o.cid, did, ts: o.ts, proof: u.toString("hex"), bsig, env, score: 0, reasons: [] });
+  if (!r.token) throw new Error("Token keamanan tidak didapat");
+  return r.token;
+}
+async function findPresets(url) {
+  const jar = new Jar();
+  const token = await getToken(jar);
+  const res = await fetch(`${BASE2}/api/find?url=${encodeURIComponent(url)}&t=${encodeURIComponent(token)}`, {
+    headers: { ...BROWSER, "Accept": "text/event-stream", "Cache-Control": "no-cache", ...jar.header ? { Cookie: jar.header } : {} },
+    signal: AbortSignal.timeout(5e4)
+  });
+  if (!res.ok || !res.body) {
+    const t = await res.text().catch(() => "");
+    let m = "HTTP " + res.status;
+    try {
+      m = JSON.parse(t).error || m;
+    } catch {
+    }
+    throw new Error("amfinder: " + m);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", ev = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() || "";
+      for (const line of lines) {
+        if (line.startsWith("event: ")) {
+          ev = line.slice(7).trim();
+          continue;
+        }
+        if (!line.startsWith("data: ")) continue;
+        const raw = line.slice(6).trim();
+        if (ev === "error") {
+          let m = raw;
+          try {
+            const j = JSON.parse(raw);
+            m = j.message || j.error || raw;
+          } catch {
+          }
+          throw new Error(m || "Gagal mencari preset");
+        }
+        if (ev !== "result") continue;
+        try {
+          return JSON.parse(raw);
+        } catch {
+          throw new Error("Parse error: " + raw.slice(0, 120));
+        }
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => {
+    });
+  }
+  throw new Error("Stream selesai tanpa hasil");
+}
+async function uploadUguu2(buffer, filename) {
+  const form = new FormData();
+  form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA3 }, body: form, signal: AbortSignal.timeout(3e4) });
+  const j = await res.json().catch(() => ({}));
+  const url = j?.files?.[0]?.url;
+  if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
+  return url;
+}
+async function amfinderHandler(req, res) {
+  const input = String(req.query.url || req.body?.url || "").trim();
+  if (!input) return res.status(400).json({ status: false, message: "Parameter 'url' diperlukan." });
+  if (!/^https?:\/\/([a-z0-9-]+\.)*(tiktok\.com|youtube\.com|youtu\.be)\//i.test(input)) {
+    return res.status(400).json({ status: false, message: "URL harus link video TikTok atau YouTube" });
+  }
+  try {
+    const data = await findPresets(input);
+    if (data?.ok === false) return res.status(502).json({ status: false, message: data.error || "Gagal mencari preset" });
+    let video = null;
+    const noWm = data?.video?.playUrlNoWm;
+    if (noWm) {
+      try {
+        const r = await fetch(noWm, { headers: { "User-Agent": UA3, Referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(2e4) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const buf = Buffer.from(await r.arrayBuffer());
+        video = await uploadUguu2(buf, `tiktok_${data.video.id || Date.now()}.mp4`);
+      } catch {
+        video = noWm;
+      }
+    }
+    return res.json({
+      status: true,
+      result: {
+        video,
+        presets: data.presetLinks ?? [],
+        ok: data.ok,
+        found: data.found,
+        author: data.author,
+        videoUrl: data.videoUrl,
+        description: data.video?.description?.trim(),
+        stats: data.video?.stats,
+        cover: data.video?.cover,
+        authorDetail: data.authorDetail
+      }
+    });
+  } catch (e) {
+    const msg = e?.name === "TimeoutError" ? "Timeout dari upstream" : e?.message || "Gagal mencari preset";
+    return res.status(502).json({ status: false, message: msg });
+  }
+}
+
 // router/index.ts
 var routers = {
   "ai/ayaka": ayakaHandler,
@@ -899,7 +1075,8 @@ var routers = {
   "random/blue_archive": blueArchiveHandler,
   "search/yts": ytsHandler,
   "search/pinterest": pinterestHandler,
-  "tools/shorturl": shortUrlHandler
+  "tools/shorturl": shortUrlHandler,
+  "amfinder/preset": amfinderHandler
 };
 export {
   routers
