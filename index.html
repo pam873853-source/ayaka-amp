@@ -807,6 +807,13 @@
                 <p id="discount-status-msg" class="text-[10px] font-black text-emerald-600 hidden">Kode berhasil dipakai!</p>
                 <button type="button" id="btn-reset-discount" onclick="resetDiscountCode()" class="hidden text-[10px] font-black underline">Hapus kode</button>
             </div>
+            <div id="discount-expiry-box" class="hidden flex items-center gap-2 bg-white border-2 border-black px-3 py-2 shadow-[2px_2px_0px_#000]">
+                <i class="fa-solid fa-hourglass-half text-sm"></i>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-black uppercase">Berlaku sampai <span id="discount-expiry-date" class="font-mono"></span></p>
+                    <p class="text-[10px] font-bold text-black/70">Sisa waktu: <span id="discount-expiry-left" class="font-mono font-black text-red-600"></span></p>
+                </div>
+            </div>
         </section>
 
         <!-- KARTU PAKET PLAN -->
@@ -1715,8 +1722,38 @@
                 } else el.innerHTML = `<span class="text-lg font-black">${rupiah(base)}</span>`;
             });
         }
+        let discountTimer = null;
+        function fmtLeft(ms) {
+            const t = Math.max(0, Math.floor(ms / 1000));
+            const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+            const pad = n => String(n).padStart(2, '0');
+            return (d ? d + ' hari ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+        }
+        function showDiscountExpiry(expiresAt) {
+            const box = document.getElementById('discount-expiry-box');
+            if (discountTimer) { clearInterval(discountTimer); discountTimer = null; }
+            if (!box) return;
+            if (!expiresAt) { box.classList.add('hidden'); return; }
+            document.getElementById('discount-expiry-date').textContent = new Date(expiresAt).toLocaleString('id-ID', {
+                timeZone: 'Asia/Makassar', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            }) + ' WITA';
+            const left = document.getElementById('discount-expiry-left');
+            const tick = () => {
+                const ms = expiresAt - Date.now();
+                if (ms <= 0) {
+                    window.resetDiscountCode();
+                    window.showCustomToast('Kode diskon sudah kedaluwarsa');
+                    return;
+                }
+                left.textContent = fmtLeft(ms);
+            };
+            box.classList.remove('hidden');
+            tick();
+            discountTimer = setInterval(tick, 1000);
+        }
         window.resetDiscountCode = function() {
             activeDiscount = null; currentGlobalDiscount = 0;
+            showDiscountExpiry(null);
             const input = document.getElementById('discount-code-input');
             const btn = document.getElementById('btn-apply-discount');
             if (input) { input.disabled = false; input.value = ''; input.classList.remove('border-emerald-500', 'border-red-500'); }
@@ -1735,7 +1772,7 @@
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i>';
             try {
                 const r = await ayakaDb('checkDiscount', { code });
-                activeDiscount = { code: r.code, amount: Number(r.amount) || 0 };
+                activeDiscount = { code: r.code, amount: Number(r.amount) || 0, expiresAt: Number(r.expiresAt) || null };
                 currentGlobalDiscount = activeDiscount.amount;
                 input.value = r.code; input.disabled = true;
                 input.classList.remove('border-red-500'); input.classList.add('border-emerald-500');
@@ -1743,6 +1780,7 @@
                 statusMsg.textContent = `Kode ${r.code} dipakai: potongan ${rupiah(r.amount)}.`;
                 statusMsg.classList.remove('hidden');
                 document.getElementById('btn-reset-discount')?.classList.remove('hidden');
+                showDiscountExpiry(activeDiscount.expiresAt);
                 paintPrices();
                 window.showCustomToast(`Kode valid! Potongan ${rupiah(r.amount)} diterapkan.`);
                 btn.innerHTML = old;

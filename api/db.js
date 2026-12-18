@@ -136,6 +136,10 @@ async function ensureTables() {
     )`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_code TEXT`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_amount INTEGER`;
+    // Kode AYK-E3ZN8P: berlaku 2 hari (sampai Minggu 20 Des 2026 22:22 WITA)
+    await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at)
+        VALUES ('AYK-E3ZN8P', 5000, 1797603720000, 1797776520000)
+        ON CONFLICT (code) DO UPDATE SET expires_at = 1797776520000`;
 
     await ensureAccountTables(sql);
     tablesInitialized = true;
