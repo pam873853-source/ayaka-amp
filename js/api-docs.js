@@ -315,7 +315,7 @@ async function apiFetch(ep, bodyObj) {
 function toast(msg) { if (window.showToast) window.showToast(msg); }
 
 function bind() {
-    const root = document.getElementById('view-docs');
+    const root = document.getElementById('view-endpoint');
     if (!root) return;
     root.addEventListener('click', async (e) => {
         const tab = e.target.closest('.api-tabs button[data-lang]');
@@ -345,7 +345,7 @@ function bind() {
             let body = ep.body || null;
             const ta = wrap.querySelector('.api-body');
             if (ta) { try { body = JSON.parse(ta.value); } catch (er) { toast('Body JSON tidak valid'); return; } }
-            if (ep.id === 'revoke' && !confirm('Nonaktifkan API key yang sedang dipakai?')) return;
+            if (ep.id === 'revoke' && !(await window.showConfirm('API key yang sedang dipakai akan dinonaktifkan permanen.', { title: 'Nonaktifkan API key?', okText: 'Nonaktifkan', danger: true }))) return;
             run.disabled = true; const old = run.innerHTML; run.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengirim...';
             try {
                 const r = await apiFetch(ep, body);

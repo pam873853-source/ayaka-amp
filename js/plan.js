@@ -5,16 +5,51 @@ import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_
 
 let targetUpgradePlan = 'pro';
 let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 35.000', limit: 500 };
-let paymentProofDataUrl = '';
 let qrisState = { orderId: '', amount: 0, payload: '', expiresAt: 0, timer: null };
 
 // =======================================================
 // QRIS DINAMIS + TIMER 2 MENIT
 // =======================================================
+// Format: GPA.YYMMDDHHmm + 4 karakter acak, contoh GPA.2612181113X7QK
 function makeOrderId() {
-    const t = Date.now().toString(36).toUpperCase();
-    const r = Math.random().toString(36).slice(2, 6).toUpperCase();
-    return `AYK${t}${r}`.slice(0, 20);
+    const d = new Date();
+    const p2 = n => String(n).padStart(2, '0');
+    const stamp = `${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let r = '';
+    const rnd = crypto.getRandomValues(new Uint8Array(4));
+    for (const b of rnd) r += chars[b % chars.length];
+    return `GPA.${stamp}${r}`;
+}
+
+// Tombol "Ya, saya sudah bayar" muncul setelah user sempat scan QR
+const PAID_BUTTON_DELAY_MS = 8000;
+let paidRevealTimer = null;
+function resetPaidButton() {
+    if (paidRevealTimer) clearInterval(paidRevealTimer);
+    paidRevealTimer = null;
+    const wrap = document.getElementById('pay-confirm-wrap');
+    const wait = document.getElementById('pay-wait');
+    const secEl = document.getElementById('pay-wait-sec');
+    if (wrap) wrap.classList.remove('show');
+    if (wait) wait.classList.remove('hidden');
+    ['pay-step-2', 'pay-step-3'].forEach(id => document.getElementById(id)?.classList.remove('done'));
+    setGreenSubmitButtonState(false);
+    const start = Date.now();
+    const tick = () => {
+        const left = Math.max(0, PAID_BUTTON_DELAY_MS - (Date.now() - start));
+        if (secEl) secEl.textContent = Math.ceil(left / 1000);
+        if (left <= 0) {
+            clearInterval(paidRevealTimer); paidRevealTimer = null;
+            if (isQrisExpired()) return;
+            if (wait) wait.classList.add('hidden');
+            if (wrap) wrap.classList.add('show');
+            document.getElementById('pay-step-2')?.classList.add('done');
+            setGreenSubmitButtonState(true);
+        }
+    };
+    tick();
+    paidRevealTimer = setInterval(tick, 250);
 }
 
 function stopQrisTimer() {
@@ -43,6 +78,10 @@ function renderQrisTimer() {
         if (img) img.classList.add('blur-sm', 'opacity-30');
         const statusEl = document.getElementById('qris-status');
         if (statusEl) statusEl.textContent = 'QR kedaluwarsa';
+        if (paidRevealTimer) { clearInterval(paidRevealTimer); paidRevealTimer = null; }
+        document.getElementById('pay-confirm-wrap')?.classList.remove('show');
+        const wait = document.getElementById('pay-wait');
+        if (wait) { wait.classList.remove('hidden'); wait.innerHTML = '<i class="fa-solid fa-clock"></i><span>QR kedaluwarsa. Buat QR baru untuk melanjutkan.</span>'; }
         setGreenSubmitButtonState(false);
     }
 }
@@ -72,7 +111,9 @@ window.generateDynamicQris = function() {
         if (statusEl) statusEl.textContent = 'Menunggu pembayaran';
         renderQrisTimer();
         qrisState.timer = setInterval(renderQrisTimer, 250);
-        setGreenSubmitButtonState(Boolean(paymentProofDataUrl));
+        const wait = document.getElementById('pay-wait');
+        if (wait) wait.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i><span>Menunggu kamu scan &amp; bayar QR… <b id="pay-wait-sec" class="font-mono">8</b> dtk</span>';
+        resetPaidButton();
     } catch (e) {
         console.error('QRIS error:', e);
         qrisState.expiresAt = 0;
@@ -102,17 +143,10 @@ window.openPlanPaymentModal = function(planKey, label, price, limitVal) {
     }
 
     pendingPaymentPlan = { key: planKey, label, price, limit: limitVal };
-    paymentProofDataUrl = '';
 
-    const fileInput = document.getElementById('payment-proof-file');
-    const fileNameEl = document.getElementById('payment-proof-filename');
-    const previewWrap = document.getElementById('payment-proof-preview-wrap');
     const titleEl = document.getElementById('pay-modal-title');
     const priceEl = document.getElementById('pay-modal-price');
 
-    if (fileInput) fileInput.value = '';
-    if (fileNameEl) fileNameEl.textContent = 'Tidak ada ... yang dipilih';
-    if (previewWrap) previewWrap.classList.add('hidden');
     if (titleEl) titleEl.textContent = `Pembayaran ${label}`;
     if (priceEl) priceEl.textContent = price;
 
@@ -130,6 +164,7 @@ window.openPlanPaymentModal = function(planKey, label, price, limitVal) {
 
 window.closePlanPaymentModal = function() {
     stopQrisTimer();
+    if (paidRevealTimer) { clearInterval(paidRevealTimer); paidRevealTimer = null; }
     qrisState.expiresAt = 0;
     const modal = document.getElementById('plan-qr-modal');
     const content = document.getElementById('plan-qr-modal-content');
@@ -145,118 +180,65 @@ function setGreenSubmitButtonState(enabled) {
     if (!btn) return;
     if (isQrisExpired()) enabled = false;
     btn.disabled = !enabled;
-    if (enabled) {
-        btn.classList.remove('opacity-40', 'cursor-not-allowed');
-        btn.classList.add('cursor-pointer', 'active:translate-x-[2px]', 'active:translate-y-[2px]');
-    } else {
-        btn.classList.add('opacity-40', 'cursor-not-allowed');
-        btn.classList.remove('cursor-pointer', 'active:translate-x-[2px]', 'active:translate-y-[2px]');
-    }
 }
 
 // =======================================================
-// HANDLE UPLOAD BUKTI PEMBAYARAN
+// "YA, SAYA SUDAH BAYAR" → catat ke tabel `payments` + aktifkan plan
 // =======================================================
-window.handlePaymentProofChange = function(event) {
-    const file = event?.target?.files?.[0];
-    const fileNameEl = document.getElementById('payment-proof-filename');
-    const previewWrap = document.getElementById('payment-proof-preview-wrap');
-    const previewImg = document.getElementById('payment-proof-preview');
-
-    if (!file) {
-        paymentProofDataUrl = '';
-        if (fileNameEl) fileNameEl.textContent = 'Tidak ada ... yang dipilih';
-        if (previewWrap) previewWrap.classList.add('hidden');
-        setGreenSubmitButtonState(false);
-        return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-        showToast("Ukuran gambar maksimal 5 MB!");
-        event.target.value = '';
-        setGreenSubmitButtonState(false);
-        return;
-    }
-
-    if (fileNameEl) fileNameEl.textContent = file.name;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        paymentProofDataUrl = e.target?.result || '';
-        if (previewImg && previewWrap && paymentProofDataUrl) {
-            previewImg.src = paymentProofDataUrl;
-            previewWrap.classList.remove('hidden');
-        }
-        setGreenSubmitButtonState(Boolean(paymentProofDataUrl));
-    };
-    reader.readAsDataURL(file);
-};
-
-// =======================================================
-// SUBMIT BUKTI TRANSFER → Simpan ke tabel `payments`
-// =======================================================
-window.handleSubmitPaymentProof = async function() {
+window.handleConfirmPaid = async function() {
     if (isQrisExpired()) {
-        showToast("QR pembayaran sudah kedaluwarsa. Buat QR baru lalu bayar ulang.");
+        showToast("QR pembayaran sudah kedaluwarsa. Buat QR baru lalu bayar ulang.", 'error');
         setGreenSubmitButtonState(false);
         return;
     }
-    if (!paymentProofDataUrl) {
-        showToast("Kirim/pilih bukti pembayaran QR terlebih dahulu!");
-        setGreenSubmitButtonState(false);
-        return;
-    }
+    const ok = await window.showConfirm(
+        `Pastikan kamu sudah membayar ${formatRupiah(qrisState.amount)} untuk Order ${qrisState.orderId}. Pembayaran akan dicek oleh admin.`,
+        { title: 'Sudah bayar?', okText: 'Ya, sudah bayar', cancelText: 'Belum', icon: 'fa-qrcode' }
+    );
+    if (!ok) return;
+    if (isQrisExpired()) { showToast("QR keburu kedaluwarsa. Hubungi admin lewat menu Bantuan dengan Order ID kamu.", 'error'); return; }
 
     const btn = document.getElementById('btn-submit-payment-proof');
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Mengirim...`;
-    }
+    if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Memproses...`; }
+    stopQrisTimer();
+    const orderId = qrisState.orderId;
 
     try {
-        // Simpan bukti transfer ke tabel `payments` (status: pending)
         await neonDb.addPayment({
             userEmail: userAccountState.email,
             planKey: pendingPaymentPlan.key,
             planLabel: pendingPaymentPlan.label,
             amount: pendingPaymentPlan.price,
-            proofUrl: paymentProofDataUrl ? paymentProofDataUrl.substring(0, 500) : null, // ambil prefix base64 saja
+            proofUrl: null,
             dateString: new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID'),
             sessionId: userAccountState.sessionId || null,
-            notes: `Upgrade ke ${pendingPaymentPlan.label} (${pendingPaymentPlan.limit} limit) | QRIS ${qrisState.orderId} ${formatRupiah(qrisState.amount)}`
+            notes: `Upgrade ke ${pendingPaymentPlan.label} (${pendingPaymentPlan.limit} limit) | QRIS ${orderId} ${formatRupiah(qrisState.amount)} | konfirmasi: user menekan "sudah bayar"`
         });
 
-        // Aktifkan plan langsung (mode otomatis — admin bisa verifikasi manual di DB)
         userAccountState.plan = pendingPaymentPlan.key;
         userAccountState.maxLimit = pendingPaymentPlan.limit;
         userAccountState.remainingLimit = pendingPaymentPlan.limit;
         saveUserState();
-
-        // Sync user plan ke DB
         await syncUserToDB();
 
-        appendTerminalLog(
-            `Bukti transfer diterima untuk ${pendingPaymentPlan.label}. Limit aktif: ${pendingPaymentPlan.limit}.`,
-            "success"
-        );
-
-        showToast(`Bukti pembayaran terkirim! ${pendingPaymentPlan.label} (${pendingPaymentPlan.limit} limit) aktif.`);
+        document.getElementById('pay-step-3')?.classList.add('done');
+        appendTerminalLog(`Pembayaran ${orderId} dikonfirmasi untuk ${pendingPaymentPlan.label}. Limit aktif: ${pendingPaymentPlan.limit}.`, "success");
         window.closePlanPaymentModal();
-        stopQrisTimer();
-
-        // Refresh report (kalau ada sync)
+        showToast(`${pendingPaymentPlan.label} aktif dengan ${pendingPaymentPlan.limit} limit. Order ${orderId}.`, 'success', { title: 'Pembayaran diterima' });
         if (window.syncNeonReports) window.syncNeonReports();
     } catch (e) {
-        console.error('Submit payment proof error:', e);
-        showToast("Gagal kirim bukti pembayaran: " + e.message);
+        console.error('Confirm paid error:', e);
+        showToast("Gagal memproses pembayaran: " + e.message, 'error');
+        qrisState.timer = setInterval(renderQrisTimer, 250);
     } finally {
         if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Bukti Transfer`;
-            setGreenSubmitButtonState(false);
+            btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ya, saya sudah bayar`;
+            setGreenSubmitButtonState(!isQrisExpired());
         }
     }
 };
+// kompatibilitas nama lama
+window.handleSubmitPaymentProof = window.handleConfirmPaid;
 
 // =======================================================
 // MODAL REDEEM VOUCHER

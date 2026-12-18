@@ -6,6 +6,7 @@
     if (!window.gsap || !window.ScrollTrigger) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
 
     const landing = document.getElementById('landing');
     const ldContent = landing ? landing.querySelector('.ld-content') : null;
@@ -17,19 +18,26 @@
     // ---------- Smooth scroll ----------
     let appLenis = null, ldLenis = null;
     if (window.Lenis && !reduce) {
-        appLenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: { offset: -190 } });
+        appLenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, anchors: { offset: -190 } });
         appLenis.on('scroll', ScrollTrigger.update);
         if (landing && ldContent) {
-            ldLenis = new Lenis({ wrapper: landing, content: ldContent, duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+            ldLenis = new Lenis({ wrapper: landing, content: ldContent, lerp: 0.12, smoothWheel: true, syncTouch: false });
             ldLenis.on('scroll', ScrollTrigger.update);
         }
-        gsap.ticker.add(time => { appLenis && appLenis.raf(time * 1000); ldLenis && ldLenis.raf(time * 1000); });
+        gsap.ticker.add(time => {
+            const t = time * 1000;
+            if (appLenis && !appLenis.isStopped) appLenis.raf(t);
+            if (ldLenis && !ldLenis.isStopped) ldLenis.raf(t);
+        });
         gsap.ticker.lagSmoothing(0);
         window.__appLenis = appLenis;
         window.__ldLenis = ldLenis;
         // pause app lenis saat landing terbuka
+        let lastOpen = null;
         const syncLenis = () => {
             const open = document.documentElement.classList.contains('landing-open');
+            if (open === lastOpen) return;
+            lastOpen = open;
             if (open) { appLenis.stop(); ldLenis && ldLenis.start(); } else { appLenis.start(); ldLenis && ldLenis.stop(); }
         };
         new MutationObserver(syncLenis).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -43,11 +51,10 @@
         el.dataset.gsapBound = '1';
         const scroller = opts.scroller || window;
         gsap.fromTo(el,
-            { autoAlpha: 0, y: opts.y ?? 40, scale: opts.scale ?? 0.98, filter: 'blur(6px)' },
+            { autoAlpha: 0, y: opts.y ?? 28 },
             {
-                autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)',
-                duration: opts.duration ?? 0.85, delay: opts.delay ?? 0, ease: 'power3.out',
-                clearProps: 'filter',
+                autoAlpha: 1, y: 0, force3D: true,
+                duration: opts.duration ?? 0.6, delay: opts.delay ?? 0, ease: 'power2.out',
                 scrollTrigger: {
                     trigger: el, scroller,
                     start: 'top 92%', end: 'bottom 6%',
@@ -80,7 +87,7 @@
     function bindView() {
         const view = document.querySelector('main[id^="view-"]:not(.hidden)');
         if (!view) return;
-        const items = view.matches('#view-docs')
+        const items = view.matches('#view-endpoint')
             ? view.querySelectorAll(':scope > section, .api-ep, #doc-endpoints > [data-anim], #doc-endpoints > a, :scope > button')
             : view.querySelectorAll(':scope > *');
         items.forEach((el, i) => reveal(el, { delay: Math.min(i, 3) * 0.05 }));
@@ -115,6 +122,10 @@
         ScrollTrigger.refresh();
     });
     // Saat landing ditutup / dibuka ulang
-    new MutationObserver(() => setTimeout(refreshSoon, 350)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    let prevLanding = document.documentElement.classList.contains('landing-open');
+    new MutationObserver(() => {
+        const now = document.documentElement.classList.contains('landing-open');
+        if (now !== prevLanding) { prevLanding = now; setTimeout(refreshSoon, 350); }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('themechange', () => ScrollTrigger.refresh());
 })();

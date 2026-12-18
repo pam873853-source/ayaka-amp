@@ -41,7 +41,7 @@ window.closeQrModal = function() {
 window.setActiveTab = function(tab) {
     if (activeTabName === tab) return;
     activeTabName = tab;
-    ['dashboard', 'aktivasi', 'riwayat', 'docs', 'laporan', 'chat', 'bulk', 'plan', 'profil'].forEach(t => {
+    ['dashboard', 'aktivasi', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'profil'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         const sideBtn = document.getElementById(`side-nav-${t}`);

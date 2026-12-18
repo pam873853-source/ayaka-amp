@@ -179,8 +179,8 @@ export async function syncNeonReports() {
     }
 }
 
-window.clearHistoryFeed = function() {
-    if (confirm("Hapus seluruh riwayat lokal?")) {
+window.clearHistoryFeed = async function() {
+    if (await window.showConfirm("Seluruh riwayat aktivasi di perangkat ini akan dihapus.", { title: 'Hapus riwayat?', okText: 'Hapus', danger: true })) {
         historyLogs = [];
         renderHistory();
         updateCounts();

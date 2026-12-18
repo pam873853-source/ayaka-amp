@@ -157,7 +157,7 @@ select.neo-input option { background: var(--paper); color: var(--ink); }
 #sidebar-drawer .neo-btn:hover { background: var(--soft2); }
 
 /* Modal / overlay */
-body .bg-black\/60, body .bg-black\/65, body .bg-black\/80 { background-color: var(--ovl) !important; backdrop-filter: blur(4px); }
+body .bg-black\/60, body .bg-black\/65, body .bg-black\/80 { background-color: var(--ovl) !important; }
 
 /* Theme toggle */
 .theme-toggle {
@@ -171,9 +171,10 @@ body .bg-black\/60, body .bg-black\/65, body .bg-black\/80 { background-color: v
 }
 .theme-toggle:hover { border-color: var(--ink); }
 .theme-toggle:active { transform: scale(.94); }
-.theme-toggle .fa-sun { display: none; }
-html[data-theme="dark"] .theme-toggle .fa-sun { display: inline-block; }
-html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
+/* Ikon mengikuti mode aktif: matahari = terang, bulan = gelap */
+.theme-toggle .fa-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .fa-moon { display: inline-block; }
+html[data-theme="dark"] .theme-toggle .fa-sun { display: none; }
 
 /* Label mono kecil ala referensi */
 .mono-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
@@ -436,3 +437,105 @@ html[data-theme="dark"] .api-code { border-color: var(--line); background: #0808
 .api-try { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
 .api-body { font: 500 11px/1.5 'JetBrains Mono', monospace !important; padding: 10px 12px; resize: vertical; }
 .api-run { height: 40px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* =======================================================
+   NOTIFIKASI CUSTOM (toast + dialog)
+   ======================================================= */
+#ay-toast-stack {
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+    z-index: 9999; width: min(92vw, 380px); display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.ay-toast {
+    position: relative; overflow: hidden; pointer-events: auto;
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 14px;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 18px 40px -16px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.06);
+    opacity: 0; transform: translateY(-14px) scale(.97);
+    transition: opacity .26s ease, transform .32s cubic-bezier(.2,.9,.3,1.2);
+}
+.ay-toast.in { opacity: 1; transform: none; }
+.ay-toast.out { opacity: 0; transform: translateY(-10px) scale(.97); transition-duration: .22s; }
+.ay-toast-ic {
+    width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--ink); color: var(--paper); font-size: 14px;
+}
+.ay-toast-error .ay-toast-ic { background: #dc2626; color: #fff; }
+.ay-toast-warn .ay-toast-ic { background: #f59e0b; color: #111; }
+.ay-toast-success .ay-toast-ic { background: #16a34a; color: #fff; }
+.ay-toast-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-top: 1px; }
+.ay-toast-body b { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; }
+.ay-toast-body span { font-size: 12px; font-weight: 600; color: var(--t2); line-height: 1.4; word-break: break-word; }
+.ay-toast-x {
+    width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center;
+    color: var(--t3); font-size: 12px; background: transparent; border: 0; cursor: pointer;
+}
+.ay-toast-x:hover { background: var(--ring); color: var(--ink); }
+.ay-toast-bar {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--ink); opacity: .85;
+    transform-origin: left; animation: ayToastBar linear forwards;
+}
+.ay-toast-error .ay-toast-bar { background: #dc2626; }
+.ay-toast-warn .ay-toast-bar { background: #f59e0b; }
+.ay-toast-success .ay-toast-bar { background: #16a34a; }
+.ay-toast.hold .ay-toast-bar { animation-play-state: paused; }
+@keyframes ayToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.ay-dialog {
+    position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; padding: 20px;
+    background: var(--ovl); opacity: 0; transition: opacity .2s ease;
+}
+.ay-dialog.in { opacity: 1; }
+.ay-dialog-card {
+    width: min(100%, 360px); background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 22px; padding: 22px 20px 18px; text-align: center; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45);
+    transform: translateY(12px) scale(.96); transition: transform .28s cubic-bezier(.2,.9,.3,1.2);
+}
+.ay-dialog.in .ay-dialog-card { transform: none; }
+.ay-dialog-ic {
+    width: 46px; height: 46px; border-radius: 15px; margin: 0 auto 12px; display: grid; place-items: center;
+    background: var(--ink); color: var(--paper); font-size: 19px;
+}
+.ay-dialog-ic.danger { background: #dc2626; color: #fff; }
+.ay-dialog-ic.ok { background: #16a34a; color: #fff; }
+.ay-dialog-card h4 { font-size: 16px; font-weight: 900; letter-spacing: -.02em; }
+.ay-dialog-card p { font-size: 12.5px; font-weight: 600; color: var(--t2); margin-top: 6px; line-height: 1.5; }
+.ay-dialog-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.ay-dialog-act button { padding: 11px 12px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: transform .12s ease, opacity .12s; }
+.ay-dialog-act button:active { transform: scale(.97); }
+.ay-btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.ay-btn-solid { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
+.ay-btn-solid.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+/* =======================================================
+   PEMBAYARAN: tombol "Ya, saya sudah bayar"
+   ======================================================= */
+.pay-steps { display: grid; gap: 6px; }
+.pay-step { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--t2); }
+.pay-step i { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-size: 10px; font-style: normal; background: var(--ring); color: var(--ink); flex-shrink: 0; }
+.pay-step.done { color: var(--ink); }
+.pay-step.done i { background: var(--ink); color: var(--paper); }
+#pay-confirm-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s ease, opacity .3s ease; }
+#pay-confirm-wrap > div { overflow: hidden; }
+#pay-confirm-wrap.show { grid-template-rows: 1fr; opacity: 1; }
+.btn-paid {
+    width: 100%; padding: 13px 16px; border-radius: 14px; border: 0; cursor: pointer;
+    background: #16a34a; color: #fff; font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 10px 24px -10px rgba(22,163,74,.7); transition: transform .12s ease, opacity .15s;
+}
+.btn-paid:active { transform: scale(.98); }
+.btn-paid:disabled { opacity: .5; cursor: not-allowed; }
+.pay-wait { font-size: 11px; font-weight: 700; color: var(--t3); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 0; }
+.btn-cancel-pay { width: 100%; padding: 10px 16px; border-radius: 13px; font-weight: 800; font-size: 12px; background: transparent; color: var(--t2); border: 1px solid var(--line); cursor: pointer; }
+
+/* Bottom nav 5 menu */
+.bottom-nav .grid-cols-5 > button { min-width: 0; font-size: 9.5px; padding-left: 2px; padding-right: 2px; }
+.bottom-nav .grid-cols-5 > button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Performa scroll di HP: matikan blur latar yang berat */
+@media (hover: none), (max-width: 768px) {
+    .app-header, .bottom-nav > div, .ld-nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .app-header { background: var(--paper) !important; }
+    .bottom-nav > div, .ld-nav { background: var(--paper) !important; }
+}
+.api-ep { contain: layout paint; }

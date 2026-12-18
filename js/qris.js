@@ -61,7 +61,7 @@ export function buildDynamicQris(amount, reference = '') {
         if (f.tag === '53') out.push(tlv('54', String(amt)));     // nominal setelah currency
     }
     // Additional data: reference label
-    const ref = String(reference || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 25);
+    const ref = String(reference || '').replace(/[^A-Za-z0-9.-]/g, '').slice(0, 25);
     let body = out.join('');
     // tag 62 harus sebelum 63 dan setelah 61
     if (ref) body += tlv('62', tlv('05', ref));
