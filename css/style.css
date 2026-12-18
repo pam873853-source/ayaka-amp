@@ -722,3 +722,9 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 /* Footer: ikon kecil WhatsApp & GitHub */
 .ld-foot-ic { white-space: nowrap; }
 .ld-foot-ic i { font-size: .95em; margin-right: 4px; }
+
+/* Footer selalu terlihat (tanpa animasi scroll) */
+.ld-foot { opacity: 1 !important; visibility: visible !important; transform: none !important; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.ld-foot > span:last-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.ld-foot-ic { display: inline-flex; align-items: center; }
+@media (max-width: 640px) { .ld-foot { flex-direction: column; align-items: center; text-align: center; } .ld-foot > span:last-child { justify-content: center; } }
