@@ -1751,8 +1751,27 @@
             tick();
             discountTimer = setInterval(tick, 1000);
         }
+        // Simpan kode diskon yang sudah dipakai agar tetap aktif walau website ditutup/di-refresh
+        const DISCOUNT_KEY = 'ayaka-active-discount';
+        function saveDiscount(d) { try { d ? localStorage.setItem(DISCOUNT_KEY, JSON.stringify(d)) : localStorage.removeItem(DISCOUNT_KEY); } catch (e) {} }
+        function loadDiscount() { try { return JSON.parse(localStorage.getItem(DISCOUNT_KEY) || 'null'); } catch (e) { return null; } }
+        function applyDiscountUI(d) {
+            activeDiscount = { code: d.code, amount: Number(d.amount) || 0, expiresAt: Number(d.expiresAt) || null };
+            currentGlobalDiscount = activeDiscount.amount;
+            const input = document.getElementById('discount-code-input');
+            const btn = document.getElementById('btn-apply-discount');
+            const statusMsg = document.getElementById('discount-status-msg');
+            if (input) { input.value = d.code; input.disabled = true; input.classList.remove('border-red-500'); input.classList.add('border-emerald-500'); }
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-50', 'cursor-not-allowed'); }
+            if (statusMsg) { statusMsg.textContent = `Kode ${d.code} dipakai: potongan ${rupiah(d.amount)}.`; statusMsg.classList.remove('hidden'); }
+            document.getElementById('btn-reset-discount')?.classList.remove('hidden');
+            saveDiscount(activeDiscount);
+            showDiscountExpiry(activeDiscount.expiresAt);
+            paintPrices();
+        }
         window.resetDiscountCode = function() {
             activeDiscount = null; currentGlobalDiscount = 0;
+            saveDiscount(null);
             showDiscountExpiry(null);
             const input = document.getElementById('discount-code-input');
             const btn = document.getElementById('btn-apply-discount');
@@ -1772,16 +1791,7 @@
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i>';
             try {
                 const r = await ayakaDb('checkDiscount', { code });
-                activeDiscount = { code: r.code, amount: Number(r.amount) || 0, expiresAt: Number(r.expiresAt) || null };
-                currentGlobalDiscount = activeDiscount.amount;
-                input.value = r.code; input.disabled = true;
-                input.classList.remove('border-red-500'); input.classList.add('border-emerald-500');
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-                statusMsg.textContent = `Kode ${r.code} dipakai: potongan ${rupiah(r.amount)}.`;
-                statusMsg.classList.remove('hidden');
-                document.getElementById('btn-reset-discount')?.classList.remove('hidden');
-                showDiscountExpiry(activeDiscount.expiresAt);
-                paintPrices();
+                applyDiscountUI(r);
                 window.showCustomToast(`Kode valid! Potongan ${rupiah(r.amount)} diterapkan.`);
                 btn.innerHTML = old;
             } catch (er) {
@@ -1792,6 +1802,24 @@
                 window.showCustomToast(er.message || "Kode diskon tidak valid");
             }
         };
+
+        // Pulihkan kode diskon tersimpan saat website dibuka lagi, lalu cek ulang ke server
+        (function restoreDiscount() {
+            const saved = loadDiscount();
+            if (!saved || !saved.code) return;
+            if (saved.expiresAt && saved.expiresAt <= Date.now()) { saveDiscount(null); return; }
+            applyDiscountUI(saved);
+            ayakaDb('checkDiscount', { code: saved.code })
+                .then(r => { if (activeDiscount && activeDiscount.code === r.code) applyDiscountUI(r); })
+                .catch(er => {
+                    // Belum login / gangguan jaringan: biarkan tersimpan. Kode tidak valid lagi: kembalikan harga normal.
+                    if (er.data && er.data.loggedIn === false) return;
+                    if (er.data && er.data.success === false && /kode diskon/i.test(er.data.error || '')) {
+                        window.resetDiscountCode();
+                        window.showCustomToast(er.data.error + '. Harga kembali normal.');
+                    }
+                });
+        })();
 
         // --- TOMBOL "BAYAR QR": harga terpotong + kode dikirim ke server ---
         window.handlePlanPayment = function(planKey, label, limit, originalPrice) {

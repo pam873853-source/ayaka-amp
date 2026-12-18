@@ -173,6 +173,8 @@ async function applyPaidOrder(o) {
     const claimed = r.order;
     applyServerUser(r.user);
     currentOrder = { ...o, ...claimed, applied: true };
+    // Kode diskon sudah terpakai di pesanan lunas ini: lepas dari form
+    if (o.discountCode && window.resetDiscountCode) window.resetDiscountCode();
     const until = fmtDate(r.periodEnd, true);
     appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif sampai ${until} (${userAccountState.remainingLimit} limit). Bill ${r.invoiceId}.`, 'success');
     showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · ${userAccountState.remainingLimit} limit.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
