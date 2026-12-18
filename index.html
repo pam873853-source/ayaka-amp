@@ -93,6 +93,10 @@
                     <div class="flex items-center gap-3"><i class="fa-solid fa-user-tie text-base w-5 text-center text-red-600"></i><span>Admin Panel</span></div>
                     <span class="text-[9px] font-black bg-red-400 border border-black px-1.5 py-0.5 rounded">ADMIN</span>
                 </button>
+                <button type="button" id="side-nav-rating" onclick="openRatingModal()" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-star text-base w-5 text-center text-amber-500"></i><span>Rating & Ulasan</span></div>
+                    <span id="sidebar-rating-badge" class="rt-badge">BARU</span>
+                </button>
                 <button type="button" id="side-nav-riwayat" onclick="setActiveTab('riwayat'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-clock-rotate-left text-base w-5 text-center"></i><span>Riwayat</span>
                 </button>
@@ -1262,6 +1266,46 @@
     </div>
 
     <!-- ============ MODAL LOGIN ADMIN ============ -->
+    <div id="rating-modal" class="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+        <div id="rating-modal-content" class="neo-card rt-card w-full max-w-sm relative transform scale-95 transition-transform duration-200">
+            <button type="button" onclick="closeRatingModal()" class="absolute -top-3 -right-3 w-8 h-8 neo-btn-yellow flex items-center justify-center font-black text-sm z-10">✕</button>
+            <div class="rt-scroll" data-lenis-prevent>
+                <div class="text-center space-y-1">
+                    <span class="mono-label">Rating &amp; Ulasan</span>
+                    <h3 class="text-lg font-black">Gimana pengalaman kamu?</h3>
+                </div>
+                <div class="rt-sum">
+                    <div class="rt-sum-l">
+                        <b id="rt-avg">0.0</b>
+                        <span id="rt-avg-stars" class="rt-stars"></span>
+                        <small id="rt-total">0 ulasan</small>
+                    </div>
+                    <div id="rt-dist" class="rt-dist"></div>
+                </div>
+                <div id="rt-form" class="rt-form hidden">
+                    <span id="rt-form-title" class="mono-label">Beri rating</span>
+                    <div id="rt-pick" class="rt-pick">
+                        <button type="button" data-s="1" aria-label="1 bintang"></button><button type="button" data-s="2" aria-label="2 bintang"></button><button type="button" data-s="3" aria-label="3 bintang"></button><button type="button" data-s="4" aria-label="4 bintang"></button><button type="button" data-s="5" aria-label="5 bintang"></button>
+                    </div>
+                    <p id="rt-pick-label" class="rt-pick-l">Ketuk bintang untuk menilai</p>
+                    <div class="relative">
+                        <textarea id="rt-comment" maxlength="200" rows="3" class="neo-input w-full text-xs p-3" placeholder="Tulis ulasan singkat (opsional)"></textarea>
+                        <span id="rt-count" class="rt-count">0/200</span>
+                    </div>
+                    <button type="button" id="rt-submit" class="neo-btn-dark w-full py-3 text-xs flex items-center justify-center gap-2" disabled><i class="fa-solid fa-paper-plane"></i> Kirim Rating</button>
+                </div>
+                <div id="rt-login" class="rt-login">
+                    <p>Login dulu untuk memberi rating.</p>
+                    <button type="button" onclick="closeRatingModal(); setActiveTab('profil')" class="neo-btn-dark py-2.5 px-4 text-xs inline-flex items-center gap-2"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+                </div>
+                <div class="space-y-2">
+                    <span class="mono-label">Ulasan terbaru</span>
+                    <div id="rt-list" class="space-y-2"><p class="rt-empty">Memuat...</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="admin-login-modal" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
         <div class="neo-card p-5 bg-white w-full max-w-sm space-y-4 relative transform scale-95 transition-transform duration-200 border-4 border-red-500" id="admin-login-modal-content">
             <button type="button" onclick="closeAdminLoginModal()" class="absolute -top-3 -right-3 w-8 h-8 neo-btn-yellow flex items-center justify-center font-black text-sm">✕</button>
@@ -1472,6 +1516,7 @@
     <!-- ============ JAVASCRIPT APP ============ -->
     <script type="module" src="/js/app.js"></script>
     <script type="module" src="/js/api-docs.js"></script>
+    <script type="module" src="/js/rating.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="/js/sidebar-reveal.js?v=1"></script>

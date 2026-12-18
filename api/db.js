@@ -115,6 +115,15 @@ async function ensureTables() {
     await sql`CREATE INDEX IF NOT EXISTS idx_uptime_check_at ON uptime(check_at DESC)`;
 
     // Kode diskon (dibuat admin, dipakai saat membuat pesanan QRIS)
+    await sql`CREATE TABLE IF NOT EXISTS ratings (
+        user_id TEXT PRIMARY KEY,
+        username TEXT,
+        stars INT NOT NULL,
+        comment TEXT,
+        created_at BIGINT NOT NULL,
+        updated_at BIGINT NOT NULL
+    )`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_ratings_updated ON ratings(updated_at DESC)`;
     await sql`CREATE TABLE IF NOT EXISTS discount_codes (
         code TEXT PRIMARY KEY,
         amount INTEGER NOT NULL,
@@ -396,6 +405,44 @@ export default async function handler(req, res) {
                 const d = await findUsableDiscount(code, String(sess.user.email || '').toLowerCase());
                 if (!d) return res.status(404).json({ success: false, error: await discountError(code) });
                 return res.status(200).json({ success: true, code, amount: Number(d.amount), expiresAt: Number(d.expires_at) });
+            }
+            // ---------- RATING ----------
+            case 'getRatings': {
+                res.setHeader('Cache-Control', 'no-store');
+                const [agg] = await sql`SELECT COUNT(*)::int AS total, COALESCE(AVG(stars), 0)::float AS avg,
+                    COUNT(*) FILTER (WHERE stars = 5)::int AS s5, COUNT(*) FILTER (WHERE stars = 4)::int AS s4,
+                    COUNT(*) FILTER (WHERE stars = 3)::int AS s3, COUNT(*) FILTER (WHERE stars = 2)::int AS s2,
+                    COUNT(*) FILTER (WHERE stars = 1)::int AS s1 FROM ratings`;
+                const recent = await sql`SELECT user_id, username, stars, comment, updated_at FROM ratings
+                    ORDER BY updated_at DESC LIMIT 20`;
+                const sess = await getSession(sql, req).catch(() => null);
+                const myId = sess && !sess.ended ? sess.user.user_id : null;
+                const mine = myId ? (await sql`SELECT stars, comment, updated_at FROM ratings WHERE user_id = ${myId}`)[0] : null;
+                return res.status(200).json({
+                    success: true, total: agg.total, avg: Math.round(agg.avg * 10) / 10,
+                    dist: { 5: agg.s5, 4: agg.s4, 3: agg.s3, 2: agg.s2, 1: agg.s1 },
+                    recent: recent.map(r => ({ id: admin ? r.user_id : undefined, name: r.username || 'Pengguna', stars: Number(r.stars), comment: r.comment || '', at: Number(r.updated_at), mine: r.user_id === myId })),
+                    mine: mine ? { stars: Number(mine.stars), comment: mine.comment || '', at: Number(mine.updated_at) } : null,
+                    loggedIn: !!myId
+                });
+            }
+            case 'submitRating': {
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Login dulu untuk memberi rating' });
+                const stars = Math.round(Number(data.stars));
+                if (!(stars >= 1 && stars <= 5)) return res.status(400).json({ success: false, error: 'Pilih bintang 1 sampai 5' });
+                const comment = String(data.comment || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
+                const u = sess.user;
+                await sql`INSERT INTO ratings (user_id, username, stars, comment, created_at, updated_at)
+                    VALUES (${u.user_id}, ${u.username || 'Pengguna'}, ${stars}, ${comment}, ${now}, ${now})
+                    ON CONFLICT (user_id) DO UPDATE SET username = EXCLUDED.username, stars = EXCLUDED.stars,
+                    comment = EXCLUDED.comment, updated_at = EXCLUDED.updated_at`;
+                return res.status(200).json({ success: true, stars, comment });
+            }
+            case 'adminDeleteRating': {
+                if (!admin) return res.status(403).json({ success: false, error: 'Khusus admin' });
+                await sql`DELETE FROM ratings WHERE user_id = ${String(data.id || '')}`;
+                return res.status(200).json({ success: true });
             }
             case 'adminLogin': {
                 // Wajib lolos Cloudflare Turnstile setiap login admin
