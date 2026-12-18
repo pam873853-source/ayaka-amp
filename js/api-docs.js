@@ -268,20 +268,53 @@ function codeBlock(id, langs, active, getter, ep) {
     </div>`;
 }
 
-function epBody(ep) {
+// Nilai input form per endpoint (dipakai untuk isi body contoh kode & Submit)
+const vals = {};
+function withVals(ep) {
+    if (!ep.body) return ep;
+    const v = vals[ep.id] || {};
+    const body = {};
+    Object.keys(ep.body).forEach(k => { body[k] = (v[k] !== undefined && v[k] !== '') ? v[k] : ep.body[k]; });
+    return Object.assign({}, ep, { body });
+}
+
+function liteCode(id, langs, active, getter, ep) {
     return `
-        <h4>${ep.title}</h4>
+    <div class="api-code api-lite" data-block="${id}">
+        <div class="api-tabs api-pills" role="tablist">
+            ${langs.map(([k, l]) => `<button type="button" data-lang="${k}" class="${k === active ? 'on' : ''}">${l}</button>`).join('')}
+        </div>
+        <div class="api-lite-box">
+            <pre data-lenis-prevent><code>${esc(getter(withVals(ep), active))}</code></pre>
+            <button type="button" class="api-copy" data-copy="${id}" title="Salin kode"><i class="fa-regular fa-copy"></i></button>
+        </div>
+    </div>`;
+}
+
+function epBody(ep) {
+    const fields = ep.params.map(p => `
+        <label class="api-field">
+            <span class="api-field-l">${esc(p[0])}${p[2] === 'wajib' ? ' <i>*</i>' : ''}</span>
+            <input type="text" class="api-in" data-ep="${ep.id}" data-param="${esc(p[0])}" placeholder="${esc(p[0])}" value="${esc((vals[ep.id] || {})[p[0]] || '')}" spellcheck="false" autocomplete="off">
+            <small>${esc(p[3])}</small>
+        </label>`).join('');
+    return `
         <p class="api-desc">${ep.desc}</p>
-        ${ep.params.length ? `<div class="api-params">${ep.params.map(p => `<div><code>${p[0]}</code><span>${p[1]}</span><em>${p[2]}</em><p>${p[3]}</p></div>`).join('')}</div>` : ''}
-        <span class="mono-label block pt-1">Request</span>
-        ${codeBlock(`req-${ep.id}`, REQ_LANGS, 'curl', reqCode, ep)}
-        <span class="mono-label block pt-1">Response</span>
-        ${codeBlock(`res-${ep.id}`, RES_LANGS, 'json', resCode, ep)}
-        <div class="api-try">
-            ${ep.body ? `<textarea class="neo-input api-body" data-lenis-prevent rows="${Object.keys(ep.body).length + 2}" spellcheck="false">${esc(JSON.stringify(ep.body, null, 2))}</textarea>` : ''}
-            <button type="button" class="neo-btn-dark api-run" data-run="${ep.id}"><i class="fa-solid fa-play"></i> Coba langsung</button>
-            <pre class="api-live hidden" data-lenis-prevent><code></code></pre>
-        </div>`;
+        <div class="api-badges">
+            <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
+            ${ep.auth ? '<span class="api-plan"><i class="fa-solid fa-key"></i>&nbsp;API key</span>' : '<span class="api-plan">publik</span>'}
+        </div>
+        ${fields}
+        ${liteCode(`req-${ep.id}`, REQ_LANGS, 'curl', reqCode, ep)}
+        <div class="api-actions">
+            <button type="button" class="neo-btn-dark api-run" data-run="${ep.id}">Submit</button>
+            <button type="button" class="neo-btn api-reset" data-reset="${ep.id}">Reset</button>
+        </div>
+        <pre class="api-live hidden" data-lenis-prevent><code></code></pre>
+        <details class="api-res">
+            <summary>Contoh response</summary>
+            ${liteCode(`res-${ep.id}`, RES_LANGS, 'json', resCode, ep)}
+        </details>`;
 }
 
 function render() {
@@ -312,10 +345,6 @@ function render() {
                 <i class="fa-solid fa-chevron-down api-chev"></i>
             </button>
             <div class="api-ep-body">
-                <div class="api-ep-h">
-                    ${ep.auth ? '<span class="api-lock" title="Butuh API key"><i class="fa-solid fa-key"></i> key</span>' : '<span class="api-lock api-open">publik</span>'}
-                    ${ep.plan === 'PRO' ? '<span class="api-lock"><i class="fa-solid fa-crown"></i> akses Plan Pro</span>' : ''}
-                </div>
                 ${epBody(ep)}
             </div>
         </article>`).join('')}
@@ -331,7 +360,7 @@ function refreshCodes() {
         const ep = ENDPOINTS.find(e => e.id === rest.join('-'));
         const lang = block.querySelector('.api-tabs button.on')?.dataset.lang;
         if (!ep || !lang) return;
-        block.querySelector('code').textContent = kind === 'req' ? reqCode(ep, lang) : resCode(ep, lang);
+        block.querySelector('code').textContent = kind === 'req' ? reqCode(withVals(ep), lang) : resCode(ep, lang);
     });
     const kEl = document.getElementById('api-key-current');
     if (kEl) kEl.textContent = state.key ? state.key.slice(0, 10) + '•'.repeat(12) + state.key.slice(-4) : 'Belum ada API key';
@@ -350,6 +379,8 @@ async function apiFetch(ep, bodyObj) {
     try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }
 }
 
+const relayout = () => requestAnimationFrame(() => { try { window.ScrollTrigger && window.ScrollTrigger.refresh(); } catch (e) {} });
+
 function toast(msg) { if (window.showToast) window.showToast(msg); }
 
 function bind() {
@@ -357,12 +388,13 @@ function bind() {
     if (!root) return;
     root.addEventListener('click', async (e) => {
         const cat = e.target.closest('[data-cat]');
-        if (cat) { ui.group = cat.dataset.cat; render(); refreshCodes(); return; }
+        if (cat) { ui.group = cat.dataset.cat; render(); refreshCodes(); relayout(); return; }
         const gt = e.target.closest('[data-grp-toggle]');
         if (gt) {
             const sec = gt.closest('.api-grp');
             const closed = sec.classList.toggle('closed');
             gt.setAttribute('aria-expanded', closed ? 'false' : 'true');
+            relayout();
             return;
         }
         const et = e.target.closest('[data-ep-toggle]');
@@ -372,6 +404,7 @@ function bind() {
             const art = et.closest('.api-ep');
             art.classList.toggle('open', ui.open[id]);
             et.setAttribute('aria-expanded', ui.open[id] ? 'true' : 'false');
+            relayout();
             return;
         }
         const tab = e.target.closest('.api-tabs button[data-lang]');
@@ -393,14 +426,28 @@ function bind() {
             refreshCodes();
             return;
         }
+        const rs = e.target.closest('.api-reset');
+        if (rs) {
+            const wrap = rs.closest('.api-ep-body');
+            delete vals[rs.dataset.reset];
+            wrap.querySelectorAll('.api-in').forEach(i => { i.value = ''; });
+            const out = wrap.querySelector('.api-live'); out.classList.add('hidden'); out.querySelector('code').textContent = '';
+            refreshCodes();
+            return;
+        }
         const run = e.target.closest('.api-run');
         if (run) {
             const ep = ENDPOINTS.find(x => x.id === run.dataset.run);
-            const wrap = run.closest('.api-try');
+            const wrap = run.closest('.api-ep-body');
             const out = wrap.querySelector('.api-live');
-            let body = ep.body || null;
-            const ta = wrap.querySelector('.api-body');
-            if (ta) { try { body = JSON.parse(ta.value); } catch (er) { toast('Body JSON tidak valid'); return; } }
+            let body = null;
+            if (ep.body) {
+                const v = vals[ep.id] || {};
+                const miss = ep.params.filter(p => p[2] === 'wajib' && !(v[p[0]] || '').trim()).map(p => p[0]);
+                if (miss.length) { toast('Isi dulu: ' + miss.join(', ')); return; }
+                body = {};
+                ep.params.forEach(p => { const x = (v[p[0]] || '').trim(); if (x) body[p[0]] = x; });
+            }
             if (ep.id === 'revoke' && !(await window.showConfirm('API key yang sedang dipakai akan dinonaktifkan permanen.', { title: 'Nonaktifkan API key?', okText: 'Nonaktifkan', danger: true }))) return;
             run.disabled = true; const old = run.innerHTML; run.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengirim...';
             try {
@@ -414,6 +461,13 @@ function bind() {
                 out.querySelector('code').textContent = '// Error\n' + er.message;
             } finally { run.disabled = false; run.innerHTML = old; }
         }
+    });
+
+    root.addEventListener('input', (e) => {
+        const i = e.target.closest('.api-in');
+        if (!i) return;
+        (vals[i.dataset.ep] = vals[i.dataset.ep] || {})[i.dataset.param] = i.value;
+        refreshCodes();
     });
 
     document.getElementById('btn-api-generate')?.addEventListener('click', async () => {

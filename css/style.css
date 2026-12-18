@@ -858,9 +858,32 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-ep-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .api-ep-row .api-path { white-space: normal; word-break: break-all; font-size: 13px; font-weight: 700; }
 .api-ep-sub { font-size: 11.5px; color: var(--t2); line-height: 1.35; }
-.api-plan { flex: none; height: 20px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 6px; font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .06em; border: 1px solid var(--line); color: var(--t2); }
+.api-plan { flex: none; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border-radius: 6px; font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .06em; border: 1px solid var(--line); color: var(--t2); }
 .api-plan-pro { background: #fde68a; border-color: #b45309; color: #78350f; }
 .api-chev { flex: none; font-size: 12px; transition: transform .2s; }
 .api-ep.open .api-chev { transform: rotate(180deg); }
 .api-ep-body { display: none; flex-direction: column; gap: 10px; padding: 4px 16px 16px; border-top: 1px solid var(--line); }
 .api-ep.open .api-ep-body { display: flex; padding-top: 14px; }
+
+/* ===== Endpoint: form sederhana ala playground ===== */
+.api-ep-body { background: var(--soft2); }
+.api-ep-body .api-desc { margin-top: 0; font-size: 13px; }
+.api-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.api-field { display: flex; flex-direction: column; gap: 6px; }
+.api-field-l { font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.api-field-l i { color: #dc2626; font-style: normal; }
+.api-in { width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 14px; outline: none; }
+.api-in:focus { border-color: var(--ink); }
+.api-field small { font-size: 11px; color: var(--t3); }
+.api-lite { background: transparent !important; border: 0 !important; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
+.api-pills { border: 0 !important; padding: 0 !important; gap: 8px !important; }
+.api-pills button { height: 34px !important; padding: 0 14px !important; border-radius: 999px !important; border: 1px solid var(--line); background: var(--paper); color: var(--ink) !important; font: 700 12px inherit !important; font-family: inherit !important; }
+.api-pills button.on { background: var(--ink) !important; color: var(--on-ink) !important; border-color: var(--ink); }
+.api-lite-box { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.api-lite-box pre { margin: 0; padding: 14px 56px 14px 16px; max-height: 300px; overflow: auto; font: 500 12px/1.6 'JetBrains Mono', monospace; color: var(--ink); white-space: pre-wrap; word-break: break-all; -webkit-user-select: text; user-select: text; }
+.api-lite-box .api-copy { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; }
+.api-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.api-actions .api-run { height: 48px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+.api-actions .api-reset { height: 48px; padding: 0 22px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+.api-res summary { cursor: pointer; font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); padding: 4px 0; }
+.api-res[open] summary { margin-bottom: 10px; }
