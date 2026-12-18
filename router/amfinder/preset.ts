@@ -138,6 +138,43 @@ async function uploadUguu(buffer: Buffer, filename: string) {
     return url as string;
 }
 
+const isVideoHost = (u: string) => /^https:\/\/([a-z0-9-]+\.)*(tiktokcdn(-[a-z]+)?\.com|tiktokv\.com|tiktok\.com|amfinder\.web\.id)\//i.test(u);
+
+function videoProxyUrl(req: Request, src: string) {
+    const p = new URLSearchParams({ src });
+    if (req.apiKey) p.set('apikey', req.apiKey);
+    return `${req.baseUrl || 'https://ayakasync-am.my.id/api/v1'}/amfinder/preset/video?${p.toString()}`;
+}
+
+// GET /api/v1/amfinder/preset/video?src=<link video dari hasil preset>
+export async function amfinderVideo(req: Request, res: Response) {
+    const src = String(req.query.src || '').trim();
+    if (!src || !isVideoHost(src)) return res.status(400).json({ status: false, message: "Parameter 'src' harus link video dari hasil AM Preset Finder." });
+    if (!res.stream) return res.status(500).json({ status: false, message: 'Streaming tidak didukung server' });
+    try {
+        const range = String(req.headers?.range || '');
+        const fromAmf = src.startsWith(BASE);
+        const media = await fetch(src, {
+            headers: { ...(fromAmf ? { ...BROWSER, Accept: '*/*' } : { 'User-Agent': UA, Referer: 'https://www.tiktok.com/' }), ...(range ? { Range: range } : {}) },
+            signal: AbortSignal.timeout(50000)
+        });
+        const ct = String(media.headers.get('content-type') || '');
+        if (!media.ok || ct.includes('json') || ct.includes('html')) {
+            return res.status(502).json({ status: false, message: `Video HTTP ${media.status} (link mungkin sudah kedaluwarsa, cari ulang presetnya)` });
+        }
+        const id = (/\/video\/(\d+)/.exec(src) || [])[1] || String(Date.now());
+        const h: Record<string, string> = {
+            'Content-Type': ct || 'video/mp4',
+            'Content-Disposition': `attachment; filename="amfinder-${id}.mp4"`,
+            'Accept-Ranges': 'bytes'
+        };
+        for (const k of ['content-length', 'content-range']) { const v = media.headers.get(k); if (v) h[k] = v; }
+        return await res.stream(media.body as any, media.status, h);
+    } catch (e: any) {
+        return res.status(500).json({ status: false, message: e?.message || 'Gagal streaming video' });
+    }
+}
+
 // GET /api/v1/amfinder/preset?url=<tiktok / youtube url>
 export default async function amfinderHandler(req: Request, res: Response) {
     const input = String(req.query.url || req.body?.url || '').trim();
@@ -172,12 +209,15 @@ export default async function amfinderHandler(req: Request, res: Response) {
                 break;
             } catch {}
         }
-        if (!video && candidates.length) video = candidates[0];
+        // Uguu gagal / down -> pakai link video lewat server Ayaka sendiri
+        const direct = candidates[0] || null;
+        if (!video && direct) video = videoProxyUrl(req, direct);
 
         return res.json({
             status: true,
             result: {
                 video,
+                video_direct: direct,
                 presets: data.presetLinks ?? [],
                 ok: data.ok,
                 found: data.found,

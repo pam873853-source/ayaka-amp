@@ -9,9 +9,24 @@
         "name": "url",
         "required": true,
         "description": "Link video TikTok / YouTube berisi preset Alight Motion",
-        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
+        "example": "https://www.tiktok.com/@dddzmi/video/7393691659415883014"
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "AM Finder Video",
+    "endpoint": "/api/v1/amfinder/preset/video",
+    "filename": "preset",
+    "method": "GET",
+    "params": [
+      {
+        "name": "src",
+        "required": true,
+        "description": "Link video dari field video_direct hasil AM Preset Finder",
+        "example": "https://amfinder.web.id/api/video/7393691659415883014"
+      }
+    ],
+    "response": "video"
   }
 ]

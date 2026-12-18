@@ -13,7 +13,7 @@ import blueArchive from './random/blue_archive';
 import yts from './search/yts';
 import pinterest from './search/pinterest';
 import shorturl from './tools/shorturl';
-import amfinder from './amfinder/preset';
+import amfinder, { amfinderVideo } from './amfinder/preset';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
     'ai/ayaka': ayaka,
@@ -29,5 +29,6 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'search/yts': yts,
     'search/pinterest': pinterest,
     'tools/shorturl': shorturl,
-    'amfinder/preset': amfinder
+    'amfinder/preset': amfinder,
+    'amfinder/preset/video': amfinderVideo
 };

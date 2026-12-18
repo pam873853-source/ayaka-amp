@@ -291,6 +291,7 @@ const REST_DESC = {
     'search/yts': 'Cari video YouTube berdasarkan kata kunci.',
     'search/pinterest': 'Cari gambar Pinterest berdasarkan kata kunci.',
     'amfinder/preset': 'Cari link preset Alight Motion dari video TikTok / YouTube (deskripsi, bio, komentar, link in bio), plus video tanpa watermark.',
+    'amfinder/preset/video': 'Download video TikTok dari hasil AM Preset Finder lewat server Ayaka (respon berupa video MP4). Link ini sudah ada di field "video" hasil AM Preset Finder.',
     'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.'
 };
 const REST_SAMPLE = {
@@ -304,7 +305,7 @@ const REST_SAMPLE = {
     'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
     'tools/shorturl': 'https://tinyurl.com/2998mnb9',
-    'amfinder/preset': { video: 'https://o.uguu.se/xxxx.mp4', presets: [{ url: 'https://alightcreative.com/am/share/u/xxxx/p/xxxx', label: 'Preset 5MB' }], ok: true, found: true, author: 'creator', videoUrl: 'https://www.tiktok.com/@creator/video/123', description: 'preset am ...', stats: { plays: 1000, likes: 100 }, cover: 'https://p16-sign.tiktokcdn.com/...jpeg', authorDetail: {} }
+    'amfinder/preset': { video: 'https://ayakasync-am.my.id/api/v1/amfinder/preset/video?src=...&apikey=amk_xxx', video_direct: 'https://v16m.tiktokcdn-us.com/...', presets: [{ type: '5mb', url: 'https://alight.link/9z1HdaVpkwxsE32V8', title: 'yeon.12', thumb: 'https://firebasestorage.googleapis.com/...thumb-small.jpg', source: 'description', verified: true }], ok: true, found: true, author: '@dddzmi', videoUrl: 'https://www.tiktok.com/@dddzmi/video/7393691659415883014', description: '(am prem cek di bio) 5mb:https://alight.link/9z1HdaVpkwxsE32V8 #presetalightmotion #jedagjedug', stats: { views: 5056719, likes: 285299, comments: 1350, shares: 36258 }, cover: 'https://p16-common-sign.tiktokcdn-us.com/...jpeg', authorDetail: { uniqueId: 'dddzmi', nickname: 'yeon', bio: '...', avatar: 'https://p19-common-sign.tiktokcdn-us.com/...jpeg' } }
 };
 async function loadRestEndpoints() {
     const lists = await Promise.all(REST_FOLDERS.map(([f]) =>
