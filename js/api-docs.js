@@ -1,0 +1,417 @@
+// =======================================================
+// DOCS REST API — contoh kode multi-bahasa + playground
+// =======================================================
+const BASE = 'https://ayakasync-am.my.id/api/v1';
+const CREATOR = 'ayakaapi';
+const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
+const KEY_STORE = 'ayaka-api-key';
+const PLACEHOLDER_KEY = 'amk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
+
+const state = {
+    authStyle: localStorage.getItem('ayaka-api-auth') || 'x-api-key', // x-api-key | bearer
+    key: localStorage.getItem(KEY_STORE) || ''
+};
+
+const ENDPOINTS = [
+    {
+        id: 'status', method: 'GET', path: '/status', auth: false,
+        title: 'Status server', desc: 'Cek API online. Tidak butuh API key.',
+        params: [],
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL,
+            message: 'Ayaka Sync REST API online',
+            result: { name: 'Ayaka Sync API', version: '1.0.0', base_url: BASE, server_time: '2026-12-18T03:00:00.000Z' }
+        }
+    },
+    {
+        id: 'keys', method: 'POST', path: '/keys', auth: false,
+        title: 'Buat API key', desc: 'Generate API key baru (amk_ + 32 karakter acak). Maks 3 key aktif per email. Key hanya ditampilkan sekali.',
+        params: [['email', 'string', 'wajib', 'Email pemilik key'], ['label', 'string', 'opsional', 'Nama key, misal "bot-wa"']],
+        body: { email: 'kamu@gmail.com', label: 'bot-wa' },
+        sample: {
+            status: true, code: 201, creator: CREATOR, channel: CHANNEL,
+            message: 'API key berhasil dibuat. Simpan baik-baik, key hanya ditampilkan sekali.',
+            result: { api_key: 'amk_7Qx2LpN9cV4kR8mT1wZ6yB3hJ5dF0sGa', owner: 'kamu@gmail.com', label: 'bot-wa', daily_limit: 1000, created_at: '2026-12-18T03:00:00.000Z' }
+        }
+    },
+    {
+        id: 'me', method: 'GET', path: '/me', auth: true,
+        title: 'Info API key', desc: 'Validasi API key dan lihat sisa kuota harian.',
+        params: [],
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'API key valid',
+            result: { key_prefix: 'amk_7Qx2Lp…', owner: 'kamu@gmail.com', label: 'bot-wa', active: true, daily_limit: 1000, requests_today: 1, remaining_today: 999, total_requests: 1, created_at: '2026-12-18T03:00:00.000Z' }
+        }
+    },
+    {
+        id: 'magic-link', method: 'POST', path: '/magic-link', auth: true,
+        title: 'Kirim magic link', desc: 'Langkah 1 aktivasi: kirim magic link login Alight Motion ke Gmail.',
+        params: [['email', 'string', 'wajib', 'Gmail akun Alight Motion']],
+        body: { email: 'kamu@gmail.com' },
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL,
+            message: 'Magic link berhasil dikirim. Cek inbox / spam Gmail lalu salin link-nya.',
+            result: { email: 'kamu@gmail.com', next: 'POST /api/v1/activate', time_ms: 812 }
+        }
+    },
+    {
+        id: 'activate', method: 'POST', path: '/activate', auth: true,
+        title: 'Verifikasi & aktivasi premium', desc: 'Langkah 2: tempel magic link dari email untuk mengaktifkan Alight Motion Premium.',
+        params: [['email', 'string', 'wajib', 'Gmail yang sama dengan langkah 1'], ['link', 'string', 'wajib', 'Magic link lengkap / oobCode'], ['package', 'string', 'opsional', '"1y" (1 tahun, default) atau "1m" (1 bulan)']],
+        body: { email: 'kamu@gmail.com', link: 'https://alightcreative.com/?oobCode=XXXX', package: '1y' },
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Aktivasi premium berhasil',
+            result: { email: 'kamu@gmail.com', package: '1 Tahun Premium', product_id: 'am.full.sub.annual.19q4', order_id: 'GPA-48213', time_ms: 2140 }
+        }
+    },
+    {
+        id: 'bulk', method: 'POST', path: '/bulk', auth: true,
+        title: 'Bulk akun generator', desc: 'Generate akun Alight Motion Premium massal berdasarkan Order ID.',
+        params: [['orderId', 'string', 'wajib', 'Order ID pesanan bulk']],
+        body: { orderId: 'ORDER-123' },
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Bulk akun berhasil dibuat',
+            result: { result: [{ email: 'user1@mail.com', password: '••••••' }] }, time_ms: 1530
+        }
+    },
+    {
+        id: 'revoke', method: 'POST', path: '/keys/revoke', auth: true,
+        title: 'Nonaktifkan API key', desc: 'Matikan API key yang sedang dipakai (misal kalau bocor).',
+        params: [],
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'API key berhasil dinonaktifkan',
+            result: { key_prefix: 'amk_7Qx2Lp…', active: false }
+        }
+    }
+];
+
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const keyOrPh = () => state.key || PLACEHOLDER_KEY;
+const authHeader = () => state.authStyle === 'bearer'
+    ? ['Authorization', `Bearer ${keyOrPh()}`]
+    : ['X-API-Key', keyOrPh()];
+
+function reqCode(ep, lang) {
+    const url = BASE + ep.path;
+    const [hk, hv] = authHeader();
+    const body = ep.body ? JSON.stringify(ep.body) : null;
+    const bodyPretty = ep.body ? JSON.stringify(ep.body, null, 2) : null;
+    const isPost = ep.method === 'POST';
+    switch (lang) {
+        case 'curl': {
+            const lines = [`curl -X ${ep.method} "${url}"`];
+            if (ep.auth) lines.push(`  -H "${hk}: ${hv}"`);
+            if (isPost) lines.push(`  -H "Content-Type: application/json"`);
+            if (body) lines.push(`  -d '${body}'`);
+            return lines.join(' \\\n');
+        }
+        case 'js': {
+            const h = [];
+            if (ep.auth) h.push(`    "${hk}": "${hv}"`);
+            if (isPost) h.push(`    "Content-Type": "application/json"`);
+            return `const res = await fetch("${url}", {
+  method: "${ep.method}",
+  headers: {
+${h.map(x => '  ' + x).join(',\n')}
+  }${body ? `,\n  body: JSON.stringify(${bodyPretty.replace(/\n/g, '\n  ')})` : ''}
+});
+const data = await res.json();
+console.log(data);`;
+        }
+        case 'python': {
+            const h = [];
+            if (ep.auth) h.push(`    "${hk}": "${hv}"`);
+            return `import requests
+
+url = "${url}"
+headers = {
+${h.join(',\n')}
+}
+${body ? `payload = ${bodyPretty.replace(/true/g, 'True').replace(/false/g, 'False')}\n\nres = requests.post(url, headers=headers, json=payload)` : `res = requests.${ep.method.toLowerCase()}(url, headers=headers)`}
+data = res.json()
+print(data)`;
+        }
+        case 'php': {
+            const h = [];
+            if (ep.auth) h.push(`    "${hk}: ${hv}"`);
+            if (isPost) h.push(`    "Content-Type: application/json"`);
+            return `<?php
+$ch = curl_init("${url}");
+curl_setopt_array($ch, [
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_CUSTOMREQUEST  => "${ep.method}",
+  CURLOPT_HTTPHEADER     => [
+${h.map(x => '  ' + x).join(',\n')}
+  ],${body ? `\n  CURLOPT_POSTFIELDS     => json_encode(${phpArr(ep.body)}),` : ''}
+]);
+$response = curl_exec($ch);
+curl_close($ch);
+
+$data = json_decode($response, true);
+print_r($data);`;
+        }
+        case 'node': {
+            const h = [];
+            if (ep.auth) h.push(`"${hk}": "${hv}"`);
+            return `// npm i axios
+const axios = require("axios");
+
+axios({
+  method: "${ep.method.toLowerCase()}",
+  url: "${url}",
+  headers: { ${h.join(', ')} }${body ? `,\n  data: ${body}` : ''}
+}).then(({ data }) => console.log(data))
+  .catch(err => console.error(err.response?.data || err.message));`;
+        }
+        case 'go': {
+            return `package main
+
+import (
+  "fmt"
+  "io"
+  "net/http"${body ? '\n  "strings"' : ''}
+)
+
+func main() {
+  ${body ? `body := strings.NewReader(\`${body}\`)
+  req, _ := http.NewRequest("${ep.method}", "${url}", body)
+  req.Header.Set("Content-Type", "application/json")` : `req, _ := http.NewRequest("${ep.method}", "${url}", nil)`}${ep.auth ? `\n  req.Header.Set("${hk}", "${hv}")` : ''}
+
+  res, err := http.DefaultClient.Do(req)
+  if err != nil { panic(err) }
+  defer res.Body.Close()
+  out, _ := io.ReadAll(res.Body)
+  fmt.Println(string(out))
+}`;
+        }
+    }
+    return '';
+}
+
+function phpArr(obj) {
+    return '[' + Object.entries(obj).map(([k, v]) => `"${k}" => ${JSON.stringify(v)}`).join(', ') + ']';
+}
+
+function resCode(ep, lang) {
+    const json = JSON.stringify(ep.sample, null, 2);
+    switch (lang) {
+        case 'json': return json;
+        case 'js': return `// Respon dari ${ep.method} ${ep.path}
+const data = await res.json();
+
+console.log(data.creator); // "${CREATOR}"
+console.log(data.channel); // "${CHANNEL}"
+
+if (data.status) {
+  console.log("Sukses:", data.message);
+  console.log(data.result);
+} else {
+  console.error(\`Error \${data.code}: \${data.message}\`);
+}
+
+/* Output:
+${json}
+*/`;
+        case 'python': return `# Respon dari ${ep.method} ${ep.path}
+data = res.json()
+
+print(data["creator"])  # "${CREATOR}"
+print(data["channel"])  # "${CHANNEL}"
+
+if data["status"]:
+    print("Sukses:", data["message"])
+    print(data["result"])
+else:
+    print(f"Error {data['code']}: {data['message']}")
+
+# Output:
+${json.split('\n').map(l => '# ' + l).join('\n')}`;
+        case 'php': return `<?php
+// Respon dari ${ep.method} ${ep.path}
+$data = json_decode($response, true);
+
+echo $data["creator"]; // "${CREATOR}"
+echo $data["channel"]; // "${CHANNEL}"
+
+if ($data["status"]) {
+  echo "Sukses: " . $data["message"];
+  print_r($data["result"]);
+} else {
+  echo "Error {$data['code']}: {$data['message']}";
+}
+
+/* Output:
+${json}
+*/`;
+    }
+    return json;
+}
+
+const REQ_LANGS = [['curl', 'cURL'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP'], ['node', 'Node.js'], ['go', 'Go']];
+const RES_LANGS = [['json', 'JSON'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP']];
+
+function codeBlock(id, langs, active, getter, ep) {
+    return `
+    <div class="api-code" data-block="${id}">
+        <div class="api-tabs" role="tablist">
+            ${langs.map(([k, l]) => `<button type="button" data-lang="${k}" class="${k === active ? 'on' : ''}">${l}</button>`).join('')}
+            <button type="button" class="api-copy" data-copy="${id}" title="Salin kode"><i class="fa-regular fa-copy"></i></button>
+        </div>
+        <pre data-lenis-prevent><code>${esc(getter(ep, active))}</code></pre>
+    </div>`;
+}
+
+function render() {
+    const root = document.getElementById('api-endpoints');
+    if (!root) return;
+    root.innerHTML = ENDPOINTS.map(ep => `
+    <article class="api-ep" id="ep-${ep.id}" data-anim>
+        <div class="api-ep-h">
+            <span class="api-m api-m-${ep.method.toLowerCase()}">${ep.method}</span>
+            <code class="api-path">/api/v1${ep.path}</code>
+            ${ep.auth ? '<span class="api-lock" title="Butuh API key"><i class="fa-solid fa-key"></i> key</span>' : '<span class="api-lock api-open">publik</span>'}
+        </div>
+        <h4>${ep.title}</h4>
+        <p class="api-desc">${ep.desc}</p>
+        ${ep.params.length ? `<div class="api-params">${ep.params.map(p => `<div><code>${p[0]}</code><span>${p[1]}</span><em>${p[2]}</em><p>${p[3]}</p></div>`).join('')}</div>` : ''}
+        <span class="mono-label block pt-1">Request</span>
+        ${codeBlock(`req-${ep.id}`, REQ_LANGS, 'curl', reqCode, ep)}
+        <span class="mono-label block pt-1">Response</span>
+        ${codeBlock(`res-${ep.id}`, RES_LANGS, 'json', resCode, ep)}
+        <div class="api-try">
+            ${ep.body ? `<textarea class="neo-input api-body" data-lenis-prevent rows="${Object.keys(ep.body).length + 2}" spellcheck="false">${esc(JSON.stringify(ep.body, null, 2))}</textarea>` : ''}
+            <button type="button" class="neo-btn-dark api-run" data-run="${ep.id}"><i class="fa-solid fa-play"></i> Coba langsung</button>
+            <pre class="api-live hidden" data-lenis-prevent><code></code></pre>
+        </div>
+    </article>`).join('');
+}
+
+function refreshCodes() {
+    document.querySelectorAll('.api-code').forEach(block => {
+        const id = block.dataset.block;
+        const [kind, ...rest] = id.split('-');
+        const ep = ENDPOINTS.find(e => e.id === rest.join('-'));
+        const lang = block.querySelector('.api-tabs button.on')?.dataset.lang;
+        if (!ep || !lang) return;
+        block.querySelector('code').textContent = kind === 'req' ? reqCode(ep, lang) : resCode(ep, lang);
+    });
+    const kEl = document.getElementById('api-key-current');
+    if (kEl) kEl.textContent = state.key ? state.key.slice(0, 10) + '•'.repeat(12) + state.key.slice(-4) : 'Belum ada API key';
+    document.querySelectorAll('[data-auth-style]').forEach(b => b.classList.toggle('on', b.dataset.authStyle === state.authStyle));
+}
+
+async function apiFetch(ep, bodyObj) {
+    const headers = {};
+    if (ep.auth) {
+        if (!state.key) throw new Error('Buat / masukkan API key dulu di kartu API Key.');
+        const [hk, hv] = authHeader(); headers[hk] = hv;
+    }
+    if (ep.method === 'POST') headers['Content-Type'] = 'application/json';
+    const res = await fetch('/api/v1' + ep.path, { method: ep.method, headers, body: ep.method === 'POST' ? JSON.stringify(bodyObj || {}) : undefined });
+    const text = await res.text();
+    try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }
+}
+
+function toast(msg) { if (window.showToast) window.showToast(msg); }
+
+function bind() {
+    const root = document.getElementById('view-docs');
+    if (!root) return;
+    root.addEventListener('click', async (e) => {
+        const tab = e.target.closest('.api-tabs button[data-lang]');
+        if (tab) {
+            tab.parentElement.querySelectorAll('button[data-lang]').forEach(b => b.classList.toggle('on', b === tab));
+            refreshCodes();
+            return;
+        }
+        const cp = e.target.closest('.api-copy');
+        if (cp) {
+            const code = cp.closest('.api-code').querySelector('code').textContent;
+            try { await navigator.clipboard.writeText(code); cp.innerHTML = '<i class="fa-solid fa-check"></i>'; setTimeout(() => cp.innerHTML = '<i class="fa-regular fa-copy"></i>', 1200); } catch (er) { toast('Gagal menyalin'); }
+            return;
+        }
+        const st = e.target.closest('[data-auth-style]');
+        if (st) {
+            state.authStyle = st.dataset.authStyle;
+            localStorage.setItem('ayaka-api-auth', state.authStyle);
+            refreshCodes();
+            return;
+        }
+        const run = e.target.closest('.api-run');
+        if (run) {
+            const ep = ENDPOINTS.find(x => x.id === run.dataset.run);
+            const wrap = run.closest('.api-try');
+            const out = wrap.querySelector('.api-live');
+            let body = ep.body || null;
+            const ta = wrap.querySelector('.api-body');
+            if (ta) { try { body = JSON.parse(ta.value); } catch (er) { toast('Body JSON tidak valid'); return; } }
+            if (ep.id === 'revoke' && !confirm('Nonaktifkan API key yang sedang dipakai?')) return;
+            run.disabled = true; const old = run.innerHTML; run.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengirim...';
+            try {
+                const r = await apiFetch(ep, body);
+                out.classList.remove('hidden');
+                out.querySelector('code').textContent = `// HTTP ${r.http}\n` + (typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 2));
+                if (ep.id === 'keys' && r.data?.result?.api_key) setKey(r.data.result.api_key, true);
+                if (ep.id === 'revoke' && r.data?.status) setKey('', false);
+            } catch (er) {
+                out.classList.remove('hidden');
+                out.querySelector('code').textContent = '// Error\n' + er.message;
+            } finally { run.disabled = false; run.innerHTML = old; }
+        }
+    });
+
+    document.getElementById('btn-api-generate')?.addEventListener('click', async () => {
+        const emailEl = document.getElementById('api-key-email');
+        const labelEl = document.getElementById('api-key-label');
+        const email = (emailEl?.value || '').trim();
+        if (!email) { toast('Isi email dulu untuk membuat API key'); return; }
+        const btn = document.getElementById('btn-api-generate');
+        btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat...';
+        try {
+            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys'), { email, label: labelEl?.value || 'default' });
+            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); toast('API key berhasil dibuat'); }
+            else toast(r.data?.message || 'Gagal membuat API key');
+        } catch (er) { toast(er.message); }
+        finally { btn.disabled = false; btn.innerHTML = old; }
+    });
+    document.getElementById('btn-api-save')?.addEventListener('click', () => {
+        const v = (document.getElementById('api-key-input')?.value || '').trim();
+        if (!/^amk_[A-Za-z0-9]{32}$/.test(v)) { toast('Format key harus amk_ + 32 karakter'); return; }
+        setKey(v, false); toast('API key disimpan di browser ini');
+    });
+    document.getElementById('btn-api-copy')?.addEventListener('click', async () => {
+        if (!state.key) { toast('Belum ada API key'); return; }
+        try { await navigator.clipboard.writeText(state.key); toast('API key disalin'); } catch (e) { toast('Gagal menyalin'); }
+    });
+    document.getElementById('btn-api-check')?.addEventListener('click', async () => {
+        const out = document.getElementById('api-key-check');
+        try {
+            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'me'));
+            out.classList.remove('hidden');
+            out.querySelector('code').textContent = `// HTTP ${r.http}\n` + JSON.stringify(r.data, null, 2);
+        } catch (er) { out.classList.remove('hidden'); out.querySelector('code').textContent = '// ' + er.message; }
+    });
+}
+
+function setKey(k, reveal) {
+    state.key = k;
+    if (k) localStorage.setItem(KEY_STORE, k); else localStorage.removeItem(KEY_STORE);
+    const fresh = document.getElementById('api-key-fresh');
+    if (fresh) {
+        if (reveal && k) { fresh.classList.remove('hidden'); fresh.querySelector('code').textContent = k; }
+        else fresh.classList.add('hidden');
+    }
+    refreshCodes();
+}
+
+function init() {
+    render(); bind(); refreshCodes();
+    const emailEl = document.getElementById('api-key-email');
+    try {
+        const s = JSON.parse(localStorage.getItem('ayaka_user_account_v2') || 'null');
+        if (emailEl && s?.email && !emailEl.value) emailEl.value = s.email;
+    } catch (e) {}
+    window.dispatchEvent(new Event('apidocs:ready'));
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

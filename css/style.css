@@ -43,7 +43,7 @@ html[data-theme="dark"] {
     color-scheme: dark;
 }
 
-html { scroll-behavior: smooth; }
+html:not(.lenis) { scroll-behavior: smooth; }
 html, body { background: var(--base) !important; }
 body {
     color: var(--ink);
@@ -394,3 +394,45 @@ html.landing-open, html.landing-open body { overflow: hidden; }
 
 .ld-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 48px; padding-bottom: 40px; margin-top: 56px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--t3); }
 .ld-foot a:hover { color: var(--ink); }
+
+/* ---------- REST API docs ---------- */
+.api-kv { display: grid; gap: 8px; }
+.api-kv > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.api-kv .mono-label { width: 64px; flex: none; }
+.api-kv code { font: 600 11.5px 'JetBrains Mono', monospace; word-break: break-all; }
+.api-fresh { padding: 12px; border-radius: 12px; border: 1px dashed var(--ink); background: var(--soft2); }
+.api-cur { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft2); }
+.api-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; gap: 2px; }
+.api-seg button { height: 26px; padding: 0 10px; border-radius: 7px; font: 700 10.5px 'JetBrains Mono', monospace; color: var(--t3); }
+.api-seg button.on { background: var(--ink); color: var(--on-ink); }
+
+.api-ep { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shs); }
+.api-ep h4 { font-weight: 700; font-size: 15px; }
+.api-ep-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.api-m { flex: none; height: 22px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 6px; font: 700 10.5px 'JetBrains Mono', monospace; letter-spacing: .04em; }
+.api-m-get { border: 1px solid var(--ink); color: var(--ink); }
+.api-m-post { background: var(--ink); color: var(--on-ink); }
+.api-path { font: 600 12.5px 'JetBrains Mono', monospace; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.api-lock { flex: none; font: 600 10px 'JetBrains Mono', monospace; color: var(--t3); display: inline-flex; align-items: center; gap: 4px; }
+.api-desc { font-size: 12px; color: var(--t2); line-height: 1.55; margin-top: -4px; }
+.api-params { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.api-params > div { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 8px; align-items: baseline; padding: 8px 12px; border-top: 1px solid var(--line); }
+.api-params > div:first-child { border-top: 0; }
+.api-params code { font: 700 11.5px 'JetBrains Mono', monospace; }
+.api-params span { font: 500 10.5px 'JetBrains Mono', monospace; color: var(--t3); }
+.api-params em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--t2); justify-self: end; }
+.api-params p { grid-column: 1 / -1; font-size: 11.5px; color: var(--t2); }
+
+.api-code { border-radius: 14px; overflow: hidden; background: #0b0b0c; border: 1px solid #0b0b0c; }
+html[data-theme="dark"] .api-code { border-color: var(--line); background: #08080a; }
+.api-tabs { display: flex; align-items: center; gap: 2px; padding: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #222226; }
+.api-tabs::-webkit-scrollbar { display: none; }
+.api-tabs button { flex: none; height: 26px; padding: 0 10px; border-radius: 8px; font: 600 10.5px 'JetBrains Mono', monospace; color: #8f8f98; transition: background .15s, color .15s; }
+.api-tabs button:hover { color: #f4f4f5; }
+.api-tabs button.on { background: #f4f4f5; color: #0b0b0c; }
+.api-tabs .api-copy { margin-left: auto; color: #c4c4cb; }
+.api-code pre, .api-live { margin: 0; padding: 12px 14px; max-height: 320px; overflow: auto; font: 500 11px/1.6 'JetBrains Mono', monospace; color: #e4e4e7; white-space: pre; -webkit-user-select: text; user-select: text; }
+.api-live { background: var(--soft2); color: var(--ink); border-radius: 12px; border: 1px solid var(--line); white-space: pre-wrap; word-break: break-all; }
+.api-try { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+.api-body { font: 500 11px/1.5 'JetBrains Mono', monospace !important; padding: 10px 12px; resize: vertical; }
+.api-run { height: 40px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

@@ -1,0 +1,120 @@
+// =======================================================
+// GSAP ScrollTrigger + Lenis smooth scrolling
+// Animasi muncul saat scroll ke bawah DAN saat scroll ke atas
+// =======================================================
+(function () {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const landing = document.getElementById('landing');
+    const ldContent = landing ? landing.querySelector('.ld-content') : null;
+
+    // Elemen yang punya scroll sendiri jangan di-hijack Lenis
+    document.querySelectorAll('[class*="overflow-y-auto"], #ai-chat-messages, #activation-terminal-log, #sidebar-drawer, pre')
+        .forEach(el => el.setAttribute('data-lenis-prevent', ''));
+
+    // ---------- Smooth scroll ----------
+    let appLenis = null, ldLenis = null;
+    if (window.Lenis && !reduce) {
+        appLenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: { offset: -190 } });
+        appLenis.on('scroll', ScrollTrigger.update);
+        if (landing && ldContent) {
+            ldLenis = new Lenis({ wrapper: landing, content: ldContent, duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+            ldLenis.on('scroll', ScrollTrigger.update);
+        }
+        gsap.ticker.add(time => { appLenis && appLenis.raf(time * 1000); ldLenis && ldLenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+        window.__appLenis = appLenis;
+        window.__ldLenis = ldLenis;
+        // pause app lenis saat landing terbuka
+        const syncLenis = () => {
+            const open = document.documentElement.classList.contains('landing-open');
+            if (open) { appLenis.stop(); ldLenis && ldLenis.start(); } else { appLenis.start(); ldLenis && ldLenis.stop(); }
+        };
+        new MutationObserver(syncLenis).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        syncLenis();
+    }
+    if (reduce) return;
+
+    // ---------- Reveal helper (dua arah) ----------
+    function reveal(el, opts = {}) {
+        if (!el || el.dataset.gsapBound) return;
+        el.dataset.gsapBound = '1';
+        const scroller = opts.scroller || window;
+        gsap.fromTo(el,
+            { autoAlpha: 0, y: opts.y ?? 40, scale: opts.scale ?? 0.98, filter: 'blur(6px)' },
+            {
+                autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)',
+                duration: opts.duration ?? 0.85, delay: opts.delay ?? 0, ease: 'power3.out',
+                clearProps: 'filter',
+                scrollTrigger: {
+                    trigger: el, scroller,
+                    start: 'top 92%', end: 'bottom 6%',
+                    toggleActions: 'play reverse play reverse'
+                }
+            });
+    }
+
+    // ---------- LANDING ----------
+    if (landing) {
+        const S = landing;
+        // Hero intro + parallax
+        const heroKids = S.querySelectorAll('.ld-hero > *');
+        gsap.from(heroKids, { autoAlpha: 0, y: 36, duration: 1, ease: 'power3.out', stagger: 0.09, delay: 0.1 });
+        const h1 = S.querySelector('.ld-hero h1');
+        if (h1) gsap.to(h1, { yPercent: -18, autoAlpha: 0.35, ease: 'none', scrollTrigger: { trigger: '.ld-hero', scroller: S, start: 'top top', end: 'bottom top', scrub: true } });
+        const track = S.querySelector('.ld-track');
+        if (track) gsap.to(track, { x: -220, ease: 'none', scrollTrigger: { trigger: '.ld-marquee', scroller: S, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+
+        S.querySelectorAll('.ld-kicker, .ld-sec h2').forEach(el => reveal(el, { scroller: S, y: 30 }));
+        S.querySelectorAll('.ld-grid, .ld-steps, .ld-price').forEach(group => {
+            [...group.children].forEach((el, i) => reveal(el, { scroller: S, delay: (i % 3) * 0.08 }));
+        });
+        S.querySelectorAll('.ld-faq details, .ld-qris, .ld-final, .ld-foot').forEach(el => reveal(el, { scroller: S, y: 28 }));
+        const final = S.querySelector('.ld-final');
+        if (final) gsap.fromTo(final, { scale: 0.92, borderRadius: 48 }, { scale: 1, borderRadius: 28, ease: 'none', scrollTrigger: { trigger: final, scroller: S, start: 'top bottom', end: 'center center', scrub: true } });
+    }
+
+    // ---------- APP (view aktif) ----------
+    function bindView() {
+        const view = document.querySelector('main[id^="view-"]:not(.hidden)');
+        if (!view) return;
+        const items = view.matches('#view-docs')
+            ? view.querySelectorAll(':scope > section, .api-ep, #doc-endpoints > [data-anim], #doc-endpoints > a, :scope > button')
+            : view.querySelectorAll(':scope > *');
+        items.forEach((el, i) => reveal(el, { delay: Math.min(i, 3) * 0.05 }));
+        // grid di dalam section: stagger anak-anaknya
+        view.querySelectorAll(':scope > section.grid').forEach(g => {
+            gsap.fromTo(g.children, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 92%', end: 'bottom 6%', toggleActions: 'play reverse play reverse' } });
+        });
+    }
+
+    function refreshSoon() {
+        requestAnimationFrame(() => { bindView(); ScrollTrigger.refresh(); });
+    }
+
+    function patchTabs() {
+        if (typeof window.setActiveTab !== 'function' || window.setActiveTab.__gsap) return false;
+        const orig = window.setActiveTab;
+        const patched = function (tab) {
+            const r = orig.apply(this, arguments);
+            if (appLenis) appLenis.scrollTo(0, { immediate: true });
+            setTimeout(refreshSoon, 30);
+            return r;
+        };
+        patched.__gsap = true;
+        window.setActiveTab = patched;
+        return true;
+    }
+
+    window.addEventListener('apidocs:ready', () => setTimeout(refreshSoon, 30));
+    window.addEventListener('load', () => {
+        patchTabs() || setTimeout(patchTabs, 500);
+        bindView();
+        ScrollTrigger.refresh();
+    });
+    // Saat landing ditutup / dibuka ulang
+    new MutationObserver(() => setTimeout(refreshSoon, 350)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('themechange', () => ScrollTrigger.refresh());
+})();

@@ -12,6 +12,7 @@
     window.toggleTheme=function(){var d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ayaka-theme',n)}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#0b0b0c':'#ffffff';window.dispatchEvent(new CustomEvent('themechange',{detail:n}));};</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
@@ -319,6 +320,7 @@
                 <a href="#doc-bayar" class="doc-chip">Pembayaran</a>
                 <a href="#doc-bulk" class="doc-chip">Bulk</a>
                 <a href="#doc-ai" class="doc-chip">AI</a>
+                <a href="#doc-api" class="doc-chip">REST API</a>
                 <a href="#doc-faq" class="doc-chip">FAQ</a>
             </div>
         </section>
@@ -383,8 +385,69 @@
             <p class="text-xs font-semibold text-gray-600">Tanya cara aktivasi, info plan, minta bikin caption, atau ngobrol santai lewat menu Ayaka Sync (AI) di sidebar. Tekan Reset untuk memulai percakapan baru.</p>
         </section>
 
+        <section id="doc-api" class="neo-card p-5 space-y-3 scroll-mt-48" data-anim>
+            <span class="mono-label">07 — REST API</span>
+            <h3 class="text-base font-black">Ayaka Sync REST API</h3>
+            <p class="text-xs font-semibold text-gray-600">Pakai fitur aktivasi & generator dari bot WhatsApp, website, atau script kamu sendiri. Semua respon berformat JSON dan menyertakan <span class="font-mono">creator</span> + <span class="font-mono">channel</span>.</p>
+            <div class="api-kv">
+                <div><span class="mono-label">Base URL</span><code>https://ayakasync-am.my.id/api/v1</code></div>
+                <div><span class="mono-label">Auth</span><code>X-API-Key: amk_…</code><code>Authorization: Bearer amk_…</code></div>
+                <div><span class="mono-label">Limit</span><code>1000 request / hari / key</code></div>
+            </div>
+        </section>
+
+        <section id="doc-apikey" class="neo-card p-5 space-y-3 scroll-mt-48" data-anim>
+            <div class="flex items-center justify-between">
+                <span class="mono-label">API Key</span>
+                <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">amk_</span>
+            </div>
+            <h3 class="text-base font-black">Buat API key kamu</h3>
+            <div class="grid grid-cols-1 gap-2">
+                <input id="api-key-email" type="email" class="neo-input w-full px-3.5 py-2.5 text-xs" placeholder="Email pemilik key">
+                <input id="api-key-label" type="text" class="neo-input w-full px-3.5 py-2.5 text-xs" placeholder="Label (opsional), misal bot-wa" maxlength="40">
+                <button type="button" id="btn-api-generate" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-key"></i> Generate API Key</button>
+            </div>
+            <div id="api-key-fresh" class="hidden api-fresh">
+                <span class="mono-label block">Key baru, simpan sekarang (hanya tampil sekali)</span>
+                <code class="block font-mono text-[12px] font-bold break-all pt-1"></code>
+            </div>
+            <div class="api-cur">
+                <div class="min-w-0"><span class="mono-label block">Key aktif di browser ini</span><code id="api-key-current" class="font-mono text-[11px] font-bold break-all">Belum ada API key</code></div>
+                <div class="flex gap-1.5 shrink-0">
+                    <button type="button" id="btn-api-copy" class="neo-btn px-2.5 py-1.5 text-[10px]" title="Salin key"><i class="fa-regular fa-copy"></i></button>
+                    <button type="button" id="btn-api-check" class="neo-btn px-2.5 py-1.5 text-[10px]">Cek</button>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <input id="api-key-input" type="text" class="neo-input flex-1 min-w-0 px-3 py-2 text-[11px] font-mono" placeholder="Punya key? tempel amk_… di sini" spellcheck="false">
+                <button type="button" id="btn-api-save" class="neo-btn px-3 py-2 text-[11px] shrink-0">Pakai</button>
+            </div>
+            <pre id="api-key-check" class="api-live hidden" data-lenis-prevent><code></code></pre>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] font-bold">Gaya header di contoh kode</span>
+                <div class="api-seg">
+                    <button type="button" data-auth-style="x-api-key">X-API-Key</button>
+                    <button type="button" data-auth-style="bearer">Bearer</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-3" id="doc-endpoints">
+            <div class="px-1" data-anim>
+                <span class="mono-label">Endpoints</span>
+                <h3 class="text-base font-black">Contoh request & response</h3>
+                <p class="text-[11px] font-semibold text-gray-500">Contoh kode otomatis memakai API key kamu. Tekan "Coba langsung" untuk menguji ke server asli.</p>
+            </div>
+            <div id="api-endpoints" class="space-y-3"></div>
+            <a href="https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o" target="_blank" rel="noopener" class="neo-card p-4 flex items-center gap-3" data-anim>
+                <span class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center shrink-0"><i class="fa-brands fa-whatsapp text-lg"></i></span>
+                <span class="min-w-0 flex-1"><span class="text-xs font-black block">Saluran WhatsApp ayakaapi</span><span class="text-[10px] font-semibold text-gray-500 block truncate">Update endpoint, status server & info terbaru</span></span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+            </a>
+        </section>
+
         <section id="doc-faq" class="neo-card p-5 space-y-2 scroll-mt-48">
-            <span class="mono-label">07 — FAQ</span>
+            <span class="mono-label">08 — FAQ</span>
             <h3 class="text-base font-black pb-1">Pertanyaan umum</h3>
             <details class="doc-faq"><summary>Magic link tidak masuk ke email?</summary><p>Cek folder Spam/Promosi. Pastikan email sama dengan akun Alight Motion, lalu kirim ulang setelah beberapa detik.</p></details>
             <details class="doc-faq"><summary>Sudah bayar tapi QR keburu kedaluwarsa?</summary><p>Kalau pembayaran sudah berhasil, tetap upload bukti dan hubungi owner lewat menu Bantuan dengan menyertakan Order ID.</p></details>
@@ -917,6 +980,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
 
     <!-- ============ LANDING PAGE ============ -->
     <div id="landing" class="landing" aria-label="Beranda Ayaka Motion">
+      <div class="ld-content">
         <nav class="ld-nav">
             <div class="ld-wrap ld-nav-in">
                 <a href="#ld-top" class="ld-logo"><span class="ld-mark">M</span><span>AYAKA<small>MOTION</small></span></a>
@@ -1008,13 +1072,14 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             <span>© <span id="ld-year">2026</span> Ayaka Motion · Ayaka Sync Console</span>
             <span><a href="#" onclick="enterApp('docs');return false;">Docs</a> · <a href="#" onclick="enterApp('laporan');return false;">Bantuan</a></span>
         </footer>
+      </div>
     </div>
     <script>
     (function(){
         var root=document.documentElement, ld=document.getElementById('landing');
         var skip=false;
         try{ skip = sessionStorage.getItem('ayaka-entered')==='1' || location.hash==='#app' || /[?&](oobCode|mode|apiKey)=/i.test(location.search); }catch(e){}
-        function show(){ ld.classList.remove('ld-hidden'); root.classList.add('landing-open'); ld.scrollTop=0; }
+        function show(){ ld.classList.remove('ld-hidden'); root.classList.add('landing-open'); if(window.__ldLenis){ window.__ldLenis.scrollTo(0,{immediate:true}); } else { ld.scrollTop=0; } }
         function hide(){ ld.classList.add('ld-hidden'); root.classList.remove('landing-open'); }
         if(skip) hide(); else show();
         window.showLanding=function(){ show(); };
@@ -1023,7 +1088,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             hide();
             if(tab && window.setActiveTab){ window.setActiveTab(tab==='dashboard'?'dashboard':tab); }
         };
-        ld.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#ld-"]'); if(!a) return; e.preventDefault(); var t=document.querySelector(a.getAttribute('href')); if(t) ld.scrollTo({top:t.offsetTop-70,behavior:'smooth'}); });
+        ld.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#ld-"]'); if(!a) return; e.preventDefault(); var t=document.querySelector(a.getAttribute('href')); if(!t) return; if(window.__ldLenis){ window.__ldLenis.scrollTo(t,{offset:-70}); } else { ld.scrollTo({top:t.offsetTop-70,behavior:'smooth'}); } });
         var y=document.getElementById('ld-year'); if(y) y.textContent=new Date().getFullYear();
         function mirror(){ [['visitors-count','ld-stat-online'],['activations-count','ld-stat-act'],['server-uptime-pct','ld-stat-up']].forEach(function(p){ var a=document.getElementById(p[0]), b=document.getElementById(p[1]); if(a&&b) b.textContent=a.textContent; }); }
         setInterval(mirror,1500); setTimeout(mirror,300);
@@ -1032,6 +1097,11 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
 
     <!-- ============ JAVASCRIPT APP ============ -->
     <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/api-docs.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+    <script src="/js/scroll-anim.js"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>
