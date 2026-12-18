@@ -100,7 +100,7 @@ async function ensureTables() {
     )`;
 
     // Indexes
-    // Kolom tambahan untuk sistem pesanan (Order ID GPA.)
+    // Kolom tambahan untuk sistem pesanan Plan (Order ID AYS.)
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS order_id TEXT`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS plan_limit INTEGER`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount_num INTEGER`;
@@ -180,7 +180,8 @@ async function discountError(code) {
     if (Number(r[0].expires_at) <= Date.now()) return 'Kode diskon sudah kedaluwarsa';
     return 'Kode diskon sudah dipakai';
 }
-const ORDER_RE = /^GPA\.[A-Z0-9]{6,24}$/;
+// Order ID pembayaran Plan: AYS.xxxx (GPA khusus order Alight Motion Premium)
+const ORDER_RE = /^AYS\.[A-Z0-9]{6,24}$/;
 function orderRow(r) {
     if (!r) return null;
     return {

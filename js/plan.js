@@ -20,7 +20,8 @@ const STATUS_TEXT = {
     expired:   'QR kedaluwarsa'
 };
 
-// Format: GPA.YYMMDDHHmm + 4 karakter acak, contoh GPA.2612181113X7QK
+// Order ID pembayaran Plan (bukan GPA yang khusus Alight Motion Premium)
+// Format: AYS.YYMMDDHHmm + 4 karakter acak, contoh AYS.2612181113X7QK
 function makeOrderId() {
     const d = new Date();
     const p2 = n => String(n).padStart(2, '0');
@@ -28,7 +29,7 @@ function makeOrderId() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let r = '';
     for (const b of crypto.getRandomValues(new Uint8Array(4))) r += chars[b % chars.length];
-    return `GPA.${stamp}${r}`;
+    return `AYS.${stamp}${r}`;
 }
 
 const $ = id => document.getElementById(id);
