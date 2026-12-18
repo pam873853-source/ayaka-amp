@@ -849,10 +849,7 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-grp-h { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 18px; border-radius: 18px; background: var(--ink); color: var(--on-ink); text-align: left; }
 .api-grp-h b { display: block; font-size: 16px; font-weight: 800; }
 .api-grp-h small { display: block; font: 600 11px 'JetBrains Mono', monospace; opacity: .7; margin-top: 2px; }
-.api-grp-h i { transition: transform .2s; }
 .api-grp.closed .api-grp-h i { transform: rotate(180deg); }
-.api-grp-list { display: flex; flex-direction: column; gap: 10px; }
-.api-grp.closed .api-grp-list { display: none; }
 .api-ep { padding: 0; gap: 0; overflow: hidden; }
 .api-ep-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; text-align: left; }
 .api-ep-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -860,10 +857,7 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-ep-sub { font-size: 11.5px; color: var(--t2); line-height: 1.35; }
 .api-plan { flex: none; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border-radius: 6px; font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .06em; border: 1px solid var(--line); color: var(--t2); }
 .api-plan-pro { background: #fde68a; border-color: #b45309; color: #78350f; }
-.api-chev { flex: none; font-size: 12px; transition: transform .2s; }
 .api-ep.open .api-chev { transform: rotate(180deg); }
-.api-ep-body { display: none; flex-direction: column; gap: 10px; padding: 4px 16px 16px; border-top: 1px solid var(--line); }
-.api-ep.open .api-ep-body { display: flex; padding-top: 14px; }
 
 /* ===== Endpoint: form sederhana ala playground ===== */
 .api-ep-body { background: var(--soft2); }
@@ -887,3 +881,29 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-actions .api-reset { height: 48px; padding: 0 22px; border-radius: 14px; font-size: 14px; font-weight: 700; }
 .api-res summary { cursor: pointer; font: 700 11px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); padding: 4px 0; }
 .api-res[open] summary { margin-bottom: 10px; }
+
+/* ===== Endpoint: animasi buka/tutup halus ===== */
+:root { --ease-smooth: cubic-bezier(.22, 1, .36, 1); }
+.api-clip { overflow: hidden; min-height: 0; }
+.api-grp { gap: 0; }
+.api-grp-h { transition: border-radius .45s var(--ease-smooth), transform .2s var(--ease-smooth); }
+.api-grp-h:active, .api-ep-row:active { transform: scale(.985); }
+.api-grp-h i, .api-chev { flex: none; font-size: 12px; transition: transform .5s var(--ease-smooth); }
+.api-grp-list { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s var(--ease-smooth), opacity .4s ease; }
+.api-grp.closed .api-grp-list { grid-template-rows: 0fr; opacity: 0; }
+.api-grp-inner { display: flex; flex-direction: column; gap: 10px; padding: 10px 2px 6px; }
+.api-grp-inner > .api-ep { transition: transform .5s var(--ease-smooth), opacity .4s ease; }
+.api-grp.closed .api-grp-inner > .api-ep { transform: translateY(-10px); opacity: 0; }
+.api-ep { transition: box-shadow .3s ease, border-color .3s ease; }
+.api-ep.open { border-color: var(--ink); }
+.api-ep-row { transition: background-color .25s ease, transform .2s var(--ease-smooth); }
+.api-ep-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease-smooth); }
+.api-ep.open .api-ep-wrap { grid-template-rows: 1fr; }
+.api-ep-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-top: 1px solid var(--line); opacity: 0; transform: translateY(-8px); transition: opacity .35s ease, transform .5s var(--ease-smooth); }
+.api-ep.open .api-ep-body { opacity: 1; transform: none; transition-delay: .08s; }
+.api-cats button { transition: background-color .3s var(--ease-smooth), color .3s ease, border-color .3s ease, transform .2s var(--ease-smooth); }
+.api-cats button:active { transform: scale(.95); }
+@keyframes apiIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.api-grp.anim-in { animation: apiIn .55s var(--ease-smooth) both; }
+.api-pills button { transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
+@media (prefers-reduced-motion: reduce) { .api-grp-list, .api-ep-wrap, .api-ep-body, .api-grp-h i, .api-chev { transition: none !important; } .api-grp.anim-in { animation: none; } }

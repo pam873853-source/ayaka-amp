@@ -332,7 +332,7 @@ function render() {
             <span><b>${l}</b><small>${count(g)} endpoint</small></span>
             <i class="fa-solid fa-chevron-up"></i>
         </button>
-        <div class="api-grp-list">
+        <div class="api-grp-list"><div class="api-clip"><div class="api-grp-inner">
         ${ENDPOINTS.filter(e => e.group === g).map(ep => `
         <article class="api-ep${ui.open[ep.id] ? ' open' : ''}" id="ep-${ep.id}">
             <button type="button" class="api-ep-row" data-ep-toggle="${ep.id}" aria-expanded="${ui.open[ep.id] ? 'true' : 'false'}">
@@ -344,11 +344,13 @@ function render() {
                 <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
                 <i class="fa-solid fa-chevron-down api-chev"></i>
             </button>
+            <div class="api-ep-wrap"><div class="api-clip">
             <div class="api-ep-body">
                 ${epBody(ep)}
             </div>
+            </div></div>
         </article>`).join('')}
-        </div>
+        </div></div></div>
     </section>`).join('');
     root.innerHTML = pills + groups;
 }
@@ -379,7 +381,7 @@ async function apiFetch(ep, bodyObj) {
     try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }
 }
 
-const relayout = () => requestAnimationFrame(() => { try { window.ScrollTrigger && window.ScrollTrigger.refresh(); } catch (e) {} });
+const relayout = () => { const r = () => { try { window.ScrollTrigger && window.ScrollTrigger.refresh(); } catch (e) {} }; requestAnimationFrame(r); setTimeout(r, 560); };
 
 function toast(msg) { if (window.showToast) window.showToast(msg); }
 
@@ -388,7 +390,12 @@ function bind() {
     if (!root) return;
     root.addEventListener('click', async (e) => {
         const cat = e.target.closest('[data-cat]');
-        if (cat) { ui.group = cat.dataset.cat; render(); refreshCodes(); relayout(); return; }
+        if (cat) {
+            ui.group = cat.dataset.cat; render(); refreshCodes();
+            root.querySelectorAll('#api-endpoints .api-grp').forEach((g, i) => { g.style.animationDelay = (i * 0.07) + 's'; g.classList.add('anim-in'); });
+            const pill = root.querySelector('.api-cats button.on'); if (pill) pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            relayout(); return;
+        }
         const gt = e.target.closest('[data-grp-toggle]');
         if (gt) {
             const sec = gt.closest('.api-grp');
