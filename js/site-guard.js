@@ -41,6 +41,20 @@ function closeGate() {
     setTimeout(() => gate.remove(), 450);
 }
 
+// Gerbang hanya ditampilkan bila Cloudflare benar-benar perlu memverifikasi
+function openGate() {
+    const gate = $('cf-gate');
+    if (!gate) return;
+    gate.classList.remove('cf-gate-out');
+    document.documentElement.classList.add('gate-open');
+}
+
+function fetchWithTimeout(url, opts = {}, ms = 6000) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms);
+    return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+}
+
 function gateStatus(text, state, retry) {
     const el = $('cf-gate-status');
     if (!el) return;
@@ -67,7 +81,7 @@ function explainTurnstileError(code) {
 export async function humanGate(config) {
     let siteKey = config?.turnstileSiteKey;
     try {
-        const r = await fetch('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
+        const r = await fetchWithTimeout('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
         const j = await r.json();
         if (j.misconfigured) console.warn('[turnstile] konfigurasi server salah, verifikasi dilewati:', j.codes);
         if (!j.enabled || j.verified) { closeGate(); return true; }
@@ -77,7 +91,8 @@ export async function humanGate(config) {
     }
     if (!siteKey) { closeGate(); return true; }
 
-    gateStatus('Memverifikasi bahwa kamu manusia…', 'wait');
+    openGate();
+    gateStatus('Memuat verifikasi Cloudflare…', 'wait');
     let ts;
     try { ts = await loadTurnstileScript(); }
     catch (e) {
@@ -138,6 +153,13 @@ export async function humanGate(config) {
             }
         });
         widgetId = render();
+        gateStatus('Selesaikan verifikasi Cloudflare di atas.', 'wait');
+        // Widget tidak tampil dalam 12 detik → kemungkinan diblokir adblock / DNS / VPN
+        setTimeout(() => {
+            const slot = $('cf-turnstile');
+            const shown = slot && slot.querySelector('iframe') && slot.getBoundingClientRect().height > 20;
+            if (!shown && $('cf-gate')) gateStatus('Widget Cloudflare tidak muncul. Matikan adblock / Private DNS / VPN, lalu tekan Coba Lagi.', 'error', true);
+        }, 12000);
     });
 }
 

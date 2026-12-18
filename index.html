@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="gate-open">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -20,7 +20,7 @@
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
     <!-- ============ CLOUDFLARE TURNSTILE GATE ============ -->
-    <div id="cf-gate" class="cf-gate" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
+    <div id="cf-gate" class="cf-gate cf-gate-out" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
         <div class="cf-gate-card">
             <img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="brand-logo w-16 h-16 mx-auto" width="64" height="64">
             <div class="space-y-1 text-center">
@@ -29,7 +29,7 @@
                 <p class="text-[11px] font-semibold text-gray-500">Website ini dilindungi Cloudflare untuk mencegah bot jahat. Selesaikan verifikasi di bawah untuk melanjutkan.</p>
             </div>
             <div id="cf-turnstile" class="cf-turnstile-slot"></div>
-            <p id="cf-gate-status" class="cf-gate-status" data-state="wait"><i class="fa-solid fa-spinner animate-spin"></i> Memeriksa koneksi…</p>
+            <p id="cf-gate-status" class="cf-gate-status" data-state="wait"><i class="fa-solid fa-spinner animate-spin"></i> Memuat verifikasi Cloudflare…</p>
             <button type="button" id="cf-gate-retry" class="hidden neo-btn-dark py-2.5 text-xs w-full flex items-center justify-center gap-2"><i class="fa-solid fa-rotate"></i> Coba Lagi</button>
             <div class="cf-gate-foot"><i class="fa-solid fa-shield-halved"></i> Dilindungi Cloudflare Turnstile</div>
         </div>

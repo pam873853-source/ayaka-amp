@@ -804,5 +804,23 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 #sidebar-drawer .rv-mask { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; height: 1.3em; line-height: 1.3em; }
 #sidebar-drawer .rv-line { display: flex; flex-direction: column; will-change: transform; }
 #sidebar-drawer .rv-line > span { display: block; height: 1.3em; white-space: nowrap; }
-#sidebar-drawer .rv-block { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left center; pointer-events: none; border-radius: 2px; }
-#sidebar-drawer .neo-btn-yellow .rv-block, #sidebar-drawer .is-active .rv-block { background: currentColor; }
+#sidebar-drawer .rv-block { position: absolute; inset: 0; background: rgba(147, 197, 253, .55); transform: scaleX(0); transform-origin: left center; pointer-events: none; border-radius: 2px; }
+html[data-theme="dark"] #sidebar-drawer .rv-block { background: rgba(147, 197, 253, .32); }
+
+/* ===== Sidebar tanpa warna hitam ===== */
+#sidebar-drawer .neo-btn-yellow {
+    background: rgba(147, 197, 253, .28) !important;
+    color: var(--ink) !important;
+    border-color: rgba(96, 165, 250, .55) !important;
+    box-shadow: inset 3px 0 0 #60a5fa !important;
+}
+#sidebar-drawer .neo-btn-yellow:hover:not(:disabled) { background: rgba(147, 197, 253, .4) !important; }
+html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 197, 253, .16) !important; border-color: rgba(147, 197, 253, .35) !important; }
+#sidebar-drawer .space-y-2\.5.pt-1 span[class*="bg-emerald-"],
+#sidebar-drawer .space-y-2\.5.pt-1 span[class*="bg-yellow-"],
+#sidebar-drawer .space-y-2\.5.pt-1 span[class*="bg-red-"],
+#sidebar-drawer .space-y-2\.5.pt-1 span[class*="bg-zinc-"] {
+    background: var(--soft2) !important; color: var(--t2) !important; border: 1px solid var(--line2) !important;
+}
+#sidebar-drawer #sidebar-session-dot { background: #22c55e !important; border-color: #22c55e !important; }
+#sidebar-drawer .space-y-2\.5 span.bg-emerald-300 { background: rgba(34, 197, 94, .14) !important; color: #16a34a !important; border: 1px solid rgba(34, 197, 94, .35) !important; }
