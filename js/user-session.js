@@ -42,7 +42,7 @@ function resetToGuest() {
     Object.assign(userAccountState, {
         isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
         remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
-        sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0
+        sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0
     });
 }
 
@@ -56,7 +56,8 @@ export function applyServerAccount(p) {
         isLoggedIn: true,
         userId: u.userId, username: u.username, email: u.email,
         plan: u.plan || 'free', remainingLimit: u.remainingLimit, maxLimit: u.maxLimit,
-        hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt
+        hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt,
+        avatarVer: u.avatarVer || 0
     });
     if (p.session) {
         userAccountState.sessionId = p.session.sessionId;
@@ -273,7 +274,7 @@ export function refreshPlanAndProfileUI() {
 
     if ($('profile-display-name')) $('profile-display-name').textContent = userAccountState.isLoggedIn ? userAccountState.username : 'Guest User (Belum Login)';
     if ($('profile-display-email')) $('profile-display-email').textContent = userAccountState.isLoggedIn ? userAccountState.email : 'Login dulu untuk dapat Plan Free';
-    if ($('profile-avatar')) $('profile-avatar').textContent = userAccountState.isLoggedIn ? userAccountState.username.charAt(0).toUpperCase() : '?';
+    window.__ayakaRenderAvatar?.(); // foto profil dirender oleh profile.js (cache + server)
     if ($('profile-plan-tag')) $('profile-plan-tag').textContent = userAccountState.isLoggedIn ? `PLAN ${planInfo.name}` : 'BELUM LOGIN';
     if ($('profile-limit-tag')) $('profile-limit-tag').textContent = `${rem} / ${max} Limit`;
     if ($('profile-session-id')) $('profile-session-id').textContent = userAccountState.isLoggedIn ? userAccountState.sessionId : '--';

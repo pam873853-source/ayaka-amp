@@ -7,6 +7,7 @@ import { neonDb } from './neon-client.js';
 
 import './utils.js';
 import './plan.js';
+import './profile.js';
 import './amp-api.js';
 import './bulk.js';
 import './ai-chat.js';

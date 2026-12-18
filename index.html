@@ -907,7 +907,11 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
 
         <section class="neo-card p-5 bg-white space-y-4">
             <div class="flex items-center gap-3.5">
-                <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-yellow-400 border-3 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center font-black text-2xl">👤</div>
+                <div class="avatar-wrap shrink-0">
+                    <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-yellow-400 border-3 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center font-black text-2xl overflow-hidden">?</div>
+                    <button type="button" id="btn-avatar-change" onclick="openAvatarPicker()" class="avatar-cam hidden" title="Ganti foto profil" aria-label="Ganti foto profil"><i class="fa-solid fa-camera"></i></button>
+                    <span id="avatar-uploading" class="avatar-busy hidden"><i class="fa-solid fa-spinner animate-spin"></i></span>
+                </div>
                 <div class="space-y-0.5 flex-1 min-w-0">
                     <h2 id="profile-display-name" class="text-base font-black truncate">Guest User</h2>
                     <p id="profile-display-email" class="text-xs font-bold text-gray-500 truncate">Belum login email</p>
@@ -916,6 +920,24 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                         <span id="profile-limit-tag" class="text-[10px] font-black font-mono bg-emerald-200 border border-black px-2 py-0.5 rounded">20 / 20 Limit</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- EDIT PROFIL (tersimpan di server, sinkron real-time ke semua perangkat) -->
+            <div id="profile-edit-box" class="space-y-2.5 p-3 border-2 border-black rounded-xl bg-yellow-50 hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase tracking-wider">Edit Profil</span>
+                    <span id="profile-save-state" class="text-[10px] font-bold text-gray-500">Tersimpan di server</span>
+                </div>
+                <form onsubmit="saveProfileName(event)" class="flex items-center gap-2">
+                    <input type="text" id="profile-name-input" maxlength="40" minlength="2" placeholder="Nama pengguna" class="flex-1 min-w-0 neo-input px-3 py-2 text-xs" required>
+                    <button type="submit" id="btn-save-name" class="neo-btn-dark px-3 py-2 text-[11px] flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                </form>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openAvatarPicker()" class="neo-btn py-2 text-[11px] flex items-center justify-center gap-1.5"><i class="fa-solid fa-image"></i> Ganti Foto</button>
+                    <button type="button" id="btn-avatar-remove" onclick="removeAvatar()" class="neo-btn py-2 text-[11px] flex items-center justify-center gap-1.5" disabled><i class="fa-solid fa-trash"></i> Hapus Foto</button>
+                </div>
+                <p class="text-[10px] font-semibold text-gray-500">JPG/PNG/WebP maks 10 MB, otomatis dipotong persegi &amp; dikompres. Perubahan langsung terlihat di perangkat lain yang login dengan akun ini.</p>
+                <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" onchange="handleAvatarFile(this)">
             </div>
 
             <div class="p-3 bg-zinc-100 border-2 border-black rounded-xl space-y-1.5 text-[11px] font-mono">

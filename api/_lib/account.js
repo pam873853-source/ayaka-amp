@@ -73,6 +73,8 @@ export async function ensureAccountTables(sql) {
     if (ready) return;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_updated_at BIGINT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL`;
@@ -108,6 +110,8 @@ export function publicUser(u) {
         userId: u.user_id, username: u.username, email: u.email, plan: u.plan,
         remainingLimit: Number(u.remaining_limit || 0), maxLimit: Number(u.max_limit || 0),
         hasClaimedFree: Boolean(u.has_claimed_free),
+        // Foto tidak dikirim di setiap heartbeat; cukup versinya. Klien ambil via getAvatar bila berubah.
+        avatarVer: u.avatar_updated_at == null ? 0 : Number(u.avatar_updated_at),
         planStartedAt: u.plan_started_at == null ? null : Number(u.plan_started_at),
         planExpiresAt: u.plan_expires_at == null ? null : Number(u.plan_expires_at)
     };
@@ -326,4 +330,35 @@ export async function myBills(sql, req) {
     const rows = await sql`SELECT * FROM bills WHERE user_id = ${s.user.user_id} OR lower(user_email) = ${String(s.user.email).toLowerCase()}
         ORDER BY created_at DESC, cycle_index ASC LIMIT 60`;
     return { status: 200, body: { success: true, serverTime: now, rows: rows.map(b => billRow(b, now)) } };
+}
+
+// ---------------- Profil (nama + foto) ----------------
+const AVATAR_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
+const AVATAR_MAX = 300 * 1024; // ~300 KB data URL (klien sudah kompres ke 256px)
+
+export async function updateProfile(sql, req, data) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' } };
+    const now = Date.now();
+    let user = s.user;
+    if (data.username !== undefined) {
+        const username = String(data.username || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (username.length < 2) return { status: 400, body: { success: false, error: 'Nama pengguna minimal 2 karakter' } };
+        const r = await sql`UPDATE users SET username = ${username}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
+        await sql`UPDATE sessions SET username = ${username} WHERE user_id = ${user.user_id} AND is_active = TRUE`;
+        user = r[0] || user;
+    }
+    if (data.avatar !== undefined) {
+        const av = data.avatar === null || data.avatar === '' ? null : String(data.avatar);
+        if (av && (!AVATAR_RE.test(av) || av.length > AVATAR_MAX)) return { status: 400, body: { success: false, error: 'Foto tidak valid atau terlalu besar (maks 300 KB)' } };
+        const r = await sql`UPDATE users SET avatar = ${av}, avatar_updated_at = ${now}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
+        user = r[0] || user;
+    }
+    return { status: 200, body: { success: true, user: publicUser(user), avatar: user.avatar || null } };
+}
+
+export async function getAvatar(sql, req) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
+    return { status: 200, body: { success: true, avatar: s.user.avatar || null, avatarVer: s.user.avatar_updated_at == null ? 0 : Number(s.user.avatar_updated_at) } };
 }

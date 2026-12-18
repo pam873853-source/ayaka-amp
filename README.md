@@ -147,3 +147,9 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 - Klien memanggil `me` tiap 5 dtk (30 dtk saat tab di background) → data plan/limit/masa aktif terbaru, status online, jumlah perangkat.
 - Sesi yang dikeluarkan dari perangkat lain / "Keluar dari semua perangkat" langsung logout di perangkat itu.
 - Limit dikurangi atomik di server (`consumeLimit`); browser tidak bisa lagi mengubah plan/limit sendiri.
+
+## 🖼️ Ganti Profil Real-time
+
+- Menu **Profil & Sesi → Edit Profil**: ganti nama, ganti / hapus foto profil.
+- Foto dipotong persegi & dikompres ke 256px (WebP/JPEG) di browser, lalu disimpan di `users.avatar` (Neon). Tidak hilang saat refresh, ganti browser, atau hapus cache.
+- Heartbeat sesi membawa `avatarVer`; perangkat lain otomatis mengunduh foto baru (≤ 5 dtk) dan menyimpannya di cache `ayaka_avatar_v1` supaya tampil instan saat refresh.

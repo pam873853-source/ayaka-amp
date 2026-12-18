@@ -25,6 +25,9 @@ CREATE INDEX IF NOT EXISTS idx_users_plan        ON users(plan);
 -- Masa aktif plan berbayar (Pro = 1 bulan, Enterprise = 1 tahun)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at BIGINT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT;
+-- Foto profil (data URL WebP/JPEG 256px, maks 300 KB) + versinya untuk sinkron real-time
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_updated_at BIGINT;
 
 -- ============================================================
 -- 2. SESSIONS — Sesi Login Real-time (riwayat login/logout)
