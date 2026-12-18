@@ -108,5 +108,35 @@
       }
     ],
     "response": "video"
+  },
+  {
+    "name": "Anichin Search",
+    "endpoint": "/api/v1/download/anichin/search",
+    "filename": "anichin",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Judul donghua",
+        "example": "renegade immortal"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Anichin Download",
+    "endpoint": "/api/v1/download/anichin",
+    "filename": "anichin",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL episode / series hasil search",
+        "example": "https://anichin.moe/renegade-immortal-episode-1-subtitle-indonesia/"
+      }
+    ],
+    "response": "json"
   }
 ]
