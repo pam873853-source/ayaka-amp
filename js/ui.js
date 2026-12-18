@@ -72,6 +72,8 @@ window.setActiveTab = function(tab) {
         }
     });
     if (tab === 'plan' && window.loadMyOrders) window.loadMyOrders();
+    if (tab === 'plan' && window.loadMyBills) window.loadMyBills();
+    if (tab === 'profil' && window.loadMySessions) window.loadMySessions();
     if (tab === 'riwayat') {
         renderHistory();
         setTimeout(initActivationChart, 50);
@@ -156,17 +158,5 @@ export function initUI() {
     updateLatency();
     setInterval(updateLatency, 5000);
 
-    setInterval(() => {
-        const durEl = document.getElementById('profile-session-duration');
-        if (durEl) {
-            import('./user-session.js').then(m => {
-                if (m.userAccountState.loginTimestamp) {
-                    const diffSec = Math.floor((Date.now() - m.userAccountState.loginTimestamp) / 1000);
-                    const m2 = Math.floor(diffSec / 60).toString().padStart(2, '0');
-                    const s = (diffSec % 60).toString().padStart(2, '0');
-                    durEl.textContent = `${m2}m ${s}s`;
-                }
-            }).catch(() => {});
-        }
-    }, 1000);
+    // Durasi sesi & hitung mundur plan diperbarui oleh user-session.js (berdasarkan jam server)
 }

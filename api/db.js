@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman } from './_lib/guard.js';
+import { ensureAccountTables, login, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -112,6 +113,7 @@ async function ensureTables() {
     await sql`CREATE INDEX IF NOT EXISTS idx_reports_timestamp ON reports(timestamp DESC)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_uptime_check_at ON uptime(check_at DESC)`;
 
+    await ensureAccountTables(sql);
     tablesInitialized = true;
 }
 
@@ -175,22 +177,28 @@ export default async function handler(req, res) {
 
             // ---------- USERS ----------
             case 'upsertUser': {
-                await sql`INSERT INTO users (user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at)
-                    VALUES (${data.userId}, ${data.username}, ${data.email}, ${data.plan}, ${data.remainingLimit}, ${data.maxLimit}, ${data.hasClaimedFree}, ${now}, ${now})
-                    ON CONFLICT (user_id) DO UPDATE SET
-                        username = ${data.username},
-                        email = ${data.email},
-                        plan = ${data.plan},
-                        remaining_limit = ${data.remainingLimit},
-                        max_limit = ${data.maxLimit},
-                        has_claimed_free = ${data.hasClaimedFree},
-                        updated_at = ${now}`;
+                // Plan & limit TIDAK bisa diubah dari browser. Hanya nama pengguna milik sesi aktif.
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi tidak aktif' });
+                if (data.username) await sql`UPDATE users SET username = ${String(data.username).slice(0, 40)}, updated_at = ${now} WHERE user_id = ${sess.user.user_id}`;
                 return res.status(200).json({ success: true });
             }
+
+            // ---------- AUTH / SESI REAL-TIME ----------
+            case 'login':         { const r = await login(sql, req, res, data); return res.status(r.status).json(r.body); }
+            case 'me':            { res.setHeader('Cache-Control', 'no-store'); const r = await me(sql, req, res); return res.status(r.status).json(r.body); }
+            case 'logout':        { const r = await logout(sql, req, res, data); return res.status(r.status).json(r.body); }
+            case 'mySessions':    { res.setHeader('Cache-Control', 'no-store'); const r = await mySessions(sql, req); return res.status(r.status).json(r.body); }
+            case 'revokeSession': { const r = await revokeSession(sql, req, data); return res.status(r.status).json(r.body); }
+            case 'consumeLimit':  { const r = await consumeLimit(sql, req, data); return res.status(r.status).json(r.body); }
+            case 'myBills':       { res.setHeader('Cache-Control', 'no-store'); const r = await myBills(sql, req); return res.status(r.status).json(r.body); }
+
             case 'getUsers': {
-                const rows = await sql`SELECT user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at
+                await sweepExpired(sql);
+                const rows = await sql`SELECT user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, plan_started_at, plan_expires_at, created_at, updated_at
                     FROM users ORDER BY updated_at DESC LIMIT 100`;
-                return res.status(200).json({ rows: rows.map(r => ({ ...r, created_at: Number(r.created_at), updated_at: Number(r.updated_at) })) });
+                return res.status(200).json({ rows: rows.map(r => ({ ...r, created_at: Number(r.created_at), updated_at: Number(r.updated_at),
+                    plan_started_at: r.plan_started_at == null ? null : Number(r.plan_started_at), plan_expires_at: r.plan_expires_at == null ? null : Number(r.plan_expires_at) })) });
             }
             case 'getUserByEmail': {
                 const rows = await sql`SELECT * FROM users WHERE email = ${data.email} LIMIT 1`;
@@ -305,7 +313,10 @@ export default async function handler(req, res) {
             case 'createOrder': {
                 const id = String(data.orderId || '').toUpperCase();
                 if (!ORDER_RE.test(id)) return res.status(400).json({ success: false, error: 'Order ID tidak valid' });
-                if (!data.userEmail) return res.status(400).json({ success: false, error: 'Email wajib' });
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                if (!PLAN_DEF[data.planKey] || data.planKey === 'free') return res.status(400).json({ success: false, error: 'Plan tidak valid' });
+                data.userEmail = sess.user.email;
                 await sql`INSERT INTO payments (order_id, user_email, plan_key, plan_label, amount, amount_num, plan_limit, status, timestamp, expires_at, updated_at, date_string, session_id, notes)
                     VALUES (${id}, ${data.userEmail}, ${data.planKey}, ${data.planLabel}, ${data.amount}, ${Number(data.amountNum) || null}, ${Number(data.limit) || null}, 'pending', ${now}, ${Number(data.expiresAt) || null}, ${now}, ${data.dateString || ''}, ${data.sessionId || null}, ${data.notes || null})
                     ON CONFLICT (order_id) WHERE order_id IS NOT NULL DO NOTHING`;
@@ -317,37 +328,41 @@ export default async function handler(req, res) {
                 return res.status(200).json({ success: true, orderId: id });
             }
             case 'getOrder': {
-                const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} LIMIT 1`;
+                const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} LIMIT 1`;
                 if (!r.length) return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
             case 'getMyOrders': {
-                const r = await sql`SELECT * FROM payments WHERE user_email = ${data.email || ''} AND order_id IS NOT NULL ORDER BY timestamp DESC LIMIT 20`;
+                const r = await sql`SELECT * FROM payments WHERE lower(user_email) = ${String(data.email || '').toLowerCase()} AND order_id IS NOT NULL ORDER BY timestamp DESC LIMIT 20`;
                 return res.status(200).json({ success: true, rows: r.map(orderRow) });
             }
             case 'markOrderWaiting': {
                 const r = await sql`UPDATE payments SET status = 'waiting', updated_at = ${now}
-                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status IN ('pending', 'waiting', 'expired')
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} AND status IN ('pending', 'waiting', 'expired')
                     RETURNING *`;
                 if (!r.length) return res.status(409).json({ success: false, error: 'Status pesanan tidak bisa diubah' });
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
             case 'cancelOrder': {
                 const r = await sql`UPDATE payments SET status = 'cancelled', updated_at = ${now}
-                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status IN ('pending', 'waiting', 'expired')
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} AND status IN ('pending', 'waiting', 'expired')
                     RETURNING *`;
                 if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan sudah diproses, tidak bisa dibatalkan' });
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
             case 'claimOrder': {
-                // Plan hanya boleh diterapkan sekali setelah admin menandai lunas
+                // Plan hanya boleh diterapkan sekali setelah admin menandai lunas, ke akun sesi yang login
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                const email = String(sess.user.email || '').toLowerCase();
                 const r = await sql`UPDATE payments SET applied = TRUE, updated_at = ${now}
-                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND user_email = ${data.email || ''} AND status = 'paid' AND applied = FALSE
+                    WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${email} AND status = 'paid' AND applied = FALSE
                     RETURNING *`;
                 if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan belum lunas atau sudah diklaim' });
                 const o = orderRow(r[0]);
-                await sql`UPDATE users SET plan = ${o.planKey}, max_limit = ${o.limit || 0}, remaining_limit = ${o.limit || 0}, updated_at = ${now} WHERE email = ${o.email}`;
-                return res.status(200).json({ success: true, order: o });
+                const applied = await applyPlan(sql, sess.user, o.planKey, { orderId: o.orderId, amountNum: o.amountNum, limit: o.limit, source: 'qris' });
+                return res.status(200).json({ success: true, order: { ...o, limit: applied.user.remaining_limit }, user: publicUser(applied.user),
+                    invoiceId: applied.invoiceId, renewing: applied.renewing, periodStart: applied.periodStart, periodEnd: applied.periodEnd });
             }
             case 'adminListOrders': {
                 if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
@@ -366,15 +381,22 @@ export default async function handler(req, res) {
 
             // ---------- VOUCHERS ----------
             case 'redeemVoucher': {
-                const v = await sql`SELECT * FROM vouchers WHERE code = ${data.code} AND used = FALSE LIMIT 1`;
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                const code = String(data.code || '').trim().toUpperCase();
+                const v = await sql`UPDATE vouchers SET used = TRUE, used_by = ${sess.user.email}, used_at = ${now}
+                    WHERE code = ${code} AND used = FALSE RETURNING *`;
                 if (!v || v.length === 0) return res.status(404).json({ success: false, error: 'Voucher tidak valid atau sudah dipakai' });
                 const voucher = v[0];
-                await sql`UPDATE vouchers SET used = TRUE, used_by = ${data.email}, used_at = ${now} WHERE code = ${data.code}`;
-                return res.status(200).json({ success: true, planKey: voucher.plan_key, maxLimit: Number(voucher.max_limit) });
+                if (!PLAN_DEF[voucher.plan_key] || voucher.plan_key === 'free') return res.status(400).json({ success: false, error: 'Plan voucher tidak valid' });
+                const applied = await applyPlan(sql, sess.user, voucher.plan_key, { limit: Number(voucher.max_limit), source: `voucher:${code}` });
+                return res.status(200).json({ success: true, planKey: voucher.plan_key, maxLimit: Number(applied.user.max_limit), user: publicUser(applied.user),
+                    invoiceId: applied.invoiceId, periodEnd: applied.periodEnd });
             }
             case 'createVoucher': {
+                if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
                 await sql`INSERT INTO vouchers (code, plan_key, max_limit, used, created_at)
-                    VALUES (${data.code}, ${data.planKey}, ${data.maxLimit}, FALSE, ${now})`;
+                    VALUES (${String(data.code || '').toUpperCase()}, ${data.planKey}, ${data.maxLimit}, FALSE, ${now})`;
                 return res.status(200).json({ success: true });
             }
 

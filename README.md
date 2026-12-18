@@ -86,7 +86,9 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 ## 🎨 Fitur
 
 - ✅ Magic Link activation flow (kirim + verifikasi)
-- ✅ Plan / Limit system (Free 20, Pro 500, Enterprise 1000)
+- ✅ Plan / Limit system (Free 20 permanen, Pro 500 / 1 bulan, Enterprise 1000 / 1 tahun)
+- ✅ Sistem bill bulanan + hitung mundur masa aktif (otomatis turun ke Free saat habis)
+- ✅ Sesi login real-time di server (cookie HttpOnly, heartbeat 5 dtk, daftar & keluarkan perangkat)
 - ✅ Bulk Account Generator (Pro & Enterprise only)
 - ✅ Ayaka Sync AI Chat (Gemini)
 - ✅ Real-time Dashboard (Firestore snapshot + Neon)
@@ -106,7 +108,7 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 ## 📝 Notes
 
 - Login dulu di tab **Profil & Sesi** sebelum aktivasi (dapat Plan Free 20 limit)
-- Data user disimpan di `localStorage` (key: `ayaka_user_account_v2`)
+- Data user (plan, limit, masa aktif) disimpan di Neon (`users`); `localStorage` hanya cache tampilan (`ayaka_user_account_v3`)
 - Semua laporan & aktivasi tersimpan di Neon Postgres
 - Firestore digunakan untuk realtime listeners (optional, fallback ke Neon)
 
@@ -126,3 +128,22 @@ Admin Panel → **Mode Maintenance**. Status disimpan di tabel `site_settings` (
 ## 👥 Total pengunjung
 
 Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Perangkat baru = +1; refresh, tab baru, atau kunjungan ulang dari perangkat yang sama tidak menambah angka. Identitas memakai cookie HttpOnly `ayk_vid` (1 tahun) + ID localStorage, dengan cadangan hash IP+User-Agent 24 jam. Total = `SELECT COUNT(*) FROM site_visitors`.
+
+## 💳 Durasi Plan & Bill
+
+| Plan | Limit | Durasi | Bill |
+|------|-------|--------|------|
+| Free | 20 | Permanen | - |
+| Pro | 500 | 1 bulan | 1 bill |
+| Enterprise | 1000 | 1 tahun | 12 bill bulanan |
+
+- Bill dibuat otomatis saat pesanan QRIS lunas atau voucher di-redeem (tabel `bills`).
+- Masa aktif dicek server di setiap heartbeat sesi. Lewat `plan_expires_at` → plan jadi **Free** dan sisa limit **0**.
+- Perpanjang plan yang sama saat masih aktif → masa aktif disambung dari tanggal berakhir & limit ditambah.
+
+## 🔐 Sesi Login Real-time
+
+- `login` membuat sesi di tabel `sessions` + cookie HttpOnly `ayk_sess` (DB hanya menyimpan hash token).
+- Klien memanggil `me` tiap 5 dtk (30 dtk saat tab di background) → data plan/limit/masa aktif terbaru, status online, jumlah perangkat.
+- Sesi yang dikeluarkan dari perangkat lain / "Keluar dari semua perangkat" langsung logout di perangkat itu.
+- Limit dikurangi atomik di server (`consumeLimit`); browser tidak bisa lagi mengubah plan/limit sendiri.

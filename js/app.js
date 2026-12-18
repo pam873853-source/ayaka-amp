@@ -78,12 +78,7 @@ import './ai-chat.js';
         syncNeonActivations().catch(() => {});
         syncNeonReports().catch(() => {});
     }, 8000);                                                          // data sync 8s
-    setInterval(() => {
-        // heartbeat sesi aktif
-        if (userAccountState.isLoggedIn && userAccountState.sessionId) {
-            neonDb.heartbeatSession(userAccountState.sessionId).catch(() => {});
-        }
-    }, 30000);                                                          // session heartbeat 30s
+    // Sesi login real-time: heartbeat + validasi ke server tiap 5 dtk (lihat user-session.js)
 
     initUI();
 })();

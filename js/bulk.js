@@ -40,7 +40,7 @@ window.handleGenerateBulkAccount = async function() {
         if (data && data.status && data.result && Array.isArray(data.result.result)) {
             const accounts = data.result.result;
             const countGenerated = accounts.length || 1;
-            consumeActivationLimit(countGenerated);
+            await consumeActivationLimit(countGenerated);
 
             if (runtimeBadge) runtimeBadge.textContent = data.time || 'OK';
             if (resSection) resSection.classList.remove('hidden');

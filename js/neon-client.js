@@ -17,7 +17,11 @@ async function orderCall(action, data = {}) {
     });
     let j = {};
     try { j = await res.json(); } catch (e) {}
-    if (!res.ok || j.success === false) throw new Error(j.error || `Server ${res.status}`);
+    if (!res.ok || j.success === false) {
+        const err = new Error(j.error || `Server ${res.status}`);
+        err.status = res.status; err.data = j;
+        throw err;
+    }
     return j;
 }
 
@@ -28,7 +32,16 @@ export class NeonClient {
     async getMyOrders(email) { return (await orderCall('getMyOrders', { email })).rows || []; }
     async markOrderWaiting(orderId, email) { return (await orderCall('markOrderWaiting', { orderId, email })).order; }
     async cancelOrder(orderId, email) { return (await orderCall('cancelOrder', { orderId, email })).order; }
-    async claimOrder(orderId, email) { return (await orderCall('claimOrder', { orderId, email })).order; }
+    async claimOrder(orderId, email) { return orderCall('claimOrder', { orderId, email }); }
+
+    // Auth / sesi real-time (cookie HttpOnly ayk_sess)
+    async login(username, email) { return orderCall('login', { username, email }); }
+    async me() { return orderCall('me'); }
+    async logout(all = false) { return orderCall('logout', { all }); }
+    async mySessions() { return orderCall('mySessions'); }
+    async revokeSession(sessionId) { return orderCall('revokeSession', { sessionId }); }
+    async consumeLimit(amount = 1) { return orderCall('consumeLimit', { amount }); }
+    async myBills() { return (await orderCall('myBills')).rows || []; }
     async adminListOrders(cred) { return (await orderCall('adminListOrders', cred)).rows || []; }
     async adminSetOrderStatus(cred, orderId, status) { return (await orderCall('adminSetOrderStatus', { ...cred, orderId, status })).order; }
 
@@ -79,7 +92,7 @@ export class NeonClient {
     async getPayments() { try { return (await dbCall('getPayments')).rows || []; } catch { return []; } }
 
     // Vouchers
-    async redeemVoucher(code, email) { return dbCall('redeemVoucher', { code, email }); }
+    async redeemVoucher(code, email) { return orderCall('redeemVoucher', { code, email }); }
     async createVoucher(voucherData) { return dbCall('createVoucher', voucherData); }
 }
 

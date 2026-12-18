@@ -1,0 +1,329 @@
+// =====================================================================
+// Akun, sesi login real-time (server-side) & billing plan berdurasi
+// ---------------------------------------------------------------------
+// - Sesi login disimpan di tabel `sessions` + cookie HttpOnly `ayk_sess`.
+//   Token acak 32 byte, yang disimpan di DB hanya hash SHA-256-nya.
+// - Plan, sisa limit & masa aktif selalu dibaca dari DB (bukan localStorage).
+// - Plan Pro = 1 bulan, Plan Enterprise = 1 tahun (12 bill bulanan).
+//   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
+// =====================================================================
+import crypto from 'node:crypto';
+
+export const SESSION_COOKIE = 'ayk_sess';
+const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;   // sesi berlaku 30 hari sejak terakhir aktif
+export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbeat < 30 dtk
+const WITA_OFFSET_MS = 8 * 3600 * 1000;
+
+export const PLAN_DEF = {
+    free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0 },
+    pro:        { key: 'pro',        label: 'Plan Pro',        limit: 500,  months: 1,  price: 10000 },
+    enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: 1000, months: 12, price: 15000 }
+};
+const PAID = ['pro', 'enterprise'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+// Tambah n bulan kalender (zona WITA). 31 Jan + 1 bulan → 28/29 Feb.
+export function addMonths(ts, n) {
+    const d = new Date(ts + WITA_OFFSET_MS);
+    const day = d.getUTCDate();
+    d.setUTCDate(1);
+    d.setUTCMonth(d.getUTCMonth() + n);
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(Math.min(day, last));
+    return d.getTime() - WITA_OFFSET_MS;
+}
+function monthLabel(ts) {
+    const d = new Date(ts + WITA_OFFSET_MS);
+    return `${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+function rand(n) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let r = '';
+    for (const b of crypto.randomBytes(n)) r += chars[b % chars.length];
+    return r;
+}
+const hashToken = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+
+export function readCookie(req, name) {
+    const raw = req.headers?.cookie || '';
+    for (const part of raw.split(';')) {
+        const [k, ...v] = part.trim().split('=');
+        if (k === name) return decodeURIComponent(v.join('='));
+    }
+    return null;
+}
+function appendCookie(res, c) {
+    const prev = res.getHeader?.('Set-Cookie');
+    res.setHeader('Set-Cookie', prev ? [].concat(prev, c) : c);
+}
+function setSessionCookie(res, token) {
+    appendCookie(res, `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}; HttpOnly; Secure; SameSite=Lax`);
+}
+export function clearSessionCookie(res) {
+    appendCookie(res, `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+}
+function clientIp(req) {
+    const xf = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+    return xf || req.headers?.['x-real-ip'] || req.socket?.remoteAddress || '';
+}
+
+// ---------------- Schema ----------------
+let ready = false;
+export async function ensureAccountTables(sql) {
+    if (ready) return;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT`;
+    await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT`;
+    await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL`;
+    await sql`CREATE TABLE IF NOT EXISTS bills (
+        id SERIAL PRIMARY KEY,
+        bill_id TEXT UNIQUE NOT NULL,
+        invoice_id TEXT NOT NULL,
+        user_id TEXT,
+        user_email TEXT NOT NULL,
+        plan_key TEXT NOT NULL,
+        plan_label TEXT NOT NULL,
+        cycle_index INTEGER NOT NULL DEFAULT 1,
+        cycle_total INTEGER NOT NULL DEFAULT 1,
+        period_label TEXT,
+        period_start BIGINT NOT NULL,
+        period_end BIGINT NOT NULL,
+        amount_num INTEGER NOT NULL DEFAULT 0,
+        plan_limit INTEGER NOT NULL DEFAULT 0,
+        order_id TEXT,
+        source TEXT,
+        status TEXT NOT NULL DEFAULT 'paid',
+        created_at BIGINT NOT NULL
+    )`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_bills_email ON bills(user_email, period_start DESC)`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_bills_invoice ON bills(invoice_id)`;
+    ready = true;
+}
+
+// ---------------- User helpers ----------------
+export function publicUser(u) {
+    if (!u) return null;
+    return {
+        userId: u.user_id, username: u.username, email: u.email, plan: u.plan,
+        remainingLimit: Number(u.remaining_limit || 0), maxLimit: Number(u.max_limit || 0),
+        hasClaimedFree: Boolean(u.has_claimed_free),
+        planStartedAt: u.plan_started_at == null ? null : Number(u.plan_started_at),
+        planExpiresAt: u.plan_expires_at == null ? null : Number(u.plan_expires_at)
+    };
+}
+
+// Turunkan plan yang sudah lewat masa aktif → Free, limit hangus.
+// Juga memberi masa aktif ke data lama (plan berbayar tanpa tanggal kedaluwarsa).
+export async function enforceExpiry(sql, user) {
+    if (!user || !PAID.includes(user.plan)) return { user, expired: false };
+    const now = Date.now();
+    if (user.plan_expires_at == null) {
+        const def = PLAN_DEF[user.plan];
+        const exp = addMonths(now, def.months);
+        const r = await sql`UPDATE users SET plan_started_at = ${now}, plan_expires_at = ${exp}, updated_at = ${now}
+            WHERE user_id = ${user.user_id} RETURNING *`;
+        return { user: r[0] || user, expired: false };
+    }
+    if (Number(user.plan_expires_at) > now) return { user, expired: false };
+    const r = await sql`UPDATE users SET plan = 'free', max_limit = ${PLAN_DEF.free.limit}, remaining_limit = 0,
+            plan_started_at = NULL, plan_expires_at = NULL, has_claimed_free = TRUE, updated_at = ${now}
+        WHERE user_id = ${user.user_id} AND plan IN ('pro', 'enterprise') AND plan_expires_at <= ${now} RETURNING *`;
+    await sql`UPDATE bills SET status = 'expired' WHERE user_email = ${user.email} AND status = 'paid' AND period_end <= ${now}`;
+    return { user: r[0] || user, expired: Boolean(r.length), expiredPlan: user.plan };
+}
+
+// Sapu semua user (dipakai panel admin)
+export async function sweepExpired(sql) {
+    const now = Date.now();
+    await sql`UPDATE users SET plan = 'free', max_limit = ${PLAN_DEF.free.limit}, remaining_limit = 0,
+            plan_started_at = NULL, plan_expires_at = NULL, updated_at = ${now}
+        WHERE plan IN ('pro', 'enterprise') AND plan_expires_at IS NOT NULL AND plan_expires_at <= ${now}`;
+    await sql`UPDATE bills SET status = 'expired' WHERE status = 'paid' AND period_end <= ${now}`;
+}
+
+// ---------------- Sesi ----------------
+export async function getSession(sql, req) {
+    const token = readCookie(req, SESSION_COOKIE);
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+    const now = Date.now();
+    const rows = await sql`SELECT session_id, user_id, login_at, last_seen, is_active, end_reason
+        FROM sessions WHERE token_hash = ${hashToken(token)} LIMIT 1`;
+    const row = rows[0];
+    if (!row) return null;
+    if (!row.is_active) return { ended: true, reason: row.end_reason || 'logout' };
+    if (now - Number(row.last_seen) > SESSION_TTL_MS) {
+        await sql`UPDATE sessions SET is_active = FALSE, logout_at = ${now}, end_reason = 'expired' WHERE session_id = ${row.session_id}`;
+        return { ended: true, reason: 'expired' };
+    }
+    const u = await sql`SELECT * FROM users WHERE user_id = ${row.user_id} LIMIT 1`;
+    if (!u.length) return { ended: true, reason: 'deleted' };
+    return { sessionId: row.session_id, loginAt: Number(row.login_at), lastSeen: Number(row.last_seen), user: u[0] };
+}
+
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
+
+export async function login(sql, req, res, data) {
+    const email = String(data.email || '').trim().toLowerCase();
+    const username = String(data.username || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!EMAIL_RE.test(email)) return { status: 400, body: { success: false, error: 'Format email tidak valid' } };
+    if (username.length < 2) return { status: 400, body: { success: false, error: 'Nama pengguna minimal 2 karakter' } };
+    const now = Date.now();
+
+    // Satu email = satu akun. Ambil akun lama (plan tertinggi / terbaru) bila ada.
+    let rows = await sql`SELECT * FROM users WHERE lower(email) = ${email}
+        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`;
+    let user = rows[0];
+    let isNew = false;
+    if (!user) {
+        // Akun baru → otomatis Plan Free 20 limit
+        const r = await sql`INSERT INTO users (user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at)
+            VALUES (${crypto.randomUUID()}, ${username}, ${email}, 'free', ${PLAN_DEF.free.limit}, ${PLAN_DEF.free.limit}, TRUE, ${now}, ${now})
+            RETURNING *`;
+        user = r[0]; isNew = true;
+    } else {
+        const r = await sql`UPDATE users SET username = ${username}, email = ${email},
+                plan = CASE WHEN plan IS NULL OR plan = 'none' THEN 'free' ELSE plan END,
+                max_limit = CASE WHEN plan IS NULL OR plan = 'none' THEN ${PLAN_DEF.free.limit} ELSE max_limit END,
+                has_claimed_free = TRUE, updated_at = ${now}
+            WHERE user_id = ${user.user_id} RETURNING *`;
+        user = r[0] || user;
+    }
+    const exp = await enforceExpiry(sql, user);
+    user = exp.user;
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const sessionId = `SES-${now.toString(36).toUpperCase()}-${rand(4)}`;
+    await sql`INSERT INTO sessions (session_id, user_id, email, username, login_at, last_seen, is_active, ip_address, user_agent, token_hash)
+        VALUES (${sessionId}, ${user.user_id}, ${email}, ${username}, ${now}, ${now}, TRUE, ${clientIp(req)}, ${String(req.headers?.['user-agent'] || '').slice(0, 300)}, ${hashToken(token)})`;
+    setSessionCookie(res, token);
+    return { status: 200, body: { success: true, isNew, expired: exp.expired, ...(await sessionPayload(sql, { sessionId, loginAt: now, lastSeen: now }, user)) } };
+}
+
+export async function sessionPayload(sql, sess, user) {
+    const now = Date.now();
+    const dev = await sql`SELECT COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE last_seen > ${now - ONLINE_WINDOW_MS})::int AS online
+        FROM sessions WHERE user_id = ${user.user_id} AND is_active = TRUE`;
+    return {
+        loggedIn: true,
+        serverTime: now,
+        user: publicUser(user),
+        session: { sessionId: sess.sessionId, loginAt: sess.loginAt, lastSeen: now },
+        devices: { total: dev[0]?.total || 1, online: dev[0]?.online || 1 }
+    };
+}
+
+// Heartbeat real-time: validasi sesi + data terbaru akun
+export async function me(sql, req, res) {
+    const s = await getSession(sql, req);
+    if (!s) return { status: 200, body: { success: true, loggedIn: false, serverTime: Date.now() } };
+    if (s.ended) { clearSessionCookie(res); return { status: 200, body: { success: true, loggedIn: false, ended: true, reason: s.reason, serverTime: Date.now() } }; }
+    const now = Date.now();
+    await sql`UPDATE sessions SET last_seen = ${now} WHERE session_id = ${s.sessionId}`;
+    const exp = await enforceExpiry(sql, s.user);
+    return { status: 200, body: { success: true, expired: exp.expired, expiredPlan: exp.expiredPlan || null, ...(await sessionPayload(sql, s, exp.user)) } };
+}
+
+export async function logout(sql, req, res, data = {}) {
+    const s = await getSession(sql, req);
+    const now = Date.now();
+    if (s && !s.ended) {
+        if (data.all) await sql`UPDATE sessions SET is_active = FALSE, logout_at = ${now}, end_reason = 'logout_all' WHERE user_id = ${s.user.user_id} AND is_active = TRUE`;
+        else await sql`UPDATE sessions SET is_active = FALSE, logout_at = ${now}, last_seen = ${now}, end_reason = 'logout' WHERE session_id = ${s.sessionId}`;
+    }
+    clearSessionCookie(res);
+    return { status: 200, body: { success: true, loggedIn: false } };
+}
+
+export async function mySessions(sql, req) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
+    const now = Date.now();
+    const rows = await sql`SELECT session_id, login_at, last_seen, user_agent, ip_address FROM sessions
+        WHERE user_id = ${s.user.user_id} AND is_active = TRUE ORDER BY last_seen DESC LIMIT 20`;
+    return { status: 200, body: { success: true, serverTime: now, rows: rows.map(r => ({
+        sessionId: r.session_id, loginAt: Number(r.login_at), lastSeen: Number(r.last_seen),
+        online: now - Number(r.last_seen) < ONLINE_WINDOW_MS, current: r.session_id === s.sessionId,
+        userAgent: r.user_agent || '', ip: r.ip_address ? String(r.ip_address).replace(/\.\d+$/, '.xxx') : ''
+    })) } };
+}
+
+export async function revokeSession(sql, req, data) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
+    const now = Date.now();
+    const r = await sql`UPDATE sessions SET is_active = FALSE, logout_at = ${now}, end_reason = 'revoked'
+        WHERE session_id = ${String(data.sessionId || '')} AND user_id = ${s.user.user_id} AND session_id <> ${s.sessionId} AND is_active = TRUE
+        RETURNING session_id`;
+    if (!r.length) return { status: 404, body: { success: false, error: 'Sesi tidak ditemukan' } };
+    return { status: 200, body: { success: true } };
+}
+
+// Kurangi limit secara atomik di server
+export async function consumeLimit(sql, req, data) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' } };
+    const n = Math.max(1, Math.min(1000, Math.floor(Number(data.amount) || 1)));
+    const exp = await enforceExpiry(sql, s.user);
+    const r = await sql`UPDATE users SET remaining_limit = remaining_limit - ${n}, updated_at = ${Date.now()}
+        WHERE user_id = ${exp.user.user_id} AND remaining_limit >= ${n} RETURNING *`;
+    if (!r.length) return { status: 409, body: { success: false, error: 'Sisa limit tidak cukup', user: publicUser(exp.user) } };
+    return { status: 200, body: { success: true, user: publicUser(r[0]) } };
+}
+
+// ---------------- Billing ----------------
+// Terapkan plan berbayar + buat bill per bulan.
+// Perpanjang plan yang sama saat masih aktif → masa aktif disambung & limit ditambah.
+export async function applyPlan(sql, user, planKey, { orderId = null, amountNum = null, limit = null, source = 'order' } = {}) {
+    const def = PLAN_DEF[planKey];
+    if (!def || !PAID.includes(planKey)) throw new Error('Plan tidak valid');
+    const now = Date.now();
+    ({ user } = await enforceExpiry(sql, user));
+    const planLimit = Number(limit) || def.limit;
+    const renewing = user.plan === planKey && user.plan_expires_at && Number(user.plan_expires_at) > now;
+    const start = renewing ? Number(user.plan_expires_at) : now;
+    const end = addMonths(start, def.months);
+    const remaining = renewing ? Number(user.remaining_limit || 0) + planLimit : planLimit;
+    const planStarted = renewing ? Number(user.plan_started_at || now) : now;
+
+    const r = await sql`UPDATE users SET plan = ${planKey}, max_limit = ${remaining}, remaining_limit = ${remaining},
+            plan_started_at = ${planStarted}, plan_expires_at = ${end}, has_claimed_free = TRUE, updated_at = ${now}
+        WHERE user_id = ${user.user_id} RETURNING *`;
+
+    // Bill bulanan: Pro = 1 bill, Enterprise = 12 bill (satu per bulan)
+    const d = new Date(now + WITA_OFFSET_MS);
+    const invoiceId = `INV.${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${rand(5)}`;
+    const total = Number(amountNum) || 0;
+    for (let i = 0; i < def.months; i++) {
+        const ps = addMonths(start, i), pe = addMonths(start, i + 1);
+        const billId = `${invoiceId}-${String(i + 1).padStart(2, '0')}`;
+        await sql`INSERT INTO bills (bill_id, invoice_id, user_id, user_email, plan_key, plan_label, cycle_index, cycle_total, period_label, period_start, period_end, amount_num, plan_limit, order_id, source, status, created_at)
+            VALUES (${billId}, ${invoiceId}, ${user.user_id}, ${user.email}, ${planKey}, ${def.label}, ${i + 1}, ${def.months}, ${monthLabel(ps)}, ${ps}, ${pe},
+                ${i === 0 ? total : 0}, ${i === 0 ? planLimit : 0}, ${orderId}, ${source}, 'paid', ${now})`;
+    }
+    return { user: r[0], invoiceId, renewing, periodStart: start, periodEnd: end };
+}
+
+function billRow(b, now) {
+    const ps = Number(b.period_start), pe = Number(b.period_end);
+    let phase = 'upcoming';
+    if (b.status === 'expired' || pe <= now) phase = 'done';
+    else if (ps <= now) phase = 'current';
+    return {
+        billId: b.bill_id, invoiceId: b.invoice_id, planKey: b.plan_key, planLabel: b.plan_label,
+        cycleIndex: Number(b.cycle_index), cycleTotal: Number(b.cycle_total), periodLabel: b.period_label,
+        periodStart: ps, periodEnd: pe, amountNum: Number(b.amount_num || 0), limit: Number(b.plan_limit || 0),
+        orderId: b.order_id, source: b.source, status: b.status, phase, createdAt: Number(b.created_at)
+    };
+}
+
+export async function myBills(sql, req) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
+    await enforceExpiry(sql, s.user);
+    const now = Date.now();
+    const rows = await sql`SELECT * FROM bills WHERE user_id = ${s.user.user_id} OR lower(user_email) = ${String(s.user.email).toLowerCase()}
+        ORDER BY created_at DESC, cycle_index ASC LIMIT 60`;
+    return { status: 200, body: { success: true, serverTime: now, rows: rows.map(b => billRow(b, now)) } };
+}

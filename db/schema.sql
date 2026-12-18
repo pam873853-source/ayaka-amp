@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE INDEX IF NOT EXISTS idx_users_email       ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_user_id     ON users(user_id);
 CREATE INDEX IF NOT EXISTS idx_users_plan        ON users(plan);
+-- Masa aktif plan berbayar (Pro = 1 bulan, Enterprise = 1 tahun)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_started_at BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT;
 
 -- ============================================================
 -- 2. SESSIONS — Sesi Login Real-time (riwayat login/logout)
@@ -42,6 +45,10 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_session_id  ON sessions(session_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id     ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_active      ON sessions(is_active, last_seen);
+-- Token sesi (hash SHA-256 dari cookie HttpOnly ayk_sess) & alasan sesi berakhir
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT;      -- logout|logout_all|revoked|expired
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL;
 
 -- ============================================================
 -- 3. ACTIVATIONS — Riwayat Aktivasi (email hasil aktivasi)
@@ -180,3 +187,31 @@ CREATE INDEX IF NOT EXISTS idx_site_visitors_fp ON site_visitors(fingerprint, la
 
 -- Reset total pengunjung ke 0 (jalankan sekali bila ingin mulai dari nol lagi):
 -- TRUNCATE site_visitors;
+
+-- ============================================================
+-- 12. BILLS — Bill bulanan plan berbayar
+--     Pro = 1 bill (1 bulan), Enterprise = 12 bill (1 tahun) per invoice.
+--     Lewat plan_expires_at → user otomatis kembali ke Free, limit 0.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS bills (
+    id              SERIAL PRIMARY KEY,
+    bill_id         TEXT UNIQUE NOT NULL,           -- INV.YYMMDDXXXXX-01
+    invoice_id      TEXT NOT NULL,
+    user_id         TEXT,
+    user_email      TEXT NOT NULL,
+    plan_key        TEXT NOT NULL,
+    plan_label      TEXT NOT NULL,
+    cycle_index     INTEGER NOT NULL DEFAULT 1,     -- bulan ke-
+    cycle_total     INTEGER NOT NULL DEFAULT 1,     -- 1 (Pro) | 12 (Enterprise)
+    period_label    TEXT,                           -- mis. "Januari 2027"
+    period_start    BIGINT NOT NULL,
+    period_end      BIGINT NOT NULL,
+    amount_num      INTEGER NOT NULL DEFAULT 0,
+    plan_limit      INTEGER NOT NULL DEFAULT 0,
+    order_id        TEXT,
+    source          TEXT,                           -- qris | voucher:KODE
+    status          TEXT NOT NULL DEFAULT 'paid',   -- paid | expired
+    created_at      BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_bills_email   ON bills(user_email, period_start DESC);
+CREATE INDEX IF NOT EXISTS idx_bills_invoice ON bills(invoice_id);

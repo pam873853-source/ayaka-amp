@@ -1,5 +1,5 @@
 import { showToast, appendTerminalLog } from './utils.js';
-import { userAccountState, saveUserState, syncUserToDB } from './user-session.js';
+import { userAccountState, applyServerUser, refreshSessionNow, fmtDate, PLAN_CONFIG, serverNow } from './user-session.js';
 import { neonDb } from './neon-client.js';
 import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_MS, QRIS_MERCHANT } from './qris.js';
 
@@ -152,15 +152,14 @@ async function fetchOrder(orderId) {
 
 async function applyPaidOrder(o) {
     if (o.applied) return false;
-    const claimed = await neonDb.claimOrder(o.orderId, userAccountState.email);
-    userAccountState.plan = claimed.planKey;
-    userAccountState.maxLimit = claimed.limit;
-    userAccountState.remainingLimit = claimed.limit;
-    saveUserState();
-    await syncUserToDB();
+    const r = await neonDb.claimOrder(o.orderId, userAccountState.email);
+    const claimed = r.order;
+    applyServerUser(r.user);
     currentOrder = { ...o, ...claimed, applied: true };
-    appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif (${claimed.limit} limit).`, 'success');
-    showToast(`${claimed.planLabel} aktif dengan ${claimed.limit} limit.`, 'success', { title: 'Pembayaran lunas' });
+    const until = fmtDate(r.periodEnd, true);
+    appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif sampai ${until} (${userAccountState.remainingLimit} limit). Bill ${r.invoiceId}.`, 'success');
+    showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · ${userAccountState.remainingLimit} limit.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
+    window.loadMyBills();
     return true;
 }
 
@@ -177,7 +176,7 @@ function renderStatus(o) {
         pending:   ['fa-hourglass-half', '', 'Pembayaran belum terkonfirmasi', 'Sudah scan & bayar QR? Kirim bukti ke WA admin supaya pesanan cepat diverifikasi.'],
         expired:   ['fa-clock', '', 'QR sudah kedaluwarsa', 'Kalau kamu sudah bayar sebelum QR habis, kirim bukti ke WA admin. Kalau belum, buat QR baru.'],
         waiting:   ['fa-paper-plane', '', 'Bukti terkirim ke admin', 'Admin sedang mencocokkan pembayaran. Plan aktif otomatis begitu admin menandai lunas.'],
-        paid:      ['fa-circle-check', 'ok', 'Pembayaran lunas', `${o.planLabel} sudah aktif di akun kamu.`],
+        paid:      ['fa-circle-check', 'ok', 'Pembayaran lunas', `${o.planLabel} sudah aktif di akun kamu${userAccountState.planExpiresAt ? ` sampai ${fmtDate(userAccountState.planExpiresAt, true)}` : ''}. Lihat bill di halaman Plan.`],
         rejected:  ['fa-circle-xmark', 'danger', 'Pembayaran ditolak', 'Admin tidak menemukan pembayaran untuk Order ID ini. Hubungi admin bila ini keliru.'],
         cancelled: ['fa-ban', 'danger', 'Pesanan dibatalkan', 'Pesanan ini sudah dibatalkan. Buat pesanan baru kalau ingin upgrade.']
     }[st] || ['fa-circle-info', '', st, ''];
@@ -393,8 +392,8 @@ window.openRedeemModal = function(planType) {
 
     if (title) {
         title.textContent = planType === 'enterprise'
-            ? 'Upgrade ke Plan Enterprise (1000 Limit)'
-            : 'Upgrade ke Plan Pro (500 Limit)';
+            ? 'Upgrade ke Plan Enterprise (1000 Limit · 1 Tahun)'
+            : 'Upgrade ke Plan Pro (500 Limit · 1 Bulan)';
     }
     if (input) input.value = '';
 
@@ -445,33 +444,80 @@ window.handleRedeemPlanCode = async function() {
         const res = await neonDb.redeemVoucher(code, userAccountState.email);
 
         if (res && res.success) {
-            userAccountState.plan = res.planKey;
-            userAccountState.maxLimit = res.maxLimit;
-            userAccountState.remainingLimit = res.maxLimit;
-            saveUserState();
-
-            // Sync plan baru ke tabel users
-            await syncUserToDB();
+            applyServerUser(res.user);
+            window.loadMyBills();
 
             if (codeInput) codeInput.value = '';
             window.closeRedeemModal();
 
             appendTerminalLog(
-                `Voucher ${code} berhasil di-redeem. Plan: ${res.planKey.toUpperCase()} (${res.maxLimit} limit).`,
+                `Voucher ${code} berhasil di-redeem. Plan: ${res.planKey.toUpperCase()} (${res.maxLimit} limit) sampai ${fmtDate(res.periodEnd, true)}.`,
                 "success"
             );
-            showToast(`Selamat! Plan ${res.planKey.toUpperCase()} aktif (${res.maxLimit} limit)!`);
+            showToast(`Selamat! Plan ${res.planKey.toUpperCase()} aktif sampai ${fmtDate(res.periodEnd)} (${res.maxLimit} limit)!`);
         } else {
             appendTerminalLog(`Voucher ${code} gagal: ${res?.error || 'Tidak valid'}`, "error");
             showToast(res?.error || "Kode voucher tidak valid atau sudah dipakai!");
         }
     } catch (e) {
         console.error('Redeem voucher error:', e);
+        if (e.data?.loggedIn === false) refreshSessionNow();
         showToast("Gagal redeem voucher: " + e.message);
     } finally {
         if (btn && originalBtnText) {
             btn.disabled = false;
             btn.innerHTML = originalBtnText;
         }
+    }
+};
+
+// =======================================================
+// BILL BULANAN (Pro = 1 bill, Enterprise = 12 bill)
+// =======================================================
+const PHASE_TEXT = { current: 'Berjalan', upcoming: 'Akan datang', done: 'Selesai' };
+window.loadMyBills = async function() {
+    const list = $('my-bills-list'); if (!list) return;
+    if (!userAccountState.isLoggedIn) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p>'; return; }
+    try {
+        const rows = await neonDb.myBills();
+        if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada bill. Bill dibuat otomatis setelah pembayaran plan lunas.</p>'; return; }
+        // Kelompokkan per invoice
+        const groups = [];
+        const byInv = {};
+        for (const b of rows) {
+            if (!byInv[b.invoiceId]) { byInv[b.invoiceId] = { ...b, items: [] }; groups.push(byInv[b.invoiceId]); }
+            byInv[b.invoiceId].items.push(b);
+        }
+        const now = serverNow();
+        list.innerHTML = groups.map(g => {
+            const items = g.items.sort((a, b) => a.cycleIndex - b.cycleIndex);
+            const first = items[0], last = items[items.length - 1];
+            const total = items.reduce((t, b) => t + b.amountNum, 0);
+            const lim = items.reduce((t, b) => t + b.limit, 0);
+            const active = last.periodEnd > now && first.periodStart <= now && g.status !== 'expired';
+            const cur = items.find(b => b.phase === 'current');
+            return `<details class="bill-card" ${active ? 'open' : ''}>
+                <summary>
+                    <div class="min-w-0">
+                        <b class="font-mono text-[11px] block truncate">${esc(g.invoiceId)}</b>
+                        <span class="text-[10px] font-semibold text-gray-500 block">${esc(g.planLabel)} · ${PLAN_CONFIG[g.planKey]?.durationLabel || ''} · ${lim} limit · ${total ? formatRupiah(total) : (String(g.source || '').startsWith('voucher') ? 'Voucher' : 'Rp 0')}</span>
+                        <span class="text-[10px] font-bold block">${esc(fmtDate(first.periodStart))} → ${esc(fmtDate(last.periodEnd))}</span>
+                    </div>
+                    <span class="order-chip ${active ? 'st-paid' : 'st-cancelled'}">${active ? (cur ? `Bulan ${cur.cycleIndex}/${cur.cycleTotal}` : 'Aktif') : (first.periodStart > now ? 'Antre' : 'Berakhir')}</span>
+                </summary>
+                <div class="bill-months">
+                    ${items.map(b => `<div class="bill-month ph-${b.phase}">
+                        <span class="bm-idx">${b.cycleIndex}</span>
+                        <div class="min-w-0 flex-1"><b class="text-[11px] block">${esc(b.periodLabel || '')}</b>
+                            <span class="text-[10px] font-semibold text-gray-500">${esc(fmtDate(b.periodStart))} – ${esc(fmtDate(b.periodEnd))}</span></div>
+                        <span class="text-[10px] font-black">${b.amountNum ? formatRupiah(b.amountNum) : (b.cycleIndex > 1 ? 'Prabayar' : '-')}</span>
+                        <span class="order-chip ${b.phase === 'current' ? 'st-paid' : b.phase === 'done' ? 'st-cancelled' : ''}">${PHASE_TEXT[b.phase]}</span>
+                    </div>`).join('')}
+                    ${g.orderId ? `<p class="text-[10px] font-semibold text-gray-500 pt-1">Order: <span class="font-mono">${esc(g.orderId)}</span></p>` : ''}
+                </div>
+            </details>`;
+        }).join('');
+    } catch (e) {
+        list.innerHTML = `<p class="text-[11px] font-semibold text-gray-500">Gagal memuat bill: ${esc(e.message)}</p>`;
     }
 };

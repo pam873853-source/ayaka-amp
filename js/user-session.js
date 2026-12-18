@@ -1,13 +1,19 @@
 import { showToast, appendTerminalLog } from './utils.js';
 import { neonDb } from './neon-client.js';
 
+// Durasi: Pro = 1 bulan, Enterprise = 1 tahun (12 bill bulanan). Free tanpa masa aktif.
 export const PLAN_CONFIG = {
-    none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false },
-    free: { name: 'FREE', maxLimit: 20, canBulk: false },
-    pro: { name: 'PRO', maxLimit: 500, canBulk: true },
-    enterprise: { name: 'ENTERPRISE', maxLimit: 1000, canBulk: true }
+    none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false, months: 0, durationLabel: '-' },
+    free: { name: 'FREE', maxLimit: 20, canBulk: false, months: 0, durationLabel: 'Permanen' },
+    pro: { name: 'PRO', maxLimit: 500, canBulk: true, months: 1, durationLabel: '1 Bulan' },
+    enterprise: { name: 'ENTERPRISE', maxLimit: 1000, canBulk: true, months: 12, durationLabel: '1 Tahun' }
 };
 
+const CACHE_KEY = 'ayaka_user_account_v3';
+const POLL_VISIBLE_MS = 5000;
+const POLL_HIDDEN_MS = 30000;
+
+// State selalu berasal dari server (tabel users + sessions). localStorage hanya cache tampilan.
 export let userAccountState = {
     isLoggedIn: false,
     userId: '',
@@ -17,62 +23,152 @@ export let userAccountState = {
     remainingLimit: 0,
     maxLimit: 0,
     hasClaimedFreePlan: false,
+    planStartedAt: null,
+    planExpiresAt: null,
     sessionId: '',
-    loginTimestamp: Date.now()
+    loginTimestamp: 0,
+    lastSyncAt: 0,
+    serverOffset: 0,
+    devicesOnline: 0,
+    devicesTotal: 0,
+    syncState: 'idle' // idle | live | offline
 };
 
+const listeners = new Set();
+export function onAccountChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+export const serverNow = () => Date.now() + (userAccountState.serverOffset || 0);
+
+function resetToGuest() {
+    Object.assign(userAccountState, {
+        isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
+        remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
+        sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0
+    });
+}
+
+// Terapkan payload `me` / `login` dari server
+export function applyServerAccount(p) {
+    if (!p) return;
+    if (p.serverTime) userAccountState.serverOffset = p.serverTime - Date.now();
+    if (!p.loggedIn || !p.user) { resetToGuest(); saveUserState(); return; }
+    const u = p.user;
+    Object.assign(userAccountState, {
+        isLoggedIn: true,
+        userId: u.userId, username: u.username, email: u.email,
+        plan: u.plan || 'free', remainingLimit: u.remainingLimit, maxLimit: u.maxLimit,
+        hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt
+    });
+    if (p.session) {
+        userAccountState.sessionId = p.session.sessionId;
+        userAccountState.loginTimestamp = p.session.loginAt;
+    }
+    if (p.devices) {
+        userAccountState.devicesOnline = p.devices.online;
+        userAccountState.devicesTotal = p.devices.total;
+    }
+    userAccountState.lastSyncAt = Date.now();
+    userAccountState.syncState = 'live';
+    saveUserState();
+}
+
+// Update sebagian data user (dari respon consumeLimit / claimOrder / redeem)
+export function applyServerUser(u) {
+    if (!u) return;
+    applyServerAccount({
+        loggedIn: true, user: u,
+        session: { sessionId: userAccountState.sessionId, loginAt: userAccountState.loginTimestamp },
+        devices: { online: userAccountState.devicesOnline, total: userAccountState.devicesTotal }
+    });
+}
+
 export function loadUserState() {
+    // Tampilkan cache dulu supaya UI tidak kosong, lalu validasi ke server
     try {
-        const saved = localStorage.getItem('ayaka_user_account_v2');
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            userAccountState = { ...userAccountState, ...parsed };
-            if (!userAccountState.isLoggedIn) {
-                userAccountState.plan = 'none';
-                userAccountState.remainingLimit = 0;
-                userAccountState.maxLimit = 0;
-            } else if (userAccountState.plan === 'free') {
-                userAccountState.maxLimit = 20;
-                if (typeof userAccountState.remainingLimit !== 'number' || userAccountState.remainingLimit < 0) userAccountState.remainingLimit = 0;
-                if (userAccountState.remainingLimit > 20) userAccountState.remainingLimit = 20;
-            }
-        } else {
-            userAccountState.sessionId = 'SES-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-            userAccountState.userId = crypto.randomUUID();
-            userAccountState.loginTimestamp = Date.now();
-            saveUserState();
-        }
-    } catch (e) { console.error("Load user state error:", e); }
+        const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (saved && saved.isLoggedIn) Object.assign(userAccountState, saved, { syncState: 'idle' });
+        localStorage.removeItem('ayaka_user_account_v2'); // sesi simulasi lama tidak dipakai lagi
+    } catch (e) {}
     refreshPlanAndProfileUI();
+    refreshSessionNow();
+    startSessionPolling();
 }
 
 export function saveUserState() {
-    try { localStorage.setItem('ayaka_user_account_v2', JSON.stringify(userAccountState)); } catch (e) {}
-    refreshPlanAndProfileUI();
-}
-
-// Sync user + plan + limit ke Neon DB
-export async function syncUserToDB() {
-    if (!userAccountState.isLoggedIn || !userAccountState.email) return;
     try {
-        await neonDb.upsertUser({
-            userId: userAccountState.userId || userAccountState.sessionId,
-            username: userAccountState.username,
-            email: userAccountState.email,
-            plan: userAccountState.plan,
-            remainingLimit: userAccountState.remainingLimit,
-            maxLimit: userAccountState.maxLimit,
-            hasClaimedFree: userAccountState.hasClaimedFreePlan
-        });
-    } catch (e) { console.error('syncUserToDB:', e); }
+        const { syncState, ...rest } = userAccountState;
+        localStorage.setItem(CACHE_KEY, JSON.stringify(rest));
+    } catch (e) {}
+    refreshPlanAndProfileUI();
+    listeners.forEach(fn => { try { fn(userAccountState); } catch (e) {} });
 }
 
-export function consumeActivationLimit(amount = 1) {
-    if (!userAccountState.isLoggedIn || userAccountState.remainingLimit < amount) return false;
-    userAccountState.remainingLimit = Math.max(0, userAccountState.remainingLimit - amount);
-    saveUserState();
-    syncUserToDB().catch(() => {});
-    return true;
+// Kompatibilitas: plan/limit tidak lagi dikirim dari browser
+export async function syncUserToDB() { return refreshSessionNow(); }
+
+// ---------------- Heartbeat real-time ----------------
+let pollTimer = null;
+let inFlight = null;
+export function refreshSessionNow() {
+    if (inFlight) return inFlight;
+    inFlight = (async () => {
+        try {
+            const p = await neonDb.me();
+            const wasLoggedIn = userAccountState.isLoggedIn;
+            const prevPlan = userAccountState.plan;
+            applyServerAccount(p);
+            if (wasLoggedIn && !p.loggedIn) {
+                const why = p.reason === 'revoked' ? 'Sesi ini dikeluarkan dari perangkat lain.'
+                    : p.reason === 'logout_all' ? 'Semua sesi akun ini sudah dikeluarkan.'
+                    : p.reason === 'expired' ? 'Sesi login kedaluwarsa.' : 'Sesi login berakhir.';
+                showToast(`${why} Silakan login lagi.`, 'warn', { title: 'Sesi berakhir' });
+                appendTerminalLog(`Sesi berakhir: ${why}`, 'warn');
+            }
+            if (p.expired) {
+                const lbl = (PLAN_CONFIG[p.expiredPlan || prevPlan]?.name || 'berbayar');
+                showToast(`Masa aktif Plan ${lbl} habis. Akun kembali ke Plan Free dan sisa limit hangus.`, 'warn', { title: 'Plan berakhir', duration: 6000 });
+                appendTerminalLog(`Masa aktif Plan ${lbl} habis → Plan Free, limit 0.`, 'warn');
+                window.loadMyBills?.();
+            }
+            return p;
+        } catch (e) {
+            // jaringan / maintenance: jangan logout, tandai offline saja
+            userAccountState.syncState = 'offline';
+            refreshPlanAndProfileUI();
+            return null;
+        } finally { inFlight = null; }
+    })();
+    return inFlight;
+}
+
+function startSessionPolling() {
+    const schedule = () => {
+        clearTimeout(pollTimer);
+        const ms = document.visibilityState === 'visible' ? POLL_VISIBLE_MS : POLL_HIDDEN_MS;
+        pollTimer = setTimeout(async () => { await refreshSessionNow(); schedule(); }, ms);
+    };
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refreshSessionNow().finally(schedule);
+        else schedule();
+    });
+    window.addEventListener('online', () => refreshSessionNow());
+    // Sinkron antar-tab: login/logout di tab lain langsung terlihat
+    window.addEventListener('storage', e => { if (e.key === CACHE_KEY) refreshSessionNow(); });
+    schedule();
+}
+
+// ---------------- Limit (dikurangi di server, atomik) ----------------
+export async function consumeActivationLimit(amount = 1) {
+    if (!userAccountState.isLoggedIn) return false;
+    try {
+        const r = await neonDb.consumeLimit(amount);
+        applyServerUser(r.user);
+        return true;
+    } catch (e) {
+        if (e.data?.user) applyServerUser(e.data.user);
+        if (e.data?.loggedIn === false) refreshSessionNow();
+        console.error('consumeLimit:', e);
+        return false;
+    }
 }
 
 export function ensureUserLoggedInForActivation() {
@@ -80,6 +176,12 @@ export function ensureUserLoggedInForActivation() {
         showToast("Silakan login terlebih dahulu di menu Profil & Sesi untuk mendapatkan Plan Free & melakukan aktivasi!");
         appendTerminalLog("Akses ditolak: Anda belum login. Silakan login dulu untuk mendapatkan Plan Free.", "warn");
         window.setActiveTab('profil');
+        return false;
+    }
+    if (PLAN_CONFIG[userAccountState.plan]?.months && userAccountState.planExpiresAt && serverNow() >= userAccountState.planExpiresAt) {
+        refreshSessionNow();
+        showToast("Masa aktif plan kamu sudah habis. Perpanjang plan untuk melanjutkan.", 'warn');
+        window.setActiveTab('plan');
         return false;
     }
     if (userAccountState.remainingLimit <= 0) {
@@ -91,24 +193,48 @@ export function ensureUserLoggedInForActivation() {
     return true;
 }
 
+// ---------------- Format waktu ----------------
+export function fmtDate(ts, withTime = false) {
+    if (!ts) return '-';
+    const o = { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Makassar' };
+    if (withTime) Object.assign(o, { hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleString('id-ID', o) + (withTime ? ' WITA' : '');
+}
+export function fmtCountdown(ms) {
+    if (ms <= 0) return 'Habis';
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = n => String(n).padStart(2, '0');
+    return d > 0 ? `${d} hari ${p(h)}:${p(m)}:${p(sec)}` : `${p(h)}:${p(m)}:${p(sec)}`;
+}
+export function fmtDuration(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = n => String(n).padStart(2, '0');
+    return h > 0 ? `${h}j ${p(m)}m ${p(sec)}s` : `${p(m)}m ${p(sec)}s`;
+}
+
+// ---------------- UI ----------------
+const $ = id => document.getElementById(id);
+
 export function refreshPlanAndProfileUI() {
     const activePlanKey = userAccountState.isLoggedIn ? (userAccountState.plan || 'free') : 'none';
     const planInfo = PLAN_CONFIG[activePlanKey] || PLAN_CONFIG.none;
     const rem = userAccountState.isLoggedIn ? userAccountState.remainingLimit : 0;
-    const max = planInfo.maxLimit;
+    const max = userAccountState.isLoggedIn ? (userAccountState.maxLimit || planInfo.maxLimit) : 0;
 
-    const dashPlanBadge = document.getElementById('dash-plan-badge');
-    const dashLimitTitle = document.getElementById('dash-limit-title');
-    const dashLimitBox = document.getElementById('dash-limit-box');
-    const dashUserLabel = document.getElementById('dash-user-label');
+    const dashPlanBadge = $('dash-plan-badge');
+    const dashLimitTitle = $('dash-limit-title');
+    const dashLimitBox = $('dash-limit-box');
+    const dashUserLabel = $('dash-user-label');
     if (dashPlanBadge) dashPlanBadge.textContent = userAccountState.isLoggedIn ? `PLAN ${planInfo.name}` : 'BELUM LOGIN';
     if (dashLimitTitle) dashLimitTitle.textContent = `SISA LIMIT: ${rem} / ${max}`;
     if (dashLimitBox) dashLimitBox.textContent = rem;
     if (dashUserLabel) dashUserLabel.textContent = userAccountState.isLoggedIn
-        ? `${userAccountState.username.toUpperCase()} • SESI AKTIF`
+        ? `${userAccountState.username.toUpperCase()} • ${userAccountState.syncState === 'offline' ? 'OFFLINE' : 'SESI LIVE'}`
         : `LOGIN DULU UNTUK DAPAT PLAN FREE`;
 
-    const sidePlanBadge = document.getElementById('sidebar-plan-badge');
+    const sidePlanBadge = $('sidebar-plan-badge');
     if (sidePlanBadge) {
         sidePlanBadge.textContent = planInfo.name;
         sidePlanBadge.className = (!userAccountState.isLoggedIn || activePlanKey === 'free')
@@ -116,130 +242,181 @@ export function refreshPlanAndProfileUI() {
             : "text-[9px] font-black bg-yellow-400 border border-black px-1.5 py-0.5 rounded uppercase";
     }
 
-    const planCurrentName = document.getElementById('plan-current-name');
-    const planCurrentRem = document.getElementById('plan-current-remaining');
-    const planCurrentMax = document.getElementById('plan-current-max');
-    const planProgressBar = document.getElementById('plan-progress-bar');
-    if (planCurrentName) planCurrentName.textContent = planInfo.name;
-    if (planCurrentRem) planCurrentRem.textContent = rem;
-    if (planCurrentMax) planCurrentMax.textContent = max;
-    if (planProgressBar) {
+    if ($('plan-current-name')) $('plan-current-name').textContent = planInfo.name;
+    if ($('plan-current-remaining')) $('plan-current-remaining').textContent = rem;
+    if ($('plan-current-max')) $('plan-current-max').textContent = max;
+    if ($('plan-progress-bar')) {
         const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((rem / max) * 100))) : 0;
-        planProgressBar.style.width = `${pct}%`;
+        $('plan-progress-bar').style.width = `${pct}%`;
     }
 
-    const bulkAccessBadge = document.getElementById('bulk-access-badge');
-    const bulkLockedBox = document.getElementById('bulk-locked-box');
-    const bulkUnlockedBox = document.getElementById('bulk-unlocked-box');
-    const bulkLimitInfo = document.getElementById('bulk-limit-info');
+    const bulkAccessBadge = $('bulk-access-badge');
+    const bulkLockedBox = $('bulk-locked-box');
+    const bulkUnlockedBox = $('bulk-unlocked-box');
+    const bulkLimitInfo = $('bulk-limit-info');
     if (userAccountState.isLoggedIn && planInfo.canBulk) {
         if (bulkAccessBadge) {
             bulkAccessBadge.textContent = `AKTIF (${planInfo.name})`;
             bulkAccessBadge.className = "text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-emerald-300";
         }
-        if (bulkLockedBox) bulkLockedBox.classList.add('hidden');
-        if (bulkUnlockedBox) bulkUnlockedBox.classList.remove('hidden');
+        bulkLockedBox?.classList.add('hidden');
+        bulkUnlockedBox?.classList.remove('hidden');
         if (bulkLimitInfo) bulkLimitInfo.textContent = `Sisa Limit: ${rem} / ${max}`;
     } else {
         if (bulkAccessBadge) {
             bulkAccessBadge.textContent = userAccountState.isLoggedIn ? "TERKUNCI (FREE)" : "WAJIB LOGIN";
             bulkAccessBadge.className = "text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-red-300";
         }
-        if (bulkLockedBox) bulkLockedBox.classList.remove('hidden');
-        if (bulkUnlockedBox) bulkUnlockedBox.classList.add('hidden');
+        bulkLockedBox?.classList.remove('hidden');
+        bulkUnlockedBox?.classList.add('hidden');
     }
 
-    const profName = document.getElementById('profile-display-name');
-    const profEmail = document.getElementById('profile-display-email');
-    const profAvatar = document.getElementById('profile-avatar');
-    const profPlanTag = document.getElementById('profile-plan-tag');
-    const profLimitTag = document.getElementById('profile-limit-tag');
-    const profSessionId = document.getElementById('profile-session-id');
-    const profLoginTime = document.getElementById('profile-login-time');
-    const profAuthStatus = document.getElementById('profile-auth-status');
-    const btnLogout = document.getElementById('btn-logout-session');
+    if ($('profile-display-name')) $('profile-display-name').textContent = userAccountState.isLoggedIn ? userAccountState.username : 'Guest User (Belum Login)';
+    if ($('profile-display-email')) $('profile-display-email').textContent = userAccountState.isLoggedIn ? userAccountState.email : 'Login dulu untuk dapat Plan Free';
+    if ($('profile-avatar')) $('profile-avatar').textContent = userAccountState.isLoggedIn ? userAccountState.username.charAt(0).toUpperCase() : '?';
+    if ($('profile-plan-tag')) $('profile-plan-tag').textContent = userAccountState.isLoggedIn ? `PLAN ${planInfo.name}` : 'BELUM LOGIN';
+    if ($('profile-limit-tag')) $('profile-limit-tag').textContent = `${rem} / ${max} Limit`;
+    if ($('profile-session-id')) $('profile-session-id').textContent = userAccountState.isLoggedIn ? userAccountState.sessionId : '--';
+    if ($('profile-login-time')) $('profile-login-time').textContent = userAccountState.isLoggedIn && userAccountState.loginTimestamp
+        ? new Date(userAccountState.loginTimestamp).toLocaleTimeString('id-ID') : '--:--:--';
+    if ($('profile-devices')) $('profile-devices').textContent = userAccountState.isLoggedIn
+        ? `${userAccountState.devicesOnline} online / ${userAccountState.devicesTotal} sesi` : '--';
+    if ($('profile-plan-expiry')) $('profile-plan-expiry').textContent = !userAccountState.isLoggedIn ? '--'
+        : (planInfo.months && userAccountState.planExpiresAt ? fmtDate(userAccountState.planExpiresAt, true) : 'Tanpa batas waktu');
 
-    if (profName) profName.textContent = userAccountState.isLoggedIn ? userAccountState.username : 'Guest User (Belum Login)';
-    if (profEmail) profEmail.textContent = userAccountState.isLoggedIn ? userAccountState.email : 'Login dulu untuk dapat Plan Free';
-    if (profAvatar) profAvatar.textContent = userAccountState.isLoggedIn ? userAccountState.username.charAt(0).toUpperCase() : '?';
-    if (profPlanTag) profPlanTag.textContent = userAccountState.isLoggedIn ? `PLAN ${planInfo.name}` : 'BELUM LOGIN';
-    if (profLimitTag) profLimitTag.textContent = `${rem} / ${max} Limit`;
-    if (profSessionId) profSessionId.textContent = userAccountState.sessionId || 'SES-GUEST';
-    if (profLoginTime) {
-        const d = new Date(userAccountState.loginTimestamp || Date.now());
-        profLoginTime.textContent = d.toLocaleTimeString('id-ID');
-    }
+    const profAuthStatus = $('profile-auth-status');
     if (profAuthStatus) {
-        profAuthStatus.textContent = userAccountState.isLoggedIn ? 'TERAUTENTIKASI' : 'BELUM LOGIN';
-        profAuthStatus.className = userAccountState.isLoggedIn
-            ? "text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-emerald-300"
-            : "text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-yellow-300";
+        const st = !userAccountState.isLoggedIn ? 'guest' : userAccountState.syncState === 'offline' ? 'offline' : 'live';
+        profAuthStatus.innerHTML = st === 'live' ? '<span class="live-dot"></span> LIVE' : st === 'offline' ? 'OFFLINE' : 'BELUM LOGIN';
+        profAuthStatus.className = `text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded inline-flex items-center gap-1 ${st === 'live' ? 'bg-emerald-300' : st === 'offline' ? 'bg-red-300' : 'bg-yellow-300'}`;
     }
+    $('profile-login-form')?.classList.toggle('hidden', userAccountState.isLoggedIn);
+    $('profile-session-tools')?.classList.toggle('hidden', !userAccountState.isLoggedIn);
+    const btnLogout = $('btn-logout-session');
     if (btnLogout) {
-        if (userAccountState.isLoggedIn) { btnLogout.classList.remove('hidden'); btnLogout.classList.add('flex'); }
-        else { btnLogout.classList.add('hidden'); btnLogout.classList.remove('flex'); }
+        btnLogout.classList.toggle('hidden', !userAccountState.isLoggedIn);
+        btnLogout.classList.toggle('flex', userAccountState.isLoggedIn);
     }
+    renderBillingSummary();
 }
 
+// Kartu "Masa Aktif & Billing" di halaman Plan (diperbarui tiap detik oleh tickLive)
+function renderBillingSummary() {
+    const box = $('billing-summary');
+    if (!box) return;
+    const key = userAccountState.isLoggedIn ? userAccountState.plan : 'none';
+    const cfg = PLAN_CONFIG[key] || PLAN_CONFIG.none;
+    const paid = cfg.months > 0 && userAccountState.planExpiresAt;
+    $('billing-plan-duration').textContent = cfg.durationLabel;
+    $('billing-start').textContent = paid ? fmtDate(userAccountState.planStartedAt) : '-';
+    $('billing-end').textContent = paid ? fmtDate(userAccountState.planExpiresAt, true) : (key === 'free' ? 'Permanen (tanpa reset)' : '-');
+    $('billing-countdown-wrap').classList.toggle('hidden', !paid);
+    $('billing-free-note').classList.toggle('hidden', !!paid);
+    $('billing-free-note').textContent = !userAccountState.isLoggedIn
+        ? 'Login dulu untuk melihat masa aktif & bill.'
+        : 'Plan Free tidak punya masa aktif. Upgrade ke Pro (1 bulan) atau Enterprise (1 tahun).';
+    tickLive();
+}
+
+function tickLive() {
+    // Durasi sesi (berdasarkan waktu login dari server)
+    const durEl = $('profile-session-duration');
+    if (durEl) durEl.textContent = userAccountState.isLoggedIn && userAccountState.loginTimestamp
+        ? fmtDuration(serverNow() - userAccountState.loginTimestamp) : '00m 00s';
+    const syncEl = $('profile-last-sync');
+    if (syncEl) syncEl.textContent = userAccountState.isLoggedIn && userAccountState.lastSyncAt
+        ? `${Math.max(0, Math.round((Date.now() - userAccountState.lastSyncAt) / 1000))} dtk lalu` : '--';
+
+    // Hitung mundur masa aktif plan
+    const cfg = PLAN_CONFIG[userAccountState.plan];
+    if (userAccountState.isLoggedIn && cfg?.months && userAccountState.planExpiresAt) {
+        const left = userAccountState.planExpiresAt - serverNow();
+        const total = userAccountState.planExpiresAt - (userAccountState.planStartedAt || userAccountState.planExpiresAt);
+        if ($('billing-countdown')) $('billing-countdown').textContent = fmtCountdown(left);
+        if ($('billing-time-bar')) $('billing-time-bar').style.width = `${total > 0 ? Math.max(0, Math.min(100, (left / total) * 100)) : 0}%`;
+        if ($('billing-days-left')) $('billing-days-left').textContent = `${Math.max(0, Math.ceil(left / 86400000))} hari lagi`;
+        if (left <= 0 && !tickLive.expiring) { tickLive.expiring = true; refreshSessionNow().finally(() => { tickLive.expiring = false; }); }
+    }
+}
+setInterval(tickLive, 1000);
+
+// ---------------- Login / Logout ----------------
 window.handleRealTimeLogin = async function(e) {
     if (e) e.preventDefault();
-    const nameVal = document.getElementById('login-username-input').value.trim();
-    const emailVal = document.getElementById('login-email-input').value.trim();
+    const nameEl = $('login-username-input'), emailEl = $('login-email-input');
+    const nameVal = nameEl.value.trim();
+    const emailVal = emailEl.value.trim();
     if (!nameVal || !emailVal) return;
-
-    userAccountState.isLoggedIn = true;
-    userAccountState.userId = userAccountState.userId || crypto.randomUUID();
-    userAccountState.username = nameVal;
-    userAccountState.email = emailVal;
-    userAccountState.sessionId = 'SES-' + Date.now().toString(36).toUpperCase();
-    userAccountState.loginTimestamp = Date.now();
-
-    if (!userAccountState.hasClaimedFreePlan) {
-        userAccountState.plan = 'free';
-        userAccountState.maxLimit = 20;
-        userAccountState.remainingLimit = 20;
-        userAccountState.hasClaimedFreePlan = true;
-    } else if (!userAccountState.plan || userAccountState.plan === 'none') {
-        userAccountState.plan = 'free';
-        userAccountState.maxLimit = 20;
+    const btn = document.querySelector('#profile-login-form button[type="submit"]');
+    const old = btn?.innerHTML;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat sesi di server...'; }
+    try {
+        const p = await neonDb.login(nameVal, emailVal);
+        applyServerAccount(p);
+        nameEl.value = ''; emailEl.value = '';
+        const lim = `${userAccountState.remainingLimit} limit`;
+        appendTerminalLog(`Sesi login ${userAccountState.sessionId} aktif untuk ${userAccountState.username} (${userAccountState.email}). Plan: ${userAccountState.plan.toUpperCase()} | Sisa: ${lim}.`, "success");
+        showToast(p.isNew
+            ? `Akun baru dibuat. Plan FREE aktif (${lim}).`
+            : `Login berhasil. Plan ${userAccountState.plan.toUpperCase()} aktif (${lim}).`, 'success', { title: 'Sesi live' });
+        if (p.expired) showToast('Masa aktif plan berbayar kamu sudah habis, akun kembali ke Plan Free.', 'warn');
+        window.loadMyOrders?.(); window.loadMyBills?.(); window.loadMySessions?.();
+    } catch (err) {
+        showToast('Login gagal: ' + err.message, 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = old; }
     }
-
-    saveUserState();
-
-    // --- Simpan user ke DB ---
-    await syncUserToDB();
-
-    // --- Simpan sesi login ke DB ---
-    try {
-        await neonDb.startSession({
-            sessionId: userAccountState.sessionId,
-            userId: userAccountState.userId,
-            email: userAccountState.email,
-            username: userAccountState.username,
-            userAgent: navigator.userAgent
-        });
-    } catch (err) { console.error('startSession:', err); }
-
-    document.getElementById('login-username-input').value = '';
-    document.getElementById('login-email-input').value = '';
-    appendTerminalLog(`Sesi login aktif untuk ${nameVal} (${emailVal}). Plan: ${userAccountState.plan.toUpperCase()} | Sisa limit: ${userAccountState.remainingLimit}.`, "success");
-    showToast(`Login berhasil! Plan ${userAccountState.plan.toUpperCase()} aktif (${userAccountState.remainingLimit} limit).`);
 };
 
-window.handleRealTimeLogout = async function() {
-    // --- Akhiri sesi di DB ---
-    try {
-        if (userAccountState.sessionId) await neonDb.endSession(userAccountState.sessionId);
-    } catch (err) { console.error('endSession:', err); }
-
-    userAccountState.isLoggedIn = false;
-    userAccountState.username = 'Guest User';
-    userAccountState.email = '';
-    userAccountState.plan = 'none';
-    userAccountState.maxLimit = 0;
-    userAccountState.sessionId = 'SES-GUEST-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    userAccountState.loginTimestamp = Date.now();
+window.handleRealTimeLogout = async function(all = false) {
+    if (all) {
+        const ok = await window.showConfirm('Semua perangkat yang login dengan akun ini akan langsung keluar.', { title: 'Keluar dari semua perangkat?', okText: 'Keluar semua', danger: true });
+        if (!ok) return;
+    }
+    try { await neonDb.logout(all); } catch (err) { console.error('logout:', err); }
+    resetToGuest();
     saveUserState();
-    appendTerminalLog("Sesi logout. Login kembali untuk menggunakan aktivasi & Plan Free.", "warn");
-    showToast("Sesi logout berhasil. Silakan login kembali untuk menggunakan aktivasi.");
+    window.loadMyOrders?.(); window.loadMyBills?.(); window.loadMySessions?.();
+    appendTerminalLog(all ? "Semua sesi akun dikeluarkan." : "Sesi logout. Login kembali untuk menggunakan aktivasi & Plan Free.", "warn");
+    showToast(all ? "Semua sesi berhasil dikeluarkan." : "Sesi logout berhasil. Silakan login kembali untuk menggunakan aktivasi.");
 };
+
+// ---------------- Daftar perangkat / sesi aktif ----------------
+function esc(v) { return String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function deviceName(ua) {
+    ua = String(ua || '');
+    const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Perangkat';
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    return `${br} · ${os}`;
+}
+window.loadMySessions = async function() {
+    const list = $('my-sessions-list'); if (!list) return;
+    if (!userAccountState.isLoggedIn) { list.innerHTML = ''; return; }
+    try {
+        const r = await neonDb.mySessions();
+        list.innerHTML = r.rows.map(s => `<div class="order-row">
+            <div class="min-w-0">
+                <b class="text-[11px] block truncate">${esc(deviceName(s.userAgent))}${s.current ? ' <span class="order-chip st-paid">Perangkat ini</span>' : ''}</b>
+                <span class="text-[10px] font-semibold text-gray-500 block truncate">${esc(s.sessionId)} · login ${esc(fmtDate(s.loginAt, true))}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="order-chip ${s.online ? 'st-paid' : ''}">${s.online ? 'Online' : 'Idle'}</span>
+                ${s.current ? '' : `<button type="button" class="btn-mini no" onclick="revokeMySession('${esc(s.sessionId)}')"><i class="fa-solid fa-xmark"></i> Keluarkan</button>`}
+            </div></div>`).join('') || '<p class="text-[11px] font-semibold text-gray-500">Tidak ada sesi aktif.</p>';
+    } catch (e) {
+        list.innerHTML = `<p class="text-[11px] font-semibold text-gray-500">Gagal memuat sesi: ${esc(e.message)}</p>`;
+    }
+};
+window.revokeMySession = async function(sessionId) {
+    try {
+        await neonDb.revokeSession(sessionId);
+        showToast('Perangkat dikeluarkan. Sesinya berakhir dalam beberapa detik.', 'success');
+        window.loadMySessions();
+        refreshSessionNow();
+    } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
+};
+// Perbarui daftar perangkat tiap 10 dtk saat tab Profil terbuka
+setInterval(() => {
+    const v = $('view-profil');
+    if (userAccountState.isLoggedIn && v && !v.classList.contains('hidden') && document.visibilityState === 'visible') window.loadMySessions();
+}, 10000);

@@ -84,7 +84,7 @@ window.handleVerifyAndApply = async function() {
         });
         const data = await res.json();
         if (data.success) {
-            consumeActivationLimit(1);
+            await consumeActivationLimit(1);
             appendTerminalLog(`Aktivasi SUKSES untuk ${email}! Sisa limit tersisa: ${userAccountState.remainingLimit}.`, "success");
             showToast(`Akun Berhasil Diaktifkan! Sisa limit: ${userAccountState.remainingLimit}`);
             const todayStr = new Date().toDateString();
