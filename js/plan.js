@@ -3,7 +3,7 @@ import { userAccountState, applyServerUser, refreshSessionNow, fmtDate, PLAN_CON
 import { neonDb } from './neon-client.js';
 import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_MS, QRIS_MERCHANT } from './qris.js';
 
-const ADMIN_WA = '6285888116002';
+const ADMIN_WA = '6282339430604';
 let targetUpgradePlan = 'pro';
 let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 500 };
 // Pesanan yang sedang dibuka di modal

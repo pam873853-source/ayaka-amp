@@ -2,7 +2,7 @@ import { showToast } from './utils.js';
 
 // Prompt & aturan CS ada di server (api/ai-chat.js). Browser hanya mengirim pesan pelanggan.
 const AVATAR = '/images/ayaka-logo.webp';
-const ADMIN_WA = '6285888116002';
+const ADMIN_WA = '6282339430604';
 const SID_KEY = 'ayaka-cs-session';
 
 const GREETING = `Selamat datang di Ayaka Sync, Kak 🌸

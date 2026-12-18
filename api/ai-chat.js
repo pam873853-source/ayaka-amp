@@ -5,7 +5,7 @@ import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
 // Prompt disimpan di server (tidak bisa diubah dari browser).
 // Fokus: melayani pelanggan dengan ramah & sopan. Bukan asisten ngoding.
 // =====================================================================
-const ADMIN_WA = process.env.ADMIN_WA || '6285888116002';
+const ADMIN_WA = process.env.ADMIN_WA || '6282339430604';
 const ADMIN_LINK = `https://wa.me/${ADMIN_WA}`;
 const ADMIN_TEXT = `WhatsApp Admin: +${ADMIN_WA.replace(/^62/, '62 ')} (${ADMIN_LINK})`;
 
