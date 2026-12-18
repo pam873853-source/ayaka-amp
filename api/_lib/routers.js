@@ -1013,7 +1013,7 @@ async function findPresets(url) {
 async function uploadUguu2(buffer, filename) {
   const form = new FormData();
   form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
-  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA3 }, body: form, signal: AbortSignal.timeout(3e4) });
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA3 }, body: form, signal: AbortSignal.timeout(15e3) });
   const j = await res.json().catch(() => ({}));
   const url = j?.files?.[0]?.url;
   if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
@@ -1065,11 +1065,14 @@ async function amfinderHandler(req, res) {
     const { data, jar } = await findPresets(input);
     if (data?.ok === false) return res.status(502).json({ status: false, message: data.error || "Gagal mencari preset" });
     let video = null;
-    const vid = data?.video?.id || data?.videoId || "";
+    const vid = String(data?.video?.id || data?.videoId || (/\/video\/(\d+)/.exec(String(data?.videoUrl || input)) || [])[1] || "");
     const raw = data?.video?.playUrlNoWm || "";
     const candidates = [];
-    if (raw) candidates.push(/^https?:\/\//i.test(raw) ? raw : BASE2 + (raw.startsWith("/") ? "" : "/") + raw);
-    if (vid && !candidates.some((c) => c.includes("/api/video/"))) candidates.push(BASE2 + "/api/video/" + vid);
+    if (vid) candidates.push(BASE2 + "/api/video/" + vid);
+    if (raw) {
+      const abs = /^https?:\/\//i.test(raw) ? raw : BASE2 + (raw.startsWith("/") ? "" : "/") + raw;
+      if (!candidates.includes(abs)) candidates.push(abs);
+    }
     for (const src of candidates) {
       try {
         const fromAmf = src.startsWith(BASE2);

@@ -131,7 +131,7 @@ async function findPresets(url: string) {
 async function uploadUguu(buffer: Buffer, filename: string) {
     const form = new FormData();
     form.append('files[]', new Blob([buffer], { type: 'video/mp4' }), filename);
-    const res = await fetch('https://uguu.se/upload.php', { method: 'POST', headers: { 'User-Agent': UA }, body: form, signal: AbortSignal.timeout(30000) });
+    const res = await fetch('https://uguu.se/upload.php', { method: 'POST', headers: { 'User-Agent': UA }, body: form, signal: AbortSignal.timeout(15000) });
     const j: any = await res.json().catch(() => ({}));
     const url = j?.files?.[0]?.url;
     if (!url) throw new Error('Uguu gagal: ' + (j.description || 'HTTP ' + res.status));
@@ -189,11 +189,15 @@ export default async function amfinderHandler(req: Request, res: Response) {
 
         // video tanpa watermark -> upload ke Uguu biar link-nya awet
         let video: string | null = null;
-        const vid = data?.video?.id || data?.videoId || '';
+        const vid = String(data?.video?.id || data?.videoId || (/\/video\/(\d+)/.exec(String(data?.videoUrl || input)) || [])[1] || '');
         const raw = data?.video?.playUrlNoWm || '';
         const candidates: string[] = [];
-        if (raw) candidates.push(/^https?:\/\//i.test(raw) ? raw : BASE + (raw.startsWith('/') ? '' : '/') + raw);
-        if (vid && !candidates.some(c => c.includes('/api/video/'))) candidates.push(BASE + '/api/video/' + vid);
+        // proxy video amfinder paling stabil (link CDN TikTok sering terkunci IP)
+        if (vid) candidates.push(BASE + '/api/video/' + vid);
+        if (raw) {
+            const abs = /^https?:\/\//i.test(raw) ? raw : BASE + (raw.startsWith('/') ? '' : '/') + raw;
+            if (!candidates.includes(abs)) candidates.push(abs);
+        }
         for (const src of candidates) {
             try {
                 const fromAmf = src.startsWith(BASE);
