@@ -30,6 +30,21 @@
     "response": "json"
   },
   {
+    "name": "Spotify Downloader",
+    "endpoint": "/api/v1/download/spotify",
+    "filename": "spotify",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Spotify track URL",
+        "example": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+      }
+    ],
+    "response": "json"
+  },
+  {
     "name": "Melolo Home",
     "endpoint": "/api/v1/download/melolo/home",
     "filename": "melolo",

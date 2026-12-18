@@ -6,6 +6,7 @@
 import ayaka from './ai/ayaka';
 import facebook from './download/facebook';
 import tiktok from './download/tiktok';
+import spotify from './download/spotify';
 import melolo, { meloloHome, meloloSearch, meloloStream } from './download/melolo';
 import brat from './maker/brat';
 import blueArchive from './random/blue_archive';
@@ -17,6 +18,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'ai/ayaka': ayaka,
     'download/facebook': facebook,
     'download/tiktok': tiktok,
+    'download/spotify': spotify,
     'download/melolo/home': meloloHome,
     'download/melolo/search': meloloSearch,
     'download/melolo': melolo,

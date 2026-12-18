@@ -284,6 +284,7 @@ const REST_DESC = {
     'download/melolo/search': 'Cari drama / novel Melolo berdasarkan judul.',
     'download/melolo': 'Ambil semua link download episode drama Melolo dari URL hasil search / home. Isi "episode" untuk satu episode saja.',
     'download/melolo/stream': 'Download / putar video episode Melolo lewat server Ayaka (respon berupa video MP4). Link ini juga ada di hasil Melolo Download.',
+    'download/spotify': 'Download lagu Spotify jadi MP3, lengkap dengan judul, artis, durasi, dan cover.',
     'download/tiktok': 'Download video TikTok tanpa watermark (HD/SD), lengkap dengan judul, cover, dan statistik.',
     'maker/brat': 'Buat gambar teks gaya "brat". Respon berupa gambar PNG.',
     'random/blue_archive': 'Gambar acak karakter Blue Archive. Respon berupa gambar.',
@@ -298,6 +299,7 @@ const REST_SAMPLE = {
     'download/melolo/home': { total: 1, items: [{ type: 'drama', name: 'He Lost His Good Girl', rating: '8.9', slug: 'he-lost-his-good-girl', url: 'https://melolo.com/dramas/he-lost-his-good-girl', cover: 'https://v.melolo.com/...webp', episodes: [{ episode: 1, direct: 'https://v.melolo.com/...mp4?sign=...' }] }], scrapedAt: '2026-12-19T06:00:00.000Z' },
     'download/melolo/search': { keyword: 'dewi permata', total: 15, results: [{ type: 'novel', name: 'Istriku Dewi Perang yang Sakti', rating: '7.9', slug: 'istriku-dewi-perang-yang-sakti', url: 'https://melolo.com/id/novels/istriku-dewi-perang-yang-sakti', cover: 'https://v.melolo.com/...webp', episode_num: 64, short_desc: '...' }], scrapedAt: '2026-12-19T06:00:00.000Z' },
     'download/melolo': { source: 'https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me', totalEpisodes: 27, downloadUrl: 'https://ayakasync-am.my.id/api/v1/download/melolo/stream?url=...&episode=1&apikey=amk_xxx', episodes: [{ episode: 1, url: 'https://ayakasync-am.my.id/api/v1/download/melolo/stream?url=...&episode=1&apikey=amk_xxx', direct: 'https://v.melolo.com/...mp4?sign=...' }], scrapedAt: '2026-12-19T06:00:00.000Z' },
+    'download/spotify': { title: 'Never Gonna Give You Up', artist: 'Rick Astley', album: '', duration: '3:33', cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273baf89eb11ec7c657805d2da0', spotify_url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT', type: 'url', extension: 'mp3', download_url: 'https://musicfab.io/api/spotify/audio/8d32481f-2d03-40b4-af30-3c80bfb63387/' },
     'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
     'tools/shorturl': 'https://tinyurl.com/2998mnb9'
