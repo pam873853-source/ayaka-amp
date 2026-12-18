@@ -87,7 +87,7 @@
         S.querySelectorAll('.ld-grid, .ld-steps, .ld-price').forEach(group => {
             [...group.children].forEach((el, i) => reveal(el, { scroller: S, delay: (i % 3) * 0.08 }));
         });
-        S.querySelectorAll('.ld-faq details, .ld-qris, .ld-final, .ld-foot').forEach(el => reveal(el, { scroller: S, y: 28 }));
+        S.querySelectorAll('.ld-faq details, .ld-qris, .ld-social, .ld-foot').forEach(el => reveal(el, { scroller: S, y: 28 }));
         const final = S.querySelector('.ld-final');
         if (final) gsap.fromTo(final, { scale: 0.92, borderRadius: 48 }, { scale: 1, borderRadius: 28, ease: 'none', scrollTrigger: { trigger: final, scroller: S, start: 'top bottom', end: 'center center', scrub: true } });
     }
