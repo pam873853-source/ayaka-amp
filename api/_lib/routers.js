@@ -998,7 +998,7 @@ async function findPresets(url) {
         }
         if (ev !== "result") continue;
         try {
-          return JSON.parse(raw);
+          return { data: JSON.parse(raw), jar };
         } catch {
           throw new Error("Parse error: " + raw.slice(0, 120));
         }
@@ -1026,20 +1026,31 @@ async function amfinderHandler(req, res) {
     return res.status(400).json({ status: false, message: "URL harus link video TikTok atau YouTube" });
   }
   try {
-    const data = await findPresets(input);
+    const { data, jar } = await findPresets(input);
     if (data?.ok === false) return res.status(502).json({ status: false, message: data.error || "Gagal mencari preset" });
     let video = null;
-    const noWm = data?.video?.playUrlNoWm;
-    if (noWm) {
+    const vid = data?.video?.id || data?.videoId || "";
+    const raw = data?.video?.playUrlNoWm || "";
+    const candidates = [];
+    if (raw) candidates.push(/^https?:\/\//i.test(raw) ? raw : BASE2 + (raw.startsWith("/") ? "" : "/") + raw);
+    if (vid && !candidates.some((c) => c.includes("/api/video/"))) candidates.push(BASE2 + "/api/video/" + vid);
+    for (const src of candidates) {
       try {
-        const r = await fetch(noWm, { headers: { "User-Agent": UA3, Referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(2e4) });
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        const fromAmf = src.startsWith(BASE2);
+        const r = await fetch(src, {
+          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA3, Referer: "https://www.tiktok.com/" },
+          signal: AbortSignal.timeout(2e4)
+        });
+        const ct = String(r.headers.get("content-type") || "");
+        if (!r.ok || ct.includes("json") || ct.includes("html")) throw new Error("HTTP " + r.status);
         const buf = Buffer.from(await r.arrayBuffer());
-        video = await uploadUguu2(buf, `tiktok_${data.video.id || Date.now()}.mp4`);
+        if (buf.length < 1e4) throw new Error("video kosong");
+        video = await uploadUguu2(buf, `tiktok_${vid || Date.now()}.mp4`);
+        break;
       } catch {
-        video = noWm;
       }
     }
+    if (!video && candidates.length) video = candidates[0];
     return res.json({
       status: true,
       result: {

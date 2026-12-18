@@ -119,7 +119,7 @@ async function findPresets(url: string) {
                     throw new Error(m || 'Gagal mencari preset');
                 }
                 if (ev !== 'result') continue;
-                try { return JSON.parse(raw); } catch { throw new Error('Parse error: ' + raw.slice(0, 120)); }
+                try { return { data: JSON.parse(raw), jar }; } catch { throw new Error('Parse error: ' + raw.slice(0, 120)); }
             }
         }
     } finally {
@@ -147,21 +147,32 @@ export default async function amfinderHandler(req: Request, res: Response) {
     }
 
     try {
-        const data: any = await findPresets(input);
+        const { data, jar }: any = await findPresets(input);
         if (data?.ok === false) return res.status(502).json({ status: false, message: data.error || 'Gagal mencari preset' });
 
+        // video tanpa watermark -> upload ke Uguu biar link-nya awet
         let video: string | null = null;
-        const noWm = data?.video?.playUrlNoWm;
-        if (noWm) {
+        const vid = data?.video?.id || data?.videoId || '';
+        const raw = data?.video?.playUrlNoWm || '';
+        const candidates: string[] = [];
+        if (raw) candidates.push(/^https?:\/\//i.test(raw) ? raw : BASE + (raw.startsWith('/') ? '' : '/') + raw);
+        if (vid && !candidates.some(c => c.includes('/api/video/'))) candidates.push(BASE + '/api/video/' + vid);
+        for (const src of candidates) {
             try {
-                const r = await fetch(noWm, { headers: { 'User-Agent': UA, Referer: 'https://www.tiktok.com/' }, signal: AbortSignal.timeout(20000) });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const fromAmf = src.startsWith(BASE);
+                const r = await fetch(src, {
+                    headers: fromAmf ? { ...BROWSER, Accept: '*/*', ...(jar?.header ? { Cookie: jar.header } : {}) } : { 'User-Agent': UA, Referer: 'https://www.tiktok.com/' },
+                    signal: AbortSignal.timeout(20000)
+                });
+                const ct = String(r.headers.get('content-type') || '');
+                if (!r.ok || ct.includes('json') || ct.includes('html')) throw new Error('HTTP ' + r.status);
                 const buf = Buffer.from(await r.arrayBuffer());
-                video = await uploadUguu(buf, `tiktok_${data.video.id || Date.now()}.mp4`);
-            } catch {
-                video = noWm;
-            }
+                if (buf.length < 10000) throw new Error('video kosong');
+                video = await uploadUguu(buf, `tiktok_${vid || Date.now()}.mp4`);
+                break;
+            } catch {}
         }
+        if (!video && candidates.length) video = candidates[0];
 
         return res.json({
             status: true,
