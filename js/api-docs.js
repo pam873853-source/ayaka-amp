@@ -204,7 +204,7 @@ function phpArr(obj) {
 
 function resCode(ep, lang) {
     if (ep.image) {
-        const note = `Respon berupa gambar (${ep.imageType || 'image/png'}), bukan JSON. Bila gagal, server membalas JSON {status:false, message}.`;
+        const note = `Respon berupa ${/video/.test(ep.imageType || '') ? 'video' : 'gambar'} (${ep.imageType || 'image/png'}), bukan JSON. Bila gagal, server membalas JSON {status:false, message}.`;
         switch (lang) {
             case 'js': return `// ${note}\nconst blob = await res.blob();\nconst imgUrl = URL.createObjectURL(blob);\ndocument.querySelector("img").src = imgUrl;`;
             case 'python': return `# ${note}\nwith open("hasil.png", "wb") as f:\n    f.write(res.content)`;
@@ -280,6 +280,10 @@ const REST_FOLDERS = [
 const REST_DESC = {
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
     'download/facebook': 'Ambil link download video Facebook (SD & HD).',
+    'download/melolo/home': 'Daftar drama & novel terbaru di beranda Melolo, lengkap dengan link episode.',
+    'download/melolo/search': 'Cari drama / novel Melolo berdasarkan judul.',
+    'download/melolo': 'Ambil semua link download episode drama Melolo dari URL hasil search / home. Isi "episode" untuk satu episode saja.',
+    'download/melolo/stream': 'Download / putar video episode Melolo lewat server Ayaka (respon berupa video MP4). Link ini juga ada di hasil Melolo Download.',
     'download/tiktok': 'Download video TikTok tanpa watermark (HD/SD), lengkap dengan judul, cover, dan statistik.',
     'maker/brat': 'Buat gambar teks gaya "brat". Respon berupa gambar PNG.',
     'random/blue_archive': 'Gambar acak karakter Blue Archive. Respon berupa gambar.',
@@ -291,6 +295,9 @@ const REST_SAMPLE = {
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
     'download/facebook': { title: 'Facebook Video', description: 'No Description', sd: 'https://video.xx.fbcdn.net/...sd.mp4', hd: 'https://video.xx.fbcdn.net/...hd.mp4' },
     'download/tiktok': { hd_resolution: 1080, sd_resolution: 576, status: 'tunnel', title: 'how many frogs did you find? 🐸', artist: 'TikTok', statistics: { play_count: 599903, digg_count: 99077, comment_count: 1339, share_count: 753 }, cover: 'https://p16-common-sign.tiktokcdn-eu.com/...jpeg', '...': '...' },
+    'download/melolo/home': { total: 1, items: [{ type: 'drama', name: 'He Lost His Good Girl', rating: '8.9', slug: 'he-lost-his-good-girl', url: 'https://melolo.com/dramas/he-lost-his-good-girl', cover: 'https://v.melolo.com/...webp', episodes: [{ episode: 1, direct: 'https://v.melolo.com/...mp4?sign=...' }] }], scrapedAt: '2026-12-19T06:00:00.000Z' },
+    'download/melolo/search': { keyword: 'dewi permata', total: 15, results: [{ type: 'novel', name: 'Istriku Dewi Perang yang Sakti', rating: '7.9', slug: 'istriku-dewi-perang-yang-sakti', url: 'https://melolo.com/id/novels/istriku-dewi-perang-yang-sakti', cover: 'https://v.melolo.com/...webp', episode_num: 64, short_desc: '...' }], scrapedAt: '2026-12-19T06:00:00.000Z' },
+    'download/melolo': { source: 'https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me', totalEpisodes: 27, downloadUrl: 'https://ayakasync-am.my.id/api/v1/download/melolo/stream?url=...&episode=1&apikey=amk_xxx', episodes: [{ episode: 1, url: 'https://ayakasync-am.my.id/api/v1/download/melolo/stream?url=...&episode=1&apikey=amk_xxx', direct: 'https://v.melolo.com/...mp4?sign=...' }], scrapedAt: '2026-12-19T06:00:00.000Z' },
     'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
     'tools/shorturl': 'https://tinyurl.com/2998mnb9'
@@ -310,11 +317,11 @@ async function loadRestEndpoints() {
             if (!path || ENDPOINTS.some(x => x.id === id)) return;
             const params = (e.params || []).map(p => [p.name, 'string', p.required ? 'wajib' : 'opsional', p.description || '']);
             const body = params.length ? Object.fromEntries((e.params || []).map(p => [p.name, p.example || ''])) : null;
-            const isImg = e.response === 'image';
+            const isImg = e.response === 'image' || e.response === 'video';
             ENDPOINTS.push({
                 id, group: folder, plan: 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
                 title: e.name || key, desc: REST_DESC[key] || (e.name || key), params, body,
-                image: isImg, imageType: isImg ? 'image/png' : null,
+                image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
                 sample: { status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? {}, time_ms: 1200 }
             });
             added++;
@@ -451,9 +458,10 @@ async function apiFetch(ep, bodyObj) {
     if (ep.method === 'GET' && bodyObj) { const qs = new URLSearchParams(bodyObj).toString(); if (qs) path += '?' + qs; }
     const res = await fetch(path, { method: ep.method, headers, body: ep.method === 'POST' ? JSON.stringify(bodyObj || {}) : undefined });
     const ct = res.headers.get('content-type') || '';
-    if (/^image\//i.test(ct)) {
+    if (/^(image|video)\//i.test(ct)) {
         const blob = await res.blob();
-        return { http: res.status, image: URL.createObjectURL(blob), data: `// Content-Type: ${ct}\n// Ukuran: ${(blob.size / 1024).toFixed(1)} KB (gambar tampil di bawah)` };
+        const isVid = /^video\//i.test(ct);
+        return { http: res.status, image: URL.createObjectURL(blob), video: isVid, data: `// Content-Type: ${ct}\n// Ukuran: ${(blob.size / 1024 / (isVid ? 1024 : 1)).toFixed(1)} ${isVid ? 'MB' : 'KB'} (${isVid ? 'video' : 'gambar'} tampil di bawah)` };
     }
     const text = await res.text();
     try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }
@@ -538,8 +546,9 @@ function bind() {
                 out.querySelector('code').textContent = `// HTTP ${r.http}\n` + (typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 2));
                 wrap.querySelector('.api-live-img')?.remove();
                 if (r.image) {
-                    const img = document.createElement('img');
-                    img.src = r.image; img.alt = ep.title; img.className = 'api-live-img';
+                    const img = document.createElement(r.video ? 'video' : 'img');
+                    img.src = r.image; img.className = 'api-live-img';
+                    if (r.video) { img.controls = true; img.playsInline = true; } else img.alt = ep.title;
                     img.style.cssText = 'display:block;max-width:100%;max-height:320px;margin-top:8px;border:2px solid #000;border-radius:10px;';
                     out.after(img);
                 }

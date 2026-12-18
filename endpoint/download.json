@@ -28,5 +28,70 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Melolo Home",
+    "endpoint": "/api/v1/download/melolo/home",
+    "filename": "melolo",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Melolo Search",
+    "endpoint": "/api/v1/download/melolo/search",
+    "filename": "melolo",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Judul drama / novel",
+        "example": "dewi permata"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Melolo Download",
+    "endpoint": "/api/v1/download/melolo",
+    "filename": "melolo",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL drama hasil search / home",
+        "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
+      },
+      {
+        "name": "episode",
+        "required": false,
+        "description": "Nomor episode (kosongkan untuk semua episode)",
+        "example": "1"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Melolo Stream Video",
+    "endpoint": "/api/v1/download/melolo/stream",
+    "filename": "melolo",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL drama Melolo",
+        "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
+      },
+      {
+        "name": "episode",
+        "required": false,
+        "description": "Nomor episode (default 1)",
+        "example": "1"
+      }
+    ],
+    "response": "video"
   }
 ]

@@ -5,6 +5,8 @@
 // =====================================================================
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
 import { enforceExpiry } from './_lib/account.js';
@@ -118,7 +120,8 @@ async function runRouter(fn, route, req, res, t0) {
     delete q.apikey; delete q.api_key;
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
-    const rreq = { method: req.method, headers: req.headers || {}, query: q, body: b && typeof b === 'object' ? b : {} };
+    const rreq = { method: req.method, headers: req.headers || {}, query: q, body: b && typeof b === 'object' ? b : {},
+        apiKey: readKey(req), baseUrl: 'https://ayakasync-am.my.id/api/v1' };
     const rres = {
         status(c) { code = Number(c) || 200; return rres; },
         set(f, v) {
@@ -135,6 +138,13 @@ async function runRouter(fn, route, req, res, t0) {
             if (out !== undefined) payload.result = out;
             if (code < 400) payload.time_ms = Date.now() - t0;
             return send(res, code, payload);
+        },
+        async stream(body, status, headers) {
+            res.statusCode = Number(status) || 200;
+            Object.entries(headers || {}).forEach(([k, v]) => { if (v != null) res.setHeader(k, String(v)); });
+            res.setHeader('Cache-Control', 'no-store');
+            if (!body) return res.end();
+            await pipeline(Readable.fromWeb(body), res).catch(() => { try { res.end(); } catch (e) {} });
         },
         send(body) {
             if (Buffer.isBuffer(body) || body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
