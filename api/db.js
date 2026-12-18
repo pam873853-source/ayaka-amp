@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
-import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman } from './_lib/guard.js';
+import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
+import crypto from 'node:crypto';
 import { ensureAccountTables, login, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
@@ -113,6 +114,20 @@ async function ensureTables() {
     await sql`CREATE INDEX IF NOT EXISTS idx_reports_timestamp ON reports(timestamp DESC)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_uptime_check_at ON uptime(check_at DESC)`;
 
+    // Kode diskon (dibuat admin, dipakai saat membuat pesanan QRIS)
+    await sql`CREATE TABLE IF NOT EXISTS discount_codes (
+        code TEXT PRIMARY KEY,
+        amount INTEGER NOT NULL,
+        created_at BIGINT NOT NULL,
+        expires_at BIGINT NOT NULL,
+        used BOOLEAN NOT NULL DEFAULT FALSE,
+        used_by TEXT,
+        used_at BIGINT,
+        order_id TEXT
+    )`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_code TEXT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_amount INTEGER`;
+
     await ensureAccountTables(sql);
     tablesInitialized = true;
 }
@@ -124,6 +139,34 @@ const ADMIN_PASS = process.env.ADMIN_PASS || 'AYAKA12';
 function isAdmin(data) {
     return String(data.adminUser || '').trim().toUpperCase() === ADMIN_USER && String(data.adminPass || '') === ADMIN_PASS;
 }
+// Format kode diskon: AYK-XXXXX (strip & spasi opsional saat diketik user)
+function normDiscount(c) {
+    const raw = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^AYK[A-Z0-9]{4,12}$/.test(raw)) return '';
+    return 'AYK-' + raw.slice(3);
+}
+function newDiscountCode() {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    const b = crypto.randomBytes(6);
+    for (let i = 0; i < 6; i++) out += abc[b[i] % abc.length];
+    return 'AYK-' + out;
+}
+// Cari kode yang masih bisa dipakai user ini (belum dipakai, atau dipakai dia sendiri di pesanan yang belum lunas)
+async function findUsableDiscount(code, email) {
+    const r = await sql`SELECT d.* FROM discount_codes d
+        LEFT JOIN payments p ON p.order_id = d.order_id
+        WHERE d.code = ${code} AND d.expires_at > ${Date.now()}
+          AND (d.used = FALSE OR (lower(d.used_by) = ${email} AND (p.order_id IS NULL OR (p.status IN ('pending', 'expired', 'cancelled') AND p.applied = FALSE))))
+        LIMIT 1`;
+    return r[0] || null;
+}
+async function discountError(code) {
+    const r = await sql`SELECT * FROM discount_codes WHERE code = ${code} LIMIT 1`;
+    if (!r.length) return 'Kode diskon tidak ditemukan';
+    if (Number(r[0].expires_at) <= Date.now()) return 'Kode diskon sudah kedaluwarsa';
+    return 'Kode diskon sudah dipakai';
+}
 const ORDER_RE = /^GPA\.[A-Z0-9]{6,24}$/;
 function orderRow(r) {
     if (!r) return null;
@@ -132,7 +175,8 @@ function orderRow(r) {
         amount: r.amount, amountNum: r.amount_num == null ? null : Number(r.amount_num),
         limit: r.plan_limit == null ? null : Number(r.plan_limit), status: r.status,
         applied: Boolean(r.applied), createdAt: Number(r.timestamp), expiresAt: r.expires_at == null ? null : Number(r.expires_at),
-        updatedAt: r.updated_at == null ? null : Number(r.updated_at), dateString: r.date_string, notes: r.notes
+        updatedAt: r.updated_at == null ? null : Number(r.updated_at), dateString: r.date_string, notes: r.notes,
+        discountCode: r.discount_code || null, discountAmount: r.discount_amount == null ? null : Number(r.discount_amount)
     };
 }
 
@@ -319,15 +363,66 @@ export default async function handler(req, res) {
                 if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
                 if (!PLAN_DEF[data.planKey] || data.planKey === 'free') return res.status(400).json({ success: false, error: 'Plan tidak valid' });
                 data.userEmail = sess.user.email;
-                await sql`INSERT INTO payments (order_id, user_email, plan_key, plan_label, amount, amount_num, plan_limit, status, timestamp, expires_at, updated_at, date_string, session_id, notes)
-                    VALUES (${id}, ${data.userEmail}, ${data.planKey}, ${data.planLabel}, ${data.amount}, ${Number(data.amountNum) || null}, ${Number(data.limit) || null}, 'pending', ${now}, ${Number(data.expiresAt) || null}, ${now}, ${data.dateString || ''}, ${data.sessionId || null}, ${data.notes || null})
+                // Harga dihitung di server; kode diskon divalidasi & dikunci ke pesanan ini
+                const basePrice = Number(PLAN_DEF[data.planKey].price) || Number(data.amountNum) || 0;
+                let amountNum = basePrice, dCode = null, dAmount = null;
+                if (data.discountCode) {
+                    const code = normDiscount(data.discountCode);
+                    const email = String(sess.user.email || '').toLowerCase();
+                    const d = code ? await findUsableDiscount(code, email) : null;
+                    if (!d) return res.status(400).json({ success: false, discount: false, error: code ? await discountError(code) : 'Format kode diskon tidak valid' });
+                    const claimed = await sql`UPDATE discount_codes SET used = TRUE, used_by = ${email}, used_at = ${now}, order_id = ${id}
+                        WHERE code = ${code} AND (used = FALSE OR lower(used_by) = ${email}) RETURNING amount`;
+                    if (!claimed.length) return res.status(409).json({ success: false, discount: false, error: 'Kode diskon sudah dipakai' });
+                    dCode = code; dAmount = Number(claimed[0].amount) || 0;
+                    amountNum = Math.max(1000, basePrice - dAmount);
+                }
+                const amountStr = 'Rp ' + amountNum.toLocaleString('id-ID');
+                await sql`INSERT INTO payments (order_id, user_email, plan_key, plan_label, amount, amount_num, plan_limit, status, timestamp, expires_at, updated_at, date_string, session_id, notes, discount_code, discount_amount)
+                    VALUES (${id}, ${data.userEmail}, ${data.planKey}, ${data.planLabel}, ${amountStr}, ${amountNum}, ${Number(data.limit) || null}, 'pending', ${now}, ${Number(data.expiresAt) || null}, ${now}, ${data.dateString || ''}, ${data.sessionId || null}, ${(data.notes || '') + (dCode ? ` · Diskon ${dCode} -Rp ${dAmount.toLocaleString('id-ID')}` : '') || null}, ${dCode}, ${dAmount})
                     ON CONFLICT (order_id) WHERE order_id IS NOT NULL DO NOTHING`;
                 // QR lama milik user yang belum dibayar & belum dikirim bukti → expired
                 if (data.replaceOrderId) {
                     await sql`UPDATE payments SET status = 'expired', updated_at = ${now}
                         WHERE order_id = ${String(data.replaceOrderId).toUpperCase()} AND user_email = ${data.userEmail} AND status = 'pending'`;
                 }
-                return res.status(200).json({ success: true, orderId: id });
+                return res.status(200).json({ success: true, orderId: id, amountNum, amount: amountStr, discountCode: dCode, discountAmount: dAmount });
+            }
+            case 'checkDiscount': {
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Login dulu untuk memakai kode diskon' });
+                const code = normDiscount(data.code);
+                if (!code) return res.status(400).json({ success: false, error: 'Format kode diskon tidak valid (contoh: AYK-7KQ2MX)' });
+                const d = await findUsableDiscount(code, String(sess.user.email || '').toLowerCase());
+                if (!d) return res.status(404).json({ success: false, error: await discountError(code) });
+                return res.status(200).json({ success: true, code, amount: Number(d.amount), expiresAt: Number(d.expires_at) });
+            }
+            case 'adminLogin': {
+                // Wajib lolos Cloudflare Turnstile setiap login admin
+                if (await turnstileEnabled()) {
+                    const token = String(data.turnstileToken || '');
+                    if (!token) return res.status(403).json({ success: false, human: false, error: 'Selesaikan verifikasi Cloudflare dulu' });
+                    const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+                    const v = await verifyTurnstileToken(token, ip).catch(() => ({ success: false }));
+                    if (!v.success) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare gagal, coba lagi' });
+                }
+                if (!admin) return res.status(401).json({ success: false, error: 'Username atau Password Salah!' });
+                return res.status(200).json({ success: true });
+            }
+            case 'adminCreateDiscounts': {
+                if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const qty = Math.min(50, Math.max(1, parseInt(data.qty, 10) || 1));
+                const amount = Math.min(14000, Math.max(1000, parseInt(data.amount, 10) || 5000));
+                const days = Math.min(30, Math.max(1, parseInt(data.days, 10) || 2));
+                const exp = now + days * 24 * 60 * 60 * 1000;
+                const codes = [];
+                while (codes.length < qty) {
+                    const c = newDiscountCode();
+                    const r = await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at) VALUES (${c}, ${amount}, ${now}, ${exp})
+                        ON CONFLICT (code) DO NOTHING RETURNING code`;
+                    if (r.length) codes.push(c);
+                }
+                return res.status(200).json({ success: true, codes, amount, expiresAt: exp });
             }
             case 'getOrder': {
                 const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} LIMIT 1`;

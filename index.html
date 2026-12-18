@@ -801,16 +801,19 @@
                 <i class="fa-solid fa-ticket text-xl"></i>
                 <div>
                     <h3 class="text-sm font-black uppercase">Punya Kode Diskon?</h3>
-                    <p class="text-[10px] font-bold text-black/70">Masukkan kode AYK untuk potongan harga!</p>
+                    <p class="text-[10px] font-bold text-black/70">Masukkan kode AYK dari admin untuk potongan harga.</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-X8F2Q" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
+                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-7KQ2MX" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
                 <button type="button" onclick="applyDiscountCode()" id="btn-apply-discount" class="neo-btn-dark px-4 py-2 text-xs flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-check"></i> Pakai
                 </button>
             </div>
-            <p id="discount-status-msg" class="text-[10px] font-black text-emerald-600 hidden">Kode berhasil dipakai! Diskon Rp 5.000 diterapkan.</p>
+            <div class="flex items-center justify-between gap-2">
+                <p id="discount-status-msg" class="text-[10px] font-black text-emerald-600 hidden">Kode berhasil dipakai!</p>
+                <button type="button" id="btn-reset-discount" onclick="resetDiscountCode()" class="hidden text-[10px] font-black underline">Hapus kode</button>
+            </div>
         </section>
 
         <!-- KARTU PAKET PLAN -->
@@ -1116,7 +1119,7 @@
                 </div>
                 <div>
                     <h2 class="text-base font-black">Generate Kode Diskon</h2>
-                    <p class="text-[10px] font-bold text-black/70">Buat kode AYK otomatis (Expired 2 Hari).</p>
+                    <p class="text-[10px] font-bold text-black/70">Buat kode AYK sekali pakai, tersimpan di server.</p>
                 </div>
             </div>
             
@@ -1124,6 +1127,17 @@
                 <label class="block text-xs font-black uppercase mb-1">Jumlah Kode yang Digenerate</label>
                 <input type="number" id="admin-generate-qty" min="1" max="50" value="1" class="w-full neo-input px-3.5 py-3 text-sm font-black text-center">
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Potongan (Rp)</label>
+                    <input type="number" id="admin-generate-amount" min="1000" max="14000" step="500" value="5000" class="w-full neo-input px-3 py-3 text-sm font-black text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Berlaku (hari)</label>
+                    <input type="number" id="admin-generate-days" min="1" max="30" value="2" class="w-full neo-input px-3 py-3 text-sm font-black text-center">
+                </div>
+            </div>
+            <p class="text-[10px] font-bold text-black/70">Kode disimpan di server, sekali pakai, berlaku untuk Plan Pro &amp; Enterprise. Harga minimal setelah diskon Rp 1.000.</p>
             
             <!-- TOMBOL GENERATE DENGAN ONCLICK YANG PASTI JALAN -->
             <button type="button" onclick="generateDiscountCodes()" id="btn-admin-generate" class="w-full neo-btn-dark py-3.5 text-xs flex items-center justify-center gap-2 cursor-pointer shadow-[4px_4px_0px_#000] active:translate-y-[2px] active:shadow-none">
@@ -1284,7 +1298,12 @@
                         </button>
                     </div>
                 </div>
-                <button type="submit" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2 mt-2">
+                <div>
+                    <label class="block text-xs font-black uppercase mb-1">Verifikasi Cloudflare</label>
+                    <div id="admin-turnstile" class="admin-ts"></div>
+                    <p id="admin-ts-status" class="text-[10px] font-semibold text-gray-500 mt-1">Memuat verifikasi...</p>
+                </div>
+                <button type="submit" id="btn-admin-login" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2 mt-2">
                     <i class="fa-solid fa-right-to-bracket text-red-400"></i> Login
                 </button>
             </form>
@@ -1493,6 +1512,61 @@
             }
         };
 
+        // --- Panggil /api/db (cookie sesi ikut terkirim) ---
+        async function ayakaDb(action, data) {
+            const res = await fetch('/api/db', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, data: data || {} }) });
+            let j = {}; try { j = await res.json(); } catch (e) {}
+            if (!res.ok || j.success === false) { const er = new Error(j.error || ('Server ' + res.status)); er.data = j; throw er; }
+            return j;
+        }
+        function adminCred() { try { return JSON.parse(sessionStorage.getItem('ayaka-admin-cred') || 'null') || {}; } catch (e) { return {}; } }
+        const rupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+        // --- VERIFIKASI CLOUDFLARE DI LOGIN ADMIN ---
+        const adminTs = { enabled: null, siteKey: '', widget: null, token: '' };
+        function tsStatus(msg, bad) {
+            const el = document.getElementById('admin-ts-status');
+            if (el) { el.textContent = msg; el.className = 'text-[10px] font-semibold mt-1 ' + (bad ? 'text-red-600' : 'text-gray-500'); }
+        }
+        function loadTsScript() {
+            return new Promise((resolve, reject) => {
+                if (window.turnstile) return resolve(window.turnstile);
+                let s = document.querySelector('script[data-ts-admin]') || document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+                if (!s) { s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.dataset.tsAdmin = '1'; document.head.appendChild(s); }
+                const t0 = Date.now();
+                (function wait() { if (window.turnstile) return resolve(window.turnstile); if (Date.now() - t0 > 15000) return reject(new Error('timeout')); setTimeout(wait, 150); })();
+            });
+        }
+        async function setupAdminTurnstile() {
+            adminTs.token = '';
+            const btn = document.getElementById('btn-admin-login');
+            if (btn) btn.disabled = true;
+            try {
+                if (adminTs.enabled === null) {
+                    const r = await fetch('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
+                    const j = await r.json();
+                    adminTs.enabled = Boolean(j.enabled && j.siteKey); adminTs.siteKey = j.siteKey || '';
+                }
+            } catch (e) { adminTs.enabled = null; tsStatus('Gagal memuat verifikasi Cloudflare. Tutup lalu buka lagi.', true); return; }
+            if (!adminTs.enabled) { tsStatus('Verifikasi Cloudflare belum dikonfigurasi di server.', true); if (btn) btn.disabled = false; return; }
+            try {
+                const ts = await loadTsScript();
+                const slot = document.getElementById('admin-turnstile');
+                if (adminTs.widget !== null) { try { ts.reset(adminTs.widget); } catch (e) { adminTs.widget = null; } }
+                if (adminTs.widget === null) {
+                    slot.innerHTML = '';
+                    adminTs.widget = ts.render(slot, {
+                        sitekey: adminTs.siteKey, action: 'admin-login',
+                        theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+                        callback: (tok) => { adminTs.token = tok; tsStatus('Terverifikasi. Silakan login.'); if (btn) btn.disabled = false; },
+                        'expired-callback': () => { adminTs.token = ''; if (btn) btn.disabled = true; tsStatus('Verifikasi kedaluwarsa, ulangi centang.', true); },
+                        'error-callback': () => { adminTs.token = ''; if (btn) btn.disabled = true; tsStatus('Verifikasi gagal, coba lagi.', true); }
+                    });
+                }
+                tsStatus('Centang verifikasi Cloudflare sebelum login.');
+            } catch (e) { tsStatus('Gagal memuat Cloudflare Turnstile. Periksa koneksi.', true); }
+        }
+
         // --- LOGIKA LOGIN ADMIN ---
         window.openAdminLoginModal = function() {
             const modal = document.getElementById('admin-login-modal');
@@ -1503,6 +1577,7 @@
                 content.classList.add('scale-100');
                 document.getElementById('admin-username-input').value = '';
                 document.getElementById('admin-password-input').value = '';
+                setupAdminTurnstile();
             }
         };
 
@@ -1516,30 +1591,33 @@
             }
         };
 
-        window.handleAdminLogin = function(e) {
-            if(e) e.preventDefault();
-            let u = document.getElementById('admin-username-input').value.trim().toUpperCase();
-            let p = document.getElementById('admin-password-input').value.trim();
-
-            if (u === 'OLPI STORE' && p === 'AYAKA12') {
+        window.handleAdminLogin = async function(e) {
+            if (e) e.preventDefault();
+            const u = document.getElementById('admin-username-input').value.trim().toUpperCase();
+            const p = document.getElementById('admin-password-input').value.trim();
+            if (!u || !p) { window.showCustomToast("Isi username dan password!"); return; }
+            if (adminTs.enabled && !adminTs.token) { window.showCustomToast("Selesaikan verifikasi Cloudflare dulu!"); return; }
+            const btn = document.getElementById('btn-admin-login');
+            const old = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Memeriksa...'; }
+            try {
+                await ayakaDb('adminLogin', { adminUser: u, adminPass: p, turnstileToken: adminTs.token });
                 try { sessionStorage.setItem('ayaka-admin-cred', JSON.stringify({ adminUser: u, adminPass: p })); } catch (er) {}
                 setTimeout(() => window.loadAdminOrders && window.loadAdminOrders(), 300);
                 window.closeAdminLoginModal();
                 document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
-                
                 const adminView = document.getElementById('view-admin');
-                if(adminView) {
-                    adminView.classList.remove('hidden');
-                    adminView.classList.add('tab-anim-enter');
-                }
-                
+                if (adminView) { adminView.classList.remove('hidden'); adminView.classList.add('tab-anim-enter'); }
                 const sideNavAdmin = document.getElementById('side-nav-admin');
-                if(sideNavAdmin) sideNavAdmin.classList.remove('hidden');
-                
+                if (sideNavAdmin) sideNavAdmin.classList.remove('hidden');
                 window.dispatchEvent(new Event('ayaka-admin-change'));
                 window.showCustomToast("Login Admin Berhasil! Selamat datang OLPI STORE.");
-            } else {
-                window.showCustomToast("Username atau Password Salah!");
+            } catch (er) {
+                window.showCustomToast(er.message || "Login admin gagal");
+                // Token Turnstile hanya sekali pakai → minta verifikasi ulang
+                setupAdminTurnstile();
+            } finally {
+                if (btn) btn.innerHTML = old;
             }
         };
 
@@ -1548,138 +1626,106 @@
             window.dispatchEvent(new Event('ayaka-admin-change'));
             const sideNavAdmin = document.getElementById('side-nav-admin');
             if(sideNavAdmin) sideNavAdmin.classList.add('hidden');
-            
             document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
             const dashView = document.getElementById('view-dashboard');
-            if(dashView) {
-                dashView.classList.remove('hidden');
-                dashView.classList.add('tab-anim-enter');
-            }
+            if(dashView) { dashView.classList.remove('hidden'); dashView.classList.add('tab-anim-enter'); }
             window.showCustomToast("Berhasil keluar dari mode Admin.");
         };
 
-        // --- LOGIKA GENERATE KODE DISKON (EXPIRED 2 HARI) ---
-        window.generateDiscountCodes = function() {
-            const qtyInput = document.getElementById('admin-generate-qty');
-            const qty = parseInt(qtyInput.value) || 1;
+        // --- GENERATE KODE DISKON (disimpan di server) ---
+        window.generateDiscountCodes = async function() {
+            const qty = parseInt(document.getElementById('admin-generate-qty').value, 10) || 1;
+            const amount = parseInt(document.getElementById('admin-generate-amount')?.value, 10) || 5000;
+            const days = parseInt(document.getElementById('admin-generate-days')?.value, 10) || 2;
             const resultWrapper = document.getElementById('admin-codes-result');
             const listEl = document.getElementById('admin-codes-list');
-            
-            if(qty < 1 || qty > 50) {
-                window.showCustomToast("Jumlah kode harus antara 1 - 50!");
-                return;
-            }
-
-            let existingCodes = JSON.parse(localStorage.getItem('ayaka_discount_codes') || '[]');
-            const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000; // 48 Jam
-            const expiredAt = Date.now() + TWO_DAYS_MS;
-            const expiredDateStr = new Date(expiredAt).toLocaleString('id-ID');
-
-            let generatedHtml = '';
-
-            for (let i = 0; i < qty; i++) {
-                const randomStr = Math.random().toString(36).substring(2, 7).toUpperCase();
-                const newCode = 'AYK' + randomStr;
-
-                existingCodes.push({
-                    code: newCode,
-                    expiresAt: expiredAt
-                });
-
-                generatedHtml += `
+            if (qty < 1 || qty > 50) { window.showCustomToast("Jumlah kode harus antara 1 - 50!"); return; }
+            const btn = document.getElementById('btn-admin-generate');
+            const old = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat kode...';
+            try {
+                const r = await ayakaDb('adminCreateDiscounts', Object.assign({ qty, amount, days }, adminCred()));
+                const expStr = new Date(r.expiresAt).toLocaleString('id-ID');
+                listEl.innerHTML = r.codes.map(c => `
                     <div class="bg-yellow-50 border-2 border-black p-2 rounded-lg flex flex-col items-center justify-center mb-1">
-                        <span class="text-base font-black tracking-widest text-black">${newCode}</span>
-                        <span class="text-[9px] font-bold text-red-500">Expired: ${expiredDateStr}</span>
-                    </div>
-                `;
-            }
-
-            localStorage.setItem('ayaka_discount_codes', JSON.stringify(existingCodes));
-            listEl.innerHTML = generatedHtml;
-            resultWrapper.classList.remove('hidden');
-            window.showCustomToast(`Berhasil generate ${qty} kode AYK!`);
+                        <span class="text-base font-black tracking-widest text-black" data-code>${c}</span>
+                        <span class="text-[9px] font-bold text-gray-600">Potongan ${rupiah(r.amount)}</span>
+                        <span class="text-[9px] font-bold text-red-500">Expired: ${expStr}</span>
+                    </div>`).join('');
+                resultWrapper.classList.remove('hidden');
+                window.showCustomToast(`Berhasil generate ${r.codes.length} kode diskon!`);
+            } catch (er) {
+                window.showCustomToast('Gagal generate: ' + er.message);
+            } finally { btn.disabled = false; btn.innerHTML = old; }
         };
 
         window.copyAdminCodes = function() {
-            const listEl = document.getElementById('admin-codes-list');
-            const textToCopy = listEl.innerText.replace(/Expired:.*/g, '').trim();
-            if(!textToCopy) return;
-
-            navigator.clipboard.writeText(textToCopy).then(() => {
+            const codes = [...document.querySelectorAll('#admin-codes-list [data-code]')].map(e => e.textContent.trim());
+            if (!codes.length) return;
+            navigator.clipboard.writeText(codes.join('\n')).then(() => {
                 window.showCustomToast("Kode berhasil disalin ke clipboard!");
-            }).catch(() => {
-                window.showCustomToast("Gagal menyalin kode.");
-            });
+            }).catch(() => window.showCustomToast("Gagal menyalin kode."));
         };
 
-        // --- LOGIKA PEMAKAIAN KODE DISKON (MENGUBAH HARGA) ---
-        window.applyDiscountCode = function() {
+        // --- PAKAI KODE DISKON (validasi ke server) ---
+        const PLAN_PRICES = { pro: 10000, enterprise: 15000 };
+        let activeDiscount = null; // { code, amount }
+        function paintPrices() {
+            Object.keys(PLAN_PRICES).forEach(k => {
+                const el = document.getElementById('price-plan-' + k);
+                if (!el) return;
+                const base = PLAN_PRICES[k];
+                if (activeDiscount) {
+                    const fin = Math.max(1000, base - activeDiscount.amount);
+                    el.innerHTML = `<span class="text-xs font-bold text-gray-500 line-through block">${rupiah(base)}</span><span class="text-lg font-black text-red-600">${rupiah(fin)}</span>`;
+                } else el.innerHTML = `<span class="text-lg font-black">${rupiah(base)}</span>`;
+            });
+        }
+        window.resetDiscountCode = function() {
+            activeDiscount = null; currentGlobalDiscount = 0;
+            const input = document.getElementById('discount-code-input');
+            const btn = document.getElementById('btn-apply-discount');
+            if (input) { input.disabled = false; input.value = ''; input.classList.remove('border-emerald-500', 'border-red-500'); }
+            if (btn) { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+            document.getElementById('discount-status-msg')?.classList.add('hidden');
+            document.getElementById('btn-reset-discount')?.classList.add('hidden');
+            paintPrices();
+        };
+        window.applyDiscountCode = async function() {
             const input = document.getElementById('discount-code-input');
             const code = input.value.trim().toUpperCase();
             const statusMsg = document.getElementById('discount-status-msg');
-
-            if(!code) {
-                window.showCustomToast("Masukkan kode diskon terlebih dahulu!");
-                return;
-            }
-
-            // Cek kode valid dari localStorage
-            const validCodes = JSON.parse(localStorage.getItem('ayaka_discount_codes') || '[]');
-            const foundCode = validCodes.find(c => c.code === code);
-
-            if (foundCode) {
-                // Cek expired
-                if (Date.now() > foundCode.expiresAt) {
-                    window.showCustomToast("Kode diskon sudah expired (lebih dari 2 hari)!");
-                    input.classList.add('border-red-500');
-                } else {
-                    // JIKA KODE VALID
-                    window.showCustomToast("Kode valid! Diskon Rp 5.000 diterapkan.");
-                    statusMsg.classList.remove('hidden');
-                    statusMsg.textContent = "Diskon Rp 5.000 berhasil dipakai!";
-                    input.classList.remove('border-red-500');
-                    input.classList.add('border-emerald-500');
-                    
-                    // Kunci input agar tidak bisa dipakai 2x
-                    input.disabled = true;
-                    document.getElementById('btn-apply-discount').disabled = true;
-                    document.getElementById('btn-apply-discount').classList.add('opacity-50', 'cursor-not-allowed');
-
-                    // SIMPAN DISKON GLOBAL
-                    currentGlobalDiscount = 5000;
-
-                    // UBAH TAMPILAN HARGA DI MENU PLAN
-                    document.getElementById('price-plan-pro').innerHTML = `
-                        <span class="text-xs font-bold text-gray-500 line-through block">Rp 10.000</span>
-                        <span class="text-lg font-black text-red-600">Rp 5.000</span>
-                    `;
-                    document.getElementById('price-plan-enterprise').innerHTML = `
-                        <span class="text-xs font-bold text-gray-500 line-through block">Rp 15.000</span>
-                        <span class="text-lg font-black text-red-600">Rp 10.000</span>
-                    `;
-                }
-            } else {
-                window.showCustomToast("Kode diskon tidak ditemukan / salah!");
+            const btn = document.getElementById('btn-apply-discount');
+            if (!code) { window.showCustomToast("Masukkan kode diskon terlebih dahulu!"); return; }
+            const old = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i>';
+            try {
+                const r = await ayakaDb('checkDiscount', { code });
+                activeDiscount = { code: r.code, amount: Number(r.amount) || 0 };
+                currentGlobalDiscount = activeDiscount.amount;
+                input.value = r.code; input.disabled = true;
+                input.classList.remove('border-red-500'); input.classList.add('border-emerald-500');
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                statusMsg.textContent = `Kode ${r.code} dipakai: potongan ${rupiah(r.amount)}.`;
+                statusMsg.classList.remove('hidden');
+                document.getElementById('btn-reset-discount')?.classList.remove('hidden');
+                paintPrices();
+                window.showCustomToast(`Kode valid! Potongan ${rupiah(r.amount)} diterapkan.`);
+                btn.innerHTML = old;
+            } catch (er) {
+                btn.disabled = false; btn.innerHTML = old;
                 input.classList.add('border-red-500');
                 statusMsg.classList.add('hidden');
+                if (er.data && er.data.loggedIn === false && window.setActiveTab) window.setActiveTab('profil');
+                window.showCustomToast(er.message || "Kode diskon tidak valid");
             }
         };
 
-        // --- FUNGSI UNTUK TOMBOL "BAYAR QR" AGAR HARGA OTOMATIS TERPOTONG ---
+        // --- TOMBOL "BAYAR QR": harga terpotong + kode dikirim ke server ---
         window.handlePlanPayment = function(planKey, label, limit, originalPrice) {
-            let finalPrice = originalPrice;
-            
-            // Jika ada diskon aktif, kurangi harganya
-            if (currentGlobalDiscount > 0) {
-                finalPrice = originalPrice - currentGlobalDiscount;
-                if (finalPrice < 0) finalPrice = 0;
-            }
-
-            // Format ke Rupiah
-            const formattedPrice = 'Rp ' + finalPrice.toLocaleString('id-ID');
-            
-            // Panggil modal pembayaran dengan harga yang sudah didiskon
-            window.openPlanPaymentModal(planKey, label, formattedPrice, limit);
+            const base = PLAN_PRICES[planKey] || originalPrice;
+            const finalPrice = activeDiscount ? Math.max(1000, base - activeDiscount.amount) : base;
+            window.openPlanPaymentModal(planKey, label, rupiah(finalPrice), limit, activeDiscount ? activeDiscount.code : null);
         };
     </script>
 </body>

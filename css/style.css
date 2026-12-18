@@ -933,3 +933,7 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .ak-lock { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #ef4444; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
 .ak-lock i { margin-top: 3px; }
 .ak-note { font-size: 11px; opacity: .7; }
+
+/* Turnstile di modal login admin */
+.admin-ts { min-height: 65px; display: flex; justify-content: center; }
+#btn-admin-login:disabled { opacity: .5; cursor: not-allowed; }

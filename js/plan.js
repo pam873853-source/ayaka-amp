@@ -82,15 +82,31 @@ window.generateDynamicQris = async function() {
         };
         paintQr();
         showPayView('qr');
-        await neonDb.createOrder({
+        const r = await neonDb.createOrder({
             orderId, userEmail: userAccountState.email, planKey: currentOrder.planKey, planLabel: currentOrder.planLabel,
             amount: currentOrder.amount, amountNum: amount, limit: currentOrder.limit, expiresAt: qrisState.expiresAt,
             dateString: nowString(), sessionId: userAccountState.sessionId || null, replaceOrderId: prev,
-            notes: `QRIS ${QRIS_MERCHANT.name} ${formatRupiah(amount)}`
+            discountCode: pendingPaymentPlan.discountCode || null,
+            notes: `QRIS ${QRIS_MERCHANT.name}`
         });
+        // Nominal final ditentukan server (harga plan - diskon). Samakan QR bila berbeda.
+        if (r && r.amountNum && Number(r.amountNum) !== amount) {
+            qrisState.amount = Number(r.amountNum);
+            qrisState.payload = buildDynamicQris(qrisState.amount, orderId);
+            currentOrder.amount = formatRupiah(qrisState.amount); currentOrder.amountNum = qrisState.amount;
+            pendingPaymentPlan.price = formatRupiah(qrisState.amount);
+            if ($('pay-modal-price')) $('pay-modal-price').textContent = formatRupiah(qrisState.amount);
+            paintQr();
+        }
+        if (currentOrder) { currentOrder.discountCode = r?.discountCode || null; currentOrder.discountAmount = r?.discountAmount || null; }
     } catch (e) {
         console.error('QRIS/order error:', e);
         if (errEl) { errEl.textContent = 'Gagal membuat pesanan: ' + e.message; errEl.classList.remove('hidden'); }
+        if (e.data && e.data.discount === false) {
+            stopQrisTimer();
+            if (window.resetDiscountCode) window.resetDiscountCode();
+            showToast(e.message + '. Harga kembali normal, tekan Bayar QR lagi.', 'warn');
+        }
     }
 };
 
@@ -119,13 +135,13 @@ function showPayView(which) {
     const m = $('plan-qr-modal'); if (m) m.scrollTop = 0;
 }
 
-window.openPlanPaymentModal = function(planKey, label, price, limitVal) {
+window.openPlanPaymentModal = function(planKey, label, price, limitVal, discountCode) {
     if (!userAccountState.isLoggedIn) {
         showToast("Silakan login akun terlebih dahulu sebelum melakukan pembayaran Plan!", 'warn');
         window.setActiveTab('profil');
         return;
     }
-    pendingPaymentPlan = { key: planKey, label, price, limit: limitVal };
+    pendingPaymentPlan = { key: planKey, label, price, limit: limitVal, discountCode: discountCode || null };
     currentOrder = null;
     if ($('pay-modal-title')) $('pay-modal-title').textContent = `Pembayaran ${label}`;
     if ($('pay-modal-price')) $('pay-modal-price').textContent = price;
@@ -202,7 +218,7 @@ function renderStatus(o) {
         stopPoll();
         if (['rejected', 'cancelled'].includes(st)) {
             act.appendChild(btn('<i class="fa-solid fa-rotate"></i> Buat Pesanan Baru', 'btn-paid', () => {
-                pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit };
+                pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit, discountCode: o.discountCode || null };
                 currentOrder = null; window.generateDynamicQris();
             }));
         }
@@ -244,7 +260,7 @@ window.checkOrderStatus = async function(orderId) {
 
 function viewPayment() {
     const o = currentOrder; if (!o) return;
-    pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit };
+    pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit, discountCode: o.discountCode || null };
     qrisState.orderId = o.orderId;
     qrisState.amount = o.amountNum || parseRupiah(o.amount);
     qrisState.payload = buildDynamicQris(qrisState.amount, o.orderId);
