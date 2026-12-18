@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Brat Generator",
+    "endpoint": "/api/v1/maker/brat",
+    "filename": "brat",
+    "method": "GET",
+    "params": [
+      {
+        "name": "text",
+        "required": true,
+        "description": "Text",
+        "example": "ayaka sync"
+      }
+    ],
+    "response": "image"
+  }
+]

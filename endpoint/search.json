@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Youtube Search",
+    "endpoint": "/api/v1/search/yts",
+    "filename": "yts",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Query",
+        "example": "alight motion preset"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Pinterest Search",
+    "endpoint": "/api/v1/search/pinterest",
+    "filename": "pinterest",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Query",
+        "example": "alight motion preset"
+      }
+    ],
+    "response": "json"
+  }
+]

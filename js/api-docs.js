@@ -93,11 +93,19 @@ const authHeader = () => state.authStyle === 'bearer'
     ? ['Authorization', `Bearer ${keyOrPh()}`]
     : ['X-API-Key', keyOrPh()];
 
+// GET: parameter dikirim lewat query string (?q=...)
+function epUrl(ep) {
+    if (ep.method !== 'GET' || !ep.body) return BASE + ep.path;
+    const qs = new URLSearchParams(Object.entries(ep.body).filter(([, v]) => v !== '' && v != null)).toString();
+    return BASE + ep.path + (qs ? '?' + qs : '');
+}
+
 function reqCode(ep, lang) {
-    const url = BASE + ep.path;
+    const url = epUrl(ep);
     const [hk, hv] = authHeader();
-    const body = ep.body ? JSON.stringify(ep.body) : null;
-    const bodyPretty = ep.body ? JSON.stringify(ep.body, null, 2) : null;
+    const sendsBody = ep.method !== 'GET' && ep.body;
+    const body = sendsBody ? JSON.stringify(ep.body) : null;
+    const bodyPretty = sendsBody ? JSON.stringify(ep.body, null, 2) : null;
     const isPost = ep.method === 'POST';
     switch (lang) {
         case 'curl': {
@@ -195,6 +203,15 @@ function phpArr(obj) {
 }
 
 function resCode(ep, lang) {
+    if (ep.image) {
+        const note = `Respon berupa gambar (${ep.imageType || 'image/png'}), bukan JSON. Bila gagal, server membalas JSON {status:false, message}.`;
+        switch (lang) {
+            case 'js': return `// ${note}\nconst blob = await res.blob();\nconst imgUrl = URL.createObjectURL(blob);\ndocument.querySelector("img").src = imgUrl;`;
+            case 'python': return `# ${note}\nwith open("hasil.png", "wb") as f:\n    f.write(res.content)`;
+            case 'php': return `<?php\n// ${note}\nfile_put_contents("hasil.png", $response);`;
+            default: return `// ${note}\n// HTTP 200\n// Content-Type: ${ep.imageType || 'image/png'}\n// <binary image>`;
+        }
+    }
     const json = JSON.stringify(ep.sample, null, 2);
     switch (lang) {
         case 'json': return json;
@@ -254,6 +271,55 @@ const GROUPS = [
     ['apikey', 'API Key'],
     ['server', 'Server']
 ];
+
+// ---------- Ayaka Motion Rest Api: endpoint dari folder /endpoint/*.json ----------
+const REST_FOLDERS = [
+    ['ai', 'AI'], ['download', 'Download'], ['maker', 'Maker'],
+    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools']
+];
+const REST_DESC = {
+    'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
+    'download/facebook': 'Ambil link download video Facebook (SD & HD).',
+    'maker/brat': 'Buat gambar teks gaya "brat". Respon berupa gambar PNG.',
+    'random/blue_archive': 'Gambar acak karakter Blue Archive. Respon berupa gambar.',
+    'search/yts': 'Cari video YouTube berdasarkan kata kunci.',
+    'search/pinterest': 'Cari gambar Pinterest berdasarkan kata kunci.',
+    'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.'
+};
+const REST_SAMPLE = {
+    'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
+    'download/facebook': { title: 'Facebook Video', description: 'No Description', sd: 'https://video.xx.fbcdn.net/...sd.mp4', hd: 'https://video.xx.fbcdn.net/...hd.mp4' },
+    'search/yts': [{ title: 'Alight Motion Tutorial', thumbnail: 'https://i.ytimg.com/vi/xxxx/hq720.jpg', duration: '10:21', uploaded: '1 year ago', views: '120K views', url: 'https://youtu.be/xxxx', videoId: 'xxxx' }],
+    'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
+    'tools/shorturl': 'https://tinyurl.com/2998mnb9'
+};
+async function loadRestEndpoints() {
+    const lists = await Promise.all(REST_FOLDERS.map(([f]) =>
+        fetch(`/endpoint/${f}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => [])));
+    let added = 0;
+    lists.forEach((list, i) => {
+        const [folder, label] = REST_FOLDERS[i];
+        if (!Array.isArray(list) || !list.length) return;
+        if (!GROUPS.some(g => g[0] === folder)) GROUPS.push([folder, label]);
+        list.forEach(e => {
+            const path = String(e.endpoint || '').replace(/^\/api\/v1/, '');
+            const key = path.replace(/^\//, '');
+            const id = 'rest-' + key.replace(/[^a-z0-9]+/gi, '-');
+            if (!path || ENDPOINTS.some(x => x.id === id)) return;
+            const params = (e.params || []).map(p => [p.name, 'string', p.required ? 'wajib' : 'opsional', p.description || '']);
+            const body = params.length ? Object.fromEntries((e.params || []).map(p => [p.name, p.example || ''])) : null;
+            const isImg = e.response === 'image';
+            ENDPOINTS.push({
+                id, group: folder, plan: 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
+                title: e.name || key, desc: REST_DESC[key] || (e.name || key), params, body,
+                image: isImg, imageType: isImg ? 'image/png' : null,
+                sample: { status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? {}, time_ms: 1200 }
+            });
+            added++;
+        });
+    });
+    return added;
+}
 const ui = { group: 'all', open: {} };
 
 const REQ_LANGS = [['curl', 'cURL'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP'], ['node', 'Node.js'], ['go', 'Go']];
@@ -379,7 +445,14 @@ async function apiFetch(ep, bodyObj) {
         const [hk, hv] = authHeader(); headers[hk] = hv;
     }
     if (ep.method === 'POST') headers['Content-Type'] = 'application/json';
-    const res = await fetch('/api/v1' + ep.path, { method: ep.method, headers, body: ep.method === 'POST' ? JSON.stringify(bodyObj || {}) : undefined });
+    let path = '/api/v1' + ep.path;
+    if (ep.method === 'GET' && bodyObj) { const qs = new URLSearchParams(bodyObj).toString(); if (qs) path += '?' + qs; }
+    const res = await fetch(path, { method: ep.method, headers, body: ep.method === 'POST' ? JSON.stringify(bodyObj || {}) : undefined });
+    const ct = res.headers.get('content-type') || '';
+    if (/^image\//i.test(ct)) {
+        const blob = await res.blob();
+        return { http: res.status, image: URL.createObjectURL(blob), data: `// Content-Type: ${ct}\n// Ukuran: ${(blob.size / 1024).toFixed(1)} KB (gambar tampil di bawah)` };
+    }
     const text = await res.text();
     try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }
 }
@@ -434,7 +507,7 @@ function bind() {
             const wrap = rs.closest('.api-ep-body');
             delete vals[rs.dataset.reset];
             wrap.querySelectorAll('.api-in').forEach(i => { i.value = ''; });
-            const out = wrap.querySelector('.api-live'); out.classList.add('hidden'); out.querySelector('code').textContent = '';
+            const out = wrap.querySelector('.api-live'); out.classList.add('hidden'); out.querySelector('code').textContent = ''; wrap.querySelector('.api-live-img')?.remove();
             refreshCodes();
             return;
         }
@@ -461,6 +534,13 @@ function bind() {
                 const r = await apiFetch(ep, body);
                 out.classList.remove('hidden');
                 out.querySelector('code').textContent = `// HTTP ${r.http}\n` + (typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 2));
+                wrap.querySelector('.api-live-img')?.remove();
+                if (r.image) {
+                    const img = document.createElement('img');
+                    img.src = r.image; img.alt = ep.title; img.className = 'api-live-img';
+                    img.style.cssText = 'display:block;max-width:100%;max-height:320px;margin-top:8px;border:2px solid #000;border-radius:10px;';
+                    out.after(img);
+                }
                 if (ep.id === 'keys' && r.data?.result?.api_key) setKey(r.data.result.api_key, true);
                 if (ep.id === 'revoke' && r.data?.status) setKey('', false);
             } catch (er) {
@@ -542,6 +622,7 @@ function applyGate(u = userAccountState) {
 
 function init() {
     render(); bind(); refreshCodes();
+    loadRestEndpoints().then(n => { if (n) { render(); refreshCodes(); relayout(); } });
     applyGate(); onAccountChange(applyGate); setInterval(applyGate, 5000);
     window.dispatchEvent(new Event('apidocs:ready'));
 }

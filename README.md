@@ -153,3 +153,10 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 - Menu **Profil & Sesi → Edit Profil**: ganti nama, ganti / hapus foto profil.
 - Foto dipotong persegi & dikompres ke 256px (WebP/JPEG) di browser, lalu disimpan di `users.avatar` (Neon). Tidak hilang saat refresh, ganti browser, atau hapus cache.
 - Heartbeat sesi membawa `avatarVer`; perangkat lain otomatis mengunduh foto baru (≤ 5 dtk) dan menyimpannya di cache `ayaka_avatar_v1` supaya tampil instan saat refresh.
+
+## Ayaka Motion Rest Api (router & endpoint)
+
+- `router/<folder>/<nama>.ts` : source code endpoint (ai/ayaka, download/facebook, maker/brat, random/blue_archive, search/yts, search/pinterest, tools/shorturl).
+- `endpoint/<folder>.json` : daftar endpoint per kategori (dipakai menu Endpoint di website).
+- Semua endpoint jalan di `https://ayakasync-am.my.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
+- Setelah mengubah file di `router/`, jalankan `npm install` lalu `npm run build:routers` (menghasilkan `api/_lib/routers.js`), kemudian commit.

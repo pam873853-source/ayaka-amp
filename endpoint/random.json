@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Random Blue Archive",
+    "endpoint": "/api/v1/random/blue_archive",
+    "filename": "blue_archive",
+    "method": "GET",
+    "params": [],
+    "response": "image"
+  }
+]

@@ -8,6 +8,8 @@ import crypto from 'node:crypto';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
 import { enforceExpiry } from './_lib/account.js';
+// Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
+import { routers as REST_ROUTERS } from './_lib/routers.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'ayakaapi';
@@ -109,6 +111,50 @@ async function requirePro(key, res) {
     return true;
 }
 
+// Jalankan router Ayaka Motion Rest Api (/api/v1/<folder>/<nama>) dengan format respon standar
+async function runRouter(fn, route, req, res, t0) {
+    let code = 200;
+    const q = { ...(req.query || {}) };
+    delete q.apikey; delete q.api_key;
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+    const rreq = { method: req.method, headers: req.headers || {}, query: q, body: b && typeof b === 'object' ? b : {} };
+    const rres = {
+        status(c) { code = Number(c) || 200; return rres; },
+        set(f, v) {
+            if (typeof f === 'object') Object.entries(f).forEach(([k, x]) => res.setHeader(k, String(x)));
+            else res.setHeader(f, String(v));
+            return rres;
+        },
+        json(obj) {
+            const o = obj && typeof obj === 'object' ? obj : { result: obj };
+            const { status: _st, message, result, data, ...other } = o;
+            let out = result !== undefined ? result : data;
+            if (out === undefined && Object.keys(other).length) out = other;
+            const payload = { message: message || (code < 400 ? 'Sukses' : 'Gagal'), endpoint: '/api/v1/' + route };
+            if (out !== undefined) payload.result = out;
+            if (code < 400) payload.time_ms = Date.now() - t0;
+            return send(res, code, payload);
+        },
+        send(body) {
+            if (Buffer.isBuffer(body) || body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
+                res.setHeader('Cache-Control', 'no-store');
+                return res.status(code).send(Buffer.from(body.buffer ? Buffer.from(body.buffer, body.byteOffset, body.byteLength) : body));
+            }
+            if (body && typeof body === 'object') return rres.json(body);
+            return rres.json({ result: body });
+        }
+    };
+    try {
+        return await fn(rreq, rres);
+    } catch (e) {
+        console.error('REST router error:', route, e);
+        if (res.headersSent) return;
+        const up = e?.response?.status;
+        return fail(res, up ? 502 : 500, e?.message || 'Gagal memproses permintaan', { endpoint: '/api/v1/' + route });
+    }
+}
+
 function getBody(req) {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
@@ -132,7 +178,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke'],
+                endpoints: ['POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -230,6 +276,10 @@ export default async function handler(req, res) {
                 return send(res, 200, { message: 'Bulk akun berhasil dibuat', result: data.result ?? data, time_ms: Date.now() - t0 });
             }
             default:
+                if (REST_ROUTERS[route]) {
+                    if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'Gunakan method GET atau POST');
+                    return await runRouter(REST_ROUTERS[route], route, req, res, t0);
+                }
                 return fail(res, 404, `Endpoint "/${route}" tidak ditemukan. Lihat GET /api/v1/status`);
         }
     } catch (e) {

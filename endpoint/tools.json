@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Short URL",
+    "endpoint": "/api/v1/tools/shorturl",
+    "filename": "shorturl",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Original URL",
+        "example": "https://github.com/pam873853-source/ayaka-amp"
+      },
+      {
+        "name": "alias",
+        "required": false,
+        "description": "Custom Alias"
+      }
+    ],
+    "response": "json"
+  }
+]

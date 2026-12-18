@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Ayaka Chat",
+    "endpoint": "/api/v1/ai/ayaka",
+    "filename": "ayaka",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Question",
+        "example": "Halo Ayaka, apa kabar?"
+      },
+      {
+        "name": "session",
+        "required": false,
+        "description": "Session ID"
+      }
+    ],
+    "response": "json"
+  }
+]
