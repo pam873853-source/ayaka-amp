@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import { ensureSiteTables, getMaintenance, setMaintenance, incrementVisits, getTotalVisits, isHuman } from './_lib/guard.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -142,8 +143,35 @@ export default async function handler(req, res) {
     const { action, data = {} } = req.body || {};
     const now = Date.now();
 
+    // ---------- Status situs, maintenance & verifikasi ----------
+    try { await ensureSiteTables(); } catch (e) { return res.status(500).json({ error: 'Site table init failed', detail: e.message }); }
+    const PUBLIC_ACTIONS = ['getSiteStatus', 'leavePresence', 'updatePresence', 'getActiveVisitors', 'recordUptime', 'getUptimeStats'];
+    const admin = isAdmin(data);
+    if (!admin && !PUBLIC_ACTIONS.includes(action) && !action?.startsWith('admin')) {
+        if (!isHuman(req)) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare diperlukan. Muat ulang halaman.' });
+        const m = await getMaintenance().catch(() => ({ enabled: false }));
+        if (m.enabled) return res.status(503).json({ success: false, maintenance: true, error: m.message || 'Website sedang maintenance.' });
+    }
+
     try {
         switch (action) {
+            // ---------- SITE STATUS ----------
+            case 'getSiteStatus': {
+                res.setHeader('Cache-Control', 'no-store');
+                const [m, totalVisits] = await Promise.all([getMaintenance(), getTotalVisits()]);
+                return res.status(200).json({ success: true, maintenance: m.enabled, maintenanceMessage: m.message, maintenanceUpdatedAt: m.updatedAt, totalVisits, serverTime: now });
+            }
+            case 'registerVisit': {
+                // +1 setiap kali website dibuka (sekali per tab/sesi browser)
+                const totalVisits = await incrementVisits();
+                return res.status(200).json({ success: true, totalVisits });
+            }
+            case 'adminSetMaintenance': {
+                if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const m = await setMaintenance(Boolean(data.enabled), data.message || '');
+                return res.status(200).json({ success: true, maintenance: m.enabled, maintenanceMessage: m.message, maintenanceUpdatedAt: m.updatedAt });
+            }
+
             // ---------- USERS ----------
             case 'upsertUser': {
                 await sql`INSERT INTO users (user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at)

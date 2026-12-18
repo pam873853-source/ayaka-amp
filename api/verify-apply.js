@@ -1,3 +1,4 @@
+import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
 const HEADERS = {
     "Content-Type": "application/json",
     "X-Android-Package": "com.alightcreative.motion",
@@ -18,6 +19,8 @@ function extractOobCode(fullUrl) {
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+    if (blockIfNotHuman(req, res)) return;
+    if (await blockIfMaintenance(res)) return;
     const { email, link, productId } = req.body || {};
     if (!email || !link || !productId) return res.status(400).json({ success: false, error: 'Missing fields' });
 

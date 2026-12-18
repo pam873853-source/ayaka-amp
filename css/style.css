@@ -573,3 +573,126 @@ html[data-theme="dark"] .order-chip.st-rejected, html[data-theme="dark"] .order-
 .btn-mini.no { background: transparent; color: #dc2626; border-color: rgba(220,38,38,.45); }
 
 .ld-h1-par { display: inline-block; will-change: transform; }
+
+/* =====================================================================
+   BRAND LOGO (Ayaka)
+   ===================================================================== */
+.brand-logo { border-radius: 14px; object-fit: cover; border: 1px solid var(--line); background: #dbeafe; display: block; }
+.ld-mark.brand-logo { padding: 0; border-radius: 12px; }
+
+/* =====================================================================
+   CLOUDFLARE TURNSTILE GATE
+   ===================================================================== */
+html.gate-open, html.gate-open body { overflow: hidden !important; }
+.cf-gate { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 20px; background: var(--base);
+    background-image: radial-gradient(circle at 20% 10%, rgba(147,197,253,.25), transparent 45%), radial-gradient(circle at 85% 90%, rgba(165,180,252,.2), transparent 45%);
+    transition: opacity .4s var(--E), visibility .4s; }
+.cf-gate.cf-gate-out { opacity: 0; visibility: hidden; }
+.cf-gate-card { width: 100%; max-width: 360px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--sh); padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; animation: cfIn .5s var(--E); }
+@keyframes cfIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.cf-turnstile-slot { min-height: 66px; display: flex; justify-content: center; }
+.cf-gate-status { font-size: 11px; font-weight: 700; text-align: center; color: var(--t3); display: flex; gap: 6px; align-items: center; justify-content: center; }
+.cf-gate-status[data-state="ok"] { color: #16a34a; }
+.cf-gate-status[data-state="error"] { color: var(--bad); }
+.cf-gate-foot { font-size: 10px; font-weight: 700; color: var(--t3); text-align: center; border-top: 1px dashed var(--line); padding-top: 10px; }
+.cf-gate-foot i { color: #f38020; }
+
+/* =====================================================================
+   MAINTENANCE
+   ===================================================================== */
+html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important; }
+.maint-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: var(--base); }
+.maint-overlay.hidden { display: none; }
+.maint-card { width: 100%; max-width: 360px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--sh); padding: 24px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: cfIn .45s var(--E); }
+.maint-gear { position: relative; width: 64px; height: 64px; }
+.maint-gear i { position: absolute; color: var(--ink); }
+.maint-gear i:first-child { font-size: 42px; left: 0; top: 0; animation: gearSpin 4s linear infinite; }
+.maint-gear i:last-child { font-size: 24px; right: 0; bottom: 0; color: #f59e0b; animation: gearSpin 3s linear infinite reverse; }
+@keyframes gearSpin { to { transform: rotate(360deg); } }
+.maint-meta { font-size: 10px; font-weight: 700; color: var(--t3); display: inline-flex; align-items: center; gap: 6px; background: var(--soft2); border-radius: 999px; padding: 5px 10px; }
+.maint-banner { position: sticky; top: 0; z-index: 35; margin: 8px 0 0; font-size: 10px; font-weight: 800; text-align: center; padding: 7px 10px; border-radius: 12px; background: #fde68a; color: #0a0a0a; border: 1px solid #f59e0b; }
+.maint-banner.hidden { display: none; }
+
+.admin-maint { position: relative; overflow: hidden; }
+.admin-maint-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--soft2); border: 1px solid var(--line); font-size: 16px; transition: background .3s, color .3s; }
+.admin-maint-dot { width: 12px; height: 12px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
+.admin-maint[data-on="1"] { border-color: #f59e0b; }
+.admin-maint[data-on="1"] .admin-maint-ic { background: #f59e0b; color: #0a0a0a; }
+.admin-maint[data-on="1"] .admin-maint-ic i { animation: gearSpin 3s linear infinite; }
+.admin-maint[data-on="1"] .admin-maint-dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.22); animation: pulseDot 1.4s ease-in-out infinite; }
+@keyframes pulseDot { 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } }
+#admin-maint-toggle:disabled { opacity: .7; cursor: wait; }
+
+/* =====================================================================
+   SIDEBAR: PROFIL & BASE URL
+   ===================================================================== */
+.side-profile { text-decoration: none; color: inherit; }
+.side-profile:active { transform: scale(.98); }
+.side-baseurl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--soft2); border: 1px dashed var(--line2); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; color: var(--ink); transition: background .2s, border-color .2s, transform .12s; }
+.side-baseurl code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-baseurl:active { transform: scale(.98); }
+.side-baseurl.copied { border-color: #22c55e; background: rgba(34,197,94,.12); }
+
+/* =====================================================================
+   MICRO ANIMATION (kotak tanpa aksi)
+   ===================================================================== */
+.micro-tap { position: relative; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; }
+.micro-tap:focus-visible { box-shadow: 0 0 0 3px var(--ring), var(--shs); }
+.micro-tap:active { transform: scale(.96); }
+.micro-tap.micro-pop { animation: microPop .45s var(--E); }
+.micro-tap.micro-pop .micro-icon { animation: microWiggle .5s var(--E); }
+@keyframes microPop { 0% { transform: scale(.95); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes microWiggle { 0% { transform: rotate(0); } 30% { transform: rotate(-12deg) scale(1.08); } 60% { transform: rotate(8deg); } 100% { transform: rotate(0); } }
+.micro-ripple { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: currentColor; opacity: .14; pointer-events: none; animation: microRipple .6s ease-out forwards; }
+@keyframes microRipple { to { transform: scale(26); opacity: 0; } }
+
+/* =====================================================================
+   DASHBOARD FLOW DIAGRAM
+   ===================================================================== */
+.flow-live { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 800; letter-spacing: .1em; padding: 4px 8px; border-radius: 999px; background: rgba(34,197,94,.14); color: #16a34a; }
+.flow-live span { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulseDot 1.4s infinite; box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
+.flow-diagram { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr; align-items: center; gap: 4px; }
+.flow-node { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 10px 4px; border-radius: 16px; border: 1px solid var(--line); background: var(--soft); transition: transform .35s var(--E), border-color .25s, background .25s, box-shadow .25s; }
+.flow-node i { font-size: 16px; margin-bottom: 2px; color: var(--t3); transition: color .25s; }
+.flow-node b { font-size: 11px; font-weight: 800; }
+.flow-node small { font-size: 9px; font-weight: 600; color: var(--t3); font-family: 'JetBrains Mono', monospace; }
+.flow-node.active { border-color: var(--ink); background: var(--paper); box-shadow: var(--sh); transform: translateY(-3px); }
+.flow-node.active i { color: var(--ink); animation: microWiggle .5s var(--E); }
+.flow-link { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--line2) 0 4px, transparent 4px 8px); border-radius: 2px; }
+.flow-packet { position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 8px rgba(59,130,246,.7); animation: packetFwd 1.6s linear infinite; }
+.flow-packet.back { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7); animation: packetBack 1.6s linear infinite .8s; }
+@keyframes packetFwd { 0% { left: -4px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 3px); opacity: 0; } }
+@keyframes packetBack { 0% { left: calc(100% - 3px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: -4px; opacity: 0; } }
+
+.flow-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.flow-tabs::-webkit-scrollbar { display: none; }
+.flow-tabs button { flex-shrink: 0; font-size: 10px; font-weight: 800; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--t2); transition: background .2s, color .2s, transform .12s; }
+.flow-tabs button:active { transform: scale(.95); }
+.flow-tabs button.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+
+.flow-term { border-radius: 14px; background: #0b0b0e; color: #e4e4e7; border: 1px solid #1f1f25; overflow: hidden; }
+.flow-term-head { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid #1f1f25; }
+.flow-term-head i { width: 8px; height: 8px; border-radius: 50%; background: #3f3f46; }
+.flow-term-head i:nth-child(1) { background: #ef4444; } .flow-term-head i:nth-child(2) { background: #f59e0b; } .flow-term-head i:nth-child(3) { background: #22c55e; }
+.flow-term-head span { margin-left: 6px; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #a1a1aa; }
+.flow-term-body { height: 150px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.45; }
+.flow-line { display: flex; gap: 7px; align-items: flex-start; animation: lineIn .3s var(--E); }
+@keyframes lineIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.flow-tag { flex-shrink: 0; min-width: 30px; text-align: center; font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #27272a; color: #d4d4d8; }
+.flow-tag[data-t="FE"] { background: rgba(59,130,246,.2); color: #93c5fd; }
+.flow-tag[data-t="BE"] { background: rgba(168,85,247,.2); color: #d8b4fe; }
+.flow-tag[data-t="DB"] { background: rgba(34,197,94,.2); color: #86efac; }
+.flow-tag[data-t="REQ"] { background: rgba(245,158,11,.2); color: #fcd34d; }
+.flow-tag[data-t="RES"] { background: rgba(20,184,166,.2); color: #5eead4; }
+.flow-txt { word-break: break-word; }
+.flow-line:last-child .flow-txt::after { content: '▋'; margin-left: 1px; animation: caret 1s steps(1) infinite; color: #a1a1aa; }
+@keyframes caret { 50% { opacity: 0; } }
+.flow-ep-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.flow-ep { display: inline-flex; align-items: center; gap: 5px; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px; background: var(--soft2); border: 1px solid var(--line); animation: lineIn .3s var(--E); }
+.flow-ep b { font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #3b82f6; color: #fff; }
+.flow-ep b[data-m="GET"] { background: #16a34a; }
+
+@media (prefers-reduced-motion: reduce) {
+    .flow-packet, .maint-gear i, .flow-live span, .admin-maint-dot { animation: none !important; }
+    .micro-tap.micro-pop, .micro-tap.micro-pop .micro-icon { animation: none !important; }
+}

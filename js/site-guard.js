@@ -1,0 +1,196 @@
+// =====================================================================
+// SITE GUARD
+// 1. Verifikasi Cloudflare Turnstile sebelum masuk halaman
+// 2. Maintenance real-time (status dari Neon, dicek berkala)
+// 3. Total pengunjung (+1 setiap website dibuka)
+// =====================================================================
+import { neonDb } from './neon-client.js';
+import { showToast } from './utils.js';
+
+const $ = (id) => document.getElementById(id);
+const POLL_MS = 5000;
+let siteState = { maintenance: false, maintenanceMessage: '', maintenanceUpdatedAt: 0, totalVisits: 0 };
+let pollTimer = null;
+
+function adminCred() {
+    try { return JSON.parse(sessionStorage.getItem('ayaka-admin-cred') || 'null'); } catch (e) { return null; }
+}
+
+// ---------------- 1. CLOUDFLARE TURNSTILE ----------------
+function loadTurnstileScript() {
+    return new Promise((resolve, reject) => {
+        if (window.turnstile) return resolve(window.turnstile);
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true; s.defer = true;
+        s.onload = () => resolve(window.turnstile);
+        s.onerror = () => reject(new Error('Gagal memuat Cloudflare Turnstile'));
+        document.head.appendChild(s);
+    });
+}
+
+function closeGate() {
+    const gate = $('cf-gate');
+    if (!gate) return;
+    gate.classList.add('cf-gate-out');
+    document.documentElement.classList.remove('gate-open');
+    setTimeout(() => gate.remove(), 450);
+}
+
+function gateStatus(text, state) {
+    const el = $('cf-gate-status');
+    if (el) { el.textContent = text; el.dataset.state = state || ''; }
+}
+
+export async function humanGate(config) {
+    const siteKey = config?.turnstileSiteKey;
+    try {
+        const r = await fetch('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
+        const j = await r.json();
+        if (!j.enabled || j.verified) { closeGate(); return true; }
+    } catch (e) {
+        if (!siteKey) { closeGate(); return true; }
+    }
+    if (!siteKey) { closeGate(); return true; }
+
+    gateStatus('Memverifikasi bahwa kamu manusia…', 'wait');
+    let ts;
+    try { ts = await loadTurnstileScript(); }
+    catch (e) { gateStatus('Gagal memuat verifikasi Cloudflare. Periksa koneksi lalu muat ulang.', 'error'); return new Promise(() => {}); }
+
+    return new Promise((resolve) => {
+        ts.render('#cf-turnstile', {
+            sitekey: siteKey,
+            theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+            language: 'id',
+            callback: async (token) => {
+                gateStatus('Memeriksa token ke server…', 'wait');
+                try {
+                    const r = await fetch('/api/turnstile', {
+                        method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token })
+                    });
+                    const j = await r.json();
+                    if (j.verified) {
+                        gateStatus('Verifikasi berhasil. Selamat datang.', 'ok');
+                        setTimeout(closeGate, 500);
+                        resolve(true);
+                    } else {
+                        gateStatus('Verifikasi gagal. Coba lagi.', 'error');
+                        try { ts.reset('#cf-turnstile'); } catch (e) {}
+                    }
+                } catch (e) {
+                    gateStatus('Server tidak merespons. Coba lagi.', 'error');
+                    try { ts.reset('#cf-turnstile'); } catch (er) {}
+                }
+            },
+            'expired-callback': () => { gateStatus('Token kedaluwarsa, ulangi verifikasi.', 'error'); try { ts.reset('#cf-turnstile'); } catch (e) {} },
+            'error-callback': () => { gateStatus('Terjadi kesalahan verifikasi. Muat ulang halaman.', 'error'); }
+        });
+    });
+}
+
+// ---------------- 2. MAINTENANCE ----------------
+function renderMaintenanceOverlay() {
+    const overlay = $('maintenance-overlay');
+    const isAdmin = !!adminCred();
+    const on = siteState.maintenance;
+    if (overlay) {
+        const show = on && !isAdmin;
+        overlay.classList.toggle('hidden', !show);
+        document.documentElement.classList.toggle('maintenance-lock', show);
+        const msg = $('maintenance-msg');
+        if (msg) msg.textContent = siteState.maintenanceMessage || 'Kami sedang melakukan perawatan server. Website akan kembali normal secepatnya.';
+        const since = $('maintenance-since');
+        if (since) since.textContent = siteState.maintenanceUpdatedAt ? new Date(siteState.maintenanceUpdatedAt).toLocaleString('id-ID') : '-';
+    }
+    const banner = $('maintenance-admin-banner');
+    if (banner) banner.classList.toggle('hidden', !(on && isAdmin));
+    renderAdminMaintenance();
+}
+
+function renderAdminMaintenance() {
+    const box = $('admin-maint-card');
+    if (!box) return;
+    const on = siteState.maintenance;
+    box.dataset.on = on ? '1' : '0';
+    const label = $('admin-maint-label');
+    if (label) label.textContent = on ? 'MAINTENANCE AKTIF' : 'WEBSITE NORMAL';
+    const btn = $('admin-maint-toggle');
+    if (btn && !btn.disabled) {
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.innerHTML = on
+            ? '<i class="fa-solid fa-power-off"></i> Matikan Maintenance'
+            : '<i class="fa-solid fa-screwdriver-wrench"></i> Aktifkan Maintenance';
+    }
+    const upd = $('admin-maint-updated');
+    if (upd) upd.textContent = siteState.maintenanceUpdatedAt ? new Date(siteState.maintenanceUpdatedAt).toLocaleString('id-ID') : 'belum pernah diubah';
+    const msgInput = $('admin-maint-message');
+    if (msgInput && document.activeElement !== msgInput && !msgInput.dataset.dirty) msgInput.value = siteState.maintenanceMessage || '';
+}
+
+function renderVisits() {
+    const n = Number(siteState.totalVisits || 0).toLocaleString('id-ID');
+    ['visitors-count', 'ld-stat-online', 'admin-total-visits'].forEach(id => { const el = $(id); if (el) el.textContent = n; });
+}
+
+async function refreshSiteStatus() {
+    try {
+        const s = await neonDb.getSiteStatus();
+        const wasOn = siteState.maintenance;
+        siteState = { ...siteState, ...s };
+        renderMaintenanceOverlay();
+        renderVisits();
+        if (wasOn && !s.maintenance && !adminCred()) showToast('Maintenance selesai. Website kembali normal.', 'success');
+    } catch (e) { /* jaringan putus: biarkan status terakhir */ }
+}
+
+export function startSiteStatusPolling() {
+    refreshSiteStatus();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshSiteStatus(); }, POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshSiteStatus(); });
+}
+
+window.toggleMaintenance = async function () {
+    const cred = adminCred();
+    if (!cred) return showToast('Login admin dulu.', 'warn');
+    const target = !siteState.maintenance;
+    const msgInput = $('admin-maint-message');
+    const message = msgInput ? msgInput.value.trim() : '';
+    if (target) {
+        const ok = await window.showConfirm('Semua pengunjung akan langsung melihat halaman maintenance dan semua API (aktivasi, pembayaran, REST API) ditolak sampai dimatikan lagi.', { title: 'Aktifkan maintenance?', okText: 'Aktifkan', danger: true });
+        if (!ok) return;
+    }
+    const btn = $('admin-maint-toggle');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Menyimpan ke server…'; }
+    try {
+        const r = await neonDb.adminSetMaintenance(cred, target, message);
+        siteState = { ...siteState, maintenance: r.maintenance, maintenanceMessage: r.maintenanceMessage, maintenanceUpdatedAt: r.maintenanceUpdatedAt };
+        if (msgInput) delete msgInput.dataset.dirty;
+        showToast(r.maintenance ? 'Maintenance aktif untuk semua pengunjung.' : 'Maintenance dimatikan. Website kembali normal.', 'success');
+    } catch (e) {
+        showToast('Gagal mengubah maintenance: ' + e.message, 'error');
+    } finally {
+        if (btn) btn.disabled = false;
+        renderMaintenanceOverlay();
+    }
+};
+
+document.addEventListener('input', (e) => { if (e.target && e.target.id === 'admin-maint-message') e.target.dataset.dirty = '1'; });
+window.addEventListener('ayaka-admin-change', renderMaintenanceOverlay);
+
+// ---------------- 3. TOTAL PENGUNJUNG ----------------
+export async function registerVisitOnce() {
+    // Dihitung sekali setiap website dibuka (tab baru / kunjungan baru). Refresh di tab yang sama tidak menambah.
+    let counted = false;
+    try { counted = sessionStorage.getItem('ayaka-visit-counted') === '1'; } catch (e) {}
+    if (counted) return;
+    try {
+        const r = await neonDb.registerVisit(window.__userId);
+        try { sessionStorage.setItem('ayaka-visit-counted', '1'); } catch (e) {}
+        siteState.totalVisits = r.totalVisits;
+        renderVisits();
+    } catch (e) { /* maintenance / jaringan: coba lagi di kunjungan berikutnya */ }
+}

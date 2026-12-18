@@ -6,6 +6,7 @@
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
+import { getMaintenance } from './_lib/guard.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'ayakaapi';
@@ -123,6 +124,10 @@ export default async function handler(req, res) {
     }
 
     if (!sql) return fail(res, 503, 'Database belum dikonfigurasi di server');
+    try {
+        const m = await getMaintenance();
+        if (m.enabled) return fail(res, 503, m.message || 'Server sedang maintenance. Coba lagi nanti.');
+    } catch (e) { /* abaikan */ }
     try { await ensureTables(); } catch (e) { return fail(res, 500, 'Gagal inisialisasi database: ' + e.message); }
 
     try {

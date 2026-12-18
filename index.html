@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="gate-open">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/ayaka-logo.png">
     <script>(function(){try{var t=localStorage.getItem('ayaka-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0b0b0c':'#ffffff';}catch(e){}})();
     window.toggleTheme=function(){var d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ayaka-theme',n)}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#0b0b0c':'#ffffff';window.dispatchEvent(new CustomEvent('themechange',{detail:n}));};</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -17,13 +19,42 @@
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
+    <!-- ============ CLOUDFLARE TURNSTILE GATE ============ -->
+    <div id="cf-gate" class="cf-gate" role="dialog" aria-modal="true" aria-labelledby="cf-gate-title">
+        <div class="cf-gate-card">
+            <img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="brand-logo w-16 h-16 mx-auto" width="64" height="64">
+            <div class="space-y-1 text-center">
+                <span class="mono-label">ayakasync-am.my.id</span>
+                <h1 id="cf-gate-title" class="text-lg font-black">Verifikasi keamanan</h1>
+                <p class="text-[11px] font-semibold text-gray-500">Website ini dilindungi Cloudflare untuk mencegah bot jahat. Selesaikan verifikasi di bawah untuk melanjutkan.</p>
+            </div>
+            <div id="cf-turnstile" class="cf-turnstile-slot"></div>
+            <p id="cf-gate-status" class="cf-gate-status" data-state="wait"><i class="fa-solid fa-spinner animate-spin"></i> Memeriksa koneksi…</p>
+            <div class="cf-gate-foot"><i class="fa-solid fa-shield-halved"></i> Dilindungi Cloudflare Turnstile</div>
+        </div>
+    </div>
+
+    <!-- ============ MAINTENANCE OVERLAY (REAL-TIME DARI SERVER) ============ -->
+    <div id="maintenance-overlay" class="maint-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maint-title">
+        <div class="maint-card">
+            <div class="maint-gear"><i class="fa-solid fa-gear"></i><i class="fa-solid fa-gear"></i></div>
+            <span class="mono-label">STATUS SERVER</span>
+            <h1 id="maint-title" class="text-xl font-black">Sedang Maintenance</h1>
+            <p id="maintenance-msg" class="text-xs font-semibold text-gray-600">Kami sedang melakukan perawatan server. Website akan kembali normal secepatnya.</p>
+            <div class="maint-meta"><span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Sejak <b id="maintenance-since">-</b></div>
+            <p class="text-[10px] font-semibold text-gray-500">Halaman ini otomatis terbuka kembali begitu maintenance dimatikan admin.</p>
+            <button type="button" onclick="openAdminLoginModal()" class="neo-btn px-3 py-2 text-[10px] inline-flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Login Admin</button>
+        </div>
+    </div>
+    <div id="maintenance-admin-banner" class="maint-banner hidden"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance aktif — hanya admin yang bisa melihat website.</div>
+
     <!-- ============ SIDEBAR BACKDROP & DRAWER ============ -->
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 z-40 opacity-0 pointer-events-none transition-opacity duration-200"></div>
-    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-72 border-r border-black z-50 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between p-4 shadow-[6px_0px_0px_#000]">
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-72 border-r border-black z-50 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between gap-4 p-4 overflow-y-auto shadow-[6px_0px_0px_#000]">
         <div class="space-y-4">
             <div class="flex items-center justify-between pb-3 border-b-2 border-black">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 neo-card-dark !rounded-xl flex items-center justify-center font-black text-lg">M</div>
+                    <img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="brand-logo w-10 h-10" width="40" height="40">
                     <div class="flex flex-col leading-none">
                         <span class="font-black text-base tracking-wider">AYAKA</span>
                         <span class="font-black text-[10px] text-black/70 tracking-wider">MENU UTAMA</span>
@@ -64,16 +95,30 @@
                 <button type="button" id="side-nav-riwayat" onclick="setActiveTab('riwayat'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-clock-rotate-left text-base w-5 text-center"></i><span>Riwayat</span>
                 </button>
-                <button type="button" id="side-nav-docs" onclick="setActiveTab('docs'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
-                    <i class="fa-solid fa-book text-base w-5 text-center"></i><span>Docs</span>
-                </button>
-                <button type="button" id="side-nav-endpoint" onclick="setActiveTab('endpoint'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
-                    <i class="fa-solid fa-code text-base w-5 text-center"></i><span>Endpoint</span>
-                </button>
                 <button type="button" id="side-nav-laporan" onclick="setActiveTab('laporan'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-headset text-base w-5 text-center"></i><span>Bantuan</span>
                 </button>
             </div>
+        </div>
+        <div class="space-y-2.5">
+        <a href="https://ayakasync-am.my.id" target="_blank" rel="noopener" class="side-profile neo-card p-3 flex items-center gap-3">
+            <img src="/images/ayaka-logo.webp" alt="Profil Ayaka Sync" class="brand-logo w-11 h-11 shrink-0" width="44" height="44">
+            <span class="min-w-0 flex-1 leading-tight">
+                <span class="mono-label block">Profil</span>
+                <span class="text-xs font-black block">Ayaka Sync</span>
+                <span class="text-[10px] font-semibold text-gray-500 block truncate">ayakasync-am.my.id</span>
+            </span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-gray-500"></i>
+        </a>
+        <div class="neo-card p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+                <span class="mono-label">Base URL</span>
+                <span class="text-[9px] font-black bg-emerald-300 border border-black px-1.5 py-0.5 rounded">LIVE</span>
+            </div>
+            <button type="button" onclick="copyBaseUrl(this)" class="side-baseurl w-full" data-url="https://ayakasync-am.my.id">
+                <code class="truncate">https://ayakasync-am.my.id</code>
+                <i class="fa-regular fa-copy"></i>
+            </button>
         </div>
         <div class="neo-card p-3 bg-white space-y-2">
             <div class="flex items-center justify-between">
@@ -84,6 +129,7 @@
             <button type="button" onclick="openQrModal(); toggleSidebar(false)" class="w-full neo-btn-dark py-2 text-[10px] flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-qrcode text-yellow-400"></i> Support QR Code
             </button>
+        </div>
         </div>
     </aside>
 
@@ -102,9 +148,7 @@
         </div>
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="setActiveTab('dashboard')">
-                <div class="w-11 h-11 neo-card-dark !rounded-xl flex items-center justify-center font-black text-xl relative">
-                    M
-                </div>
+                <img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="brand-logo w-11 h-11" width="44" height="44">
                 <div class="flex flex-col leading-none">
                     <span class="font-black text-lg tracking-wider">AYAKA</span>
                     <span class="font-black text-xs text-black/70 tracking-wider">MOTION</span>
@@ -154,16 +198,16 @@
         </section>
 
         <section class="grid grid-cols-3 gap-2">
-            <div class="neo-card p-3 space-y-1">
-                <span class="text-[9px] font-black uppercase text-gray-500">ONLINE</span>
+            <div class="neo-card p-3 space-y-1 micro-tap" role="button" tabindex="0">
+                <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">TOTAL PENGUNJUNG</span>
                 <div class="text-xl font-black font-mono" id="visitors-count">0</div>
             </div>
-            <div class="neo-card p-3 space-y-1">
-                <span class="text-[9px] font-black uppercase text-gray-500">AKTIVASI</span>
+            <div class="neo-card p-3 space-y-1 micro-tap" role="button" tabindex="0">
+                <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">AKTIVASI</span>
                 <div class="text-xl font-black font-mono" id="activations-count">0</div>
             </div>
-            <div class="neo-card-yellow p-3 space-y-1">
-                <span class="text-[9px] font-black uppercase text-black">UPTIME 24H</span>
+            <div class="neo-card-yellow p-3 space-y-1 micro-tap" role="button" tabindex="0">
+                <span class="text-[9px] font-black uppercase text-black leading-tight block">UPTIME 24H</span>
                 <div class="text-xl font-black font-mono" id="server-uptime-pct">--%</div>
             </div>
         </section>
@@ -172,9 +216,57 @@
             <i class="fa-solid fa-bolt text-yellow-400 text-base"></i><span>Mulai Aktivasi Sekarang</span>
         </button>
 
-        <section class="grid grid-cols-3 gap-3 pt-2 items-stretch">
-            <div onclick="openQrModal()" class="neo-card p-3 bg-white text-center flex flex-col justify-between items-center h-full min-h-[140px] cursor-pointer hover:bg-yellow-100 transition-colors">
-                <div class="w-11 h-11 rounded-full bg-yellow-400 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center my-1 shrink-0">
+        <!-- ===== ALUR SISTEM: FRONTEND ↔ BACKEND ↔ DATABASE ===== -->
+        <section class="neo-card p-4 space-y-3 flow-card" id="flow-card">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <span class="mono-label block">Arsitektur Live</span>
+                    <h3 class="text-base font-black leading-tight">Alur Frontend → Backend → Database</h3>
+                </div>
+                <span class="flow-live"><span></span>LIVE</span>
+            </div>
+
+            <div class="flow-diagram" id="flow-diagram" aria-hidden="true">
+                <div class="flow-node" data-node="fe">
+                    <i class="fa-solid fa-display"></i>
+                    <b>Frontend</b>
+                    <small>Browser · JS</small>
+                </div>
+                <div class="flow-link"><i class="flow-packet"></i><i class="flow-packet back"></i></div>
+                <div class="flow-node" data-node="be">
+                    <i class="fa-solid fa-server"></i>
+                    <b>Backend</b>
+                    <small>Vercel /api</small>
+                </div>
+                <div class="flow-link"><i class="flow-packet"></i><i class="flow-packet back"></i></div>
+                <div class="flow-node" data-node="db">
+                    <i class="fa-solid fa-database"></i>
+                    <b>Database</b>
+                    <small>Neon Postgres</small>
+                </div>
+            </div>
+
+            <div class="flow-tabs" id="flow-tabs" role="tablist">
+                <button type="button" data-flow="aktivasi" class="on">Aktivasi</button>
+                <button type="button" data-flow="pengunjung">Pengunjung</button>
+                <button type="button" data-flow="maintenance">Maintenance</button>
+                <button type="button" data-flow="restapi">REST API</button>
+            </div>
+
+            <div class="flow-term" id="flow-term" aria-live="off">
+                <div class="flow-term-head"><i></i><i></i><i></i><span id="flow-term-title">trace · aktivasi</span></div>
+                <div class="flow-term-body" id="flow-term-body"></div>
+            </div>
+
+            <div class="flow-endpoints">
+                <span class="mono-label block">Endpoint yang dipakai</span>
+                <div class="flow-ep-list" id="flow-ep-list"></div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-3 gap-3 pt-1 items-stretch">
+            <div class="neo-card p-3 bg-white text-center flex flex-col justify-between items-center h-full min-h-[140px] micro-tap" role="button" tabindex="0">
+                <div class="w-11 h-11 rounded-full bg-yellow-400 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center my-1 shrink-0 micro-icon">
                     <i class="fa-solid fa-bolt text-black text-lg"></i>
                 </div>
                 <div class="space-y-0.5 my-auto">
@@ -182,8 +274,8 @@
                     <span class="text-[9px] font-bold text-gray-500 leading-tight block">Proses Cepat Otomatis</span>
                 </div>
             </div>
-            <div class="neo-card p-3 bg-white text-center flex flex-col justify-between items-center h-full min-h-[140px]">
-                <div class="w-11 h-11 rounded-full bg-yellow-400 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center my-1 shrink-0">
+            <div class="neo-card p-3 bg-white text-center flex flex-col justify-between items-center h-full min-h-[140px] micro-tap" role="button" tabindex="0">
+                <div class="w-11 h-11 rounded-full bg-yellow-400 border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center my-1 shrink-0 micro-icon">
                     <i class="fa-solid fa-shield-halved text-black text-lg"></i>
                 </div>
                 <div class="space-y-0.5 my-auto">
@@ -833,6 +925,29 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             <p class="text-xs font-semibold text-gray-300">Selamat datang di pusat kendali Ayaka Motion.</p>
         </section>
 
+        <!-- Maintenance real-time -->
+        <section class="neo-card p-4 space-y-3 admin-maint" id="admin-maint-card" data-on="0">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="admin-maint-ic"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    <div>
+                        <span class="mono-label block">Mode Maintenance</span>
+                        <span class="text-sm font-black block" id="admin-maint-label">WEBSITE NORMAL</span>
+                    </div>
+                </div>
+                <span class="admin-maint-dot" aria-hidden="true"></span>
+            </div>
+            <p class="text-[11px] font-semibold text-gray-500">Status disimpan di database Neon. Semua pengunjung yang sedang membuka website akan melihat halaman maintenance dalam ±5 detik, dan semua API (aktivasi, pembayaran, REST API v1) ditolak di server.</p>
+            <textarea id="admin-maint-message" rows="2" maxlength="300" placeholder="Pesan untuk pengunjung (opsional), contoh: Update server, kembali jam 15.00 WITA" class="w-full neo-input px-3 py-2.5 text-xs"></textarea>
+            <button type="button" id="admin-maint-toggle" role="switch" aria-checked="false" onclick="toggleMaintenance()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Aktifkan Maintenance
+            </button>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <div class="rounded-lg bg-zinc-100 px-2.5 py-1.5"><span class="mono-label block !text-[9px]">Terakhir diubah</span><span id="admin-maint-updated" class="font-mono font-bold">-</span></div>
+                <div class="rounded-lg bg-zinc-100 px-2.5 py-1.5"><span class="mono-label block !text-[9px]">Total pengunjung</span><span id="admin-total-visits" class="font-mono font-bold">0</span></div>
+            </div>
+        </section>
+
         <!-- Generator Kode Diskon -->
         <section class="neo-card-yellow p-5 space-y-4 relative z-20">
             <div class="flex items-center gap-3 border-b-2 border-black pb-2">
@@ -1042,7 +1157,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
       <div class="ld-content">
         <nav class="ld-nav">
             <div class="ld-wrap ld-nav-in">
-                <a href="#ld-top" class="ld-logo"><span class="ld-mark">M</span><span>AYAKA<small>MOTION</small></span></a>
+                <a href="#ld-top" class="ld-logo"><img src="/images/ayaka-logo.webp" alt="Logo Ayaka" class="ld-mark brand-logo" width="38" height="38"><span>AYAKA<small>MOTION</small></span></a>
                 <div class="ld-links">
                     <a href="#ld-fitur">Fitur</a><a href="#ld-cara">Cara Kerja</a><a href="#ld-harga">Harga</a><a href="#ld-faq">FAQ</a>
                 </div>
@@ -1062,7 +1177,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 <button type="button" onclick="enterApp('docs')" class="ld-btn">Baca Docs</button>
             </div>
             <div class="ld-stats">
-                <div><b id="ld-stat-online">0</b><span>Online sekarang</span></div>
+                <div><b id="ld-stat-online">0</b><span>Total pengunjung</span></div>
                 <div><b id="ld-stat-act">0</b><span>Total aktivasi</span></div>
                 <div><b id="ld-stat-up">--%</b><span>Uptime 24 jam</span></div>
                 <div><b>365</b><span>Hari garansi</span></div>
@@ -1161,6 +1276,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
     <script src="/js/scroll-anim.js"></script>
+    <script src="/js/flow-anim.js"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>
@@ -1227,6 +1343,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
                 const sideNavAdmin = document.getElementById('side-nav-admin');
                 if(sideNavAdmin) sideNavAdmin.classList.remove('hidden');
                 
+                window.dispatchEvent(new Event('ayaka-admin-change'));
                 window.showCustomToast("Login Admin Berhasil! Selamat datang OLPI STORE.");
             } else {
                 window.showCustomToast("Username atau Password Salah!");
@@ -1235,6 +1352,7 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
 
         window.handleAdminLogout = function() {
             try { sessionStorage.removeItem('ayaka-admin-cred'); } catch (er) {}
+            window.dispatchEvent(new Event('ayaka-admin-change'));
             const sideNavAdmin = document.getElementById('side-nav-admin');
             if(sideNavAdmin) sideNavAdmin.classList.add('hidden');
             

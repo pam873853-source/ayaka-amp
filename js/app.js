@@ -1,6 +1,7 @@
 import { loadConfig } from './config.js';
 import { loadUserState, userAccountState } from './user-session.js';
-import { syncNeonActivations, syncNeonReports, setTotalVisitors } from './data.js';
+import { syncNeonActivations, syncNeonReports } from './data.js';
+import { humanGate, startSiteStatusPolling, registerVisitOnce } from './site-guard.js';
 import { initUI } from './ui.js';
 import { neonDb } from './neon-client.js';
 
@@ -16,12 +17,19 @@ import './ai-chat.js';
     catch (e) { console.error('loadConfig failed:', e); config = { appId: 'ayaka-motion-default' }; }
     window.__config = config;
 
+    // ----- Verifikasi Cloudflare Turnstile (wajib sebelum masuk halaman) -----
+    await humanGate(config);
+
     // ID pengunjung tetap per browser (tidak berubah saat refresh)
     try {
         let vid = localStorage.getItem('ayaka-visitor-id');
         if (!vid) { vid = crypto.randomUUID(); localStorage.setItem('ayaka-visitor-id', vid); }
         window.__userId = vid;
     } catch (e) { if (!window.__userId) window.__userId = crypto.randomUUID(); }
+
+    // ----- Maintenance real-time + total pengunjung -----
+    startSiteStatusPolling();
+    registerVisitOnce();
 
     // ----- UPTIME: catat saat app load -----
     const t0 = performance.now();
@@ -32,8 +40,6 @@ import './ai-chat.js';
     const pingPresence = async () => {
         try {
             await neonDb.updatePresence(window.__userId, userAccountState.email || null);
-            const count = await neonDb.getActiveVisitors();
-            if (typeof count === 'number') setTotalVisitors(Math.max(1, count));
         } catch (e) { /* silent */ }
     };
     await pingPresence();

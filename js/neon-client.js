@@ -34,6 +34,11 @@ export class NeonClient {
 
     isConfigured() { return true; }
 
+    // Site status / maintenance / total pengunjung
+    async getSiteStatus() { return orderCall('getSiteStatus'); }
+    async registerVisit(visitorId) { return orderCall('registerVisit', { visitorId }); }
+    async adminSetMaintenance(cred, enabled, message) { return orderCall('adminSetMaintenance', { ...cred, enabled, message }); }
+
     // Users
     async upsertUser(userData) { return dbCall('upsertUser', userData); }
     async getUsers() { try { return (await dbCall('getUsers')).rows || []; } catch { return []; } }

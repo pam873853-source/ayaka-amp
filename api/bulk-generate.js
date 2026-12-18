@@ -1,5 +1,8 @@
+import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    if (blockIfNotHuman(req, res)) return;
+    if (await blockIfMaintenance(res)) return;
     const { orderId } = req.body || {};
     if (!orderId) return res.status(400).json({ error: 'Missing orderId' });
 

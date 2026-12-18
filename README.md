@@ -113,3 +113,16 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 ## 📞 Support
 
 WhatsApp: [https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z]
+## 🛡️ Verifikasi Cloudflare Turnstile
+
+1. Buka Cloudflare Dashboard → **Turnstile** → **Add widget**, hostname `ayakasync-am.my.id`.
+2. Isi env Vercel `TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY`, lalu redeploy.
+3. Pengunjung wajib lolos verifikasi sebelum masuk. Token divalidasi server (`/api/turnstile`) lalu disimpan sebagai cookie HttpOnly 12 jam; endpoint aktivasi, AI, bulk dan `/api/db` menolak request tanpa cookie ini.
+
+## 🔧 Maintenance real-time
+
+Admin Panel → **Mode Maintenance**. Status disimpan di tabel `site_settings` (Neon). Semua klien mengecek `getSiteStatus` tiap 5 detik; saat aktif, endpoint aktivasi, pembayaran, AI, bulk dan REST API v1 mengembalikan `503`.
+
+## 👥 Total pengunjung
+
+Setiap website dibuka (tab/kunjungan baru) memanggil `registerVisit` → `site_stats.total_visits + 1`.

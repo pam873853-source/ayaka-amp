@@ -19,9 +19,8 @@ export function setReportsLogs(logs) {
 }
 
 export function setTotalVisitors(n) {
+    // Angka di dashboard sekarang = total pengunjung (dikelola site-guard.js)
     totalVisitors = Math.max(0, Number(n) || 0);
-    const el = document.getElementById('visitors-count');
-    if (el) el.textContent = totalVisitors;
 }
 
 export function renderHistory() {
@@ -76,9 +75,6 @@ export function updateCounts() {
     const todayStr = new Date().toDateString();
     const todayCount = historyLogs.filter(h => h.dateString === todayStr || h.date_string?.includes(todayStr)).length;
     if (actTodayEl) actTodayEl.textContent = todayCount;
-
-    const visitorsEl = document.getElementById('visitors-count');
-    if (visitorsEl) visitorsEl.textContent = totalVisitors;
 
     updateChartData();
 }
