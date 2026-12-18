@@ -1,0 +1,216 @@
+// =====================================================================
+// AYAKA SYNC REST API v1
+// Base URL : https://ayakasync-am.my.id/api/v1
+// Auth     : header `X-API-Key: amk_xxx`  ATAU  `Authorization: Bearer amk_xxx`
+// =====================================================================
+import { neon } from '@neondatabase/serverless';
+import crypto from 'node:crypto';
+import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
+
+const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
+const CREATOR = 'ayakaapi';
+const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
+const VERSION = '1.0.0';
+const MAX_KEYS_PER_EMAIL = 3;
+const DEFAULT_DAILY_LIMIT = 1000;
+let ready = false;
+
+async function ensureTables() {
+    if (!sql || ready) return;
+    await sql`CREATE TABLE IF NOT EXISTS api_keys (
+        id SERIAL PRIMARY KEY,
+        key_hash TEXT UNIQUE NOT NULL,
+        key_prefix TEXT NOT NULL,
+        owner_email TEXT NOT NULL,
+        label TEXT,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        daily_limit INTEGER NOT NULL DEFAULT 1000,
+        usage_day TEXT,
+        requests_today INTEGER NOT NULL DEFAULT 0,
+        total_requests BIGINT NOT NULL DEFAULT 0,
+        created_at BIGINT NOT NULL,
+        last_used_at BIGINT
+    )`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_api_keys_owner ON api_keys(owner_email)`;
+    ready = true;
+}
+
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function newKey() {
+    const bytes = crypto.randomBytes(32);
+    let out = '';
+    for (let i = 0; i < 32; i++) out += B62[bytes[i] % 62];
+    return 'amk_' + out;
+}
+const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // WITA
+const isEmail = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+
+function send(res, httpCode, payload) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(httpCode).send(JSON.stringify({
+        status: httpCode < 400,
+        code: httpCode,
+        creator: CREATOR,
+        channel: CHANNEL,
+        ...payload
+    }, null, 2));
+}
+const fail = (res, httpCode, message, extra = {}) => send(res, httpCode, { message, ...extra });
+
+function readKey(req) {
+    const h = req.headers || {};
+    const x = h['x-api-key'] || h['x-apikey'];
+    if (x) return String(x).trim();
+    const auth = h['authorization'] || '';
+    const m = String(auth).match(/^(?:Bearer|ApiKey)\s+(.+)$/i);
+    if (m) return m[1].trim();
+    const q = req.query?.apikey || req.query?.api_key;
+    return q ? String(q).trim() : '';
+}
+
+async function authenticate(req, res) {
+    const key = readKey(req);
+    if (!key) { fail(res, 401, 'API key wajib. Kirim lewat header X-API-Key atau Authorization: Bearer <key>'); return null; }
+    if (!/^amk_[A-Za-z0-9]{32}$/.test(key)) { fail(res, 401, 'Format API key tidak valid (harus amk_ + 32 karakter)'); return null; }
+    const rows = await sql`SELECT * FROM api_keys WHERE key_hash = ${sha256(key)} LIMIT 1`;
+    const row = rows[0];
+    if (!row) { fail(res, 401, 'API key tidak ditemukan'); return null; }
+    if (!row.is_active) { fail(res, 403, 'API key sudah dinonaktifkan'); return null; }
+    const day = today();
+    const used = row.usage_day === day ? row.requests_today : 0;
+    if (used >= row.daily_limit) {
+        fail(res, 429, `Limit harian API key habis (${row.daily_limit} request/hari). Reset jam 00:00 WITA.`);
+        return null;
+    }
+    const upd = await sql`UPDATE api_keys SET
+            requests_today = CASE WHEN usage_day = ${day} THEN requests_today + 1 ELSE 1 END,
+            usage_day = ${day}, total_requests = total_requests + 1, last_used_at = ${Date.now()}
+        WHERE id = ${row.id} RETURNING requests_today, daily_limit`;
+    res.setHeader('X-RateLimit-Limit', String(upd[0].daily_limit));
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, upd[0].daily_limit - upd[0].requests_today)));
+    return { ...row, requests_today: upd[0].requests_today };
+}
+
+function getBody(req) {
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+    return { ...(req.query || {}), ...(b || {}) };
+}
+
+export default async function handler(req, res) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key, Authorization');
+    if (req.method === 'OPTIONS') return res.status(204).end();
+
+    const route = String(req.query?.__route || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (req.query) delete req.query.__route;
+    const t0 = Date.now();
+
+    if (route === '' || route === 'status') {
+        return send(res, 200, {
+            message: 'Ayaka Sync REST API online',
+            result: {
+                name: 'Ayaka Sync API', version: VERSION,
+                base_url: 'https://ayakasync-am.my.id/api/v1',
+                auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
+                endpoints: ['POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke'],
+                server_time: new Date().toISOString()
+            }
+        });
+    }
+
+    if (!sql) return fail(res, 503, 'Database belum dikonfigurasi di server');
+    try { await ensureTables(); } catch (e) { return fail(res, 500, 'Gagal inisialisasi database: ' + e.message); }
+
+    try {
+        // ---------- BUAT API KEY (publik) ----------
+        if (route === 'keys' || route === 'keys/create') {
+            if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+            const { email, label } = getBody(req);
+            if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
+            const owner = email.trim().toLowerCase();
+            const cnt = await sql`SELECT COUNT(*)::int AS n FROM api_keys WHERE owner_email = ${owner} AND is_active = TRUE`;
+            if (cnt[0].n >= MAX_KEYS_PER_EMAIL) return fail(res, 409, `Maksimal ${MAX_KEYS_PER_EMAIL} API key aktif per email. Revoke salah satu dulu.`);
+            const key = newKey();
+            const now = Date.now();
+            await sql`INSERT INTO api_keys (key_hash, key_prefix, owner_email, label, created_at)
+                      VALUES (${sha256(key)}, ${key.slice(0, 10)}, ${owner}, ${String(label || 'default').slice(0, 40)}, ${now})`;
+            return send(res, 201, {
+                message: 'API key berhasil dibuat. Simpan baik-baik, key hanya ditampilkan sekali.',
+                result: { api_key: key, owner: owner, label: String(label || 'default').slice(0, 40), daily_limit: DEFAULT_DAILY_LIMIT, created_at: new Date(now).toISOString() }
+            });
+        }
+
+        const key = await authenticate(req, res);
+        if (!key) return;
+
+        switch (route) {
+            case 'me': {
+                return send(res, 200, {
+                    message: 'API key valid',
+                    result: {
+                        key_prefix: key.key_prefix + '…', owner: key.owner_email, label: key.label,
+                        active: key.is_active, daily_limit: key.daily_limit,
+                        requests_today: key.requests_today,
+                        remaining_today: Math.max(0, key.daily_limit - key.requests_today),
+                        total_requests: Number(key.total_requests) + 1,
+                        created_at: new Date(Number(key.created_at)).toISOString()
+                    }
+                });
+            }
+            case 'keys/revoke': {
+                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                await sql`UPDATE api_keys SET is_active = FALSE WHERE id = ${key.id}`;
+                return send(res, 200, { message: 'API key berhasil dinonaktifkan', result: { key_prefix: key.key_prefix + '…', active: false } });
+            }
+            case 'magic-link':
+            case 'send-magic-link': {
+                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                const { email } = getBody(req);
+                if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
+                await sendMagicLink(email.trim());
+                return send(res, 200, {
+                    message: 'Magic link berhasil dikirim. Cek inbox / spam Gmail lalu salin link-nya.',
+                    result: { email: email.trim(), next: 'POST /api/v1/activate', time_ms: Date.now() - t0 }
+                });
+            }
+            case 'activate':
+            case 'verify': {
+                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                const b = getBody(req);
+                const email = b.email; const link = b.link || b.oobCode;
+                const productId = PRODUCTS[String(b.package || b.productId || '1y')];
+                if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
+                if (!link) return fail(res, 400, 'Field "link" (magic link / oobCode) wajib diisi');
+                if (!productId) return fail(res, 400, 'Field "package" harus "1y" atau "1m"');
+                const r = await verifyAndApply(email.trim(), link, productId);
+                try {
+                    const now = Date.now();
+                    await sql`INSERT INTO activations (user_email, package_type, timestamp, date_string, sender_id, status, notes)
+                              VALUES (${r.email}, ${productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium'}, ${now}, ${new Date(now).toDateString()}, ${'api:' + key.key_prefix}, 'success', 'REST API v1')`;
+                } catch (e) { /* log opsional */ }
+                return send(res, 200, {
+                    message: 'Aktivasi premium berhasil',
+                    result: { email: r.email, package: productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium', product_id: productId, order_id: r.orderId, time_ms: Date.now() - t0 }
+                });
+            }
+            case 'bulk': {
+                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                const { orderId } = getBody(req);
+                if (!orderId) return fail(res, 400, 'Field "orderId" wajib diisi');
+                const data = await bulkGenerate(String(orderId));
+                if (!data || data.status === false) return fail(res, 502, data?.error || data?.message || 'Bulk generator gagal', { upstream: data || null });
+                return send(res, 200, { message: 'Bulk akun berhasil dibuat', result: data.result ?? data, time_ms: Date.now() - t0 });
+            }
+            default:
+                return fail(res, 404, `Endpoint "/${route}" tidak ditemukan. Lihat GET /api/v1/status`);
+        }
+    } catch (e) {
+        console.error('API v1 error:', e);
+        const code = [400, 401, 403, 404, 409, 429, 502, 503].includes(e.code) ? e.code : 500;
+        return fail(res, code, e.message || 'Internal server error');
+    }
+}
