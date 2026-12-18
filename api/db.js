@@ -229,10 +229,15 @@ export default async function handler(req, res) {
                     ON CONFLICT (visitor_id) DO UPDATE SET last_seen = ${now}, user_email = COALESCE(${data.email || null}, visitors.user_email)`;
                 return res.status(200).json({ success: true });
             }
+            case 'leavePresence': {
+                if (data.visitorId) await sql`UPDATE visitors SET last_seen = 0 WHERE visitor_id = ${data.visitorId}`;
+                return res.status(200).json({ success: true });
+            }
             case 'getActiveVisitors': {
-                const cutoff = now - 60000;
+                // ping tiap 12 dtk → aktif bila terlihat dalam 30 dtk terakhir
+                const cutoff = now - 30000;
                 const rows = await sql`SELECT COUNT(*)::int AS count FROM visitors WHERE last_seen > ${cutoff}`;
-                return res.status(200).json({ count: rows?.[0]?.count || 1 });
+                return res.status(200).json({ count: rows?.[0]?.count ?? 0 });
             }
 
             // ---------- UPTIME ----------

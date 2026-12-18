@@ -16,7 +16,12 @@ import './ai-chat.js';
     catch (e) { console.error('loadConfig failed:', e); config = { appId: 'ayaka-motion-default' }; }
     window.__config = config;
 
-    if (!window.__userId) window.__userId = crypto.randomUUID();
+    // ID pengunjung tetap per browser (tidak berubah saat refresh)
+    try {
+        let vid = localStorage.getItem('ayaka-visitor-id');
+        if (!vid) { vid = crypto.randomUUID(); localStorage.setItem('ayaka-visitor-id', vid); }
+        window.__userId = vid;
+    } catch (e) { if (!window.__userId) window.__userId = crypto.randomUUID(); }
 
     // ----- UPTIME: catat saat app load -----
     const t0 = performance.now();
@@ -32,6 +37,15 @@ import './ai-chat.js';
         } catch (e) { /* silent */ }
     };
     await pingPresence();
+    // Saat tab ditutup / refresh → keluarkan dari hitungan online
+    const leave = () => {
+        try {
+            fetch('/api/db', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'leavePresence', data: { visitorId: window.__userId } }) });
+        } catch (e) {}
+    };
+    window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pingPresence(); });
 
     // ----- User state -----
     loadUserState();

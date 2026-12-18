@@ -68,9 +68,18 @@
         const S = landing;
         // Hero intro + parallax
         const heroKids = S.querySelectorAll('.ld-hero > *');
-        gsap.from(heroKids, { autoAlpha: 0, y: 36, duration: 1, ease: 'power3.out', stagger: 0.09, delay: 0.1 });
+        // Intro sekali jalan; selesai → bersihkan style supaya teks selalu terlihat
+        gsap.fromTo(heroKids, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, delay: 0.1, clearProps: 'opacity,transform' });
+        // Parallax judul: hanya geser posisi (tidak menyentuh opacity) → saat scroll ke atas teks tetap muncul
         const h1 = S.querySelector('.ld-hero h1');
-        if (h1) gsap.to(h1, { yPercent: -18, autoAlpha: 0.35, ease: 'none', scrollTrigger: { trigger: '.ld-hero', scroller: S, start: 'top top', end: 'bottom top', scrub: true } });
+        if (h1) {
+            const inner = document.createElement('span');
+            inner.className = 'ld-h1-par';
+            while (h1.firstChild) inner.appendChild(h1.firstChild);
+            h1.appendChild(inner);
+            gsap.fromTo(inner, { y: 0 }, { y: -60, ease: 'none', immediateRender: false,
+                scrollTrigger: { trigger: '.ld-hero', scroller: S, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+        }
         const track = S.querySelector('.ld-track');
         if (track) gsap.to(track, { x: -220, ease: 'none', scrollTrigger: { trigger: '.ld-marquee', scroller: S, start: 'top bottom', end: 'bottom top', scrub: 1 } });
 

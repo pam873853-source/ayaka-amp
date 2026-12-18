@@ -571,3 +571,5 @@ html[data-theme="dark"] .order-chip.st-rejected, html[data-theme="dark"] .order-
 .btn-mini { padding: 6px 10px; border-radius: 10px; font-size: 10px; font-weight: 800; display: flex; align-items: center; gap: 5px; justify-content: center; cursor: pointer; border: 1px solid transparent; }
 .btn-mini.ok { background: #16a34a; color: #fff; }
 .btn-mini.no { background: transparent; color: #dc2626; border-color: rgba(220,38,38,.45); }
+
+.ld-h1-par { display: inline-block; will-change: transform; }
