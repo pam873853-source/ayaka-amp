@@ -11,6 +11,7 @@
     <script>(function(){try{var t=localStorage.getItem('ayaka-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0b0b0c':'#ffffff';}catch(e){}})();
     window.toggleTheme=function(){var d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ayaka-theme',n)}catch(e){}var m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='dark'?'#0b0b0c':'#ffffff';window.dispatchEvent(new CustomEvent('themechange',{detail:n}));};</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
@@ -30,6 +31,9 @@
                 <button type="button" onclick="toggleSidebar(false)" class="w-9 h-9 neo-btn bg-white flex items-center justify-center font-black text-sm">✕</button>
             </div>
             <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="toggleSidebar(false); showLanding()" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
+                    <i class="fa-solid fa-globe text-base w-5 text-center"></i><span>Beranda</span>
+                </button>
                 <button type="button" id="side-nav-dashboard" onclick="setActiveTab('dashboard'); toggleSidebar(false)" class="w-full neo-btn-yellow py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-house text-base w-5 text-center"></i><span>Dashboard</span>
                 </button>
@@ -58,6 +62,9 @@
                 </button>
                 <button type="button" id="side-nav-riwayat" onclick="setActiveTab('riwayat'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-clock-rotate-left text-base w-5 text-center"></i><span>Riwayat</span>
+                </button>
+                <button type="button" id="side-nav-docs" onclick="setActiveTab('docs'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
+                    <i class="fa-solid fa-book text-base w-5 text-center"></i><span>Docs</span>
                 </button>
                 <button type="button" id="side-nav-laporan" onclick="setActiveTab('laporan'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-headset text-base w-5 text-center"></i><span>Bantuan</span>
@@ -297,6 +304,98 @@
             <div class="relative w-full h-36"><canvas id="activation-chart"></canvas></div>
         </section>
         <section class="space-y-3" id="history-feed-container"></section>
+    </main>
+
+    <!-- ============ DOCS VIEW ============ -->
+    <main id="view-docs" class="space-y-4 flex-1 hidden transition-all pt-2">
+        <section class="neo-card p-5 space-y-1.5">
+            <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">Dokumentasi</span>
+            <h2 class="text-xl font-black pt-1">Panduan Ayaka Motion</h2>
+            <p class="text-[11px] font-semibold text-gray-500">Semua yang perlu kamu tahu: cara aktivasi, plan & limit, pembayaran QRIS, bulk akun, sampai FAQ.</p>
+            <div class="flex flex-wrap gap-1.5 pt-2">
+                <a href="#doc-mulai" class="doc-chip">Mulai</a>
+                <a href="#doc-aktivasi" class="doc-chip">Aktivasi</a>
+                <a href="#doc-plan" class="doc-chip">Plan</a>
+                <a href="#doc-bayar" class="doc-chip">Pembayaran</a>
+                <a href="#doc-bulk" class="doc-chip">Bulk</a>
+                <a href="#doc-ai" class="doc-chip">AI</a>
+                <a href="#doc-faq" class="doc-chip">FAQ</a>
+            </div>
+        </section>
+
+        <section id="doc-mulai" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">01 — Memulai</span>
+            <h3 class="text-base font-black">Login & dapat Plan Free</h3>
+            <ol class="doc-steps">
+                <li><b>Buka menu Profil & Sesi</b> dari sidebar.</li>
+                <li>Isi nama pengguna dan email, lalu tekan <b>Mulai Sesi Login Real-Time</b>.</li>
+                <li>Akun otomatis dapat <b>Plan Free (20 limit)</b>. Limit tidak reset, jadi pakai seperlunya.</li>
+            </ol>
+        </section>
+
+        <section id="doc-aktivasi" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">02 — Aktivasi</span>
+            <h3 class="text-base font-black">Aktivasi Alight Motion Premium</h3>
+            <ol class="doc-steps">
+                <li>Buka tab <b>Aktivasi</b>, pilih <b>Kirim Link</b>, masukkan alamat Gmail akun Alight Motion kamu.</li>
+                <li>Tekan <b>Kirim Magic Link ke Email</b>. Cek inbox / folder spam Gmail.</li>
+                <li>Salin link dari email (jangan diklik), lalu buka <b>Verifikasi</b> dan tempel link-nya.</li>
+                <li>Pilih paket (1 tahun / 1 bulan) dan tekan verifikasi. Pantau prosesnya di terminal real-time.</li>
+                <li>Buka ulang aplikasi Alight Motion. Status premium aktif. Setiap aktivasi berhasil memakai <b>1 limit</b>.</li>
+            </ol>
+            <div class="doc-note"><i class="fa-solid fa-circle-info"></i><span>Link verifikasi cuma bisa dipakai sekali dan ada batas waktunya. Kalau gagal, kirim ulang magic link.</span></div>
+        </section>
+
+        <section id="doc-plan" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">03 — Plan & Limit</span>
+            <h3 class="text-base font-black">Pilihan plan</h3>
+            <div class="doc-table">
+                <div class="doc-tr doc-th"><span>Plan</span><span>Limit</span><span>Harga</span></div>
+                <div class="doc-tr"><span>Free</span><span>20</span><span>Rp 0</span></div>
+                <div class="doc-tr"><span>Pro</span><span>500</span><span>Rp 10.000</span></div>
+                <div class="doc-tr"><span>Enterprise</span><span>1000</span><span>Rp 15.000</span></div>
+            </div>
+            <p class="text-[11px] font-semibold text-gray-500">Plan Pro & Enterprise membuka fitur <b>Bulk Akun Generator</b>. Punya kode diskon (format <span class="font-mono">AYK-XXXX</span>)? Masukkan di halaman Plan sebelum bayar.</p>
+        </section>
+
+        <section id="doc-bayar" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">04 — Pembayaran</span>
+            <h3 class="text-base font-black">Bayar pakai QRIS dinamis</h3>
+            <ol class="doc-steps">
+                <li>Di halaman <b>Plan & Limit</b>, tekan <b>Bayar QR</b> pada plan yang dipilih.</li>
+                <li>Sistem membuat <b>QRIS dinamis</b> khusus pesananmu, lengkap dengan nominal dan Order ID. Merchant: <b>OLPI STORE</b>.</li>
+                <li>Scan pakai DANA, GoPay, OVO, ShopeePay, m-banking, atau aplikasi berlogo QRIS lainnya. Nominal sudah terisi otomatis.</li>
+                <li>QR <b>berlaku 2 menit</b>. Kalau waktu habis, tekan <b>Buat QR Baru</b>.</li>
+                <li>Setelah bayar, upload screenshot bukti lalu tekan <b>Kirim Bukti Transfer</b>.</li>
+            </ol>
+            <div class="doc-note"><i class="fa-solid fa-triangle-exclamation"></i><span>Jangan bayar memakai QR yang sudah kedaluwarsa. Pastikan nominal di aplikasi sama dengan Total Bayar.</span></div>
+        </section>
+
+        <section id="doc-bulk" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">05 — Bulk Akun</span>
+            <h3 class="text-base font-black">Generate akun premium massal</h3>
+            <p class="text-xs font-semibold text-gray-600">Khusus member Pro & Enterprise. Masukkan Order ID di tab Bulk Akun, lalu sistem membuat akun Alight Motion Premium otomatis. Hasilnya bisa langsung disalin.</p>
+        </section>
+
+        <section id="doc-ai" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">06 — Ayaka Sync AI</span>
+            <h3 class="text-base font-black">Asisten AI</h3>
+            <p class="text-xs font-semibold text-gray-600">Tanya cara aktivasi, info plan, minta bikin caption, atau ngobrol santai lewat menu Ayaka Sync (AI) di sidebar. Tekan Reset untuk memulai percakapan baru.</p>
+        </section>
+
+        <section id="doc-faq" class="neo-card p-5 space-y-2 scroll-mt-48">
+            <span class="mono-label">07 — FAQ</span>
+            <h3 class="text-base font-black pb-1">Pertanyaan umum</h3>
+            <details class="doc-faq"><summary>Magic link tidak masuk ke email?</summary><p>Cek folder Spam/Promosi. Pastikan email sama dengan akun Alight Motion, lalu kirim ulang setelah beberapa detik.</p></details>
+            <details class="doc-faq"><summary>Sudah bayar tapi QR keburu kedaluwarsa?</summary><p>Kalau pembayaran sudah berhasil, tetap upload bukti dan hubungi owner lewat menu Bantuan dengan menyertakan Order ID.</p></details>
+            <details class="doc-faq"><summary>Apakah limit bisa reset?</summary><p>Tidak. Limit dipakai sampai habis. Upgrade plan untuk menambah limit.</p></details>
+            <details class="doc-faq"><summary>Premium tidak muncul di aplikasi?</summary><p>Logout lalu login ulang di Alight Motion, atau tutup paksa aplikasinya. Kalau masih gagal, laporkan di menu Bantuan.</p></details>
+            <details class="doc-faq"><summary>Riwayat aktivasi ada di mana?</summary><p>Buka sidebar (tombol MENU) lalu pilih Riwayat.</p></details>
+        </section>
+
+        <button onclick="setActiveTab('aktivasi')" class="w-full neo-btn-dark py-4 text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i><span>Mulai Aktivasi</span>
+        </button>
     </main>
 
     <!-- ============ LAPORAN / BANTUAN VIEW ============ -->
@@ -677,17 +776,47 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
     <div id="plan-qr-modal" class="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200 overflow-y-auto">
         <div class="neo-card p-4 bg-white w-full max-w-sm space-y-3 relative transform scale-95 transition-transform duration-200 my-auto" id="plan-qr-modal-content">
             <button type="button" onclick="closePlanPaymentModal()" class="absolute -top-3 -right-3 w-8 h-8 neo-btn-yellow flex items-center justify-center font-black text-sm">✕</button>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase bg-blue-100 text-blue-800 border border-black px-2 py-0.5 rounded">Scan QRIS / QR</span>
+            <div class="flex items-center justify-between pr-6">
+                <span class="text-[10px] font-black uppercase bg-zinc-100 border border-black px-2 py-0.5 rounded">QRIS Dinamis</span>
                 <span id="pay-modal-price" class="text-xs font-black bg-yellow-300 border border-black px-2 py-0.5 rounded">Rp 0</span>
             </div>
             <div>
                 <h3 id="pay-modal-title" class="text-base font-black">Pembayaran Plan</h3>
-                <p class="text-[11px] font-semibold text-gray-600">Scan QR di bawah, lalu upload screenshot bukti pembayaran sebelum menekan tombol hijau.</p>
+                <p class="text-[11px] font-semibold text-gray-600">Scan QRIS di bawah pakai e-wallet / m-banking apa saja. Nominal sudah otomatis terisi. QR hanya berlaku <b>2 menit</b>.</p>
             </div>
-            <div class="neo-card p-1.5 bg-sky-50 border-2 border-black flex items-center justify-center overflow-hidden max-h-60">
-                <!-- GAMBAR QR BARU: ayakaqr.png -->
-                <img src="/images/ayakaqr.png" onerror="this.onerror=null;this.src='/images/ayaka-store.png';" alt="QR Pembayaran Ayaka Sync" class="w-full h-52 object-contain rounded-lg">
+            <div class="neo-card p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="leading-tight">
+                        <span class="mono-label block">Merchant</span>
+                        <span class="text-xs font-black">OLPI STORE</span>
+                        <span class="text-[10px] font-semibold text-gray-500 block font-mono">NMID ID1026559688191</span>
+                    </div>
+                    <div class="text-right leading-tight">
+                        <span class="mono-label block">Berlaku</span>
+                        <span id="qris-timer" class="text-lg font-black font-mono">02:00</span>
+                    </div>
+                </div>
+                <div class="h-1 w-full rounded-full bg-zinc-100 overflow-hidden"><div id="qris-timer-bar" class="h-full qris-bar" style="width:100%"></div></div>
+                <div class="qris-box relative flex items-center justify-center rounded-xl p-2 border border-black">
+                    <img id="qris-image" src="" alt="QRIS Dinamis Pembayaran" class="w-52 h-52 object-contain transition-all duration-300" style="image-rendering:pixelated">
+                    <div id="qris-expired-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 text-center p-4">
+                        <i class="fa-solid fa-clock text-2xl text-black"></i>
+                        <span class="text-xs font-black text-black">QR sudah kedaluwarsa</span>
+                        <button type="button" onclick="generateDynamicQris()" class="neo-btn-dark px-4 py-2 text-[11px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Buat QR Baru</button>
+                    </div>
+                </div>
+                <p id="qris-error" class="hidden text-[11px] font-bold text-red-600"></p>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div class="rounded-lg bg-zinc-100 px-2.5 py-1.5"><span class="mono-label block !text-[9px]">Order ID</span><span id="qris-order-id" class="font-mono font-bold break-all">-</span></div>
+                    <div class="rounded-lg bg-zinc-100 px-2.5 py-1.5"><span class="mono-label block !text-[9px]">Total Bayar</span><span id="qris-amount" class="font-mono font-bold">Rp 0</span></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-1.5 text-[10px] font-bold"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="qris-status">Menunggu pembayaran</span></span>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="downloadDynamicQris()" class="neo-btn px-2.5 py-1.5 text-[10px] flex items-center gap-1"><i class="fa-solid fa-download"></i> Simpan</button>
+                        <button type="button" onclick="generateDynamicQris()" class="neo-btn px-2.5 py-1.5 text-[10px] flex items-center gap-1"><i class="fa-solid fa-rotate"></i> Baru</button>
+                    </div>
+                </div>
             </div>
             <div class="space-y-1.5">
                 <label class="block text-xs font-black">Bukti transfer (gambar, maks 5 MB)</label>
@@ -777,14 +906,129 @@ Mau tanya cara aktivasi, cara pakai generator, info premium, minta bikinin capti
             <button id="nav-aktivasi" onclick="setActiveTab('aktivasi')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-bolt text-sm"></i><span>Aktivasi</span>
             </button>
-            <button id="nav-riwayat" onclick="setActiveTab('riwayat')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
-                <i class="fa-solid fa-clock-rotate-left text-sm"></i><span>Riwayat</span>
+            <button id="nav-docs" onclick="setActiveTab('docs')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
+                <i class="fa-solid fa-book text-sm"></i><span>Docs</span>
             </button>
             <button id="nav-laporan" onclick="setActiveTab('laporan')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-headset text-sm"></i><span>Bantuan</span>
             </button>
         </div>
     </nav>
+
+    <!-- ============ LANDING PAGE ============ -->
+    <div id="landing" class="landing" aria-label="Beranda Ayaka Motion">
+        <nav class="ld-nav">
+            <div class="ld-wrap ld-nav-in">
+                <a href="#ld-top" class="ld-logo"><span class="ld-mark">M</span><span>AYAKA<small>MOTION</small></span></a>
+                <div class="ld-links">
+                    <a href="#ld-fitur">Fitur</a><a href="#ld-cara">Cara Kerja</a><a href="#ld-harga">Harga</a><a href="#ld-faq">FAQ</a>
+                </div>
+                <div class="ld-nav-r">
+                    <button type="button" onclick="toggleTheme()" class="theme-toggle" aria-label="Ganti tema"><i class="fa-solid fa-moon text-sm"></i><i class="fa-solid fa-sun text-sm"></i></button>
+                    <button type="button" onclick="enterApp('dashboard')" class="ld-btn ld-btn-p ld-btn-sm">Buka Console</button>
+                </div>
+            </div>
+        </nav>
+
+        <header id="ld-top" class="ld-wrap ld-hero">
+            <span class="ld-pill"><span class="ld-dot"></span> Server online · aktivasi otomatis 24 jam</span>
+            <h1>Alight Motion Premium,<br><span class="ld-outline">tanpa ribet.</span></h1>
+            <p>Aktivasi premium 1 tahun cukup pakai Gmail. Kirim magic link, tempel, beres. Tanpa kata sandi, tanpa install aplikasi tambahan.</p>
+            <div class="ld-cta">
+                <button type="button" onclick="enterApp('aktivasi')" class="ld-btn ld-btn-p">Mulai Aktivasi <span class="ld-arr">→</span></button>
+                <button type="button" onclick="enterApp('docs')" class="ld-btn">Baca Docs</button>
+            </div>
+            <div class="ld-stats">
+                <div><b id="ld-stat-online">0</b><span>Online sekarang</span></div>
+                <div><b id="ld-stat-act">0</b><span>Total aktivasi</span></div>
+                <div><b id="ld-stat-up">--%</b><span>Uptime 24 jam</span></div>
+                <div><b>365</b><span>Hari garansi</span></div>
+            </div>
+        </header>
+
+        <div class="ld-marquee" aria-hidden="true"><div class="ld-track">
+            <span>MAGIC LINK</span><i></i><span>QRIS DINAMIS</span><i></i><span>BULK AKUN</span><i></i><span>AYAKA AI</span><i></i><span>GARANSI 365 HARI</span><i></i><span>REAL-TIME TERMINAL</span><i></i>
+            <span>MAGIC LINK</span><i></i><span>QRIS DINAMIS</span><i></i><span>BULK AKUN</span><i></i><span>AYAKA AI</span><i></i><span>GARANSI 365 HARI</span><i></i><span>REAL-TIME TERMINAL</span><i></i>
+        </div></div>
+
+        <section id="ld-fitur" class="ld-wrap ld-sec">
+            <span class="ld-kicker">Fitur</span>
+            <h2>Semua yang kamu butuh, satu console.</h2>
+            <div class="ld-grid">
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-bolt"></i></span><h3>Aktivasi instan</h3><p>Proses otomatis lewat magic link Gmail. Hitungan detik, langsung premium.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-shield-halved"></i></span><h3>Garansi 365 hari</h3><p>Premium 1 tahun penuh. Ada kendala? Lapor dari menu Bantuan.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-qrcode"></i></span><h3>QRIS dinamis</h3><p>Nominal otomatis, Order ID unik, berlaku 2 menit. Bisa dibayar dari semua e-wallet & m-banking.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-layer-group"></i></span><h3>Bulk akun</h3><p>Generate akun premium massal untuk reseller dan toko digital.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-robot"></i></span><h3>Ayaka Sync AI</h3><p>Asisten pintar untuk tanya fitur, bikin caption, atau ngobrol santai.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-terminal"></i></span><h3>Terminal real-time</h3><p>Pantau setiap langkah aktivasi secara live dan transparan.</p></div>
+            </div>
+        </section>
+
+        <section id="ld-cara" class="ld-wrap ld-sec">
+            <span class="ld-kicker">Cara kerja</span>
+            <h2>Tiga langkah, selesai.</h2>
+            <div class="ld-steps">
+                <div><span>01</span><h3>Kirim magic link</h3><p>Masukkan Gmail akun Alight Motion kamu, lalu kirim link login.</p></div>
+                <div><span>02</span><h3>Tempel link</h3><p>Salin link dari email dan tempel di menu Verifikasi.</p></div>
+                <div><span>03</span><h3>Premium aktif</h3><p>Buka ulang Alight Motion. Semua fitur premium sudah terbuka.</p></div>
+            </div>
+        </section>
+
+        <section id="ld-harga" class="ld-wrap ld-sec">
+            <span class="ld-kicker">Harga</span>
+            <h2>Pilih plan sesuai kebutuhan.</h2>
+            <div class="ld-price">
+                <div class="ld-card"><span class="ld-tag">Starter</span><h3>Free</h3><div class="ld-amt">Rp 0</div><ul><li>20 aktivasi</li><li>Aktivasi magic link</li><li>Ayaka AI</li></ul><button type="button" onclick="enterApp('profil')" class="ld-btn w-full">Login gratis</button></div>
+                <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000</div><ul><li>500 aktivasi</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS dinamis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
+                <div class="ld-card"><span class="ld-tag">Unlimited power</span><h3>Enterprise</h3><div class="ld-amt">Rp 15.000</div><ul><li>1000 aktivasi</li><li>Semua benefit Pro</li><li>Cocok untuk reseller</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Pilih Enterprise</button></div>
+            </div>
+            <div class="ld-qris"><i class="fa-solid fa-qrcode"></i><div><b>Pembayaran QRIS · OLPI STORE</b><span>DANA, GoPay, OVO, ShopeePay, LinkAja & semua m-banking.</span></div></div>
+        </section>
+
+        <section id="ld-faq" class="ld-wrap ld-sec">
+            <span class="ld-kicker">FAQ</span>
+            <h2>Masih ragu?</h2>
+            <div class="ld-faq">
+                <details class="doc-faq"><summary>Apakah aman? Perlu kasih password?</summary><p>Tidak perlu password. Aktivasi memakai magic link resmi yang dikirim ke Gmail kamu sendiri.</p></details>
+                <details class="doc-faq"><summary>Berapa lama prosesnya?</summary><p>Biasanya kurang dari 1 menit setelah link diverifikasi.</p></details>
+                <details class="doc-faq"><summary>Kenapa QR pembayaran cuma 2 menit?</summary><p>QRIS dinamis dibuat per pesanan dengan nominal pasti, jadi pembayaran lebih aman dan tidak tertukar. Kalau habis, buat QR baru dengan satu tombol.</p></details>
+                <details class="doc-faq"><summary>Bisa untuk jualan / reseller?</summary><p>Bisa. Plan Pro dan Enterprise membuka fitur Bulk Akun untuk generate akun massal.</p></details>
+            </div>
+        </section>
+
+        <section class="ld-wrap ld-sec">
+            <div class="ld-final">
+                <h2>Siap premium hari ini?</h2>
+                <p>Login gratis dan dapat 20 limit aktivasi langsung.</p>
+                <button type="button" onclick="enterApp('aktivasi')" class="ld-btn ld-btn-inv">Buka Console <span class="ld-arr">→</span></button>
+            </div>
+        </section>
+
+        <footer class="ld-wrap ld-foot">
+            <span>© <span id="ld-year">2026</span> Ayaka Motion · Ayaka Sync Console</span>
+            <span><a href="#" onclick="enterApp('docs');return false;">Docs</a> · <a href="#" onclick="enterApp('laporan');return false;">Bantuan</a></span>
+        </footer>
+    </div>
+    <script>
+    (function(){
+        var root=document.documentElement, ld=document.getElementById('landing');
+        var skip=false;
+        try{ skip = sessionStorage.getItem('ayaka-entered')==='1' || location.hash==='#app' || /[?&](oobCode|mode|apiKey)=/i.test(location.search); }catch(e){}
+        function show(){ ld.classList.remove('ld-hidden'); root.classList.add('landing-open'); ld.scrollTop=0; }
+        function hide(){ ld.classList.add('ld-hidden'); root.classList.remove('landing-open'); }
+        if(skip) hide(); else show();
+        window.showLanding=function(){ show(); };
+        window.enterApp=function(tab){
+            try{ sessionStorage.setItem('ayaka-entered','1'); }catch(e){}
+            hide();
+            if(tab && window.setActiveTab){ window.setActiveTab(tab==='dashboard'?'dashboard':tab); }
+        };
+        ld.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#ld-"]'); if(!a) return; e.preventDefault(); var t=document.querySelector(a.getAttribute('href')); if(t) ld.scrollTo({top:t.offsetTop-70,behavior:'smooth'}); });
+        var y=document.getElementById('ld-year'); if(y) y.textContent=new Date().getFullYear();
+        function mirror(){ [['visitors-count','ld-stat-online'],['activations-count','ld-stat-act'],['server-uptime-pct','ld-stat-up']].forEach(function(p){ var a=document.getElementById(p[0]), b=document.getElementById(p[1]); if(a&&b) b.textContent=a.textContent; }); }
+        setInterval(mirror,1500); setTimeout(mirror,300);
+    })();
+    </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
     <script type="module" src="/js/app.js"></script>
