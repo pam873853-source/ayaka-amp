@@ -608,7 +608,7 @@ async function aio(req, res) {
   }
 }
 
-// router/download/mediafire.ts
+// router/tools/mediafire.ts
 var UA4 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 var MF_RE = /^https?:\/\/(www\.)?mediafire\.com\/(file|file_premium|view|download)\//i;
 var fail2 = (res, code, message) => res.status(code).json({ status: false, message });
@@ -2111,7 +2111,6 @@ var routers = {
   "download/tiktok": tiktokHandler,
   "download/spotify": spotifyHandler,
   "download/aio": aio,
-  "download/mediafire": mediafire,
   "download/capcut": capcut,
   "download/instagram-v2": instagramV2,
   "download/anichin/search": anichinSearch,
@@ -2129,6 +2128,7 @@ var routers = {
   "search/ytmusic/artist": ytmusicArtist,
   "search/ytmusic/lyrics": ytmusicLyrics,
   "tools/shorturl": shortUrlHandler,
+  "tools/mediafire": mediafire,
   "tools/ytcomment": ytcomment,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo

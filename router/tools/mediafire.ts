@@ -22,7 +22,7 @@ function safeDecode(s: string) {
     try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch { return s.replace(/\+/g, ' '); }
 }
 
-// GET /api/v1/download/mediafire?url=<link mediafire>
+// GET /api/v1/tools/mediafire?url=<link mediafire>
 export default async function mediafire(req: Request, res: Response) {
     const url = String(req.query.url || req.body?.url || '').trim();
     if (!url) return fail(res, 400, "Parameter 'url' diperlukan.");

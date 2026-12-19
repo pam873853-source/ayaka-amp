@@ -8,7 +8,7 @@ import facebook from './download/facebook';
 import tiktok from './download/tiktok';
 import spotify from './download/spotify';
 import aio from './download/aio';
-import mediafire from './download/mediafire';
+import mediafire from './tools/mediafire';
 import capcut from './download/capcut';
 import instagramV2 from './download/instagram_v2';
 import anichin, { anichinSearch } from './download/anichin';
@@ -28,7 +28,6 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'download/tiktok': tiktok,
     'download/spotify': spotify,
     'download/aio': aio,
-    'download/mediafire': mediafire,
     'download/capcut': capcut,
     'download/instagram-v2': instagramV2,
     'download/anichin/search': anichinSearch,
@@ -46,6 +45,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'search/ytmusic/artist': ytmusicArtist,
     'search/ytmusic/lyrics': ytmusicLyrics,
     'tools/shorturl': shorturl,
+    'tools/mediafire': mediafire,
     'tools/ytcomment': ytcomment,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo

@@ -155,21 +155,6 @@
     "response": "json"
   },
   {
-    "name": "MediaFire Downloader",
-    "endpoint": "/api/v1/download/mediafire",
-    "filename": "mediafire",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link file MediaFire",
-        "example": "https://www.mediafire.com/file/8h7l0ujitio1xbg/Ore_Borders.zip/file"
-      }
-    ],
-    "response": "json"
-  },
-  {
     "name": "CapCut Template Downloader",
     "endpoint": "/api/v1/download/capcut",
     "filename": "capcut",
