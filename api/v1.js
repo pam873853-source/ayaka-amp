@@ -121,7 +121,7 @@ async function requirePro(key, res) {
 }
 
 // ---------- Statistik request (per menit) ----------
-const CORE_ENDPOINTS = ['keys', 'me', 'magic-link', 'activate', 'bulk', 'keys/revoke'];
+const CORE_ENDPOINTS = ['status', 'keys', 'me', 'magic-link', 'activate', 'bulk', 'keys/revoke'];
 async function recordRequest(route) {
     const bucket = Math.floor(Date.now() / 60000) * 60000;
     const r = String(route || 'status').slice(0, 80);
