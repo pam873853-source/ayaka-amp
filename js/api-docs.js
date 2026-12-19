@@ -292,6 +292,8 @@ const REST_DESC = {
     'search/tiktok': 'Cari video TikTok berdasarkan kata kunci. Mengembalikan judul, author, durasi, link video (play_url), cover, tanggal upload, dan link download.',
     'search/capcut': 'Cari template CapCut (video/image) berdasarkan kata kunci. Mengembalikan judul, cover, preview video, jumlah pemakaian, like, durasi, dan link download.',
     'download/capcut': 'Download video template CapCut kualitas HD tanpa watermark, lengkap dengan judul, author, dan cover.',
+    'tools/getzip': 'Simpan source website (HTML, CSS, JS, gambar) jadi file .zip. Hasil berisi link download lewat server Ayaka. Creator: AyakaSync.',
+    'tools/getzip/download': 'Download file .zip hasil GetZip langsung lewat server Ayaka (respon berupa file ZIP).',
     'tools/mediafire': 'Ambil link download langsung dari file MediaFire, lengkap dengan nama file, tipe, ukuran, dan tanggal upload.',
     'download/getdl': 'Download media dari berbagai platform (TikTok, Instagram, YouTube, Facebook, X, dll) lewat GetDL. Jika GetDL gagal, otomatis memakai AIO Downloader Ayaka.',
     'download/aio': 'All-in-one downloader: TikTok, Instagram, YouTube, Facebook, X, dan lainnya. Cukup kirim URL, dapat semua link media (video/audio/foto).',
@@ -339,6 +341,7 @@ const REST_SAMPLE = {
     'search/tiktok': { query: 'supra mk4', region: 'ID', total_results: 1, has_more: true, data: [{ index: 1, id: '7400000000000000000', title: 'Supra MK4 sound', author: 'ayaka', url: 'https://www.tiktok.com/@ayaka/video/7400000000000000000', duration: '15s', play_url: 'https://v16m.tiktokcdn.com/...mp4', cover_url: 'https://p16-sign.tiktokcdn.com/...jpeg', created_at: '19/12/2026, 10.00.00', download_url: 'https://ayakasync-am.my.id/api/v1/download/tiktok?url=...&apikey=amk_xxx' }] },
     'search/capcut': { query: 'jedag jedug', type: 'video', region: 'US', total: 1, has_more: true, templates: [{ type: 'video', id: '7134295871746837761', title: 'Dj Aku Suges', description: '#jjberjalan', url: 'https://www.capcut.com/template-detail/7134295871746837761', cover: 'https://p16-capcut-sign-useast8.capcutcdn-us.com/xx.webp', video: 'https://v16-capcut.capcutcdn-us.com/xx/video_mp4', width: 718, height: 1280, duration_ms: 22451, duration: '0:22', clips: 5, uses: 8185, likes: 1118, comments: 10, upload_date: '2022-08-21T14:11:54.000Z', download_url: 'https://ayakasync-am.my.id/api/v1/download/capcut?url=...&apikey=amk_xxx' }] },
     'tools/shorturl': 'https://tinyurl.com/2998mnb9',
+    'tools/getzip': { creator: 'AyakaSync', channel: 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o', url: 'https://example.com', source: 'saveweb2zip', id: '350aa22a4e646a7e33a8dbb771f74e70_1797683308277', filename: 'ayakasync-example.com.zip', files: 2, download_url: 'https://ayakasync-am.my.id/api/v1/tools/getzip/download?id=...&apikey=amk_xxx', zip_url: 'https://copier.saveweb2zip.com/api/downloadArchive/...' },
     'tools/ytcomment': { video_id: 'dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', method: 'innertube', total_fetched: 20, has_continuation: true, comments: [{ comment_id: 'UgwPwTibxdgqCHZxktd4AaABAg', author: { name: '@user', channel_id: 'UCxxxx', avatar_url: 'https://yt3.ggpht.com/...' }, content: 'Komentar...', published_time: '2 hari yang lalu', like_count: '718', reply_count: 24 }], timestamp: '2026-12-19T10:00:00.000Z' },
     'amfinder/preset': { video: 'https://ayakasync-am.my.id/api/v1/amfinder/preset/video?src=...&apikey=amk_xxx', video_direct: 'https://v16m.tiktokcdn-us.com/...', presets: [{ type: '5mb', url: 'https://alight.link/9z1HdaVpkwxsE32V8', title: 'yeon.12', thumb: 'https://firebasestorage.googleapis.com/...thumb-small.jpg', source: 'description', verified: true }], ok: true, found: true, author: '@dddzmi', videoUrl: 'https://www.tiktok.com/@dddzmi/video/7393691659415883014', description: '(am prem cek di bio) 5mb:https://alight.link/9z1HdaVpkwxsE32V8 #presetalightmotion #jedagjedug', stats: { views: 5056719, likes: 285299, comments: 1350, shares: 36258 }, cover: 'https://p16-common-sign.tiktokcdn-us.com/...jpeg', authorDetail: { uniqueId: 'dddzmi', nickname: 'yeon', bio: '...', avatar: 'https://p19-common-sign.tiktokcdn-us.com/...jpeg' } }
 };
@@ -513,6 +516,12 @@ async function apiFetch(ep, bodyObj) {
         const blob = await res.blob();
         const isVid = /^video\//i.test(ct);
         return { http: res.status, image: URL.createObjectURL(blob), video: isVid, data: `// Content-Type: ${ct}\n// Ukuran: ${(blob.size / 1024 / (isVid ? 1024 : 1)).toFixed(1)} ${isVid ? 'MB' : 'KB'} (${isVid ? 'video' : 'gambar'} tampil di bawah)` };
+    }
+    if (/zip|octet-stream/i.test(ct)) {
+        const blob = await res.blob();
+        const name = ((res.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/) || [])[1] || 'download.zip';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        return { http: res.status, data: `// Content-Type: ${ct}\n// File: ${name}\n// Ukuran: ${(blob.size / 1024).toFixed(1)} KB (file otomatis ter-download)` };
     }
     const text = await res.text();
     try { return { http: res.status, data: JSON.parse(text) }; } catch (e) { return { http: res.status, data: text }; }

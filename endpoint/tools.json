@@ -48,5 +48,59 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "GetZip Website to ZIP",
+    "endpoint": "/api/v1/tools/getzip",
+    "filename": "getzip",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link website yang mau disimpan jadi .zip",
+        "example": "https://example.com"
+      },
+      {
+        "name": "mobile",
+        "required": false,
+        "description": "true = ambil versi mobile (default false)",
+        "example": "false"
+      },
+      {
+        "name": "structure",
+        "required": false,
+        "description": "true = simpan struktur folder asli (default false)",
+        "example": "false"
+      },
+      {
+        "name": "rename",
+        "required": false,
+        "description": "true = rename nama file asset (default false)",
+        "example": "false"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "GetZip Download File",
+    "endpoint": "/api/v1/tools/getzip/download",
+    "filename": "getzip",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID zip dari hasil /tools/getzip",
+        "example": "350aa22a4e646a7e33a8dbb771f74e70_1797683308277"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "description": "Nama file zip",
+        "example": "ayakasync-example.com.zip"
+      }
+    ],
+    "response": "file"
   }
 ]

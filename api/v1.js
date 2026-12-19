@@ -185,10 +185,13 @@ async function runRouter(fn, route, req, res, t0) {
         },
         json(obj) {
             const o = obj && typeof obj === 'object' ? obj : { result: obj };
-            const { status: _st, message, result, data, ...other } = o;
+            const { status: _st, message, result, data, creator, channel, ...other } = o;
             let out = result !== undefined ? result : data;
             if (out === undefined && Object.keys(other).length) out = other;
             const payload = { message: message || (code < 400 ? 'Sukses' : 'Gagal'), endpoint: '/api/v1/' + route };
+            // Router boleh mengganti creator / channel (contoh: tools/getzip -> AyakaSync)
+            if (creator) payload.creator = creator;
+            if (channel) payload.channel = channel;
             if (out !== undefined) payload.result = out;
             if (code < 400) payload.time_ms = Date.now() - t0;
             return send(res, code, payload);

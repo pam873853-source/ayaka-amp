@@ -2551,12 +2551,126 @@ async function ytcomment(req, res) {
   return fail14(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
 }
 
+// router/tools/getzip.ts
+var CREATOR = "AyakaSync";
+var CHANNEL = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
+var IKYY = "https://api.ikyyxd.my.id/tools/saveweb2zip";
+var COPIER = "https://copier.saveweb2zip.com";
+var UA12 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var SW_HEADERS = {
+  "User-Agent": UA12,
+  "Content-Type": "application/json",
+  Accept: "application/json, text/plain, */*",
+  Origin: "https://saveweb2zip.com",
+  Referer: "https://saveweb2zip.com/"
+};
+var fail15 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR, channel: CHANNEL, message });
+var sleep3 = (ms) => new Promise((ok) => setTimeout(ok, ms));
+var isId = (s) => /^[a-f0-9]{32}_\d{10,16}$/i.test(s);
+function zipName(url) {
+  try {
+    return `ayakasync-${new URL(url).hostname.replace(/[^a-z0-9.-]/gi, "")}.zip`;
+  } catch {
+    return "ayakasync-website.zip";
+  }
+}
+async function viaIkyy(url) {
+  const r = await fetch(`${IKYY}?url=${encodeURIComponent(url)}`, { headers: { "User-Agent": UA12 }, signal: AbortSignal.timeout(5e4) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.status || !j?.result) throw new Error(`ikyyxd: ${j?.error || j?.message || `HTTP ${r.status}`}`);
+  const zip = typeof j.result === "string" ? j.result : j.result.url || j.result.download || j.result.zip;
+  if (!zip) throw new Error("ikyyxd: link zip tidak ada");
+  const m = String(zip).match(/downloadArchive\/([a-f0-9]{32}_\d+)/i);
+  return { source: "ikyyxd", id: m ? m[1] : null, zip_url: String(zip), files: null };
+}
+async function viaSaveweb(url, opts) {
+  const r = await fetch(`${COPIER}/api/copySite`, {
+    method: "POST",
+    headers: SW_HEADERS,
+    body: JSON.stringify({ url, renameAssets: opts.rename, saveStructure: opts.structure, alternativeAlgorithm: false, mobileVersion: opts.mobile }),
+    signal: AbortSignal.timeout(2e4)
+  });
+  let j = await r.json().catch(() => null);
+  if (!r.ok || !j?.md5) throw new Error(`saveweb2zip: ${j?.errorText || `HTTP ${r.status}`}`);
+  const id = String(j.md5);
+  const until = Date.now() + 45e3;
+  while (!j.isFinished && Date.now() < until) {
+    await sleep3(2500);
+    const s = await fetch(`${COPIER}/api/getStatus/${id}`, { headers: SW_HEADERS, signal: AbortSignal.timeout(15e3) });
+    j = await s.json().catch(() => null) || j;
+  }
+  if (!j.isFinished) throw new Error("saveweb2zip: proses terlalu lama, coba lagi beberapa saat");
+  if (!j.success) throw new Error(`saveweb2zip: ${j.errorText || "gagal menyalin website"}`);
+  return { source: "saveweb2zip", id, zip_url: `${COPIER}/api/downloadArchive/${id}`, files: Number(j.copiedFilesAmount) || null };
+}
+async function getzip(req, res) {
+  const url = String(req.query.url || req.body?.url || "").trim();
+  if (!url) return fail15(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync-am.my.id");
+  if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) return fail15(res, 400, "URL harus diawali http:// atau https://");
+  const flag = (v) => /^(1|true|yes|ya)$/i.test(String(v ?? ""));
+  const opts = {
+    mobile: flag(req.query.mobile ?? req.body?.mobile),
+    structure: flag(req.query.structure ?? req.body?.structure),
+    rename: flag(req.query.rename ?? req.body?.rename)
+  };
+  const errors = [];
+  let out = null;
+  for (const fn of [() => viaIkyy(url), () => viaSaveweb(url, opts)]) {
+    try {
+      out = await fn();
+      break;
+    } catch (e) {
+      errors.push(e?.message || String(e));
+    }
+  }
+  if (!out) return fail15(res, 502, `Gagal mengambil website: ${errors.join(" | ")}`);
+  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const key = req.apiKey;
+  const download2 = out.id ? `${base}/tools/getzip/download?id=${encodeURIComponent(out.id)}&name=${encodeURIComponent(zipName(url))}${key ? `&apikey=${encodeURIComponent(key)}` : ""}` : out.zip_url;
+  return res.json({
+    status: true,
+    creator: CREATOR,
+    channel: CHANNEL,
+    message: "Website berhasil disimpan ke zip",
+    result: {
+      creator: CREATOR,
+      channel: CHANNEL,
+      url,
+      source: out.source,
+      id: out.id,
+      filename: zipName(url),
+      files: out.files,
+      download_url: download2,
+      zip_url: out.zip_url
+    }
+  });
+}
+async function getzipDownload(req, res) {
+  const id = String(req.query.id || req.body?.id || "").trim();
+  if (!isId(id)) return fail15(res, 400, "Parameter 'id' tidak valid (ambil dari hasil /tools/getzip)");
+  const name = String(req.query.name || "ayakasync-website.zip").replace(/[^a-z0-9._-]/gi, "") || "ayakasync-website.zip";
+  const r = await fetch(`${COPIER}/api/downloadArchive/${id}`, { headers: { "User-Agent": UA12, Referer: "https://saveweb2zip.com/" }, signal: AbortSignal.timeout(55e3) });
+  const ct = r.headers.get("content-type") || "";
+  if (!r.ok || !r.body || !/zip|octet-stream/i.test(ct)) return fail15(res, r.status === 404 ? 404 : 502, "File zip tidak ditemukan atau sudah kedaluwarsa, ulangi /tools/getzip");
+  const headers2 = {
+    "Content-Type": "application/zip",
+    "Content-Disposition": `attachment; filename="${name.endsWith(".zip") ? name : name + ".zip"}"`,
+    "X-Creator": CREATOR
+  };
+  const len = r.headers.get("content-length");
+  if (len) headers2["Content-Length"] = len;
+  if (res.stream) return res.stream(r.body, 200, headers2);
+  const buf = Buffer.from(await r.arrayBuffer());
+  res.set(headers2);
+  return res.status(200).send(buf);
+}
+
 // router/amfinder/preset.ts
 import crypto3 from "node:crypto";
 var BASE6 = "https://amfinder.web.id";
-var UA12 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var UA13 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 var BROWSER = {
-  "User-Agent": UA12,
+  "User-Agent": UA13,
   "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
   "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
   "sec-ch-ua-mobile": "?0",
@@ -2566,7 +2680,7 @@ var BROWSER = {
   "Sec-Fetch-Dest": "empty",
   "Referer": BASE6 + "/"
 };
-var sleep3 = (ms) => new Promise((r) => setTimeout(r, ms));
+var sleep4 = (ms) => new Promise((r) => setTimeout(r, ms));
 var Jar = class {
   c = {};
   take(h) {
@@ -2615,7 +2729,7 @@ async function getToken(jar) {
   const rounds = Math.max(1, Math.min(1e5, Math.floor(o.rounds || 1)));
   for (let i = 0; i < rounds; i++) u = crypto3.createHmac("sha256", k2).update(u).digest();
   const wait = 1200 - (Date.now() - t0);
-  if (wait > 0) await sleep3(wait);
+  if (wait > 0) await sleep4(wait);
   const r = await handshake(jar, { cid: o.cid, did, ts: o.ts, proof: u.toString("hex"), bsig, env, score: 0, reasons: [] });
   if (!r.token) throw new Error("Token keamanan tidak didapat");
   return r.token;
@@ -2679,7 +2793,7 @@ async function findPresets(url) {
 async function uploadUguu2(buffer, filename) {
   const form = new FormData();
   form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
-  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA12 }, body: form, signal: AbortSignal.timeout(15e3) });
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA13 }, body: form, signal: AbortSignal.timeout(15e3) });
   const j = await res.json().catch(() => ({}));
   const url = j?.files?.[0]?.url;
   if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
@@ -2699,7 +2813,7 @@ async function amfinderVideo(req, res) {
     const range = String(req.headers?.range || "");
     const fromAmf = src.startsWith(BASE6);
     const media = await fetch(src, {
-      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA12, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
+      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA13, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
     const ct = String(media.headers.get("content-type") || "");
@@ -2743,7 +2857,7 @@ async function amfinderHandler(req, res) {
       try {
         const fromAmf = src.startsWith(BASE6);
         const r = await fetch(src, {
-          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA12, Referer: "https://www.tiktok.com/" },
+          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA13, Referer: "https://www.tiktok.com/" },
           signal: AbortSignal.timeout(2e4)
         });
         const ct = String(r.headers.get("content-type") || "");
@@ -2812,6 +2926,8 @@ var routers = {
   "tools/shorturl": shortUrlHandler,
   "tools/mediafire": mediafire,
   "tools/ytcomment": ytcomment,
+  "tools/getzip": getzip,
+  "tools/getzip/download": getzipDownload,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo
 };

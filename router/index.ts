@@ -26,6 +26,7 @@ import tiktokSearch from './search/tiktok';
 import ytmusic, { ytmusicAlbum, ytmusicArtist, ytmusicLyrics } from './search/ytmusic';
 import shorturl from './tools/shorturl';
 import ytcomment from './tools/ytcomment';
+import getzip, { getzipDownload } from './tools/getzip';
 import amfinder, { amfinderVideo } from './amfinder/preset';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
@@ -60,6 +61,8 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'tools/shorturl': shorturl,
     'tools/mediafire': mediafire,
     'tools/ytcomment': ytcomment,
+    'tools/getzip': getzip,
+    'tools/getzip/download': getzipDownload,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo
 };
