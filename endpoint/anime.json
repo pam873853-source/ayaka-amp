@@ -1,101 +1,294 @@
 [
-  {
-    "name": "AnimeTosho",
-    "endpoint": "/api/v1/anime/animetosho",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link AnimeTosho",
-        "example": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil link download (torrent / magnet / file host) rilisan anime dari AnimeTosho.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "animetosho",
-      "source_url": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633",
-      "title": "[Piyoko] Onegai AiPri - 05 [WEB AMZN 1080p h264 AC3 2.0]",
-      "author": "Piyoko",
-      "thumbnail": "",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "Torrent File",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9ueW..."
+    {
+        "name": "AnimeTosho",
+        "endpoint": "/api/v1/anime/animetosho",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link AnimeTosho",
+                "example": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil link download (torrent / magnet / file host) rilisan anime dari AnimeTosho.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "animetosho",
+            "source_url": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633",
+            "title": "[Piyoko] Onegai AiPri - 05 [WEB AMZN 1080p h264 AC3 2.0]",
+            "author": "Piyoko",
+            "thumbnail": "",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "Torrent File",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9ueW..."
+                }
+            ]
         }
-      ]
-    }
-  },
-  {
-    "name": "Gogoanime",
-    "endpoint": "/api/v1/anime/gogoanime",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Gogoanime",
-        "example": "https://www14.gogoanime.me/liar-game-episode-3"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil link streaming / download episode anime Gogoanime.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "gogoanime",
-      "source_url": "https://www14.gogoanime.me/liar-game-episode-3",
-      "title": "Watch Liar Game Episode 3 English Subbed",
-      "author": "Gogoanime",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3...",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "link",
-          "quality": "Web Player (Tonton di Browser)",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9tZW..."
+    },
+    {
+        "name": "Gogoanime",
+        "endpoint": "/api/v1/anime/gogoanime",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Gogoanime",
+                "example": "https://www14.gogoanime.me/liar-game-episode-3"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil link streaming / download episode anime Gogoanime.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "gogoanime",
+            "source_url": "https://www14.gogoanime.me/liar-game-episode-3",
+            "title": "Watch Liar Game Episode 3 English Subbed",
+            "author": "Gogoanime",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3...",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "link",
+                    "quality": "Web Player (Tonton di Browser)",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9tZW..."
+                }
+            ]
         }
-      ]
-    }
-  },
-  {
-    "name": "Nimegami",
-    "endpoint": "/api/v1/anime/nimegami",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Nimegami",
-        "example": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil link download anime Nimegami (sub Indo) per resolusi.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "nimegami",
-      "source_url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/",
-      "title": "FX Senshi Kurumi-chan Sub Indo",
-      "author": "Nimegami",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW...",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "360p (Berkasdrive [KC])",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW..."
+    },
+    {
+        "name": "Nimegami",
+        "endpoint": "/api/v1/anime/nimegami",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Nimegami",
+                "example": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil link download anime Nimegami (sub Indo) per resolusi.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "nimegami",
+            "source_url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/",
+            "title": "FX Senshi Kurumi-chan Sub Indo",
+            "author": "Nimegami",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW...",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "360p (Berkasdrive [KC])",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW..."
+                }
+            ]
         }
-      ]
+    },
+    {
+        "name": "Random Waifu",
+        "endpoint": "/api/v1/anime/waifu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar waifu anime acak (waifu.pics / nekos.best / waifu.im).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "waifu",
+            "title": "Random Waifu",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi93YWlmdS8xNzk5YmIxYy02MTIxLTQ2NmItYTU1MS1kMmEyMmNiYmZkN2YucG5nIn...",
+            "direct": "https://nekos.best/api/v2/waifu/1799bb1c-6121-466b-a551-d2a22cbbfd7f.png",
+            "artist": "もか",
+            "source": "https://www.pixiv.net/en/artworks/117019227"
+        }
+    },
+    {
+        "name": "Random Neko",
+        "endpoint": "/api/v1/anime/neko",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar neko anime acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "neko",
+            "title": "Random Neko",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi9uZWtvL2FmMGZlMGU2LWQ2NjMtNDRlNy1iZDk4LTM2MTY0YjBhNWQxMy5wbmcifQ...",
+            "direct": "https://nekos.best/api/v2/neko/af0fe0e6-d663-44e7-bd98-36164b0a5d13.png",
+            "artist": "Roha",
+            "source": "https://twitter.com/i/web/status/1120950193124286469"
+        }
+    },
+    {
+        "name": "Random Husbu",
+        "endpoint": "/api/v1/anime/husbu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar husbando anime acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "husbu",
+            "title": "Random Husbu",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi9odXNiYW5kby9mYmMxZmI2Yi03YTBiLTQ4NTAtYjQ3Mi0xZTJkMjNlNDE0YWUucG...",
+            "direct": "https://nekos.best/api/v2/husbando/fbc1fb6b-7a0b-4850-b472-1e2d23e414ae.png",
+            "artist": "有两个大爷前来买瓜",
+            "source": "https://www.pixiv.net/en/artworks/99464151"
+        }
+    },
+    {
+        "name": "Megumin",
+        "endpoint": "/api/v1/anime/megumin",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar Megumin acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "megumin",
+            "title": "Megumin",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi93YWlmdS82MDY1YzM0ZC00YjQyLTQwNjctYjhlNC0wODU2MjlmYTc4ODkucG5nIn...",
+            "direct": "https://nekos.best/api/v2/waifu/6065c34d-4b42-4067-b8e4-085629fa7889.png",
+            "artist": "リリ",
+            "source": "https://www.pixiv.net/en/artworks/96171146"
+        }
+    },
+    {
+        "name": "Shinobu",
+        "endpoint": "/api/v1/anime/shinobu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar Shinobu acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "shinobu",
+            "title": "Shinobu",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi93YWlmdS80MjE3NzVhNi04NmRjLTRlMGYtYmY3Mi1mNmNkMTI2ODk0ZDAucG5nIn...",
+            "direct": "https://nekos.best/api/v2/waifu/421775a6-86dc-4e0f-bf72-f6cd126894d0.png",
+            "artist": "피백",
+            "source": "https://twitter.com/PB___q/status/1403703061856460804"
+        }
+    },
+    {
+        "name": "Random Waifu v2",
+        "endpoint": "/api/v1/anime/waifu2",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gambar waifu acak versi 2 (waifu.im).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "type": "waifu2",
+            "title": "Random Waifu v2",
+            "provider": "nekos.best",
+            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uZWtvcy5iZXN0L2FwaS92Mi93YWlmdS81YzEyMjhjNC0xMWUzLTRjMzItOWY0MS0zOTJhMzc1ODc2MjcucG5nIn...",
+            "direct": "https://nekos.best/api/v2/waifu/5c1228c4-11e3-4c32-9f41-392a37587627.png",
+            "artist": "newet_A",
+            "source": "https://twitter.com/newet_A/status/1937539774467964951"
+        }
+    },
+    {
+        "name": "Anime Quote",
+        "endpoint": "/api/v1/anime/quote",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Kutipan karakter anime acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "quote": "Hard work is worthless for those that don't believe in themselves.",
+            "character": "Naruto Uzumaki",
+            "anime": "Naruto"
+        }
+    },
+    {
+        "name": "Otakudesu Search",
+        "endpoint": "/api/v1/anime/otakudesu-search",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul anime",
+                "example": "naruto"
+            }
+        ],
+        "response": "json",
+        "description": "Cari anime di Otakudesu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "query": "naruto",
+            "total": 1,
+            "items": [
+                {
+                    "title": "Boruto: Naruto Next Generations Subtitle Indonesia",
+                    "slug": "borot-sub-indo",
+                    "url": "https://otakudesu.show/anime/borot-sub-indo/",
+                    "poster": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9vdGFrdWRlc3Uuc2hvdy93cC1jb250ZW50L3VwbG9hZHMvMjAyMC8wNS9Cb3J1dG8tU3ViLUluZG8uanBnIiwici...",
+                    "genres": [
+                        "Action",
+                        "Adventure",
+                        "Martial Arts"
+                    ],
+                    "status": "Drop",
+                    "rating": "6.15"
+                }
+            ]
+        }
+    },
+    {
+        "name": "Otakudesu Detail",
+        "endpoint": "/api/v1/anime/otakudesu-detail",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link anime Otakudesu atau slug",
+                "example": "https://otakudesu.show/anime/one-piece-sub-indo/"
+            }
+        ],
+        "response": "json",
+        "description": "Detail anime Otakudesu: info, daftar episode, dan link download batch.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
     }
-  }
 ]

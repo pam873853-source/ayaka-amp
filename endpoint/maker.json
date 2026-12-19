@@ -1,17 +1,299 @@
 [
-  {
-    "name": "Brat Generator",
-    "endpoint": "/api/v1/maker/brat",
-    "filename": "brat",
-    "method": "GET",
-    "params": [
-      {
-        "name": "text",
-        "required": true,
-        "description": "Text",
-        "example": "ayaka sync"
-      }
-    ],
-    "response": "image"
-  }
+    {
+        "name": "Brat Generator",
+        "endpoint": "/api/v1/maker/brat",
+        "filename": "brat",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Text",
+                "example": "ayaka sync"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Brat Foto",
+        "endpoint": "/api/v1/maker/bratfoto",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "halo dunia"
+            }
+        ],
+        "response": "image",
+        "description": "Gambar teks brat.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake GitHub",
+        "endpoint": "/api/v1/maker/fakegithub",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username",
+                "example": "ayakasync"
+            },
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "repos",
+                "required": false,
+                "description": "Jumlah repo",
+                "example": "12"
+            },
+            {
+                "name": "followers",
+                "required": false,
+                "description": "Followers",
+                "example": "100"
+            },
+            {
+                "name": "bio",
+                "required": false,
+                "description": "Bio",
+                "example": "Developer"
+            },
+            {
+                "name": "image",
+                "required": false,
+                "description": "Link avatar",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Kartu profil GitHub palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake Notif WhatsApp",
+        "endpoint": "/api/v1/maker/fakenotif",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "sender",
+                "required": true,
+                "description": "Pengirim",
+                "example": "Ayaka"
+            },
+            {
+                "name": "message",
+                "required": true,
+                "description": "Pesan",
+                "example": "Halo, lagi dimana?"
+            }
+        ],
+        "response": "image",
+        "description": "Notifikasi WhatsApp palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake Call",
+        "endpoint": "/api/v1/maker/fakecall",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama penelepon",
+                "example": "Ayaka"
+            },
+            {
+                "name": "image",
+                "required": true,
+                "description": "Link foto",
+                "example": "https://github.com/github.png"
+            },
+            {
+                "name": "duration",
+                "required": false,
+                "description": "Durasi",
+                "example": "01:00:39"
+            }
+        ],
+        "response": "image",
+        "description": "Panggilan WhatsApp palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Apple Music Player",
+        "endpoint": "/api/v1/maker/applemusic",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "title",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "Glimpse of Us"
+            },
+            {
+                "name": "artist",
+                "required": true,
+                "description": "Artis",
+                "example": "Joji"
+            },
+            {
+                "name": "image",
+                "required": true,
+                "description": "Link cover",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Tampilan pemutar Apple Music.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake Chat TikTok",
+        "endpoint": "/api/v1/maker/faketiktok",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Nama",
+                "example": "Ayaka"
+            },
+            {
+                "name": "message",
+                "required": true,
+                "description": "Pesan",
+                "example": "Halo semuanya"
+            },
+            {
+                "name": "image",
+                "required": false,
+                "description": "Link avatar",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Chat TikTok palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake IG Profile",
+        "endpoint": "/api/v1/maker/igprofile",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username",
+                "example": "ayakasync"
+            },
+            {
+                "name": "image",
+                "required": false,
+                "description": "Link avatar",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Profil Instagram palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "iPhone Quote Chat",
+        "endpoint": "/api/v1/maker/iqc",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "Halo dunia"
+            },
+            {
+                "name": "image",
+                "required": false,
+                "description": "Link avatar",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Chat iMessage palsu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Meledak",
+        "endpoint": "/api/v1/maker/meledak",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "image",
+                "required": true,
+                "description": "Link foto",
+                "example": "https://github.com/github.png"
+            }
+        ],
+        "response": "image",
+        "description": "Objek dari foto ditempel di atas ledakan (background dihapus otomatis).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    }
 ]

@@ -1,0 +1,551 @@
+[
+    {
+        "name": "Teks Alay",
+        "endpoint": "/api/v1/fun/alay",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "aku anak alay"
+            }
+        ],
+        "response": "json",
+        "description": "Ubah teks jadi gaya alay.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "original": "aku anak alay",
+            "result": "aKu aNaK AlAy"
+        }
+    },
+    {
+        "name": "Hilih",
+        "endpoint": "/api/v1/fun/hilih",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "apa kabar semua"
+            }
+        ],
+        "response": "json",
+        "description": "Ubah semua huruf vokal jadi i.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "original": "apa kabar semua",
+            "result": "ipi kibir simii"
+        }
+    },
+    {
+        "name": "Reverse Text",
+        "endpoint": "/api/v1/fun/reverse",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "ayaka sync"
+            }
+        ],
+        "response": "json",
+        "description": "Balik urutan teks.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "original": "ayaka sync",
+            "result": "cnys akaya"
+        }
+    },
+    {
+        "name": "Apakah",
+        "endpoint": "/api/v1/fun/apakah",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan",
+                "example": "aku ganteng"
+            }
+        ],
+        "response": "json",
+        "description": "Jawaban acak untuk pertanyaan apakah.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "question": "aku ganteng",
+            "answer": "Ragu-ragu"
+        }
+    },
+    {
+        "name": "Bisakah",
+        "endpoint": "/api/v1/fun/bisakah",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan",
+                "example": "aku terbang"
+            }
+        ],
+        "response": "json",
+        "description": "Jawaban acak untuk pertanyaan bisakah.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "question": "aku terbang",
+            "answer": "Bisa banget"
+        }
+    },
+    {
+        "name": "Kapankah",
+        "endpoint": "/api/v1/fun/kapankah",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan",
+                "example": "aku kaya"
+            }
+        ],
+        "response": "json",
+        "description": "Jawaban acak untuk pertanyaan kapankah.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "question": "aku kaya",
+            "answer": "Tahun depan"
+        }
+    },
+    {
+        "name": "Kata Bucin",
+        "endpoint": "/api/v1/fun/bucin",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Kata-kata bucin acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Aku bukan matematikus, tapi aku bisa hitung hari tanpa kamu."
+        }
+    },
+    {
+        "name": "Dare",
+        "endpoint": "/api/v1/fun/dare",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Tantangan dare acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Nyanyi lagu favorit kamu di voice note."
+        }
+    },
+    {
+        "name": "Truth",
+        "endpoint": "/api/v1/fun/truth",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Pertanyaan truth acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Pernah bohong ke orang tua? Tentang apa?"
+        }
+    },
+    {
+        "name": "Fakta Unik",
+        "endpoint": "/api/v1/fun/fakta",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Fakta unik acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Paus biru adalah hewan terbesar di bumi."
+        }
+    },
+    {
+        "name": "Joke",
+        "endpoint": "/api/v1/fun/joke",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Lelucon receh acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Kenapa komputer dingin? Karena windows-nya terbuka."
+        }
+    },
+    {
+        "name": "Pantun",
+        "endpoint": "/api/v1/fun/pantun",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Pantun acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "Pergi ke pantai bawa pelampung\nOmbak datang jangan takut\nKalau hatimu sedang bingung\nCerita ke aku, aku dengar."
+        }
+    },
+    {
+        "name": "Quote",
+        "endpoint": "/api/v1/fun/quote",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Kata-kata motivasi acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "quote": "Orang sukses adalah mereka yang bangkit setelah jatuh."
+        }
+    },
+    {
+        "name": "Random Emoji",
+        "endpoint": "/api/v1/fun/emot",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "count",
+                "required": false,
+                "description": "Jumlah emoji (1-50)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Emoji acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "count": 10,
+            "emojis": [
+                "👽",
+                "👽",
+                "🤩"
+            ],
+            "text": "👽 👽 🤩 ⭐ 🤩 👻 🤣 ⭐ 🥰 💀"
+        }
+    },
+    {
+        "name": "Slot Dadu",
+        "endpoint": "/api/v1/fun/dadu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Permainan slot dadu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "dadu",
+            "reels": [
+                "🔔",
+                "🔔",
+                "7️⃣"
+            ],
+            "win": false,
+            "message": "Coba lagi ya!"
+        }
+    },
+    {
+        "name": "Slot Koin",
+        "endpoint": "/api/v1/fun/koin",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Permainan slot koin.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "koin",
+            "reels": [
+                "🍒",
+                "💎",
+                "🍉"
+            ],
+            "win": false,
+            "message": "Coba lagi ya!"
+        }
+    },
+    {
+        "name": "Cek Cantik",
+        "endpoint": "/api/v1/fun/cantikcek",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Persentase kecantikan acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "check": "cantik",
+            "target": "Ayaka",
+            "score": 1,
+            "unit": "%"
+        }
+    },
+    {
+        "name": "Cek Ganteng",
+        "endpoint": "/api/v1/fun/gantengcek",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Persentase kegantengan acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "check": "ganteng",
+            "target": "Ayaka",
+            "score": 93,
+            "unit": "%"
+        }
+    },
+    {
+        "name": "Cek Tipe Cewek",
+        "endpoint": "/api/v1/fun/cewek",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Tipe dan skor cewek acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "check": "cewek",
+            "name": "Ayaka",
+            "type": "Tegas",
+            "score": 83,
+            "max": 100
+        }
+    },
+    {
+        "name": "Cek Tipe Cowok",
+        "endpoint": "/api/v1/fun/cowok",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Tipe dan skor cowok acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "check": "cowok",
+            "name": "Ayaka",
+            "type": "Athletic",
+            "score": 62,
+            "max": 100
+        }
+    },
+    {
+        "name": "Cek Jadian",
+        "endpoint": "/api/v1/fun/jadian",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name1",
+                "required": true,
+                "description": "Nama pertama",
+                "example": "Ayaka"
+            },
+            {
+                "name": "name2",
+                "required": true,
+                "description": "Nama kedua",
+                "example": "Sync"
+            }
+        ],
+        "response": "json",
+        "description": "Persentase peluang jadian dua nama.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "name1": "Ayaka",
+            "name2": "Sync",
+            "percentage": 81,
+            "status": "Cocok banget! 💍"
+        }
+    },
+    {
+        "name": "Cek Jodoh",
+        "endpoint": "/api/v1/fun/jodoh",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name1",
+                "required": true,
+                "description": "Nama pertama",
+                "example": "Ayaka"
+            },
+            {
+                "name": "name2",
+                "required": true,
+                "description": "Nama kedua",
+                "example": "Sync"
+            }
+        ],
+        "response": "json",
+        "description": "Persentase kecocokan jodoh dua nama.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "name1": "Ayaka",
+            "name2": "Sync",
+            "percentage": 77,
+            "status": "COCOK BANGET! Lanjutkan ke pelaminan."
+        }
+    },
+    {
+        "name": "Cek Khodam",
+        "endpoint": "/api/v1/fun/khodam",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Khodam acak untuk sebuah nama.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "name": "Ayaka",
+            "khodam": "Jenglot",
+            "aura": 61,
+            "note": "Awas, khodamnya bisa keluar kapan saja!"
+        }
+    },
+    {
+        "name": "Rate",
+        "endpoint": "/api/v1/fun/rate",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Yang dinilai",
+                "example": "kecantikan aku"
+            }
+        ],
+        "response": "json",
+        "description": "Rating acak 0-100 untuk sesuatu.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "text": "kecantikan aku",
+            "rate": 77,
+            "bar": "███████░░░"
+        }
+    },
+    {
+        "name": "Suit",
+        "endpoint": "/api/v1/fun/suit",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "choice",
+                "required": true,
+                "description": "batu / gunting / kertas",
+                "example": "batu"
+            }
+        ],
+        "response": "json",
+        "description": "Suit batu-gunting-kertas melawan bot.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "user": "batu",
+            "bot": "batu",
+            "result": "seri"
+        }
+    },
+    {
+        "name": "Zodiak",
+        "endpoint": "/api/v1/fun/zodiak",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "zodiak",
+                "required": false,
+                "description": "Nama zodiak",
+                "example": "leo"
+            }
+        ],
+        "response": "json",
+        "description": "Info & ramalan zodiak. Kosongkan untuk daftar zodiak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "zodiak": "leo",
+            "date": "23 Jul - 22 Agu"
+        }
+    }
+]

@@ -29,7 +29,7 @@
     "functions": {
         "api/v1.js": {
             "maxDuration": 60,
-            "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+            "includeFiles": "{node_modules/@sparticuz/chromium/bin/**,assets/fonts/**}"
         }
     }
 }

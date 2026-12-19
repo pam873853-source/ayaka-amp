@@ -1,0 +1,356 @@
+[
+    {
+        "name": "Asah Otak",
+        "endpoint": "/api/v1/game/asahotak",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Asah Otak acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "asahotak",
+            "index": 1,
+            "total": 228,
+            "soal": "Hewan sejenis kadal yang dapat merubah warna kulitnya?",
+            "jawaban": "Bunglon",
+            "clue": "B______",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Cak Lontong",
+        "endpoint": "/api/v1/game/caklontong",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Cak Lontong acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "caklontong",
+            "index": 1,
+            "total": 414,
+            "soal": "Galang menyimpan buku di…",
+            "jawaban": "Mas",
+            "deskripsi": "Bukunya dimas dipinjam galang kemarin sore.",
+            "clue": "M__",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Siapakah Aku",
+        "endpoint": "/api/v1/game/siapakahaku",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Siapakah Aku acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "siapakahaku",
+            "index": 1,
+            "total": 268,
+            "soal": "Aku menggunakan seragam coklat. Aku bertugas mengayomi masyarakat.",
+            "jawaban": "Polisi",
+            "clue": "P_____",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Susun Kata",
+        "endpoint": "/api/v1/game/susunkata",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Susun Kata acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "susunkata",
+            "index": 1,
+            "total": 356,
+            "soal": "L-I-M-B-O",
+            "tipe": "Benda",
+            "jawaban": "MOBIL",
+            "clue": "M____",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Tebak Kata",
+        "endpoint": "/api/v1/game/tebakkata",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Tebak Kata acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebakkata",
+            "index": 1,
+            "total": 302,
+            "soal": "Profesi, Laut, Jaring, Ikan, Perahu",
+            "jawaban": "NELAYAN",
+            "clue": "N______",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Tebak-tebakan",
+        "endpoint": "/api/v1/game/tebaktebakan",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Tebak-tebakan acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebaktebakan",
+            "index": 1,
+            "total": 199,
+            "soal": "Sebutkan 4 nama buah dalam satu detik?",
+            "jawaban": "Rujak",
+            "clue": "R____",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Tebak Kimia",
+        "endpoint": "/api/v1/game/tebakkimia",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Tebak Kimia acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebakkimia",
+            "index": 1,
+            "total": 125,
+            "soal": "Apa lambang unsur kimia dari Aluminium?",
+            "unsur": "Aluminium",
+            "lambang": "Al",
+            "jawaban": "Al",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Tebak Gambar",
+        "endpoint": "/api/v1/game/tebakgambar",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Tebak Gambar acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebakgambar",
+            "index": 1,
+            "total": 1000,
+            "soal": "Tebak maksud dari gambar berikut",
+            "img": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3cuY2FkZW1lZGlhLmNvbS93cC1jb250ZW50L3VwbG9hZHMvMjAyMC8xMi90ZWJhay1nYW1iYXItbGV2ZWwtMS...",
+            "img_direct": "https://www.cademedia.com/wp-content/uploads/2020/12/tebak-gambar-level-1-nomor-2.jpg",
+            "jawaban": "TENAGA LISTRIK",
+            "deskripsi": "Gambar huruf TE, ular naga dan tegangan listrik (petir).",
+            "clue": "T_____ _______",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Tebak Bendera",
+        "endpoint": "/api/v1/game/tebakbendera",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Tebak Bendera acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebakbendera",
+            "index": 1,
+            "total": 246,
+            "soal": "Bendera negara apakah ini?",
+            "flag": "🇿🇦",
+            "code": "ZA",
+            "img": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy90aHVtYi9hL2FmL0ZsYWdfb2ZfU291dGhfQW...",
+            "img_direct": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Flag_of_South_Africa.svg/320px-Flag_of_South_Africa.svg.png",
+            "jawaban": "Afrika Selatan",
+            "clue": "A_____ _______",
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Family 100",
+        "endpoint": "/api/v1/game/family100",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "index",
+                "required": false,
+                "description": "Nomor soal tertentu (opsional)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Soal game Family 100 acak lengkap dengan jawaban (data BochilTeam).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "family100",
+            "index": 1,
+            "total": 7152,
+            "soal": "Perlengkapan Sekolah Anak Tk",
+            "jawaban": [
+                "pensil",
+                "botol minum",
+                "pensil warna"
+            ],
+            "total_jawaban": 6,
+            "points": [
+                100,
+                80,
+                60
+            ],
+            "timeout_sec": 60
+        }
+    },
+    {
+        "name": "Math Quiz",
+        "endpoint": "/api/v1/game/math",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "mode",
+                "required": false,
+                "description": "noob / easy / medium / hard / extreme",
+                "example": "medium"
+            }
+        ],
+        "response": "json",
+        "description": "Soal matematika acak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "math",
+            "mode": "medium",
+            "soal": "77 × 12 = ?",
+            "a": 77,
+            "b": 12,
+            "operator": "×",
+            "jawaban": 924,
+            "timeout_sec": 30,
+            "reward": 500,
+            "modes": [
+                "noob",
+                "easy",
+                "medium"
+            ]
+        }
+    },
+    {
+        "name": "Tebak Angka",
+        "endpoint": "/api/v1/game/tebakangka",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "max",
+                "required": false,
+                "description": "Batas angka (2-1000)",
+                "example": "10"
+            },
+            {
+                "name": "guess",
+                "required": false,
+                "description": "Tebakan kamu",
+                "example": "5"
+            }
+        ],
+        "response": "json",
+        "description": "Tebak angka acak. Isi guess untuk langsung menebak.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "game": "tebakangka",
+            "max": 10,
+            "guess": 5,
+            "jawaban": 5,
+            "benar": true
+        }
+    }
+]

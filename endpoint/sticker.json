@@ -1,0 +1,144 @@
+[
+    {
+        "name": "Image to Sticker",
+        "endpoint": "/api/v1/sticker/stiker",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar",
+                "example": "https://github.com/github.png"
+            },
+            {
+                "name": "fit",
+                "required": false,
+                "description": "contain / cover / fill",
+                "example": "contain"
+            },
+            {
+                "name": "pack",
+                "required": false,
+                "description": "Nama pack",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "author",
+                "required": false,
+                "description": "Author",
+                "example": "Bot"
+            }
+        ],
+        "response": "image",
+        "description": "Ubah gambar (jpg/png/gif/webp) jadi stiker WebP 512x512 dengan metadata WhatsApp.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/webp",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Sticker Watermark",
+        "endpoint": "/api/v1/sticker/wm",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar/stiker",
+                "example": "https://github.com/github.png"
+            },
+            {
+                "name": "pack",
+                "required": true,
+                "description": "Nama pack",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "author",
+                "required": false,
+                "description": "Author",
+                "example": "Bot"
+            }
+        ],
+        "response": "image",
+        "description": "Ganti pack & author stiker.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/webp",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Brat Sticker",
+        "endpoint": "/api/v1/sticker/brat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "halo dunia"
+            },
+            {
+                "name": "pack",
+                "required": false,
+                "description": "Nama pack",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "author",
+                "required": false,
+                "description": "Author",
+                "example": "Bot"
+            }
+        ],
+        "response": "image",
+        "description": "Stiker teks brat.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/webp",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Brat Video Sticker",
+        "endpoint": "/api/v1/sticker/bratvid",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks (maks 12 kata)",
+                "example": "halo dunia ini ayaka"
+            },
+            {
+                "name": "pack",
+                "required": false,
+                "description": "Nama pack",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "author",
+                "required": false,
+                "description": "Author",
+                "example": "Bot"
+            }
+        ],
+        "response": "image",
+        "description": "Stiker animasi brat kata per kata.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/webp",
+            "note": "Respon berupa file gambar"
+        }
+    }
+]

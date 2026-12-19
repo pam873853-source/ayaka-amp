@@ -1,0 +1,54 @@
+[
+    {
+        "name": "Waktu",
+        "endpoint": "/api/v1/info/waktu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "zona",
+                "required": false,
+                "description": "wib / wita / wit",
+                "example": "wita"
+            }
+        ],
+        "response": "json",
+        "description": "Waktu sekarang di Indonesia.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "zona": "WITA",
+            "timezone": "Asia/Makassar",
+            "waktu": "00:15:59",
+            "lengkap": "Minggu, 20 Desember 2026 pukul 00.15.59 WITA",
+            "timestamp": 1797696959420,
+            "iso": "2026-12-19T16:15:59.420Z"
+        }
+    },
+    {
+        "name": "Tanggal",
+        "endpoint": "/api/v1/info/tanggal",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "zona",
+                "required": false,
+                "description": "wib / wita / wit",
+                "example": "wita"
+            }
+        ],
+        "response": "json",
+        "description": "Tanggal sekarang (masehi).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "zona": "WITA",
+            "timezone": "Asia/Makassar",
+            "tanggal": "Minggu, 20 Desember 2026",
+            "hari": "Minggu",
+            "tanggal_angka": "20/12/2026",
+            "hijriah": "11 Rajab 1448 H"
+        }
+    }
+]

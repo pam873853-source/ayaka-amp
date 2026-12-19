@@ -1,0 +1,126 @@
+[
+    {
+        "name": "GitHub Stalk",
+        "endpoint": "/api/v1/stalker/github",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username GitHub",
+                "example": "torvalds"
+            }
+        ],
+        "response": "json",
+        "description": "Info profil & repo terbaru user GitHub.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "username": "torvalds",
+            "id": 1024025,
+            "name": "Linus Torvalds",
+            "bio": null,
+            "company": "Linux Foundation",
+            "location": "Portland, OR",
+            "blog": "",
+            "email": null,
+            "twitter": null,
+            "type": "User",
+            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.Wa97oWZzYq651qIn-0dcLX&api...",
+            "url": "https://github.com/torvalds",
+            "public_repos": 13,
+            "public_gists": 1,
+            "followers": 334337,
+            "following": 0,
+            "created_at": "2011-09-03T15:26:22Z",
+            "updated_at": "2026-11-01T20:12:14Z",
+            "recent_repos": [
+                {
+                    "name": "linux",
+                    "description": "Linux kernel source tree",
+                    "language": "C",
+                    "stars": 257294,
+                    "forks": 66704,
+                    "url": "https://github.com/torvalds/linux",
+                    "updated_at": "2026-12-19T16:10:34Z"
+                },
+                {
+                    "name": "uemacs",
+                    "description": "Random version of microemacs with my private modificatons",
+                    "language": "C",
+                    "stars": 2223,
+                    "forks": 337,
+                    "url": "https://github.com/torvalds/uemacs",
+                    "updated_at": "2026-12-19T16:07:58Z"
+                },
+                {
+                    "name": "AudioNoise",
+                    "description": "Random digital audio effects",
+                    "language": "C",
+                    "stars": 4548,
+                    "forks": 234,
+                    "url": "https://github.com/torvalds/AudioNoise",
+                    "updated_at": "2026-12-19T12:57:22Z"
+                }
+            ]
+        }
+    },
+    {
+        "name": "TikTok Stalk",
+        "endpoint": "/api/v1/stalker/tiktok",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username TikTok",
+                "example": "tiktok"
+            }
+        ],
+        "response": "json",
+        "description": "Info profil TikTok (followers, likes, video).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "id": "107955",
+            "username": "tiktok",
+            "nickname": "TikTok",
+            "bio": "Your next discovery is waiting on TikTok.",
+            "verified": true,
+            "private": false,
+            "region": "",
+            "language": "en",
+            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMTktY29tbW9uLXNpZ24udGlrdG9rY2RuLXVzLmNvbS90b3MtdXNlYXN0NS1hdnQtMDA2OC10eC9iYTY3YjExZG...",
+            "bio_link": "",
+            "created_at": "2015-02-28T17:22:29.000Z",
+            "followers": 98100000,
+            "following": 2,
+            "likes": 473100000,
+            "videos": 1527,
+            "friends": 2,
+            "url": "https://www.tiktok.com/@tiktok"
+        }
+    },
+    {
+        "name": "Instagram Stalk",
+        "endpoint": "/api/v1/stalker/instagram",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username Instagram",
+                "example": "instagram"
+            }
+        ],
+        "response": "json",
+        "description": "Info profil Instagram (followers, following, post).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    }
+]
