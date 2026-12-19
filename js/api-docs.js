@@ -369,7 +369,16 @@ async function loadRestEndpoints() {
     });
     return added;
 }
-const ui = { group: 'all', open: {} };
+const ui = { group: 'all', open: {}, q: '' };
+
+// Pencarian endpoint: cocokkan path, judul, deskripsi, method & nama kategori
+function matchQ(ep) {
+    const q = ui.q.trim().toLowerCase();
+    if (!q) return true;
+    const label = (GROUPS.find(g => g[0] === ep.group) || [])[1] || '';
+    const hay = [ep.path, '/api/v1' + ep.path, ep.title, ep.desc, ep.method, ep.group, label, ep.plan].join(' ').toLowerCase().replace(/<[^>]+>/g, '');
+    return q.split(/\s+/).every(w => hay.includes(w));
+}
 
 const REQ_LANGS = [['curl', 'cURL'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP'], ['node', 'Node.js'], ['go', 'Go']];
 const RES_LANGS = [['json', 'JSON'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP']];
@@ -438,20 +447,21 @@ function epBody(ep) {
 function render() {
     const root = document.getElementById('api-endpoints');
     if (!root) return;
-    const count = (g) => ENDPOINTS.filter(e => e.group === g).length;
+    const list = ENDPOINTS.filter(matchQ);
+    const count = (g) => list.filter(e => e.group === g).length;
     const pills = `
     <div class="api-cats" data-lenis-prevent>
-        <button type="button" data-cat="all" class="${ui.group === 'all' ? 'on' : ''}">Semua <b>${ENDPOINTS.length}</b></button>
+        <button type="button" data-cat="all" class="${ui.group === 'all' ? 'on' : ''}">Semua <b>${list.length}</b></button>
         ${GROUPS.map(([g, l]) => `<button type="button" data-cat="${g}" class="${ui.group === g ? 'on' : ''}">${l} <b>${count(g)}</b></button>`).join('')}
     </div>`;
-    const groups = GROUPS.filter(([g]) => ui.group === 'all' || ui.group === g).map(([g, l]) => `
+    const groups = GROUPS.filter(([g]) => (ui.group === 'all' || ui.group === g) && (!ui.q.trim() || count(g))).map(([g, l]) => `
     <section class="api-grp" data-grp="${g}">
         <button type="button" class="api-grp-h" data-grp-toggle="${g}" aria-expanded="true">
             <span><b>${l}</b><small>${count(g)} endpoint</small></span>
             <i class="fa-solid fa-chevron-up"></i>
         </button>
         <div class="api-grp-list"><div class="api-clip"><div class="api-grp-inner">
-        ${ENDPOINTS.filter(e => e.group === g).map(ep => `
+        ${list.filter(e => e.group === g).map(ep => `
         <article class="api-ep${ui.open[ep.id] ? ' open' : ''}" id="ep-${ep.id}">
             <button type="button" class="api-ep-row" data-ep-toggle="${ep.id}" aria-expanded="${ui.open[ep.id] ? 'true' : 'false'}">
                 <span class="api-m api-m-${ep.method.toLowerCase()}">${ep.method}</span>
@@ -470,7 +480,8 @@ function render() {
         </article>`).join('')}
         </div></div></div>
     </section>`).join('');
-    root.innerHTML = pills + groups;
+    const empty = !groups.trim() ? `<div class="api-empty"><i class="fa-solid fa-magnifying-glass"></i><b>Endpoint tidak ditemukan</b><small>Tidak ada endpoint yang cocok dengan "${esc(ui.q.trim())}"${ui.group !== 'all' ? ' di kategori ini' : ''}.</small></div>` : '';
+    root.innerHTML = pills + groups + empty;
 }
 
 function refreshCodes() {
@@ -601,7 +612,20 @@ function bind() {
         }
     });
 
+    const sIn = document.getElementById('api-search');
+    const sClr = document.getElementById('api-search-clear');
+    let sT = null;
+    const applySearch = () => {
+        ui.q = sIn ? sIn.value : '';
+        if (sClr) sClr.classList.toggle('hidden', !ui.q);
+        render(); refreshCodes(); relayout();
+    };
+    sIn?.addEventListener('input', () => { clearTimeout(sT); sT = setTimeout(applySearch, 120); });
+    sIn?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sIn.value) { sIn.value = ''; applySearch(); } });
+    sClr?.addEventListener('click', () => { if (sIn) { sIn.value = ''; sIn.focus(); } applySearch(); });
+
     root.addEventListener('input', (e) => {
+        if (e.target.id === 'api-search') return;
         const i = e.target.closest('.api-in');
         if (!i) return;
         (vals[i.dataset.ep] = vals[i.dataset.ep] || {})[i.dataset.param] = i.value;

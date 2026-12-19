@@ -846,6 +846,17 @@ html[data-theme="dark"] #sidebar-drawer .neo-btn-yellow { background: rgba(147, 
 .api-cats button.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .api-cats button.on b { background: var(--on-ink); color: var(--ink); }
 .api-grp { display: flex; flex-direction: column; gap: 10px; }
+.api-search { position: relative; display: flex; align-items: center; }
+.api-search > i { position: absolute; left: 14px; font-size: 12px; color: var(--t3); pointer-events: none; }
+.api-search input { width: 100%; height: 42px; padding: 0 40px 0 38px; font-size: 12px; font-weight: 600; border-radius: 12px; }
+.api-search input::-webkit-search-cancel-button { display: none; }
+.api-search button { position: absolute; right: 6px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; color: var(--t3); background: transparent; }
+.api-search button:hover { color: var(--ink); background: var(--line); }
+.api-search button.hidden { display: none; }
+.api-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 28px 16px; border: 1px dashed var(--line); border-radius: 14px; color: var(--t3); }
+.api-empty i { font-size: 18px; margin-bottom: 4px; }
+.api-empty b { font-size: 13px; color: var(--ink); }
+.api-empty small { font-size: 11px; font-weight: 600; }
 .api-grp-h { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 18px; border-radius: 18px; background: var(--ink); color: var(--on-ink); text-align: left; }
 .api-grp-h b { display: block; font-size: 16px; font-weight: 800; }
 .api-grp-h small { display: block; font: 600 11px 'JetBrains Mono', monospace; opacity: .7; margin-top: 2px; }
