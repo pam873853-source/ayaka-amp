@@ -107,7 +107,7 @@ async function authenticate(req, res) {
 }
 
 // Endpoint Alight Motion (magic-link, activate, bulk) khusus Plan Pro & Enterprise
-const PRO_ROUTES = ['magic-link', 'send-magic-link', 'activate', 'verify', 'bulk'];
+const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk'];
 async function requirePro(key, res) {
     let rows = [];
     try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; } catch (e) { rows = []; }
@@ -121,7 +121,8 @@ async function requirePro(key, res) {
 }
 
 // ---------- Statistik request (per menit) ----------
-const CORE_ENDPOINTS = ['status', 'keys', 'me', 'magic-link', 'activate', 'bulk', 'keys/revoke'];
+const CORE_ENDPOINTS = ['status', 'keys', 'me', 'keys/revoke'];
+const AM_ENDPOINTS = ['am/send', 'am/verif', 'am/bulk'];
 async function recordRequest(route) {
     const bucket = Math.floor(Date.now() / 60000) * 60000;
     const r = String(route || 'status').slice(0, 80);
@@ -151,8 +152,9 @@ async function getStats(minutes = 60) {
     const categories = {};
     for (const r of routes) { const c = r.split('/')[0]; categories[c] = (categories[c] || 0) + 1; }
     categories.core = CORE_ENDPOINTS.length;
+    categories.am = AM_ENDPOINTS.length;
     return {
-        total_endpoints: routes.length + CORE_ENDPOINTS.length,
+        total_endpoints: routes.length + CORE_ENDPOINTS.length + AM_ENDPOINTS.length,
         categories,
         total_requests: Number(totals[0].total),
         requests_today: Number(totals[0].today),
@@ -240,7 +242,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -302,6 +304,7 @@ export default async function handler(req, res) {
                 await sql`UPDATE api_keys SET is_active = FALSE WHERE id = ${key.id}`;
                 return send(res, 200, { message: 'API key berhasil dinonaktifkan', result: { key_prefix: key.key_prefix + '…', active: false } });
             }
+            case 'am/send':
             case 'magic-link':
             case 'send-magic-link': {
                 if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
@@ -310,9 +313,10 @@ export default async function handler(req, res) {
                 await sendMagicLink(email.trim());
                 return send(res, 200, {
                     message: 'Magic link berhasil dikirim. Cek inbox / spam Gmail lalu salin link-nya.',
-                    result: { email: email.trim(), next: 'POST /api/v1/activate', time_ms: Date.now() - t0 }
+                    result: { email: email.trim(), next: 'POST /api/v1/am/verif', time_ms: Date.now() - t0 }
                 });
             }
+            case 'am/verif':
             case 'activate':
             case 'verify': {
                 if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
@@ -336,6 +340,7 @@ export default async function handler(req, res) {
                     result: { email: r.email, package: productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium', product_id: productId, order_id: r.orderId, time_ms: Date.now() - t0 }
                 });
             }
+            case 'am/bulk':
             case 'bulk': {
                 if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
                 const { orderId } = getBody(req);

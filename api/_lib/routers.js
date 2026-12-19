@@ -256,84 +256,138 @@ async function ayakaHandler(req, res) {
 }
 
 // router/download/facebook.ts
-import axios2 from "axios";
-import qs from "qs";
 import * as cheerio from "cheerio";
-async function getFdownTokens() {
-  const { data } = await axios2.get("https://fdown.net", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Android 10; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
-      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
-      "Accept-Language": "id-ID",
-      "Upgrade-Insecure-Requests": "1"
+var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var FB_RE = /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com|fb\.me)\//i;
+var CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+/";
+function baseConvert(d, e, f) {
+  const h = CHARS.slice(0, e), i = CHARS.slice(0, f);
+  let j = d.split("").reverse().reduce((a, b, c) => h.indexOf(b) !== -1 ? a + h.indexOf(b) * Math.pow(e, c) : a, 0);
+  let k = "";
+  while (j > 0) {
+    k = i[j % f] + k;
+    j = (j - j % f) / f;
+  }
+  return k || "0";
+}
+function decodeSnapsave(js) {
+  const m = js.match(/\}\("([^"]+)",\s*(\d+),\s*"([^"]+)",\s*(\d+),\s*(\d+),\s*(\d+)\)\)\s*;?\s*$/);
+  if (!m) throw new Error("Format respon snapsave tidak dikenali");
+  const [, h, , n, tS, eS] = m;
+  const t = Number(tS), e = Number(eS);
+  let r = "";
+  for (let i = 0; i < h.length; i++) {
+    let s = "";
+    while (i < h.length && h[i] !== n[e]) {
+      s += h[i];
+      i++;
     }
+    for (let j = 0; j < n.length; j++) s = s.split(n[j]).join(String(j));
+    r += String.fromCharCode(Number(baseConvert(s, e, 10)) - t);
+  }
+  try {
+    return decodeURIComponent(escape(r));
+  } catch {
+    return r;
+  }
+}
+async function viaSnapsave(url) {
+  const r = await fetch("https://snapsave.app/action.php?lang=en", {
+    method: "POST",
+    headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", Origin: "https://snapsave.app", Referer: "https://snapsave.app/" },
+    body: new URLSearchParams({ url }).toString(),
+    signal: AbortSignal.timeout(25e3)
   });
-  const $ = cheerio.load(data);
+  if (!r.ok) throw new Error(`snapsave HTTP ${r.status}`);
+  const decoded = decodeSnapsave(await r.text());
+  const hm = decoded.match(/innerHTML\s*=\s*"([\s\S]*?)";\s*(?:document|\}|$)/);
+  if (!hm) {
+    const em = decoded.match(/(?:alert|showAlert)\(\s*["']([^"']+)/);
+    throw new Error(em ? em[1] : "Video tidak ditemukan, privat, atau URL tidak valid");
+  }
+  const html = hm[1].replace(/\\"/g, '"').replace(/\\\//g, "/");
+  const $ = cheerio.load(html);
+  const medias = [];
+  $("table tbody tr").each((_, tr) => {
+    const quality = $(tr).find(".video-quality").text().trim() || $(tr).find("td").first().text().trim();
+    const a = $(tr).find("a[href]").attr("href");
+    const btn = $(tr).find("button[onclick]").attr("onclick") || "";
+    const renderUrl = btn.match(/['"](https?:[^'"]+)['"]/)?.[1] || "";
+    const link = a || renderUrl;
+    if (link && !medias.some((m) => m.url === link)) medias.push({ quality, url: link, render: !a });
+  });
+  $('a[href*="rapidcdn"], a.button[href^="http"]').each((_, a) => {
+    const href = $(a).attr("href") || "";
+    if (href && !href.includes("/thumb") && !medias.some((m) => m.url === href)) medias.push({ quality: $(a).text().trim() || "Download", url: href, render: false });
+  });
+  if (!medias.length) throw new Error("Link download tidak ditemukan");
+  const pick = (re) => medias.find((m) => re.test(m.quality) && !m.render)?.url || "";
   return {
-    token_v: $('input[name="token_v"]').val(),
-    token_c: $('input[name="token_c"]').val(),
-    token_h: $('input[name="token_h"]').val()
+    title: $(".content strong").first().text().trim() || "Facebook Video",
+    description: $(".video-des").first().text().trim().replace(/^\.\.\.$/, "") || "",
+    thumbnail: $("img").first().attr("src") || "",
+    hd: pick(/hd|720|1080/i),
+    sd: pick(/sd|360|480/i) || medias.find((m) => !m.render)?.url || "",
+    medias,
+    source: "snapsave"
   };
 }
-async function facebookDl(url) {
-  try {
-    const tokens = await getFdownTokens();
-    const postData = qs.stringify({
-      "URLz": url,
-      "token_v": tokens.token_v,
-      "token_c": tokens.token_c,
-      "token_h": tokens.token_h
-    });
-    const { data } = await axios2.post("https://fdown.net/download.php", postData, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Android 10; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
-        "Content-Type": "application/x-www-form-urlencoded",
-        "accept-language": "id-ID",
-        "referer": "https://fdown.net/"
-      }
-    });
-    const $ = cheerio.load(data);
-    if ($(".alert-danger").length > 0) {
-      throw new Error("Video is private or URL is invalid");
-    }
-    const title = $(".lib-row.lib-header").text().trim() || "Facebook Video";
-    const description = $(".lib-row.lib-desc").text().trim() || "No Description";
-    const sdLink = $("#sdlink").attr("href");
-    const hdLink = $("#hdlink").attr("href");
-    if (!sdLink && !hdLink) {
-      throw new Error("No download links found");
-    }
-    return {
-      title,
-      description,
-      sd: sdLink || "",
-      hd: hdLink || ""
-    };
-  } catch (e) {
-    throw new Error(e.message || "Failed to download Facebook video");
-  }
+async function viaFdown(url) {
+  const headers = { "User-Agent": "Mozilla/5.0 (Android 10; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0", "Accept-Language": "id-ID" };
+  const home = await fetch("https://fdown.net", { headers, signal: AbortSignal.timeout(15e3) });
+  if (!home.ok) throw new Error(`fdown HTTP ${home.status}`);
+  const $h = cheerio.load(await home.text());
+  const body = new URLSearchParams({
+    URLz: url,
+    token_v: String($h('input[name="token_v"]').val() || ""),
+    token_c: String($h('input[name="token_c"]').val() || ""),
+    token_h: String($h('input[name="token_h"]').val() || "")
+  });
+  const r = await fetch("https://fdown.net/download.php", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded", Referer: "https://fdown.net/" },
+    body: body.toString(),
+    signal: AbortSignal.timeout(2e4)
+  });
+  if (!r.ok) throw new Error(`fdown HTTP ${r.status}`);
+  const $ = cheerio.load(await r.text());
+  if ($(".alert-danger").length) throw new Error("Video privat atau URL tidak valid");
+  const sd = $("#sdlink").attr("href") || "", hd = $("#hdlink").attr("href") || "";
+  if (!sd && !hd) throw new Error("Link download tidak ditemukan");
+  return {
+    title: $(".lib-row.lib-header").text().trim() || "Facebook Video",
+    description: $(".lib-row.lib-desc").text().trim() || "",
+    thumbnail: $(".lib-img-show").attr("src") || "",
+    hd,
+    sd,
+    medias: [hd && { quality: "HD", url: hd, render: false }, sd && { quality: "SD", url: sd, render: false }].filter(Boolean),
+    source: "fdown"
+  };
 }
 async function facebookHandler(req, res) {
-  const url = req.query.url || req.body?.url;
-  if (!url) return res.status(400).json({ status: false, message: "URL required" });
-  try {
-    const result = await facebookDl(url);
-    res.json({ status: true, data: result });
-  } catch (error) {
-    res.status(500).json({ status: false, message: error.message });
+  const url = String(req.query.url || req.body?.url || "").trim();
+  if (!url) return res.status(400).json({ status: false, message: "Parameter 'url' diperlukan." });
+  if (!FB_RE.test(url)) return res.status(400).json({ status: false, message: "URL harus link Facebook (facebook.com / fb.watch)" });
+  const errors = [];
+  for (const fn of [viaSnapsave, viaFdown]) {
+    try {
+      return res.json({ status: true, result: await fn(url) });
+    } catch (e) {
+      errors.push(e?.message || String(e));
+    }
   }
+  return res.status(502).json({ status: false, message: "Gagal mengambil video Facebook: " + errors.join(" | ") });
 }
 
 // router/download/tiktok.ts
 var BASE = "https://snaptik.fi";
-var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var UA2 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 async function download(url) {
   const res = await fetch(`${BASE}/api/tiktok`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "User-Agent": UA,
+      "User-Agent": UA2,
       "Referer": `${BASE}/`
     },
     body: JSON.stringify({ url })
@@ -365,7 +419,7 @@ async function tiktokHandler(req, res) {
 
 // router/download/spotify.ts
 var HOST = "musicfab.io";
-var UA2 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var UA3 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var ERR = {
   unsupported_url: "Link nggak didukung",
   no_audio_stream: "Audio nggak ketemu",
@@ -416,7 +470,7 @@ async function uploadUguu(buffer, filename) {
   form.append("files[]", new Blob([buffer], { type: "audio/mpeg" }), filename.replace(/"/g, ""));
   const res = await fetch("https://uguu.se/upload.php", {
     method: "POST",
-    headers: { "User-Agent": UA2 },
+    headers: { "User-Agent": UA3 },
     body: form,
     signal: AbortSignal.timeout(12e4)
   });
@@ -429,7 +483,7 @@ async function convert(input) {
   const res = await fetch("https://" + HOST + "/api/spotify/", {
     method: "POST",
     headers: {
-      "User-Agent": UA2,
+      "User-Agent": UA3,
       "Accept": "application/json, */*",
       "Accept-Language": "en-US,en;q=0.9",
       "Content-Type": "application/json",
@@ -894,7 +948,7 @@ async function meloloStream(req, res) {
 }
 
 // router/maker/brat.ts
-import axios3 from "axios";
+import axios2 from "axios";
 async function bratHandler(req, res) {
   const text = String(req.query.text || req.body?.text || "").trim();
   if (!text) {
@@ -904,7 +958,7 @@ async function bratHandler(req, res) {
     });
   }
   const url = `https://brat.siputzx.my.id/image?text=${encodeURIComponent(text)}`;
-  const response = await axios3.get(url, {
+  const response = await axios2.get(url, {
     responseType: "arraybuffer",
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -918,12 +972,12 @@ async function bratHandler(req, res) {
 }
 
 // router/random/blue_archive.ts
-import axios4 from "axios";
+import axios3 from "axios";
 var gistURL = "https://gist.githubusercontent.com/siputzx/e985e0566c0529df3a2289fd64047d21/raw/1568d9d26ee25dbe82fb0bdf51b5c88727e3f602/bluearchive.json";
 var userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 async function blueArchiveHandler(req, res) {
   try {
-    const { data: images } = await axios4.get(
+    const { data: images } = await axios3.get(
       gistURL,
       {
         headers: {
@@ -942,7 +996,7 @@ async function blueArchiveHandler(req, res) {
         "URL gambar tidak valid."
       );
     }
-    const response = await axios4.get(
+    const response = await axios3.get(
       randomURL,
       {
         responseType: "arraybuffer",
@@ -974,7 +1028,7 @@ async function blueArchiveHandler(req, res) {
 }
 
 // router/search/yts.ts
-import axios5 from "axios";
+import axios4 from "axios";
 async function ytsHandler(req, res) {
   const query = String(req.query.q || req.query.query || "").trim();
   if (!query) {
@@ -983,7 +1037,7 @@ async function ytsHandler(req, res) {
       message: "Parameter 'q' diperlukan."
     });
   }
-  const { data } = await axios5.get("https://www.youtube.com/results", {
+  const { data } = await axios4.get("https://www.youtube.com/results", {
     params: { search_query: query },
     headers: {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
@@ -1023,7 +1077,7 @@ async function ytsHandler(req, res) {
 }
 
 // router/search/pinterest.ts
-import axios6 from "axios";
+import axios5 from "axios";
 async function pinterestHandler(req, res) {
   const query = String(req.query.q || req.query.query || "").trim();
   if (!query) {
@@ -1042,7 +1096,7 @@ async function pinterestHandler(req, res) {
     },
     context: {}
   }))}`;
-  const response = await axios6.get(url, {
+  const response = await axios5.get(url, {
     headers: {
       accept: "application/json, text/javascript, */*; q=0.01",
       "x-pinterest-appstate": "active",
@@ -1436,7 +1490,7 @@ async function ytmusicLyrics(req, res) {
 }
 
 // router/tools/shorturl.ts
-import axios7 from "axios";
+import axios6 from "axios";
 async function shortUrlHandler(req, res) {
   const url = String(req.query.url || req.body?.url || "").trim();
   const alias = String(req.query.alias || req.body?.alias || "").trim();
@@ -1453,7 +1507,7 @@ async function shortUrlHandler(req, res) {
     });
   }
   const apiUrl = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}${alias ? `&alias=${encodeURIComponent(alias)}` : ""}`;
-  const response = await axios7.get(apiUrl, { validateStatus: () => true });
+  const response = await axios6.get(apiUrl, { validateStatus: () => true });
   if (response.status >= 400 || response.data === "Error") {
     return res.status(400).json({
       status: false,
@@ -1469,9 +1523,9 @@ async function shortUrlHandler(req, res) {
 // router/amfinder/preset.ts
 import crypto from "node:crypto";
 var BASE3 = "https://amfinder.web.id";
-var UA3 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var UA4 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 var BROWSER = {
-  "User-Agent": UA3,
+  "User-Agent": UA4,
   "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
   "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
   "sec-ch-ua-mobile": "?0",
@@ -1594,7 +1648,7 @@ async function findPresets(url) {
 async function uploadUguu2(buffer, filename) {
   const form = new FormData();
   form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
-  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA3 }, body: form, signal: AbortSignal.timeout(15e3) });
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA4 }, body: form, signal: AbortSignal.timeout(15e3) });
   const j = await res.json().catch(() => ({}));
   const url = j?.files?.[0]?.url;
   if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
@@ -1614,7 +1668,7 @@ async function amfinderVideo(req, res) {
     const range = String(req.headers?.range || "");
     const fromAmf = src.startsWith(BASE3);
     const media = await fetch(src, {
-      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA3, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
+      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA4, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
     const ct = String(media.headers.get("content-type") || "");
@@ -1658,7 +1712,7 @@ async function amfinderHandler(req, res) {
       try {
         const fromAmf = src.startsWith(BASE3);
         const r = await fetch(src, {
-          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA3, Referer: "https://www.tiktok.com/" },
+          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA4, Referer: "https://www.tiktok.com/" },
           signal: AbortSignal.timeout(2e4)
         });
         const ct = String(r.headers.get("content-type") || "");
