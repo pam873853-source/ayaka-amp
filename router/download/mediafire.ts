@@ -4,7 +4,7 @@
  * MediaFire Downloader
  * Creator: AyakaApi
  * RestApis: ayakasync-am.my.id
- * Credit asal: t.me/IkyyExecutive
+ * Credit asal: t.me/OlpiEditz
  * Note: Langsung Dari Link mediafire.com tanpa menggunakan lib cheerio
  */
 import { Request, Response } from '../_types';
