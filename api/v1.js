@@ -14,7 +14,7 @@ import { apiAccess } from './_lib/account.js';
 import { routers as REST_ROUTERS } from './_lib/routers.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
-const CREATOR = 'ayakaapi';
+const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
 const VERSION = '1.0.0';
 const MAX_KEYS_PER_EMAIL = 3;
