@@ -21,14 +21,17 @@
     "response": "json",
     "description": "Download video / slide TikTok tanpa watermark (HD), lengkap dengan judul & author.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "snaptik",
+      "source_url": "https://www.tiktok.com/@starxcean/video/7641620679846153492",
       "title": "#SASAKOI / #IZUMISHIHO — this is my first post y'all! ( i love my gf s...",
-      "thumbnail": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/ocfI5QoMA4eC...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT...",
       "type": "video",
       "author": {
         "name": "✦ ݁˖ Reivan .ᐟ『𝐂'𝐚𝐧𝐨』",
         "username": "starxcean",
-        "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/c387cc94c9..."
+        "avatar": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT..."
       },
       "stats": {
         "playCount": 29000,
@@ -39,7 +42,7 @@
         {
           "type": "mp4",
           "quality": "Normal",
-          "url": "https://d.rapidcdn.app/v2?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.e..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn..."
         }
       ]
     }
@@ -66,9 +69,12 @@
     "response": "json",
     "description": "Download foto / video / reel / carousel Instagram.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://www.instagram.com/p/Dc8-_DptXHe/",
       "title": "💻✨ Every pixel begins with Python.\n\nTurning Python code into digital art, where logic, ma",
-      "thumbnail": "https:\\/\\/scontent-iad6-1.cdninstagram.com\\/v\\/t51.82787-15\\/798393109...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2...",
       "type": "video",
       "author": {
         "name": "progzeina",
@@ -78,7 +84,7 @@
         {
           "type": "video",
           "quality": "HD",
-          "url": "https:\\/\\/scontent-iad6-1.cdninstagram.com\\/v\\/t51.82787-15\\/798393109..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2..."
         }
       ]
     }
@@ -105,9 +111,12 @@
     "response": "json",
     "description": "Download video / foto Twitter (X) berbagai resolusi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://x.com/Interior/status/463440424141459456",
       "title": "Sunsets don't get much better than this one over @GrandTetonNPS. #nature #sunset",
-      "thumbnail": "https://pbs.twimg.com/media/Bm54nBCCYAACwBi.jpg?name=orig",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn...",
       "type": "image",
       "author": {
         "name": "U.S. Department of the Interior",
@@ -117,7 +126,7 @@
         {
           "type": "image",
           "quality": "Photo 1",
-          "url": "https://pbs.twimg.com/media/Bm54nBCCYAACwBi.jpg?name=orig"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn..."
         }
       ]
     }
@@ -144,16 +153,19 @@
     "response": "json",
     "description": "Download lagu Spotify (MP3) lengkap dengan judul, artis, dan cover.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "spotmate",
+      "source_url": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U",
       "title": "wave to earth - homesick",
-      "thumbnail": "https://i.scdn.co/image/ab67616d0000b27324f8c3ad20b7c6cfecb5832e",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
       "type": "audio",
       "trackCount": 1,
       "downloads": [
         {
           "quality": "320kbps",
           "type": "mp3",
-          "url": "https://dl.spotimate.app/v1?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kbC..."
         }
       ]
     }
@@ -174,15 +186,18 @@
     "response": "json",
     "description": "Download lagu Apple Music (MP3) dengan judul & cover.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "aplmate",
+      "source_url": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359",
       "title": "Rick Astley - Never Gonna Give You Up",
-      "thumbnail": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/69/5b/e3/695be316...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz...",
       "type": "audio",
       "downloads": [
         {
           "type": "cover",
           "quality": "HD Cover",
-          "url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/69/5b/e3/695be316..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz..."
         }
       ]
     }
@@ -209,18 +224,21 @@
     "response": "json",
     "description": "Download track SoundCloud (MP3) lengkap dengan metadata.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://soundcloud.com/forss/flickermood",
       "title": "Flickermood",
       "author": {
         "name": "Forss"
       },
-      "thumbnail": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-large.jpg",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS...",
       "type": "audio",
       "downloads": [
         {
           "type": "audio",
           "quality": "aac_160k",
-          "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wbG..."
         }
       ]
     }
@@ -247,11 +265,14 @@
     "response": "json",
     "description": "Download track / album Bandcamp (MP3 128k).",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://tycho.bandcamp.com/track/awake",
       "title": "Awake",
       "artist": "Tycho",
       "album": null,
-      "cover": "https://f4.bcbits.com/img/a3370493783_10.jpg",
+      "cover": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
       "releaseYear": "2014",
       "type": "track",
       "trackCount": 1,
@@ -261,13 +282,13 @@
           "title": "Awake",
           "artist": "Tycho",
           "album": null,
-          "cover": "https://f4.bcbits.com/img/a3370493783_10.jpg",
+          "cover": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
           "releaseYear": "2014",
           "downloads": [
             {
               "type": "Download MP3 (128kb)",
               "quality": "128kbps",
-              "url": "https://t4.bcbits.com/stream/3ee7fa01d4d455e747c86eea06aefe2d/mp3-128/..."
+              "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
             }
           ]
         }
@@ -276,7 +297,7 @@
         {
           "type": "Download MP3 (128kb)",
           "quality": "128kbps",
-          "url": "https://t4.bcbits.com/stream/3ee7fa01d4d455e747c86eea06aefe2d/mp3-128/..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
         }
       ]
     }
@@ -303,15 +324,18 @@
     "response": "json",
     "description": "Download gambar / video Pinterest kualitas original.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://www.pinterest.com/pin/298363544078970034/",
       "title": "Pinterest Pin",
-      "thumbnail": "https://i.pinimg.com/originals/d5/3b/01/d53b014d86a6b6761bf649a0ed813c2b.png",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
       "type": "image",
       "downloads": [
         {
           "quality": "Original Image",
           "type": "image",
-          "url": "https://i.pinimg.com/originals/d5/3b/01/d53b014d86a6b6761bf649a0ed813c2b.png"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
         }
       ]
     }
@@ -332,14 +356,17 @@
     "response": "json",
     "description": "Download video / foto dari postingan Threads.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "threadster",
+      "source_url": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7",
       "title": "@threadster.app: We see the same moon, you and i.",
       "thumbnail": "",
       "type": "video",
       "downloads": [
         {
           "type": "video",
-          "url": "https://downloads.acxcdn.com/threadster/video?token=eyJhbGciOiJIUzI1Ni..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3..."
         }
       ]
     }
@@ -360,14 +387,17 @@
     "response": "json",
     "description": "Download video Facebook (HD / SD) via SnapSave.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "snapsave",
+      "source_url": "https://www.facebook.com/watch/?v=10153231379946729",
       "title": "Facebook Video",
       "thumbnail": "",
       "type": "video",
       "downloads": [
         {
           "quality": "720p (HD)",
-          "url": "https://d.rapidcdn.app/v2?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.e...",
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn...",
           "hasAudio": true,
           "type": "video"
         }
@@ -390,16 +420,19 @@
     "response": "json",
     "description": "Download video Douyin (TikTok China) tanpa watermark.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://v.douyin.com/o-P-4yQzt5c/",
       "title": "Douyin Content",
       "author": "喜欢粉色",
-      "thumbnail": "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogBp4BxPF...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9wNS...",
       "type": "video",
       "downloads": [
         {
           "type": "video",
           "quality": "HD No Watermark",
-          "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=v2700fgi0000d9nke6vog65n7o26ri7g"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9hd2..."
         }
       ]
     }
@@ -420,9 +453,12 @@
     "response": "json",
     "description": "Ambil link video Bilibili beserta judul, author, dan thumbnail.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://www.bilibili.com/video/BV1xx411c7mD",
       "title": "字幕君交流场所",
-      "thumbnail": "https://i0.hdslb.com/bfs/archive/transparent.png",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMC...",
       "type": "video",
       "author": {
         "name": "碧诗",
@@ -432,7 +468,7 @@
         {
           "quality": "720p",
           "type": "video",
-          "url": "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/31/21/62131/62131-1..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly91cG..."
         }
       ]
     }
@@ -453,9 +489,12 @@
     "response": "json",
     "description": "Download ilustrasi Pixiv (semua halaman) kualitas original.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "ajax",
+      "source_url": "https://www.pixiv.net/en/artworks/150068059",
       "title": "アーミヤ by Binato_Lulu",
-      "thumbnail": "https://i.pixiv.re/img-master/img/2026/09/25/00/05/27/150068059_p0_master1200.jpg",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
       "type": "image",
       "author": {
         "name": "Binato_Lulu",
@@ -465,7 +504,7 @@
         {
           "type": "image",
           "quality": "Original",
-          "url": "https://i.pixiv.re/img-original/img/2026/09/25/00/05/27/150068059_p0.png"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
         }
       ]
     }
@@ -486,9 +525,12 @@
     "response": "json",
     "description": "Download foto / video RedNote (Xiaohongshu).",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "direct",
+      "source_url": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9",
       "title": "jennie新歌mv法式盘发教程 一眼爱上！",
-      "thumbnail": "https://sns-web-i10.rednotecdn.com/202612192048/62de1ec048910e46d9711a...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn...",
       "type": "image",
       "author": {
         "name": "RedNote Creator"
@@ -497,7 +539,7 @@
         {
           "type": "image",
           "quality": "Photo",
-          "url": "https://sns-web-i10.rednotecdn.com/202612192048/62de1ec048910e46d9711a..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn..."
         }
       ]
     }
@@ -518,7 +560,10 @@
     "response": "json",
     "description": "Download video Reddit lengkap dengan audio.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "rapidsave",
+      "source_url": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS",
       "title": "Reddit Video",
       "thumbnail": "",
       "type": "video",
@@ -526,7 +571,7 @@
         {
           "type": "video",
           "quality": "HD Video (with Audio)",
-          "url": "https://sd.rapidsave.com/download.php?permalink=https://reddit.com/r/i..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9zZC..."
         }
       ]
     }
@@ -547,9 +592,12 @@
     "response": "json",
     "description": "Ambil link download langsung file TeraBox dari link share.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "sechno",
+      "source_url": "https://www.terabox.com/s/1xxx",
       "title": "video.mp4",
-      "thumbnail": "https://...jpg",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=...&apikey=amk_xxx",
       "type": "video",
       "downloads": [
         {
@@ -557,9 +605,25 @@
           "quality": "Original",
           "filename": "video.mp4",
           "size": "120 MB",
-          "url": "https://..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=...&apikey=amk_xxx"
         }
       ]
     }
+  },
+  {
+    "name": "Media Proxy (server Ayaka)",
+    "endpoint": "/api/v1/media/proxy",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "t",
+        "required": true,
+        "description": "Token link dari hasil endpoint Media / Resolver / Komik / Anime (otomatis ada di setiap url hasil)",
+        "example": ""
+      }
+    ],
+    "response": "file",
+    "description": "Semua link video, audio, gambar & file di hasil endpoint Media, Resolver, Komik, dan Anime otomatis lewat endpoint ini (server Ayaka sendiri + API key kamu). File di-stream langsung, halaman web di-redirect."
   }
 ]

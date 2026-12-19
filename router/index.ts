@@ -29,6 +29,7 @@ import ytcomment from './tools/ytcomment';
 import getzip, { getzipDownload } from './tools/getzip';
 import amfinder, { amfinderVideo } from './amfinder/preset';
 // scrapr (github.com/coflyn/scrapr, MIT)
+import { mediaProxy } from './scrapr/_handler';
 import { mediaTiktok, mediaInstagram, mediaTwitter, mediaSpotify, mediaApplemusic, mediaSoundcloud, mediaBandcamp, mediaPinterest, mediaThreads, mediaFacebook, mediaDouyin, mediaBilibili, mediaPixiv, mediaRednote, mediaReddit, mediaTerabox } from './media/scrapr';
 import { resolverSfile, resolverMediafire, resolverUnshorten, resolverPixeldrain, resolverCatbox, resolverKrakenfiles, resolverGdrive } from './resolver/scrapr';
 import { comicAsurascans, comicKomikcast, comicMangabats, comicMangadex, comicManhwaindo } from './comic/scrapr';
@@ -70,6 +71,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'tools/getzip/download': getzipDownload,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo,
+    'media/proxy': mediaProxy,
     'media/tiktok': mediaTiktok,
     'media/instagram': mediaInstagram,
     'media/twitter': mediaTwitter,

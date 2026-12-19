@@ -15,7 +15,10 @@
     "response": "json",
     "description": "Ambil link download (torrent / magnet / file host) rilisan anime dari AnimeTosho.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "animetosho",
+      "source_url": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633",
       "title": "[Piyoko] Onegai AiPri - 05 [WEB AMZN 1080p h264 AC3 2.0]",
       "author": "Piyoko",
       "thumbnail": "",
@@ -24,7 +27,7 @@
         {
           "type": "video",
           "quality": "Torrent File",
-          "url": "https://nyaa.si/download/2107633.torrent"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9ueW..."
         }
       ]
     }
@@ -45,16 +48,19 @@
     "response": "json",
     "description": "Ambil link streaming / download episode anime Gogoanime.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "gogoanime",
+      "source_url": "https://www14.gogoanime.me/liar-game-episode-3",
       "title": "Watch Liar Game Episode 3 English Subbed",
       "author": "Gogoanime",
-      "thumbnail": "https://www14.gogoanime.me/cover/liar-game.png",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3...",
       "type": "video",
       "downloads": [
         {
           "type": "link",
           "quality": "Web Player (Tonton di Browser)",
-          "url": "https://megaplay.buzz/stream/s-2/170992/sub"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9tZW..."
         }
       ]
     }
@@ -75,16 +81,19 @@
     "response": "json",
     "description": "Ambil link download anime Nimegami (sub Indo) per resolusi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "nimegami",
+      "source_url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/",
       "title": "FX Senshi Kurumi-chan Sub Indo",
       "author": "Nimegami",
-      "thumbnail": "https://nimegami.id/assets/anime-data/images/posters/2fc34f00ab5154a4af636d3e.jpg",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW...",
       "type": "video",
       "downloads": [
         {
           "type": "video",
           "quality": "360p (Berkasdrive [KC])",
-          "url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/download/1/360p/109dc1dc3ae5fa96d737/"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW..."
         }
       ]
     }

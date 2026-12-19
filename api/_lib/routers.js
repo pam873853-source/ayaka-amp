@@ -37,7 +37,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var require_snaptik = __commonJS({
   "router/scrapr/tiktok/snaptik/index.js"(exports, module) {
     var axios7 = __require("axios");
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     var salt = "sn4pt1k_v3r1fy2026";
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -47,7 +47,7 @@ var require_snaptik = __commonJS({
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
     ];
     function sha256(text) {
-      return crypto4.createHash("sha256").update(text).digest();
+      return crypto5.createHash("sha256").update(text).digest();
     }
     function decryptAes(id, encryptedBase64) {
       const data = Buffer.from(encryptedBase64, "base64");
@@ -55,7 +55,7 @@ var require_snaptik = __commonJS({
       const encrypted = data.subarray(16);
       const keySource = salt + ":" + id;
       const key = sha256(keySource);
-      const decipher = crypto4.createDecipheriv("aes-256-cbc", key, iv);
+      const decipher = crypto5.createDecipheriv("aes-256-cbc", key, iv);
       let decrypted = decipher.update(encrypted);
       decrypted = Buffer.concat([decrypted, decipher.final()]);
       return decrypted.toString("utf8");
@@ -1867,7 +1867,7 @@ var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
     var axios7 = __require("axios");
     var BASE7 = "https://spotisaver.net";
-    var UA14 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var UA15 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
       try {
@@ -1877,7 +1877,7 @@ var require_spotisaver = __commonJS({
         const id = match[2];
         const lang = "en";
         const r1 = await axios7.get(BASE7 + "/en1", {
-          headers: { "User-Agent": UA14 },
+          headers: { "User-Agent": UA15 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
@@ -1905,7 +1905,7 @@ var require_spotisaver = __commonJS({
           BASE7 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
-              "User-Agent": UA14,
+              "User-Agent": UA15,
               Accept: "application/json",
               Referer: BASE7 + "/en1",
               Cookie: cookies
@@ -1917,7 +1917,7 @@ var require_spotisaver = __commonJS({
           throw new Error("Failed to obtain request signature from Spotisaver.");
         }
         const reqHeaders = {
-          "User-Agent": UA14,
+          "User-Agent": UA15,
           Accept: "application/json",
           Referer: BASE7 + "/en1",
           Cookie: cookies
@@ -1999,7 +1999,7 @@ var require_spotisaver = __commonJS({
             BASE7 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
-                "User-Agent": UA14,
+                "User-Agent": UA15,
                 Accept: "application/json",
                 Referer: BASE7 + "/en1",
                 Cookie: cookies
@@ -2008,7 +2008,7 @@ var require_spotisaver = __commonJS({
             }
           );
           const dlHeaders = {
-            "User-Agent": UA14,
+            "User-Agent": UA15,
             "Content-Type": "application/json",
             Referer: BASE7 + "/en1",
             Cookie: cookies
@@ -2783,7 +2783,7 @@ var require_pindown = __commonJS({
   "router/scrapr/pinterest/pindown/index.js"(exports, module) {
     var axios7 = __require("axios");
     var cheerio4 = __require("cheerio");
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     async function scrape(url) {
       try {
         const cleanUrl = url.trim();
@@ -2824,9 +2824,9 @@ var require_pindown = __commonJS({
         if (!id || !p) {
           throw new Error("Could not acquire challenge token from pindown.io.");
         }
-        const key = crypto4.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
+        const key = crypto5.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
         const bytes = Buffer.from(p, "base64");
-        const decipher = crypto4.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
+        const decipher = crypto5.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
         const challenge = JSON.parse(
           Buffer.concat([decipher.update(bytes.slice(16)), decipher.final()]).toString("utf8")
         );
@@ -3222,7 +3222,7 @@ var require_snapsave2 = __commonJS({
 var require_direct6 = __commonJS({
   "router/scrapr/douyin/direct/index.js"(exports, module) {
     var axios7 = __require("axios");
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     async function getTtwid() {
       try {
         const postData = {
@@ -3261,7 +3261,7 @@ var require_direct6 = __commonJS({
         const prefixBuf = Buffer.from(c.v.a, "base64");
         const expectHex = Buffer.from(c.v.c, "base64").toString("hex");
         for (let i = 0; i <= 1e6; i++) {
-          const hash = crypto4.createHash("sha256").update(Buffer.concat([prefixBuf, Buffer.from(String(i))])).digest("hex");
+          const hash = crypto5.createHash("sha256").update(Buffer.concat([prefixBuf, Buffer.from(String(i))])).digest("hex");
           if (hash === expectHex) {
             c.d = Buffer.from(String(i)).toString("base64");
             return Buffer.from(JSON.stringify(c)).toString("base64");
@@ -5444,7 +5444,7 @@ var require_mangabats = __commonJS({
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
     var axios7 = __require("axios");
-    var UA14 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    var UA15 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5461,7 +5461,7 @@ var require_mangadex = __commonJS({
         if (cleanUrl.includes("/title/")) {
           const listRes = await axios7.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
-            { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+            { headers: { "User-Agent": UA15 }, timeout: 1e4 }
           );
           const latestCh = listRes.data?.data?.[0];
           if (!latestCh) {
@@ -5471,7 +5471,7 @@ var require_mangadex = __commonJS({
         }
         const chRes = await axios7.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
-          { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA15 }, timeout: 1e4 }
         );
         const chData = chRes.data?.data;
         if (!chData) {
@@ -5496,7 +5496,7 @@ var require_mangadex = __commonJS({
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
         const atHomeRes = await axios7.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
-          { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA15 }, timeout: 1e4 }
         );
         const atHome = atHomeRes.data;
         if (!atHome?.baseUrl || !atHome?.chapter?.data) {
@@ -5688,7 +5688,7 @@ var require_gogoanime = __commonJS({
   "router/scrapr/anime/gogoanime/index.js"(exports, module) {
     var axios7 = __require("axios");
     var cheerio4 = __require("cheerio");
-    var crypto4 = __require("crypto");
+    var crypto5 = __require("crypto");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function padKey(str, len) {
       const buf = Buffer.alloc(len, 0);
@@ -5712,7 +5712,7 @@ var require_gogoanime = __commonJS({
         const cmol = "MpCdnT0k3n!9f2K#xQ7vL5mR8wN1pY4s";
         const key = padKey(gpul, 32);
         const iv = padKey(Akll, 16);
-        const decipher = crypto4.createDecipheriv("aes-256-cbc", key, iv);
+        const decipher = crypto5.createDecipheriv("aes-256-cbc", key, iv);
         const cipherBytes = b64urlDecode(enc);
         const decryptedBuf = Buffer.concat([
           decipher.update(cipherBytes),
@@ -5721,7 +5721,7 @@ var require_gogoanime = __commonJS({
         const decryptedJson = JSON.parse(decryptedBuf.toString("utf8"));
         const exp = Math.floor(Date.now() / 1e3) + cGbm;
         const payload = String(exp) + "|" + enc;
-        const hmac = crypto4.createHmac("sha256", cmol).update(payload).digest();
+        const hmac = crypto5.createHmac("sha256", cmol).update(payload).digest();
         const token = b64urlEncode(Buffer.from(payload, "utf8")) + "." + b64urlEncode(hmac);
         return `${decryptedJson.file}?token=${token}`;
       } catch (_) {
@@ -7889,7 +7889,7 @@ var APPVR = "5.8.0";
 var UA10 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
 function headers(lang, region) {
   const t = Math.floor(Date.now() / 1e3);
-  const sign = crypto2.createHash("md5").update(`9e2c|${PATH.slice(-7)}|7|${APPVR}|${t}||11ac`).digest("hex");
+  const sign2 = crypto2.createHash("md5").update(`9e2c|${PATH.slice(-7)}|7|${APPVR}|${t}||11ac`).digest("hex");
   const did = "7" + Array.from({ length: 18 }, () => Math.floor(Math.random() * 10)).join("");
   return {
     "content-type": "application/json",
@@ -7899,7 +7899,7 @@ function headers(lang, region) {
     appid: "348188",
     pf: "7",
     "device-time": String(t),
-    sign,
+    sign: sign2,
     "sign-ver": "1",
     did,
     tdid: "",
@@ -7973,7 +7973,7 @@ async function capcutSearch(req, res) {
     } catch (e) {
       lastErr = e?.message || String(e);
     }
-    await new Promise((ok) => setTimeout(ok, 800));
+    await new Promise((ok2) => setTimeout(ok2, 800));
   }
   if (!data) return fail11(res, 502, `Gagal mengambil data dari CapCut: ${lastErr}`);
   const vids = (data.videoTemplateList?.videoTemplates || []).map((x) => mapTemplate(x, "video", req));
@@ -8621,7 +8621,7 @@ var SW_HEADERS = {
   Referer: "https://saveweb2zip.com/"
 };
 var fail15 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR, channel: CHANNEL, message });
-var sleep3 = (ms) => new Promise((ok) => setTimeout(ok, ms));
+var sleep3 = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
 var isId = (s) => /^[a-f0-9]{32}_\d{10,16}$/i.test(s);
 function zipName(url) {
   try {
@@ -8950,8 +8950,53 @@ async function amfinderHandler(req, res) {
 }
 
 // router/scrapr/_handler.ts
+import crypto4 from "crypto";
+var CREATOR2 = "AyakaSync";
+var CHANNEL2 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
+var DEFAULT_BASE = "https://ayakasync-am.my.id/api/v1";
 var PER_PROVIDER_MS = 25e3;
 var TOTAL_MS = 52e3;
+var UA14 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
+var KEEP_KEYS = /* @__PURE__ */ new Set(["originalUrl", "destinationUrl", "hops", "source", "sourceUrl", "pageUrl"]);
+var ok = (res, message, result) => res.json({ status: true, creator: CREATOR2, channel: CHANNEL2, message, result });
+var fail16 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, message });
+var SECRET = process.env.PROXY_SECRET || process.env.NEON_DATABASE_URL || "ayakasync-media-proxy";
+var b64u = (s) => Buffer.from(s).toString("base64url");
+var sign = (data) => crypto4.createHmac("sha256", SECRET).update(data).digest("base64url").slice(0, 22);
+function makeToken(u, referer, name) {
+  const data = b64u(JSON.stringify({ u, r: referer || void 0, n: name || void 0 }));
+  return `${data}.${sign(data)}`;
+}
+function readToken(t) {
+  const [data, sig] = String(t || "").split(".");
+  if (!data || !sig) return null;
+  const exp = sign(data);
+  if (sig.length !== exp.length || !crypto4.timingSafeEqual(Buffer.from(sig), Buffer.from(exp))) return null;
+  try {
+    const o = JSON.parse(Buffer.from(data, "base64url").toString());
+    return o && typeof o.u === "string" ? o : null;
+  } catch {
+    return null;
+  }
+}
+function proxyUrl2(req, u, referer, name) {
+  const base = req.baseUrl || DEFAULT_BASE;
+  const key = req.apiKey;
+  return `${base}/media/proxy?t=${makeToken(u, referer, name)}${key ? `&apikey=${encodeURIComponent(key)}` : ""}`;
+}
+function rewrite(v, req, referer, key = "") {
+  if (Array.isArray(v)) return v.map((x) => rewrite(x, req, referer, key));
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const [k, x] of Object.entries(v)) o[k] = KEEP_KEYS.has(k) ? x : rewrite(x, req, referer, k);
+    return o;
+  }
+  if (typeof v === "string" && /^https?:\\?\/\\?\//i.test(v)) {
+    const clean2 = v.replace(/\\\//g, "/");
+    return KEEP_KEYS.has(key) ? clean2 : proxyUrl2(req, clean2, referer);
+  }
+  return v;
+}
 var fnOf = (m) => {
   if (typeof m === "function") return m;
   if (m && typeof m.scrape === "function") return m.scrape;
@@ -8973,14 +9018,17 @@ function scraprRoute(opts) {
   const param = opts.param || "url";
   return async function handler(req, res) {
     const url = String(req.query[param] || req.body?.[param] || "").trim();
-    if (!url) return res.status(400).json({ status: false, message: `Parameter '${param}' diperlukan.` });
-    if (!/^https?:\/\//i.test(url)) return res.status(400).json({ status: false, message: "URL harus diawali http:// atau https://" });
-    if (opts.hosts && !opts.hosts.test(url)) return res.status(400).json({ status: false, message: `URL bukan link ${opts.name} yang didukung.` });
+    if (!url) return fail16(res, 400, `Parameter '${param}' diperlukan.`);
+    if (!/^https?:\/\//i.test(url)) return fail16(res, 400, "URL harus diawali http:// atau https://");
+    if (opts.hosts && !opts.hosts.test(url)) return fail16(res, 400, `URL bukan link ${opts.name} yang didukung.`);
     const want = String(req.query.method || req.body?.method || "").trim().toLowerCase();
-    if (want && !order.includes(want)) {
-      return res.status(400).json({ status: false, message: `method tidak dikenal. Pilihan: ${order.join(", ")}` });
-    }
+    if (want && !order.includes(want)) return fail16(res, 400, `method tidak dikenal. Pilihan: ${order.join(", ")}`);
     const list = want ? [want] : order;
+    let referer = "";
+    try {
+      referer = new URL(url).origin + "/";
+    } catch {
+    }
     const started = Date.now();
     const errors = [];
     for (const name of list) {
@@ -8997,15 +9045,92 @@ function scraprRoute(opts) {
       try {
         const r = await withTimeout(Promise.resolve(fn(url)), Math.min(PER_PROVIDER_MS, left), name);
         if (r && r.status && r.result) {
-          return res.json({ status: true, message: `Berhasil (${opts.name} via ${name})`, result: { provider: name, ...r.result } });
+          return ok(res, `Berhasil (${opts.name} via ${name})`, {
+            creator: CREATOR2,
+            channel: CHANNEL2,
+            provider: name,
+            source_url: url,
+            ...rewrite(r.result, req, referer)
+          });
         }
         errors.push(`${name}: ${r?.message || "gagal"}`);
       } catch (e) {
         errors.push(`${name}: ${e?.message || String(e)}`);
       }
     }
-    return res.status(502).json({ status: false, message: `Gagal mengambil data ${opts.name}. ${errors.join(" | ")}` });
+    return fail16(res, 502, `Gagal mengambil data ${opts.name}. ${errors.join(" | ")}`);
   };
+}
+var safeName = (s) => s.replace(/[^\w.\- ()\[\]]+/g, "_").slice(0, 120) || "file";
+async function mediaProxy(req, res) {
+  const tok = readToken(String(req.query.t || req.body?.t || ""));
+  if (!tok) return fail16(res, 400, "Parameter 't' tidak valid. Ambil link dari hasil endpoint Media / Resolver / Komik / Anime.");
+  if (!/^https?:\/\//i.test(tok.u)) return fail16(res, 400, "URL tujuan tidak valid");
+  if (!res.stream) return fail16(res, 500, "Streaming tidak didukung server");
+  const range = String(req.headers?.range || "");
+  const headers2 = { "User-Agent": UA14, Accept: "*/*" };
+  if (tok.r) {
+    headers2.Referer = tok.r;
+  }
+  if (range) headers2.Range = range;
+  let up;
+  try {
+    up = await fetch(tok.u, { headers: headers2, redirect: "follow", signal: AbortSignal.timeout(55e3) });
+  } catch (e) {
+    return fail16(res, 502, `Gagal menghubungi sumber: ${e?.message || e}`);
+  }
+  if (!up.ok && up.status !== 206) {
+    try {
+      await up.body?.cancel();
+    } catch {
+    }
+    return res.stream(null, 302, { Location: tok.u, "X-Creator": CREATOR2, "X-Upstream-Status": String(up.status) });
+  }
+  const ct = up.headers.get("content-type") || "application/octet-stream";
+  if (/mpegurl/i.test(ct) || /\.m3u8(\?|$)/i.test(up.url || tok.u)) {
+    const text = await up.text();
+    const baseU = up.url || tok.u;
+    const fix = (u) => {
+      try {
+        return proxyUrl2(req, new URL(u, baseU).toString(), tok.r);
+      } catch {
+        return u;
+      }
+    };
+    const out = text.split(/\r?\n/).map((line) => {
+      const l = line.trim();
+      if (!l) return line;
+      if (l.startsWith("#")) return line.replace(/URI="([^"]+)"/g, (_m, u) => `URI="${fix(u)}"`);
+      return fix(l);
+    }).join("\n");
+    const body = new Blob([out]).stream();
+    return res.stream(body, 200, { "Content-Type": "application/vnd.apple.mpegurl", "X-Creator": CREATOR2 });
+  }
+  if (/text\/html/i.test(ct) && String(req.query.raw || "") !== "1") {
+    try {
+      await up.body?.cancel();
+    } catch {
+    }
+    return res.stream(null, 302, { Location: up.url || tok.u });
+  }
+  let name = tok.n || "";
+  if (!name) {
+    try {
+      name = decodeURIComponent(new URL(up.url || tok.u).pathname.split("/").pop() || "");
+    } catch {
+    }
+  }
+  const h = {
+    "Content-Type": ct,
+    "Content-Disposition": `inline; filename="${safeName(name || "ayakasync-media")}"`,
+    "Accept-Ranges": up.headers.get("accept-ranges") || "bytes",
+    "X-Creator": CREATOR2
+  };
+  for (const k of ["content-length", "content-range", "last-modified", "etag"]) {
+    const v = up.headers.get(k);
+    if (v) h[k] = v;
+  }
+  return res.stream(up.body, up.status, h);
 }
 
 // router/media/scrapr.ts
@@ -9129,6 +9254,7 @@ var routers = {
   "tools/getzip/download": getzipDownload,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo,
+  "media/proxy": mediaProxy,
   "media/tiktok": mediaTiktok,
   "media/instagram": mediaInstagram,
   "media/twitter": mediaTwitter,

@@ -15,16 +15,19 @@
     "response": "json",
     "description": "Baca chapter Asura Scans: ambil semua gambar halaman chapter beserta judul & navigasi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "asurascans",
+      "source_url": "https://asurascans.com/comics/reformation-of-the-deadbeat-noble-11fe7da3/chapter/1",
       "title": "Reformation Of The Deadbeat Noble - Chapter 1: A Villager's Diary",
       "author": "Asura Scans",
-      "thumbnail": "https://cdn.asurascans.com/asura-images/chapters/reformation-of-the-de...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG...",
       "type": "photo",
       "downloads": [
         {
           "type": "photo",
           "quality": "Page 1",
-          "url": "https://cdn.asurascans.com/asura-images/chapters/reformation-of-the-de..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG..."
         }
       ]
     }
@@ -45,16 +48,19 @@
     "response": "json",
     "description": "Baca chapter Komikcast: ambil semua gambar halaman chapter beserta judul & navigasi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "komikcast",
+      "source_url": "https://komikcast.info/manga/lv-99-princess-of-black-flame/chapter/54",
       "title": "Lv. 99 Princess of Black Flame - Chapter 54",
       "author": "Komikcast",
-      "thumbnail": "https://direct-stor.berkasdrive.com/komikcast_info/cover_komik/7601.we...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kaX...",
       "type": "photo",
       "downloads": [
         {
           "type": "photo",
           "quality": "Page 1",
-          "url": "https://direct-stor.berkasdrive.com/komikcast_info/gambar_komik/lv-99-..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kaX..."
         }
       ]
     }
@@ -75,16 +81,19 @@
     "response": "json",
     "description": "Baca chapter MangaBats: ambil semua gambar halaman chapter beserta judul & navigasi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "mangabats",
+      "source_url": "https://www.mangabats.com/manga/snake-ancestor/chapter-110",
       "title": "Read Snake Ancestor Chapter 110 Free Online",
       "author": "MangaBats",
-      "thumbnail": "https://img-r1.2xstorage.com/thumb/snake-ancestor.webp",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pbW...",
       "type": "photo",
       "downloads": [
         {
           "type": "photo",
           "quality": "Page 1",
-          "url": "https://img-r1.2xstorage.com/snake-ancestor/110/0.webp"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9pbW..."
         }
       ]
     }
@@ -105,16 +114,19 @@
     "response": "json",
     "description": "Baca chapter MangaDex: ambil semua gambar halaman chapter beserta judul & navigasi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "mangadex",
+      "source_url": "https://mangadex.org/chapter/ef3fbcb1-1b53-4795-a534-74be24f03aac",
       "title": "Jashin no Mago - Dark Elf Shimai to Sugosu Isekai Hikikomori Seikatsu - Chapter 6",
       "author": "Tomoshibi scan",
-      "thumbnail": "https://cmdxd98sb0x3yprd.mangadex.network/data/e1235171d626434945899ec...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jbW...",
       "type": "photo",
       "downloads": [
         {
           "type": "photo",
           "quality": "Page 1",
-          "url": "https://cmdxd98sb0x3yprd.mangadex.network/data/e1235171d626434945899ec..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jbW..."
         }
       ]
     }
@@ -135,16 +147,19 @@
     "response": "json",
     "description": "Baca chapter Manhwaindo: ambil semua gambar halaman chapter beserta judul & navigasi.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "manhwaindo",
+      "source_url": "https://www.manhwaindo.my/the-clans-failure-is-the-former-strongest-in...",
       "title": "The Clan’s Failure is the Former Strongest in the Continent Chapter 60",
       "author": "Manhwaindo",
-      "thumbnail": "https://cvr.voratoon.id/prod/series/the-clans-failure-is-the-former-st...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jdn...",
       "type": "photo",
       "downloads": [
         {
           "type": "photo",
           "quality": "Page 1",
-          "url": "https://upload.gmbr.pro/uploads/The_Clans_Failure_is_the_Former_Strong..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly91cG..."
         }
       ]
     }

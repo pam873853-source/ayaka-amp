@@ -15,16 +15,19 @@
     "response": "json",
     "description": "Ambil link download langsung file Sfile.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "sfile",
+      "source_url": "https://sfile.co/IfoNMF2mJlI",
       "title": "Download 1.Obsidia Aspirant - Default.zip (ZIP, 85.06 MB) – sfile.co",
       "filename": "Download 1.Obsidia Aspirant - Default.zip (ZIP, 85.06 MB) – sfile.co",
       "size": "85.06 MB",
-      "url": "https://download5126.sfile.co/downloadfile/2429544/695910/0fc7e96bcf44...",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3...",
       "downloads": [
         {
           "type": "file",
           "quality": "Direct Download",
-          "url": "https://download5126.sfile.co/downloadfile/2429544/695910/0fc7e96bcf44..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3..."
         }
       ]
     }
@@ -45,16 +48,19 @@
     "response": "json",
     "description": "Ambil link download langsung file MediaFire.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "mediafire",
+      "source_url": "https://www.mediafire.com/file/w4b1fjoijyug9qz/nix.py",
       "title": "nix.py",
       "filename": "nix.py",
       "size": "55.97KB",
-      "url": "https://download937.mediafire.com/d5qlzcxwdeqgmZIsPvgizKC0uPMq-ZKYyz3V...",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3...",
       "downloads": [
         {
           "type": "file",
           "quality": "Direct Download",
-          "url": "https://download937.mediafire.com/d5qlzcxwdeqgmZIsPvgizKC0uPMq-ZKYyz3V..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3..."
         }
       ]
     }
@@ -75,11 +81,14 @@
     "response": "json",
     "description": "Buka link pendek (shortlink) dan ambil URL tujuan aslinya.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "unshorten",
+      "source_url": "https://aka.ms/vscode",
       "title": "Unshortened URL",
       "originalUrl": "https://aka.ms/vscode",
       "destinationUrl": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa",
-      "url": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jb2...",
       "hops": [
         "https://aka.ms/vscode"
       ],
@@ -87,7 +96,7 @@
         {
           "type": "link",
           "quality": "Direct Link",
-          "url": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9jb2..."
         }
       ]
     }
@@ -108,16 +117,19 @@
     "response": "json",
     "description": "Ambil link download langsung file Pixeldrain.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "pixeldrain",
+      "source_url": "https://pixeldrain.com/d/8xz8hcYJ",
       "title": "test.mp4",
       "filename": "test.mp4",
       "size": "2.96 KB",
-      "url": "https://pixeldrain.com/api/filesystem/8xz8hcYJ?attach",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9waX...",
       "downloads": [
         {
           "type": "file",
           "quality": "Direct Download",
-          "url": "https://pixeldrain.com/api/filesystem/8xz8hcYJ?attach"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9waX..."
         }
       ]
     }
@@ -138,16 +150,19 @@
     "response": "json",
     "description": "Ambil info & link download file Catbox.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "catbox",
+      "source_url": "https://files.catbox.moe/8ih3y7.png",
       "title": "8ih3y7.png",
       "filename": "8ih3y7.png",
       "size": "182.00 B",
-      "url": "https://files.catbox.moe/8ih3y7.png",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9maW...",
       "downloads": [
         {
           "type": "file",
           "quality": "Direct Download",
-          "url": "https://files.catbox.moe/8ih3y7.png"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9maW..."
         }
       ]
     }
@@ -168,16 +183,19 @@
     "response": "json",
     "description": "Ambil link download langsung file Krakenfiles.",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "krakenfiles",
+      "source_url": "https://krakenfiles.com/view/HYTyBNtl9u/file.html",
       "title": "Econtent.AntiPlagiarism.NET.v4.158.0.0.Bilingual.Incl.Keymaker-CORE.rar",
       "filename": "Econtent.AntiPlagiarism.NET.v4.158.0.0.Bilingual.Incl.Keymaker-CORE.rar",
       "size": "87.35 MB",
-      "url": "https://krakenfiles.com/download/HYTyBNtl9u",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9rcm...",
       "downloads": [
         {
           "type": "file",
           "quality": "Download Page",
-          "url": "https://krakenfiles.com/download/HYTyBNtl9u"
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9rcm..."
         }
       ]
     }
@@ -198,16 +216,19 @@
     "response": "json",
     "description": "Ambil link download langsung file Google Drive (publik).",
     "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
       "provider": "gdrive",
+      "source_url": "https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view",
       "title": "Example Spreadsheet",
       "filename": "Example Spreadsheet",
       "fileId": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms",
-      "url": "https://drive.usercontent.google.com/download?id=1BxiMVs0XRA5nFMdKvBdB...",
+      "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kcm...",
       "downloads": [
         {
           "type": "file",
           "quality": "Direct Download (CDN)",
-          "url": "https://drive.usercontent.google.com/download?id=1BxiMVs0XRA5nFMdKvBdB..."
+          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9kcm..."
         }
       ]
     }

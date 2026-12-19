@@ -367,7 +367,7 @@ async function loadRestEndpoints() {
                 id, group: folder, plan: 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
                 title: e.name || key, desc: REST_DESC[key] || e.description || (e.name || key), params, body,
                 image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
-                sample: { status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
+                sample: { status: true, code: 200, creator: e.sample?.creator || CREATOR, channel: e.sample?.channel || CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
             });
             added++;
         });
