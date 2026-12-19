@@ -156,7 +156,7 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 
 ## Ayaka Motion Rest Api (router & endpoint)
 
-- `router/<folder>/<nama>.ts` : source code endpoint (ai/ayaka, ai/duckai, download/facebook, maker/brat, random/blue_archive, search/yts, search/pinterest, tools/shorturl, tools/mediafire, tools/ytcomment, download/instagram-v2, download/bilibili, download/twitter).
+- `router/<folder>/<nama>.ts` : source code endpoint (ai/ayaka, ai/duckai, download/facebook, maker/brat, random/blue_archive, search/yts, search/pinterest, tools/shorturl, tools/mediafire, tools/ytcomment, download/instagram-v2, download/bilibili, download/twitter, search/capcut).
 - `endpoint/<folder>.json` : daftar endpoint per kategori (dipakai menu Endpoint di website).
 - Semua endpoint jalan di `https://ayakasync-am.my.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
 - Setelah mengubah file di `router/`, jalankan `npm install` lalu `npm run build:routers` (menghasilkan `api/_lib/routers.js`), kemudian commit.
