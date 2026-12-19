@@ -1097,20 +1097,20 @@
             <span id="stats-live" class="stats-live" data-state="wait">MEMUAT</span>
         </section>
 
-        <section class="grid grid-cols-2 gap-2">
-            <div class="neo-card-yellow p-3 space-y-1">
+        <section id="stats-cards" class="grid grid-cols-2 gap-2">
+            <div class="neo-card-yellow stat-tap p-3 space-y-1">
                 <span class="text-[9px] font-black uppercase leading-tight block"><i class="fa-solid fa-plug mr-1"></i>Total Endpoint</span>
                 <div class="text-2xl font-black font-mono" id="stats-endpoints">0</div>
             </div>
-            <div class="neo-card p-3 space-y-1">
+            <div class="neo-card stat-tap p-3 space-y-1">
                 <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block"><i class="fa-solid fa-server mr-1"></i>Total Request</span>
                 <div class="text-2xl font-black font-mono" id="stats-total">0</div>
             </div>
-            <div class="neo-card p-3 space-y-1">
+            <div class="neo-card stat-tap p-3 space-y-1">
                 <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">Request Hari Ini</span>
                 <div class="text-xl font-black font-mono" id="stats-today">0</div>
             </div>
-            <div class="neo-card p-3 space-y-1">
+            <div class="neo-card stat-tap p-3 space-y-1">
                 <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">Request / Menit</span>
                 <div class="text-xl font-black font-mono" id="stats-minute">0</div>
             </div>
@@ -1895,5 +1895,21 @@
             window.openPlanPaymentModal(planKey, label, rupiah(finalPrice), limit, activeDiscount ? activeDiscount.code : null);
         };
     </script>
+<script>
+/* Micro-animasi kotak statistik: bisa dipencet, tidak menjalankan aksi apa pun */
+(function(){
+  document.addEventListener('pointerdown', function(e){
+    var c = e.target.closest && e.target.closest('.stat-tap'); if (!c) return;
+    var r = c.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    var w = document.createElement('span'); w.className = 'stat-ripple';
+    w.style.width = w.style.height = d + 'px';
+    w.style.left = (e.clientX - r.left - d / 2) + 'px'; w.style.top = (e.clientY - r.top - d / 2) + 'px';
+    c.appendChild(w); setTimeout(function(){ w.remove(); }, 600);
+    c.classList.remove('is-tapped'); void c.offsetWidth; c.classList.add('is-tapped');
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch(_){}
+  });
+  document.addEventListener('animationend', function(e){ if (e.animationName === 'statPop') { var c = e.target.closest('.stat-tap'); c && c.classList.remove('is-tapped'); } });
+})();
+</script>
 </body>
 </html>

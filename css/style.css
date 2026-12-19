@@ -1008,3 +1008,17 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .stats-bar span { display: block; height: 100%; background: #facc15; transition: width .5s ease; }
 .stat-bump { animation: stat-bump .45s ease; }
 @keyframes stat-bump { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+/* ---------- Micro-animasi kotak statistik (dekoratif, tanpa aksi) ---------- */
+.stat-tap { position: relative; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: hover) { .stat-tap:hover { border-color: var(--ink); box-shadow: var(--sh); transform: translateY(-2px); } }
+.stat-tap:active { transform: scale(.95); box-shadow: none; transition-duration: .08s; }
+.stat-tap > div.font-mono { display: inline-block; transform-origin: left center; }
+.stat-tap i { display: inline-block; }
+.stat-tap.is-tapped > div.font-mono { animation: statPop .45s var(--E, cubic-bezier(.2,.8,.2,1)); }
+.stat-tap.is-tapped i { animation: statWiggle .45s ease; }
+.stat-ripple { position: absolute; border-radius: 999px; background: currentColor; opacity: .14; transform: scale(0); pointer-events: none; animation: statRipple .6s ease-out forwards; }
+@keyframes statPop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }
+@keyframes statWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
+@keyframes statRipple { to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stat-tap, .stat-tap * { animation: none !important; transition: none !important; } .stat-ripple { display: none; } }
