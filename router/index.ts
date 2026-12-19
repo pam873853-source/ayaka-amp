@@ -21,6 +21,7 @@ import blueArchive from './random/blue_archive';
 import yts from './search/yts';
 import pinterest from './search/pinterest';
 import capcutSearch from './search/capcut';
+import tiktokSearch from './search/tiktok';
 import ytmusic, { ytmusicAlbum, ytmusicArtist, ytmusicLyrics } from './search/ytmusic';
 import shorturl from './tools/shorturl';
 import ytcomment from './tools/ytcomment';
@@ -49,6 +50,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'search/yts': yts,
     'search/pinterest': pinterest,
     'search/capcut': capcutSearch,
+    'search/tiktok': tiktokSearch,
     'search/ytmusic': ytmusic,
     'search/ytmusic/album': ytmusicAlbum,
     'search/ytmusic/artist': ytmusicArtist,

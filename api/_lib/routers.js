@@ -1857,10 +1857,121 @@ async function capcutSearch(req, res) {
   });
 }
 
+// router/search/tiktok.ts
+var fail11 = (res, code, message) => res.status(code).json({ status: false, message });
+var GETDL = "https://getdl.space";
+var TIKWM = "https://www.tikwm.com";
+var HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36",
+  "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+  Referer: "https://getdl.space/id/search/tiktok",
+  Origin: "https://getdl.space"
+};
+var num2 = (v) => v === void 0 || v === null || v === "" ? 0 : Number(v) || 0;
+function cookieOf(r) {
+  const list = r.headers.getSetCookie?.() || [];
+  return list.map((c) => c.split(";")[0]).join("; ");
+}
+async function searchGetdl(query, count, region) {
+  const s = await fetch(`${GETDL}/api/session`, { headers: HEADERS, signal: AbortSignal.timeout(15e3) });
+  const sj = await s.json().catch(() => null);
+  if (!s.ok || !sj?.success || !sj.sessionId) throw new Error(`getdl session gagal (HTTP ${s.status})`);
+  const cookie = cookieOf(s);
+  const r = await fetch(`${GETDL}/api/search/tiktok`, {
+    method: "POST",
+    headers: { ...HEADERS, "Content-Type": "application/json", ...cookie ? { cookie } : {} },
+    body: JSON.stringify({ query, count, cursor: 0, region, sessionId: sj.sessionId, sortType: 0 }),
+    signal: AbortSignal.timeout(15e3)
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.success || !j.data) throw new Error(j?.message || `getdl search gagal (HTTP ${r.status})`);
+  const videos = (j.data.videos || []).map((v) => ({
+    id: v.id ? String(v.id) : v.videoId ? String(v.videoId) : null,
+    title: v.title || "",
+    author: v.author?.uniqueId || v.author?.username || (typeof v.author === "string" ? v.author : null),
+    duration: num2(v.duration),
+    play_url: v.playUrl || null,
+    cover_url: v.cover || null,
+    created_at: v.createdAt ? new Date(v.createdAt).getTime() : null
+  }));
+  return { source: "getdl", total: num2(j.data.totalResults) || videos.length, has_more: !!j.data.hasMore, videos };
+}
+async function searchTikwm(query, count, region) {
+  const body = new URLSearchParams({ keywords: query, count: String(count), cursor: "0", HD: "1", region });
+  const r = await fetch(`${TIKWM}/api/feed/search`, {
+    method: "POST",
+    headers: { "User-Agent": HEADERS["User-Agent"], "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    signal: AbortSignal.timeout(15e3)
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.code !== 0 || !j.data) throw new Error(j?.msg || `tikwm gagal (HTTP ${r.status})`);
+  const abs = (u) => u && u.startsWith("/") ? TIKWM + u : u || null;
+  const videos = (j.data.videos || []).map((v) => ({
+    id: v.video_id ? String(v.video_id) : null,
+    title: v.title || "",
+    author: v.author?.unique_id || null,
+    duration: num2(v.duration),
+    play_url: abs(v.play),
+    cover_url: abs(v.cover),
+    created_at: v.create_time ? num2(v.create_time) * 1e3 : null
+  }));
+  return { source: "tikwm", total: videos.length, has_more: !!j.data.hasMore, videos };
+}
+async function tiktokSearch(req, res) {
+  const q = String(req.query.q || req.query.query || req.body?.q || req.body?.query || "").trim();
+  if (!q) return fail11(res, 400, "Parameter q (kata kunci) wajib diisi");
+  const count = Math.min(Math.max(parseInt(String(req.query.count || req.body?.count || 10), 10) || 10, 1), 30);
+  const region = String(req.query.region || req.body?.region || "ID").toUpperCase();
+  let data = null;
+  const errors = [];
+  for (const fn of [searchGetdl, searchTikwm]) {
+    try {
+      const d = await fn(q, count, region);
+      if (d.videos.length) {
+        data = d;
+        break;
+      }
+      errors.push(`${d.source}: hasil kosong`);
+    } catch (e) {
+      errors.push(e?.message || String(e));
+    }
+  }
+  if (!data) return fail11(res, 502, `Gagal mencari video TikTok: ${errors.join(" | ")}`);
+  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const key = req.apiKey;
+  const results = data.videos.slice(0, count).map((v, i) => {
+    const url = v.id ? `https://www.tiktok.com/@${v.author || "tiktok"}/video/${v.id}` : null;
+    return {
+      index: i + 1,
+      id: v.id,
+      title: v.title,
+      author: v.author,
+      url,
+      duration: `${v.duration}s`,
+      play_url: v.play_url,
+      cover_url: v.cover_url,
+      created_at: v.created_at ? new Date(v.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) : null,
+      download_url: url ? `${base}/download/tiktok?url=${encodeURIComponent(url)}${key ? `&apikey=${encodeURIComponent(key)}` : ""}` : null
+    };
+  });
+  res.json({
+    status: true,
+    message: "Berhasil mencari video TikTok",
+    result: {
+      query: q,
+      region,
+      total_results: data.total,
+      has_more: data.has_more,
+      data: results
+    }
+  });
+}
+
 // router/search/ytmusic.ts
 var YT_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
 var REMIX = { clientName: "WEB_REMIX", clientVersion: "1.20240101.00.00" };
-var fail11 = (res, code, message) => res.status(code).json({ status: false, message });
+var fail12 = (res, code, message) => res.status(code).json({ status: false, message });
 function getRunsText(r) {
   return Array.isArray(r) ? r.map((x) => x.text || "").join("") : "";
 }
@@ -2173,48 +2284,48 @@ async function doLyrics(title, artist, translate) {
 async function ytmusicSearch(req, res) {
   const q = String(req.query.q || req.query.query || req.body?.q || "").trim();
   const type = String(req.query.type || req.body?.type || "all").toLowerCase();
-  if (!q) return fail11(res, 400, "Parameter 'q' diperlukan.");
-  if (!["all", "songs", "playlists", "artists"].includes(type)) return fail11(res, 400, "Parameter 'type' harus all, songs, playlists, atau artists");
+  if (!q) return fail12(res, 400, "Parameter 'q' diperlukan.");
+  if (!["all", "songs", "playlists", "artists"].includes(type)) return fail12(res, 400, "Parameter 'type' harus all, songs, playlists, atau artists");
   try {
     return res.json({ status: true, result: await doSearch(q, type) });
   } catch (e) {
-    return fail11(res, 500, e?.message || "Gagal mencari di YouTube Music");
+    return fail12(res, 500, e?.message || "Gagal mencari di YouTube Music");
   }
 }
 async function ytmusicAlbum(req, res) {
   const id = String(req.query.id || req.body?.id || "").trim();
-  if (!id) return fail11(res, 400, "Parameter 'id' diperlukan (id album / playlist dari hasil search).");
+  if (!id) return fail12(res, 400, "Parameter 'id' diperlukan (id album / playlist dari hasil search).");
   try {
     const r = await doAlbum(id);
-    if (!r.songs.length && r.title.startsWith("Unknown")) return fail11(res, 404, "Album / playlist tidak ditemukan");
+    if (!r.songs.length && r.title.startsWith("Unknown")) return fail12(res, 404, "Album / playlist tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail11(res, 500, e?.message || "Gagal mengambil album");
+    return fail12(res, 500, e?.message || "Gagal mengambil album");
   }
 }
 async function ytmusicArtist(req, res) {
   const id = String(req.query.id || req.body?.id || "").trim();
-  if (!id) return fail11(res, 400, "Parameter 'id' diperlukan (id artis UC... dari hasil search).");
+  if (!id) return fail12(res, 400, "Parameter 'id' diperlukan (id artis UC... dari hasil search).");
   try {
     const r = await doArtist(id);
-    if (!r.name) return fail11(res, 404, "Artis tidak ditemukan");
+    if (!r.name) return fail12(res, 404, "Artis tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail11(res, 500, e?.message || "Gagal mengambil artis");
+    return fail12(res, 500, e?.message || "Gagal mengambil artis");
   }
 }
 async function ytmusicLyrics(req, res) {
   const title = String(req.query.title || req.query.q || req.body?.title || "").trim();
   const artist = String(req.query.artist || req.body?.artist || "").trim();
   const translate = String(req.query.translate || req.body?.translate || "").trim().toLowerCase();
-  if (!title) return fail11(res, 400, "Parameter 'title' diperlukan.");
-  if (translate && !/^[a-z]{2}(-[a-z]{2})?$/i.test(translate)) return fail11(res, 400, "Parameter 'translate' harus kode bahasa, contoh: id, en, ja");
+  if (!title) return fail12(res, 400, "Parameter 'title' diperlukan.");
+  if (translate && !/^[a-z]{2}(-[a-z]{2})?$/i.test(translate)) return fail12(res, 400, "Parameter 'translate' harus kode bahasa, contoh: id, en, ja");
   try {
     const r = await doLyrics(title, artist, translate);
-    if (!r) return fail11(res, 404, "Lirik tidak ditemukan");
+    if (!r) return fail12(res, 404, "Lirik tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail11(res, 500, e?.message || "Gagal mengambil lirik");
+    return fail12(res, 500, e?.message || "Gagal mengambil lirik");
   }
 }
 
@@ -2252,7 +2363,7 @@ async function shortUrlHandler(req, res) {
 // router/tools/ytcomment.ts
 import { Innertube } from "youtubei.js";
 var UA11 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-var fail12 = (res, code, message) => res.status(code).json({ status: false, message });
+var fail13 = (res, code, message) => res.status(code).json({ status: false, message });
 function extractVideoId(input) {
   if (!input) return null;
   input = input.trim();
@@ -2332,9 +2443,9 @@ async function viaDirect(videoId) {
 }
 async function ytcomment(req, res) {
   const input = String(req.query.url || req.query.id || req.body?.url || req.body?.id || "").trim();
-  if (!input) return fail12(res, 400, "Parameter 'url' diperlukan (link atau video ID YouTube).");
+  if (!input) return fail13(res, 400, "Parameter 'url' diperlukan (link atau video ID YouTube).");
   const videoId = extractVideoId(input);
-  if (!videoId) return fail12(res, 400, "Video ID tidak valid atau format URL salah.");
+  if (!videoId) return fail13(res, 400, "Video ID tidak valid atau format URL salah.");
   const errors = [];
   for (const [name, fn] of [["innertube", viaInnertube], ["direct", viaDirect]]) {
     try {
@@ -2356,7 +2467,7 @@ async function ytcomment(req, res) {
       errors.push(`${name}: ${e?.name === "TimeoutError" ? "timeout" : e?.message || String(e)}`);
     }
   }
-  return fail12(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
+  return fail13(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
 }
 
 // router/amfinder/preset.ts
@@ -2611,6 +2722,7 @@ var routers = {
   "search/yts": ytsHandler,
   "search/pinterest": pinterestHandler,
   "search/capcut": capcutSearch,
+  "search/tiktok": tiktokSearch,
   "search/ytmusic": ytmusicSearch,
   "search/ytmusic/album": ytmusicAlbum,
   "search/ytmusic/artist": ytmusicArtist,

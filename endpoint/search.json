@@ -145,5 +145,32 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "TikTok Search Video",
+    "endpoint": "/api/v1/search/tiktok",
+    "filename": "tiktok",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Kata kunci video TikTok",
+        "example": "supra mk4"
+      },
+      {
+        "name": "count",
+        "required": false,
+        "description": "Jumlah hasil, 1-30 (default 10)",
+        "example": "10"
+      },
+      {
+        "name": "region",
+        "required": false,
+        "description": "Kode negara (default ID)",
+        "example": "ID"
+      }
+    ],
+    "response": "json"
   }
 ]
