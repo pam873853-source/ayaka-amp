@@ -183,5 +183,46 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Bilibili Downloader",
+    "endpoint": "/api/v1/download/bilibili",
+    "filename": "bilibili",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video Bilibili (bilibili.com / b23.tv)",
+        "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Bilibili Stream",
+    "endpoint": "/api/v1/download/bilibili/stream",
+    "filename": "bilibili",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video Bilibili",
+        "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": "mp4 (HD + suara, default), video, atau audio",
+        "example": "mp4"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "description": "ID kualitas dari hasil Bilibili Downloader (untuk type video / audio)"
+      }
+    ],
+    "response": "video"
   }
 ]
