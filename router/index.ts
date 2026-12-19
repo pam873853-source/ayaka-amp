@@ -13,6 +13,7 @@ import mediafire from './tools/mediafire';
 import capcut from './download/capcut';
 import instagramV2 from './download/instagram_v2';
 import bilibili, { bilibiliStream } from './download/bilibili';
+import twitter from './download/twitter';
 import anichin, { anichinSearch } from './download/anichin';
 import melolo, { meloloHome, meloloSearch, meloloStream } from './download/melolo';
 import brat from './maker/brat';
@@ -35,6 +36,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'download/instagram-v2': instagramV2,
     'download/bilibili/stream': bilibiliStream,
     'download/bilibili': bilibili,
+    'download/twitter': twitter,
     'download/anichin/search': anichinSearch,
     'download/anichin': anichin,
     'download/melolo/home': meloloHome,

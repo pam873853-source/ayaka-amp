@@ -224,5 +224,20 @@
       }
     ],
     "response": "video"
+  },
+  {
+    "name": "Twitter / X Downloader",
+    "endpoint": "/api/v1/download/twitter",
+    "filename": "twitter",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link tweet (x.com / twitter.com)",
+        "example": "https://x.com/NASA/status/2105842656429432894"
+      }
+    ],
+    "response": "json"
   }
 ]
