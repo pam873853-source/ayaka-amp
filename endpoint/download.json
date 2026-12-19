@@ -168,5 +168,20 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "CapCut Template Downloader",
+    "endpoint": "/api/v1/download/capcut",
+    "filename": "capcut",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link template CapCut",
+        "example": "https://www.capcut.com/template-detail/7299286607478181121"
+      }
+    ],
+    "response": "json"
   }
 ]
