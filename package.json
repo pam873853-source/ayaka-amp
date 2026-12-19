@@ -14,8 +14,10 @@
     },
     "dependencies": {
         "@neondatabase/serverless": "^0.10.4",
+        "@sparticuz/chromium": "^158.0.1",
         "axios": "^1.7.9",
         "cheerio": "^1.0.0",
+        "puppeteer-core": "^26.3.0",
         "qs": "^6.13.1",
         "youtubei.js": "^18.3.0"
     },

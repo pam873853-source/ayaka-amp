@@ -4,6 +4,7 @@
  */
 // Daftar semua router. Key = "<folder>/<filename>" sesuai file JSON di folder /endpoint
 import ayaka from './ai/ayaka';
+import duckai from './ai/duckai';
 import facebook from './download/facebook';
 import tiktok from './download/tiktok';
 import spotify from './download/spotify';
@@ -25,6 +26,7 @@ import amfinder, { amfinderVideo } from './amfinder/preset';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
     'ai/ayaka': ayaka,
+    'ai/duckai': duckai,
     'download/facebook': facebook,
     'download/tiktok': tiktok,
     'download/spotify': spotify,

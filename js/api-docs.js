@@ -278,6 +278,7 @@ const REST_FOLDERS = [
     ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder']
 ];
 const REST_DESC = {
+    'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
     'download/facebook': 'Ambil link download video Facebook (SD & HD).',
     'download/melolo/home': 'Daftar drama & novel terbaru di beranda Melolo, lengkap dengan link episode.',
@@ -308,6 +309,7 @@ const REST_DESC = {
     'tools/ytcomment': 'Ambil 20 komentar teratas dari video YouTube (link biasa, youtu.be, shorts, live, atau video ID), lengkap dengan author, like, dan jumlah balasan.'
 };
 const REST_SAMPLE = {
+    'ai/duckai': { prompt: 'scraper itu apa sih', response: 'Scraper itu program yang otomatis mengambil data dari situs web, misalnya judul artikel atau harga produk...', title: 'Pengambil data otomatis', model: 'gpt-6-luna', attempt: 1, duration_ms: 3376, timestamp: '2026-12-19T11:02:38.000Z' },
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
     'download/facebook': { title: 'Facebook Video', description: 'No Description', sd: 'https://video.xx.fbcdn.net/...sd.mp4', hd: 'https://video.xx.fbcdn.net/...hd.mp4' },
     'download/tiktok': { hd_resolution: 1080, sd_resolution: 576, status: 'tunnel', title: 'how many frogs did you find? 🐸', artist: 'TikTok', statistics: { play_count: 599903, digg_count: 99077, comment_count: 1339, share_count: 753 }, cover: 'https://p16-common-sign.tiktokcdn-eu.com/...jpeg', '...': '...' },

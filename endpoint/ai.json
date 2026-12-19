@@ -18,5 +18,26 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Duck AI (DuckDuckGo)",
+    "endpoint": "/api/v1/ai/duckai",
+    "filename": "duckai",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Pertanyaan",
+        "example": "scraper itu apa sih"
+      },
+      {
+        "name": "model",
+        "required": false,
+        "description": "gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603",
+        "example": "gpt-6-luna"
+      }
+    ],
+    "response": "json"
   }
 ]
