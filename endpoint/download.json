@@ -1,5 +1,20 @@
 [
   {
+    "name": "AIO Downloader",
+    "endpoint": "/api/v1/download/aio",
+    "filename": "aio",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video / postingan (TikTok, Instagram, YouTube, Facebook, X, dll)",
+        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
+      }
+    ],
+    "response": "json"
+  },
+  {
     "name": "Facebook Downloader",
     "endpoint": "/api/v1/download/facebook",
     "filename": "facebook",
