@@ -38,6 +38,13 @@ async function ensureTables() {
         last_used_at BIGINT
     )`;
     await sql`CREATE INDEX IF NOT EXISTS idx_api_keys_owner ON api_keys(owner_email)`;
+    // Statistik real-time: jumlah request per menit per endpoint
+    await sql`CREATE TABLE IF NOT EXISTS api_request_stats (
+        bucket BIGINT NOT NULL,
+        route TEXT NOT NULL,
+        hits INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (bucket, route)
+    )`;
     ready = true;
 }
 
@@ -111,6 +118,51 @@ async function requirePro(key, res) {
         return false;
     }
     return true;
+}
+
+// ---------- Statistik request (per menit) ----------
+const CORE_ENDPOINTS = ['keys', 'me', 'magic-link', 'activate', 'bulk', 'keys/revoke'];
+async function recordRequest(route) {
+    const bucket = Math.floor(Date.now() / 60000) * 60000;
+    const r = String(route || 'status').slice(0, 80);
+    await sql`INSERT INTO api_request_stats (bucket, route, hits) VALUES (${bucket}, ${r}, 1)
+              ON CONFLICT (bucket, route) DO UPDATE SET hits = api_request_stats.hits + 1`;
+    // Bersihkan data lama (> 7 hari) sesekali
+    if (Math.random() < 0.01) await sql`DELETE FROM api_request_stats WHERE bucket < ${Date.now() - 7 * 86400000}`;
+}
+
+async function getStats(minutes = 60) {
+    const now = Date.now();
+    const end = Math.floor(now / 60000) * 60000;
+    const start = end - (minutes - 1) * 60000;
+    const [totals, series, top, lastMin] = await Promise.all([
+        sql`SELECT COALESCE(SUM(total_requests), 0)::bigint AS total,
+                   COALESCE(SUM(CASE WHEN usage_day = ${today()} THEN requests_today ELSE 0 END), 0)::bigint AS today,
+                   COUNT(*) FILTER (WHERE is_active)::int AS keys
+            FROM api_keys`,
+        sql`SELECT bucket, SUM(hits)::int AS hits FROM api_request_stats WHERE bucket >= ${start} GROUP BY bucket ORDER BY bucket`,
+        sql`SELECT route, SUM(hits)::int AS hits FROM api_request_stats WHERE bucket >= ${now - 86400000} GROUP BY route ORDER BY hits DESC LIMIT 5`,
+        sql`SELECT COALESCE(SUM(hits), 0)::int AS hits FROM api_request_stats WHERE bucket = ${end}`
+    ]);
+    const map = new Map(series.map(r => [Number(r.bucket), r.hits]));
+    const points = [];
+    for (let t = start; t <= end; t += 60000) points.push({ t, hits: map.get(t) || 0 });
+    const routes = Object.keys(REST_ROUTERS);
+    const categories = {};
+    for (const r of routes) { const c = r.split('/')[0]; categories[c] = (categories[c] || 0) + 1; }
+    categories.core = CORE_ENDPOINTS.length;
+    return {
+        total_endpoints: routes.length + CORE_ENDPOINTS.length,
+        categories,
+        total_requests: Number(totals[0].total),
+        requests_today: Number(totals[0].today),
+        active_keys: totals[0].keys,
+        requests_this_minute: lastMin[0].hits,
+        requests_last_hour: points.reduce((a, p) => a + p.hits, 0),
+        series: points,
+        top_endpoints: top.map(r => ({ endpoint: '/api/v1/' + r.route, hits: r.hits })),
+        server_time: new Date(now).toISOString()
+    };
 }
 
 // Jalankan router Ayaka Motion Rest Api (/api/v1/<folder>/<nama>) dengan format respon standar
@@ -188,7 +240,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /magic-link', 'POST /activate', 'POST /bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -220,8 +272,15 @@ export default async function handler(req, res) {
             });
         }
 
+        // ---------- STATISTIK (publik, untuk menu Statistik) ----------
+        if (route === 'stats') {
+            const minutes = Math.min(180, Math.max(10, Number(req.query?.minutes) || 60));
+            return send(res, 200, { message: 'Statistik API', result: await getStats(minutes) });
+        }
+
         const key = await authenticate(req, res);
         if (!key) return;
+        try { await recordRequest(route); } catch (e) { /* statistik opsional */ }
         if (PRO_ROUTES.includes(route) && !(await requirePro(key, res))) return;
 
         switch (route) {

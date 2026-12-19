@@ -982,3 +982,18 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .rt-del { color: #ef4444; font-size: 11px; background: none; border: 0; cursor: pointer; padding: 2px 4px; }
 .rt-item p { margin: 0; font-size: 11px; font-weight: 600; color: var(--t2); line-height: 1.45; word-break: break-word; }
 .rt-empty { font-size: 11px; font-weight: 700; color: var(--t3); text-align: center; padding: 8px 0; margin: 0; }
+
+/* ===== Statistik real-time ===== */
+.stats-live { font-size: 10px; font-weight: 900; letter-spacing: .08em; padding: 4px 8px; border: 1px solid #000; border-radius: 6px; background: #e4e4e7; color: #000; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.stats-live::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: #a1a1aa; }
+.stats-live[data-state="ok"] { background: #6ee7b7; }
+.stats-live[data-state="ok"]::before { background: #047857; animation: stats-pulse 1.4s ease-in-out infinite; }
+.stats-live[data-state="err"] { background: #fca5a5; }
+.stats-live[data-state="err"]::before { background: #b91c1c; }
+@keyframes stats-pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+.stats-chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid var(--line, #000); border-radius: 6px; background: var(--soft2, #fef9c3); color: var(--ink); text-transform: capitalize; }
+.stats-chip b { font-weight: 900; margin-right: 4px; }
+.stats-bar { height: 6px; border-radius: 999px; background: var(--soft, rgba(0,0,0,.06)); border: 1px solid var(--line, #000); overflow: hidden; }
+.stats-bar span { display: block; height: 100%; background: #facc15; transition: width .5s ease; }
+.stat-bump { animation: stat-bump .45s ease; }
+@keyframes stat-bump { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }

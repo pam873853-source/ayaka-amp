@@ -81,6 +81,10 @@
                     <div class="flex items-center gap-3"><i class="fa-solid fa-layer-group text-base w-5 text-center text-amber-600"></i><span>Bulk Akun</span></div>
                     <span class="text-[9px] font-black bg-yellow-300 border border-black px-1.5 py-0.5 rounded">PRO</span>
                 </button>
+                <button type="button" id="side-nav-statistik" onclick="setActiveTab('statistik'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-chart-line text-base w-5 text-center text-emerald-600"></i><span>Statistik</span></div>
+                    <span class="text-[9px] font-black bg-emerald-300 border border-black px-1.5 py-0.5 rounded inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse"></span>LIVE</span>
+                </button>
                 <button type="button" id="side-nav-plan" onclick="setActiveTab('plan'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
                     <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-base w-5 text-center text-yellow-500"></i><span>Plan & Limit</span></div>
                     <span id="sidebar-plan-badge" class="text-[9px] font-black bg-zinc-200 border border-black px-1.5 py-0.5 rounded uppercase">FREE</span>
@@ -1074,6 +1078,64 @@
             </div>
             <button type="button" id="api-key-pricing" onclick="setActiveTab('plan')" class="ak-btn ak-btn-main hidden"><i class="fa-solid fa-cart-shopping"></i> Lihat Pricing</button>
             <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>
+        </section>
+    </main>
+
+    <!-- ============ STATISTIK VIEW (REAL-TIME) ============ -->
+    <main id="view-statistik" class="space-y-4 flex-1 hidden transition-all pt-2">
+        <section class="neo-card p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+                <span class="mono-label">REST API v1</span>
+                <h2 class="text-lg font-black leading-tight">Statistik Real-Time</h2>
+                <p class="text-[10px] font-semibold text-gray-500">Diperbarui otomatis tiap 5 detik · <span id="stats-updated">-</span></p>
+            </div>
+            <span id="stats-live" class="stats-live" data-state="wait">MEMUAT</span>
+        </section>
+
+        <section class="grid grid-cols-2 gap-2">
+            <div class="neo-card-yellow p-3 space-y-1">
+                <span class="text-[9px] font-black uppercase leading-tight block"><i class="fa-solid fa-plug mr-1"></i>Total Endpoint</span>
+                <div class="text-2xl font-black font-mono" id="stats-endpoints">0</div>
+            </div>
+            <div class="neo-card p-3 space-y-1">
+                <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block"><i class="fa-solid fa-server mr-1"></i>Total Request</span>
+                <div class="text-2xl font-black font-mono" id="stats-total">0</div>
+            </div>
+            <div class="neo-card p-3 space-y-1">
+                <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">Request Hari Ini</span>
+                <div class="text-xl font-black font-mono" id="stats-today">0</div>
+            </div>
+            <div class="neo-card p-3 space-y-1">
+                <span class="text-[9px] font-black uppercase text-gray-500 leading-tight block">Request / Menit</span>
+                <div class="text-xl font-black font-mono" id="stats-minute">0</div>
+            </div>
+        </section>
+
+        <section class="neo-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="mono-label">Grafik Real-Time</span>
+                    <h3 class="text-sm font-black">Request 60 menit terakhir</h3>
+                </div>
+                <div class="text-right leading-tight">
+                    <div class="text-base font-black font-mono" id="stats-hour">0</div>
+                    <span class="text-[9px] font-black uppercase text-gray-500">1 jam</span>
+                </div>
+            </div>
+            <div class="relative w-full" style="height:220px"><canvas id="stats-chart"></canvas></div>
+        </section>
+
+        <section class="neo-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="mono-label">Endpoint per Kategori</span>
+                <span class="text-[10px] font-bold text-gray-500"><span id="stats-keys">0</span> API key aktif</span>
+            </div>
+            <div id="stats-categories" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <section class="neo-card p-4 space-y-3">
+            <span class="mono-label">Endpoint Terpopuler (24 jam)</span>
+            <div id="stats-top" class="space-y-2.5"></div>
         </section>
     </main>
 

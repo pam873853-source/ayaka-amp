@@ -59,7 +59,7 @@ window.closeQrModal = function() {
 window.setActiveTab = function(tab) {
     if (activeTabName === tab) return;
     activeTabName = tab;
-    ['dashboard', 'aktivasi', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'profil'].forEach(t => {
+    ['dashboard', 'aktivasi', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'profil', 'statistik'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         const sideBtn = document.getElementById(`side-nav-${t}`);
@@ -77,7 +77,7 @@ window.setActiveTab = function(tab) {
                 : "neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5";
         }
         if (sideBtn) {
-            const hasRightBadge = ['chat', 'bulk', 'plan', 'profil'].includes(t);
+            const hasRightBadge = ['chat', 'bulk', 'plan', 'profil', 'statistik'].includes(t);
             if (hasRightBadge) {
                 sideBtn.className = (t === tab)
                     ? "w-full neo-btn-yellow py-3 px-4 text-xs flex items-center justify-between text-left"
@@ -92,6 +92,8 @@ window.setActiveTab = function(tab) {
     if (tab === 'plan' && window.loadMyOrders) window.loadMyOrders();
     if (tab === 'plan' && window.loadMyBills) window.loadMyBills();
     if (tab === 'profil' && window.loadMySessions) window.loadMySessions();
+    if (tab === 'statistik') { window.startStats && window.startStats(); setTimeout(() => window.refreshStats && window.refreshStats(), 80); }
+    else if (window.stopStats) window.stopStats();
     if (tab === 'riwayat') {
         renderHistory();
         setTimeout(initActivationChart, 50);

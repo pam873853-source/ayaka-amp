@@ -11,6 +11,7 @@ import './profile.js';
 import './amp-api.js';
 import './bulk.js';
 import './ai-chat.js';
+import './stats.js';
 
 (async function bootstrap() {
     let config;
