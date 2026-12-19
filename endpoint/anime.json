@@ -27,7 +27,7 @@
         {
           "type": "video",
           "quality": "Torrent File",
-          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9ueW..."
+          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9ueW..."
         }
       ]
     }
@@ -54,13 +54,13 @@
       "source_url": "https://www14.gogoanime.me/liar-game-episode-3",
       "title": "Watch Liar Game Episode 3 English Subbed",
       "author": "Gogoanime",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3...",
       "type": "video",
       "downloads": [
         {
           "type": "link",
           "quality": "Web Player (Tonton di Browser)",
-          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9tZW..."
+          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9tZW..."
         }
       ]
     }
@@ -87,13 +87,13 @@
       "source_url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/",
       "title": "FX Senshi Kurumi-chan Sub Indo",
       "author": "Nimegami",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW...",
+      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW...",
       "type": "video",
       "downloads": [
         {
           "type": "video",
           "quality": "360p (Berkasdrive [KC])",
-          "url": "https://ayakasync-am.my.id/api/v1/media/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW..."
+          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9uaW..."
         }
       ]
     }

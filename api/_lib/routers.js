@@ -8982,7 +8982,7 @@ function readToken(t) {
 function proxyUrl2(req, u, referer, name) {
   const base = req.baseUrl || DEFAULT_BASE;
   const key = req.apiKey;
-  return `${base}/media/proxy?t=${makeToken(u, referer, name)}${key ? `&apikey=${encodeURIComponent(key)}` : ""}`;
+  return `${base}/download/proxy?t=${makeToken(u, referer, name)}${key ? `&apikey=${encodeURIComponent(key)}` : ""}`;
 }
 function rewrite(v, req, referer, key = "") {
   if (Array.isArray(v)) return v.map((x) => rewrite(x, req, referer, key));
@@ -9064,7 +9064,7 @@ function scraprRoute(opts) {
 var safeName = (s) => s.replace(/[^\w.\- ()\[\]]+/g, "_").slice(0, 120) || "file";
 async function mediaProxy(req, res) {
   const tok = readToken(String(req.query.t || req.body?.t || ""));
-  if (!tok) return fail16(res, 400, "Parameter 't' tidak valid. Ambil link dari hasil endpoint Media / Resolver / Komik / Anime.");
+  if (!tok) return fail16(res, 400, "Parameter 't' tidak valid. Ambil link dari hasil endpoint Download / Resolver / Komik / Anime.");
   if (!/^https?:\/\//i.test(tok.u)) return fail16(res, 400, "URL tujuan tidak valid");
   if (!res.stream) return fail16(res, 500, "Streaming tidak didukung server");
   const range = String(req.headers?.range || "");
@@ -9133,7 +9133,7 @@ async function mediaProxy(req, res) {
   return res.stream(up.body, up.status, h);
 }
 
-// router/media/scrapr.ts
+// router/download/scrapr.ts
 var import_snaptik = __toESM(require_snaptik(), 1);
 var import_ssstik = __toESM(require_ssstik(), 1);
 var import_tiktokio = __toESM(require_tiktokio(), 1);
@@ -9254,23 +9254,23 @@ var routers = {
   "tools/getzip/download": getzipDownload,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo,
-  "media/proxy": mediaProxy,
-  "media/tiktok": mediaTiktok,
-  "media/instagram": mediaInstagram,
-  "media/twitter": mediaTwitter,
-  "media/spotify": mediaSpotify,
-  "media/applemusic": mediaApplemusic,
-  "media/soundcloud": mediaSoundcloud,
-  "media/bandcamp": mediaBandcamp,
-  "media/pinterest": mediaPinterest,
-  "media/threads": mediaThreads,
-  "media/facebook": mediaFacebook,
-  "media/douyin": mediaDouyin,
-  "media/bilibili": mediaBilibili,
-  "media/pixiv": mediaPixiv,
-  "media/rednote": mediaRednote,
-  "media/reddit": mediaReddit,
-  "media/terabox": mediaTerabox,
+  "download/proxy": mediaProxy,
+  "download/tiktok-v2": mediaTiktok,
+  "download/instagram": mediaInstagram,
+  "download/twitter-v2": mediaTwitter,
+  "download/spotify-v2": mediaSpotify,
+  "download/applemusic": mediaApplemusic,
+  "download/soundcloud": mediaSoundcloud,
+  "download/bandcamp": mediaBandcamp,
+  "download/pinterest": mediaPinterest,
+  "download/threads": mediaThreads,
+  "download/facebook-v2": mediaFacebook,
+  "download/douyin": mediaDouyin,
+  "download/bilibili-v2": mediaBilibili,
+  "download/pixiv": mediaPixiv,
+  "download/rednote": mediaRednote,
+  "download/reddit": mediaReddit,
+  "download/terabox": mediaTerabox,
   "resolver/sfile": resolverSfile,
   "resolver/mediafire": resolverMediafire,
   "resolver/unshorten": resolverUnshorten,

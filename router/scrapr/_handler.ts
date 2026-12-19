@@ -6,7 +6,7 @@
  * Handler umum untuk endpoint hasil pindahan scrapr (github.com/coflyn/scrapr, MIT)
  * - Coba provider satu per satu (urutan = hasil uji coba), berhenti di provider pertama yang sukses
  * - Param opsional "method" untuk memaksa satu provider
- * - Semua link media di hasil diubah ke server Ayaka sendiri: <baseUrl>/media/proxy?t=...&apikey=...
+ * - Semua link media di hasil diubah ke server Ayaka sendiri: <baseUrl>/download/proxy?t=...&apikey=...
  */
 import crypto from 'crypto';
 import { Request, Response } from '../_types';
@@ -50,7 +50,7 @@ export function readToken(t: string): { u: string; r?: string; n?: string } | nu
 export function proxyUrl(req: Request, u: string, referer?: string, name?: string) {
     const base = req.baseUrl || DEFAULT_BASE;
     const key = req.apiKey;
-    return `${base}/media/proxy?t=${makeToken(u, referer, name)}${key ? `&apikey=${encodeURIComponent(key)}` : ''}`;
+    return `${base}/download/proxy?t=${makeToken(u, referer, name)}${key ? `&apikey=${encodeURIComponent(key)}` : ''}`;
 }
 
 function rewrite(v: any, req: Request, referer: string, key = ''): any {
@@ -126,12 +126,12 @@ export function scraprRoute(opts: { name: string; providers: ProviderMap; hosts?
     };
 }
 
-// ---------- /media/proxy : stream file lewat server Ayaka (halaman web -> redirect) ----------
+// ---------- /download/proxy : stream file lewat server Ayaka (halaman web -> redirect) ----------
 const safeName = (s: string) => s.replace(/[^\w.\- ()\[\]]+/g, '_').slice(0, 120) || 'file';
 
 export async function mediaProxy(req: Request, res: Response) {
     const tok = readToken(String(req.query.t || req.body?.t || ''));
-    if (!tok) return fail(res, 400, "Parameter 't' tidak valid. Ambil link dari hasil endpoint Media / Resolver / Komik / Anime.");
+    if (!tok) return fail(res, 400, "Parameter 't' tidak valid. Ambil link dari hasil endpoint Download / Resolver / Komik / Anime.");
     if (!/^https?:\/\//i.test(tok.u)) return fail(res, 400, 'URL tujuan tidak valid');
     if (!res.stream) return fail(res, 500, 'Streaming tidak didukung server');
 

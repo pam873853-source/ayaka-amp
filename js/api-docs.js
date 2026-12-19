@@ -277,7 +277,7 @@ const REST_FOLDERS = [
     ['ai', 'AI'], ['download', 'Download'], ['maker', 'Maker'],
     ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder'],
     // scrapr (github.com/coflyn/scrapr, MIT)
-    ['media', 'Media'], ['resolver', 'Resolver'], ['comic', 'Komik'], ['anime', 'Anime']
+    ['resolver', 'Resolver'], ['comic', 'Komik'], ['anime', 'Anime']
 ];
 const REST_DESC = {
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',

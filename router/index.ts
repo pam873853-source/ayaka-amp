@@ -30,7 +30,7 @@ import getzip, { getzipDownload } from './tools/getzip';
 import amfinder, { amfinderVideo } from './amfinder/preset';
 // scrapr (github.com/coflyn/scrapr, MIT)
 import { mediaProxy } from './scrapr/_handler';
-import { mediaTiktok, mediaInstagram, mediaTwitter, mediaSpotify, mediaApplemusic, mediaSoundcloud, mediaBandcamp, mediaPinterest, mediaThreads, mediaFacebook, mediaDouyin, mediaBilibili, mediaPixiv, mediaRednote, mediaReddit, mediaTerabox } from './media/scrapr';
+import { mediaTiktok, mediaInstagram, mediaTwitter, mediaSpotify, mediaApplemusic, mediaSoundcloud, mediaBandcamp, mediaPinterest, mediaThreads, mediaFacebook, mediaDouyin, mediaBilibili, mediaPixiv, mediaRednote, mediaReddit, mediaTerabox } from './download/scrapr';
 import { resolverSfile, resolverMediafire, resolverUnshorten, resolverPixeldrain, resolverCatbox, resolverKrakenfiles, resolverGdrive } from './resolver/scrapr';
 import { comicAsurascans, comicKomikcast, comicMangabats, comicMangadex, comicManhwaindo } from './comic/scrapr';
 import { animeAnimetosho, animeGogoanime, animeNimegami } from './anime/scrapr';
@@ -71,23 +71,23 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'tools/getzip/download': getzipDownload,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo,
-    'media/proxy': mediaProxy,
-    'media/tiktok': mediaTiktok,
-    'media/instagram': mediaInstagram,
-    'media/twitter': mediaTwitter,
-    'media/spotify': mediaSpotify,
-    'media/applemusic': mediaApplemusic,
-    'media/soundcloud': mediaSoundcloud,
-    'media/bandcamp': mediaBandcamp,
-    'media/pinterest': mediaPinterest,
-    'media/threads': mediaThreads,
-    'media/facebook': mediaFacebook,
-    'media/douyin': mediaDouyin,
-    'media/bilibili': mediaBilibili,
-    'media/pixiv': mediaPixiv,
-    'media/rednote': mediaRednote,
-    'media/reddit': mediaReddit,
-    'media/terabox': mediaTerabox,
+    'download/proxy': mediaProxy,
+    'download/tiktok-v2': mediaTiktok,
+    'download/instagram': mediaInstagram,
+    'download/twitter-v2': mediaTwitter,
+    'download/spotify-v2': mediaSpotify,
+    'download/applemusic': mediaApplemusic,
+    'download/soundcloud': mediaSoundcloud,
+    'download/bandcamp': mediaBandcamp,
+    'download/pinterest': mediaPinterest,
+    'download/threads': mediaThreads,
+    'download/facebook-v2': mediaFacebook,
+    'download/douyin': mediaDouyin,
+    'download/bilibili-v2': mediaBilibili,
+    'download/pixiv': mediaPixiv,
+    'download/rednote': mediaRednote,
+    'download/reddit': mediaReddit,
+    'download/terabox': mediaTerabox,
     'resolver/sfile': resolverSfile,
     'resolver/mediafire': resolverMediafire,
     'resolver/unshorten': resolverUnshorten,
