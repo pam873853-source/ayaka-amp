@@ -183,5 +183,20 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Instagram Downloader V2",
+    "endpoint": "/api/v1/download/instagram-v2",
+    "filename": "instagram_v2",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Instagram (reel, post, carousel, tv, stories)",
+        "example": "https://www.instagram.com/reel/Dg0iHhQK_Q9/"
+      }
+    ],
+    "response": "json"
   }
 ]

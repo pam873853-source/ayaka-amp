@@ -10,6 +10,7 @@ import spotify from './download/spotify';
 import aio from './download/aio';
 import mediafire from './download/mediafire';
 import capcut from './download/capcut';
+import instagramV2 from './download/instagram_v2';
 import anichin, { anichinSearch } from './download/anichin';
 import melolo, { meloloHome, meloloSearch, meloloStream } from './download/melolo';
 import brat from './maker/brat';
@@ -29,6 +30,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'download/aio': aio,
     'download/mediafire': mediafire,
     'download/capcut': capcut,
+    'download/instagram-v2': instagramV2,
     'download/anichin/search': anichinSearch,
     'download/anichin': anichin,
     'download/melolo/home': meloloHome,

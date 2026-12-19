@@ -763,6 +763,97 @@ async function capcut(req, res) {
   return fail3(res, 502, "Gagal mengambil video CapCut: " + errors.join(" | "));
 }
 
+// router/download/instagram_v2.ts
+var BASE4 = "https://igexport.com";
+var UA6 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var IG_RE = /^https?:\/\/(www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv|stories)\/[\w.-]+/i;
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var fail4 = (res, code, message) => res.status(code).json({ status: false, message });
+var detect = (url) => /\/(reels?|tv|stories)\//i.test(url) ? "ig-reels" : "ig-photo";
+async function getCookie() {
+  try {
+    const r = await fetch(`${BASE4}/id/video-download/`, { headers: { "User-Agent": UA6 }, signal: AbortSignal.timeout(1e4) });
+    const set = r.headers.getSetCookie?.() || [r.headers.get("set-cookie")].filter(Boolean);
+    return set.map((c) => c.split(";")[0]).join("; ");
+  } catch {
+    return "";
+  }
+}
+async function callApi(endpoint, url, cookie, retries = 2) {
+  let last;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    if (attempt > 1) await sleep(2e3);
+    try {
+      const r = await fetch(`${BASE4}/api/${endpoint}/?url=${encodeURIComponent(url)}`, {
+        headers: {
+          "User-Agent": UA6,
+          Referer: `${BASE4}/id/video-download/`,
+          Accept: "application/json, text/plain, */*",
+          "Sec-Fetch-Dest": "empty",
+          "Sec-Fetch-Mode": "cors",
+          "Sec-Fetch-Site": "same-origin",
+          ...cookie ? { Cookie: cookie } : {}
+        },
+        signal: AbortSignal.timeout(25e3)
+      });
+      if ([502, 503, 504].includes(r.status)) {
+        last = new Error(`igexport HTTP ${r.status}`);
+        continue;
+      }
+      const data = await r.json().catch(() => null);
+      if (!data) throw new Error(`igexport HTTP ${r.status}`);
+      if (!data.ok) throw new Error(data.error === "not_found" ? "Postingan tidak ditemukan / akun privat" : data.error || "Gagal memproses URL");
+      return { data, attempt };
+    } catch (e) {
+      last = e?.name === "TimeoutError" ? new Error("timeout") : e;
+      if (!/timeout|HTTP 5/.test(String(last?.message))) break;
+    }
+  }
+  throw last || new Error("Gagal menghubungi igexport");
+}
+function normalize(media) {
+  const list = Array.isArray(media?.items) ? media.items : media?.videoUrl ? [{ type: "video", url: media.videoUrl, thumbnailUrl: media.thumbnailUrl, filename: media.filename }] : [];
+  return list.filter((i) => i?.url).map((i) => ({
+    type: i.type === "image" ? "image" : i.type || "video",
+    url: i.url,
+    thumbnail: i.thumbnailUrl || null,
+    filename: i.filename || null
+  }));
+}
+async function instagramV2(req, res) {
+  const url = String(req.query.url || req.body?.url || "").trim();
+  if (!url) return fail4(res, 400, "Parameter 'url' diperlukan.");
+  if (!IG_RE.test(url)) return fail4(res, 400, "URL Instagram tidak valid (contoh: https://www.instagram.com/reel/xxxx/ atau /p/xxxx/)");
+  const first = detect(url);
+  const cookie = await getCookie();
+  const errors = [];
+  for (const endpoint of [first, first === "ig-reels" ? "ig-photo" : "ig-reels"]) {
+    try {
+      const { data, attempt } = await callApi(endpoint, url, cookie);
+      const medias = normalize(data.media);
+      if (!medias.length) throw new Error("Media tidak ditemukan");
+      const shortcode = data.media?.shortcode || (url.match(/\/(?:p|reels?|tv)\/([\w-]+)/i)?.[1] ?? null);
+      return res.json({
+        status: true,
+        message: `Berhasil mengambil ${medias.length} media Instagram`,
+        result: {
+          shortcode,
+          detected_type: first === "ig-reels" ? "video/reel" : "photo/post",
+          total: medias.length,
+          medias,
+          source: url,
+          attempt,
+          timestamp: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      });
+    } catch (e) {
+      errors.push(`${endpoint}: ${e?.message || String(e)}`);
+    }
+  }
+  const notFound = errors.every((e) => /tidak ditemukan/.test(e));
+  return fail4(res, notFound ? 404 : 502, "Gagal mengambil media Instagram: " + errors.join(" | "));
+}
+
 // router/download/anichin.ts
 import * as cheerio2 from "cheerio";
 var BASE_URLS = ["https://anichin.moe"];
@@ -780,7 +871,7 @@ function absoluteUrl(value, base = BASE_URLS[0]) {
 function clean(value) {
   return String(value || "").replace(/\s+/g, " ").trim();
 }
-var sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var sleep2 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function getHtml(url, timeoutMs = REQUEST_TIMEOUT_MS, retries = MAX_RETRIES) {
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -798,7 +889,7 @@ async function getHtml(url, timeoutMs = REQUEST_TIMEOUT_MS, retries = MAX_RETRIE
       return await response.text();
     } catch (error) {
       lastError = error?.name === "TimeoutError" || error?.name === "AbortError" ? new Error(`timeout ${timeoutMs / 1e3}s saat mengambil ${url}`) : error;
-      if (attempt < retries) await sleep(800 * (attempt + 1));
+      if (attempt < retries) await sleep2(800 * (attempt + 1));
     }
   }
   throw lastError;
@@ -887,11 +978,11 @@ async function searchWithFallback(query) {
   }
   throw new Error(`Semua domain gagal dicoba: ${failures.join(" | ")}`);
 }
-var fail4 = (res, code, message) => res.status(code).json({ status: false, message });
+var fail5 = (res, code, message) => res.status(code).json({ status: false, message });
 var isAnichin = (u) => /^https?:\/\/([a-z0-9-]+\.)*anichin\.[a-z]+\//i.test(u);
 async function anichinSearch(req, res) {
   const query = String(req.query.q || req.query.query || req.body?.q || "").trim();
-  if (!query) return fail4(res, 400, "Parameter 'q' diperlukan.");
+  if (!query) return fail5(res, 400, "Parameter 'q' diperlukan.");
   try {
     const { baseUrl, searchUrl, html, failures } = await searchWithFallback(query);
     const results = searchResults(html, query, baseUrl);
@@ -900,19 +991,19 @@ async function anichinSearch(req, res) {
       result: { query, source: searchUrl, fallbackFailures: failures, count: results.length, results, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() }
     });
   } catch (e) {
-    return fail4(res, 500, e?.message || "Gagal mencari di Anichin");
+    return fail5(res, 500, e?.message || "Gagal mencari di Anichin");
   }
 }
 async function anichinDownload(req, res) {
   const url = String(req.query.url || req.body?.url || "").trim();
-  if (!url) return fail4(res, 400, "Parameter 'url' diperlukan (URL episode hasil search).");
-  if (!isAnichin(url)) return fail4(res, 400, "URL harus link Anichin (contoh: https://anichin.moe/...)");
+  if (!url) return fail5(res, 400, "Parameter 'url' diperlukan (URL episode hasil search).");
+  if (!isAnichin(url)) return fail5(res, 400, "URL harus link Anichin (contoh: https://anichin.moe/...)");
   try {
     const html = await getHtml(url);
     const detail = parseDetail(html, url);
     return res.json({ status: true, result: { ...detail, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
-    return fail4(res, 500, e?.message || "Gagal mengambil detail Anichin");
+    return fail5(res, 500, e?.message || "Gagal mengambil detail Anichin");
   }
 }
 
@@ -996,7 +1087,7 @@ function extractDirectUrls(text) {
   const urls = [...text.matchAll(/https?:\/\/[^"\\\s]+?\.mp4(?:\?[^"\\\s<]*)?/g)].map((m) => m[0].replace(/\\u0026/g, "&"));
   return [...new Set(urls)];
 }
-var fail5 = (res, code, message) => res.status(code).json({ status: false, message });
+var fail6 = (res, code, message) => res.status(code).json({ status: false, message });
 var MEDIA_HEADERS = { Referer: `${BASE_URL}/`, Origin: BASE_URL, "User-Agent": USER_AGENT3 };
 var isMelolo = (u) => /^https:\/\/([a-z0-9-]+\.)*melolo\.com\//i.test(u);
 function proxyUrl(req, source, direct, episode) {
@@ -1010,12 +1101,12 @@ async function meloloHome(req, res) {
     const items = uniqueItems([...extractDramaItems(page.decoded), ...extractNovelItems(page.decoded)]);
     return res.json({ status: true, result: { total: items.length, items, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
-    return fail5(res, 500, e?.message || "Gagal mengambil beranda Melolo");
+    return fail6(res, 500, e?.message || "Gagal mengambil beranda Melolo");
   }
 }
 async function meloloSearch(req, res) {
   const keyword = String(req.query.q || req.query.query || req.body?.q || "").trim();
-  if (!keyword) return fail5(res, 400, "Parameter 'q' diperlukan.");
+  if (!keyword) return fail6(res, 400, "Parameter 'q' diperlukan.");
   try {
     const pageSize = 20;
     const maxPages = 5;
@@ -1031,15 +1122,15 @@ async function meloloSearch(req, res) {
     }
     return res.json({ status: true, result: { keyword, total: items.length, results: items, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
-    return fail5(res, 500, e?.message || "Gagal mencari di Melolo");
+    return fail6(res, 500, e?.message || "Gagal mencari di Melolo");
   }
 }
 async function meloloDownload(req, res) {
   const url = String(req.query.url || req.body?.url || "").trim();
   const episode = Number(req.query.episode || req.body?.episode || 0);
-  if (!url) return fail5(res, 400, "Parameter 'url' diperlukan (URL hasil search / home).");
+  if (!url) return fail6(res, 400, "Parameter 'url' diperlukan (URL hasil search / home).");
   if (!/^https?:\/\/([a-z0-9-]+\.)*melolo\.com\//i.test(url) && !/\.mp4(?:\?|$)/i.test(url)) {
-    return fail5(res, 400, "URL harus link Melolo (melolo.com) atau direct .mp4");
+    return fail6(res, 400, "URL harus link Melolo (melolo.com) atau direct .mp4");
   }
   try {
     let directUrls;
@@ -1052,7 +1143,7 @@ async function meloloDownload(req, res) {
     const episodes = directUrls.map((direct, i) => ({ episode: i + 1, url: proxyUrl(req, url, direct, i + 1), direct }));
     if (episode > 0) {
       const one = episodes[episode - 1];
-      if (!one) return fail5(res, 404, `Episode ${episode} tidak ada (total ${episodes.length} episode)`);
+      if (!one) return fail6(res, 404, `Episode ${episode} tidak ada (total ${episodes.length} episode)`);
       return res.json({ status: true, result: { source: url, totalEpisodes: episodes.length, episode: one.episode, downloadUrl: one.url, direct: one.direct, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
     }
     return res.json({
@@ -1067,7 +1158,7 @@ async function meloloDownload(req, res) {
       }
     });
   } catch (e) {
-    return fail5(res, 500, e?.message || "Gagal mengambil video Melolo");
+    return fail6(res, 500, e?.message || "Gagal mengambil video Melolo");
   }
 }
 async function meloloStream(req, res) {
@@ -1077,16 +1168,16 @@ async function meloloStream(req, res) {
   try {
     let direct = src;
     if (!direct) {
-      if (!url || !isMelolo(url)) return fail5(res, 400, "Parameter 'src' (direct mp4) atau 'url' (halaman Melolo) diperlukan.");
+      if (!url || !isMelolo(url)) return fail6(res, 400, "Parameter 'src' (direct mp4) atau 'url' (halaman Melolo) diperlukan.");
       const page = await fetchPage(url);
       direct = extractDirectUrls(page.decoded)[episode - 1];
-      if (!direct) return fail5(res, 404, `Episode ${episode} tidak ditemukan`);
+      if (!direct) return fail6(res, 404, `Episode ${episode} tidak ditemukan`);
     }
-    if (!isMelolo(direct) || !/\.mp4(?:\?|$)/i.test(direct)) return fail5(res, 400, "src harus direct .mp4 dari melolo.com");
-    if (!res.stream) return fail5(res, 500, "Streaming tidak didukung server");
+    if (!isMelolo(direct) || !/\.mp4(?:\?|$)/i.test(direct)) return fail6(res, 400, "src harus direct .mp4 dari melolo.com");
+    if (!res.stream) return fail6(res, 500, "Streaming tidak didukung server");
     const range = String(req.headers?.range || "");
     const media = await fetch(direct, { headers: { ...MEDIA_HEADERS, ...range ? { Range: range } : {} } });
-    if (!media.ok) return fail5(res, 502, `Media HTTP ${media.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
+    if (!media.ok) return fail6(res, 502, `Media HTTP ${media.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
     const h = {
       "Content-Type": media.headers.get("content-type") || "video/mp4",
       "Content-Disposition": `attachment; filename="melolo-episode-${episode}.mp4"`,
@@ -1098,7 +1189,7 @@ async function meloloStream(req, res) {
     }
     return await res.stream(media.body, media.status, h);
   } catch (e) {
-    return fail5(res, 500, e?.message || "Gagal streaming video Melolo");
+    return fail6(res, 500, e?.message || "Gagal streaming video Melolo");
   }
 }
 
@@ -1286,7 +1377,7 @@ async function pinterestHandler(req, res) {
 // router/search/ytmusic.ts
 var YT_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
 var REMIX = { clientName: "WEB_REMIX", clientVersion: "1.20240101.00.00" };
-var fail6 = (res, code, message) => res.status(code).json({ status: false, message });
+var fail7 = (res, code, message) => res.status(code).json({ status: false, message });
 function getRunsText(r) {
   return Array.isArray(r) ? r.map((x) => x.text || "").join("") : "";
 }
@@ -1599,48 +1690,48 @@ async function doLyrics(title, artist, translate) {
 async function ytmusicSearch(req, res) {
   const q = String(req.query.q || req.query.query || req.body?.q || "").trim();
   const type = String(req.query.type || req.body?.type || "all").toLowerCase();
-  if (!q) return fail6(res, 400, "Parameter 'q' diperlukan.");
-  if (!["all", "songs", "playlists", "artists"].includes(type)) return fail6(res, 400, "Parameter 'type' harus all, songs, playlists, atau artists");
+  if (!q) return fail7(res, 400, "Parameter 'q' diperlukan.");
+  if (!["all", "songs", "playlists", "artists"].includes(type)) return fail7(res, 400, "Parameter 'type' harus all, songs, playlists, atau artists");
   try {
     return res.json({ status: true, result: await doSearch(q, type) });
   } catch (e) {
-    return fail6(res, 500, e?.message || "Gagal mencari di YouTube Music");
+    return fail7(res, 500, e?.message || "Gagal mencari di YouTube Music");
   }
 }
 async function ytmusicAlbum(req, res) {
   const id = String(req.query.id || req.body?.id || "").trim();
-  if (!id) return fail6(res, 400, "Parameter 'id' diperlukan (id album / playlist dari hasil search).");
+  if (!id) return fail7(res, 400, "Parameter 'id' diperlukan (id album / playlist dari hasil search).");
   try {
     const r = await doAlbum(id);
-    if (!r.songs.length && r.title.startsWith("Unknown")) return fail6(res, 404, "Album / playlist tidak ditemukan");
+    if (!r.songs.length && r.title.startsWith("Unknown")) return fail7(res, 404, "Album / playlist tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail6(res, 500, e?.message || "Gagal mengambil album");
+    return fail7(res, 500, e?.message || "Gagal mengambil album");
   }
 }
 async function ytmusicArtist(req, res) {
   const id = String(req.query.id || req.body?.id || "").trim();
-  if (!id) return fail6(res, 400, "Parameter 'id' diperlukan (id artis UC... dari hasil search).");
+  if (!id) return fail7(res, 400, "Parameter 'id' diperlukan (id artis UC... dari hasil search).");
   try {
     const r = await doArtist(id);
-    if (!r.name) return fail6(res, 404, "Artis tidak ditemukan");
+    if (!r.name) return fail7(res, 404, "Artis tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail6(res, 500, e?.message || "Gagal mengambil artis");
+    return fail7(res, 500, e?.message || "Gagal mengambil artis");
   }
 }
 async function ytmusicLyrics(req, res) {
   const title = String(req.query.title || req.query.q || req.body?.title || "").trim();
   const artist = String(req.query.artist || req.body?.artist || "").trim();
   const translate = String(req.query.translate || req.body?.translate || "").trim().toLowerCase();
-  if (!title) return fail6(res, 400, "Parameter 'title' diperlukan.");
-  if (translate && !/^[a-z]{2}(-[a-z]{2})?$/i.test(translate)) return fail6(res, 400, "Parameter 'translate' harus kode bahasa, contoh: id, en, ja");
+  if (!title) return fail7(res, 400, "Parameter 'title' diperlukan.");
+  if (translate && !/^[a-z]{2}(-[a-z]{2})?$/i.test(translate)) return fail7(res, 400, "Parameter 'translate' harus kode bahasa, contoh: id, en, ja");
   try {
     const r = await doLyrics(title, artist, translate);
-    if (!r) return fail6(res, 404, "Lirik tidak ditemukan");
+    if (!r) return fail7(res, 404, "Lirik tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
-    return fail6(res, 500, e?.message || "Gagal mengambil lirik");
+    return fail7(res, 500, e?.message || "Gagal mengambil lirik");
   }
 }
 
@@ -1677,8 +1768,8 @@ async function shortUrlHandler(req, res) {
 
 // router/tools/ytcomment.ts
 import { Innertube } from "youtubei.js";
-var UA6 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-var fail7 = (res, code, message) => res.status(code).json({ status: false, message });
+var UA7 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var fail8 = (res, code, message) => res.status(code).json({ status: false, message });
 function extractVideoId(input) {
   if (!input) return null;
   input = input.trim();
@@ -1715,7 +1806,7 @@ async function viaInnertube(videoId) {
 async function ytNext(body) {
   const r = await fetch("https://www.youtube.com/youtubei/v1/next?prettyPrint=false", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "User-Agent": UA6, Origin: "https://www.youtube.com" },
+    headers: { "Content-Type": "application/json", "User-Agent": UA7, Origin: "https://www.youtube.com" },
     body: JSON.stringify({ context: { client: { hl: "id", gl: "ID", clientName: "WEB", clientVersion: "2.20241201.00.00" } }, ...body }),
     signal: AbortSignal.timeout(2e4)
   });
@@ -1758,9 +1849,9 @@ async function viaDirect(videoId) {
 }
 async function ytcomment(req, res) {
   const input = String(req.query.url || req.query.id || req.body?.url || req.body?.id || "").trim();
-  if (!input) return fail7(res, 400, "Parameter 'url' diperlukan (link atau video ID YouTube).");
+  if (!input) return fail8(res, 400, "Parameter 'url' diperlukan (link atau video ID YouTube).");
   const videoId = extractVideoId(input);
-  if (!videoId) return fail7(res, 400, "Video ID tidak valid atau format URL salah.");
+  if (!videoId) return fail8(res, 400, "Video ID tidak valid atau format URL salah.");
   const errors = [];
   for (const [name, fn] of [["innertube", viaInnertube], ["direct", viaDirect]]) {
     try {
@@ -1782,15 +1873,15 @@ async function ytcomment(req, res) {
       errors.push(`${name}: ${e?.name === "TimeoutError" ? "timeout" : e?.message || String(e)}`);
     }
   }
-  return fail7(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
+  return fail8(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
 }
 
 // router/amfinder/preset.ts
 import crypto from "node:crypto";
-var BASE4 = "https://amfinder.web.id";
-var UA7 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var BASE5 = "https://amfinder.web.id";
+var UA8 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 var BROWSER = {
-  "User-Agent": UA7,
+  "User-Agent": UA8,
   "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
   "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
   "sec-ch-ua-mobile": "?0",
@@ -1798,9 +1889,9 @@ var BROWSER = {
   "Sec-Fetch-Site": "same-origin",
   "Sec-Fetch-Mode": "cors",
   "Sec-Fetch-Dest": "empty",
-  "Referer": BASE4 + "/"
+  "Referer": BASE5 + "/"
 };
-var sleep2 = (ms) => new Promise((r) => setTimeout(r, ms));
+var sleep3 = (ms) => new Promise((r) => setTimeout(r, ms));
 var Jar = class {
   c = {};
   take(h) {
@@ -1816,9 +1907,9 @@ var Jar = class {
   }
 };
 async function handshake(jar, body) {
-  const res = await fetch(BASE4 + "/api/v/9c72e41f", {
+  const res = await fetch(BASE5 + "/api/v/9c72e41f", {
     method: "POST",
-    headers: { ...BROWSER, "Content-Type": "application/json", "Accept": "*/*", "Origin": BASE4, ...jar.header ? { Cookie: jar.header } : {} },
+    headers: { ...BROWSER, "Content-Type": "application/json", "Accept": "*/*", "Origin": BASE5, ...jar.header ? { Cookie: jar.header } : {} },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(2e4)
   });
@@ -1849,7 +1940,7 @@ async function getToken(jar) {
   const rounds = Math.max(1, Math.min(1e5, Math.floor(o.rounds || 1)));
   for (let i = 0; i < rounds; i++) u = crypto.createHmac("sha256", k2).update(u).digest();
   const wait = 1200 - (Date.now() - t0);
-  if (wait > 0) await sleep2(wait);
+  if (wait > 0) await sleep3(wait);
   const r = await handshake(jar, { cid: o.cid, did, ts: o.ts, proof: u.toString("hex"), bsig, env, score: 0, reasons: [] });
   if (!r.token) throw new Error("Token keamanan tidak didapat");
   return r.token;
@@ -1857,7 +1948,7 @@ async function getToken(jar) {
 async function findPresets(url) {
   const jar = new Jar();
   const token = await getToken(jar);
-  const res = await fetch(`${BASE4}/api/find?url=${encodeURIComponent(url)}&t=${encodeURIComponent(token)}`, {
+  const res = await fetch(`${BASE5}/api/find?url=${encodeURIComponent(url)}&t=${encodeURIComponent(token)}`, {
     headers: { ...BROWSER, "Accept": "text/event-stream", "Cache-Control": "no-cache", ...jar.header ? { Cookie: jar.header } : {} },
     signal: AbortSignal.timeout(5e4)
   });
@@ -1913,7 +2004,7 @@ async function findPresets(url) {
 async function uploadUguu2(buffer, filename) {
   const form = new FormData();
   form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
-  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA7 }, body: form, signal: AbortSignal.timeout(15e3) });
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA8 }, body: form, signal: AbortSignal.timeout(15e3) });
   const j = await res.json().catch(() => ({}));
   const url = j?.files?.[0]?.url;
   if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
@@ -1931,9 +2022,9 @@ async function amfinderVideo(req, res) {
   if (!res.stream) return res.status(500).json({ status: false, message: "Streaming tidak didukung server" });
   try {
     const range = String(req.headers?.range || "");
-    const fromAmf = src.startsWith(BASE4);
+    const fromAmf = src.startsWith(BASE5);
     const media = await fetch(src, {
-      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA7, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
+      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA8, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
     const ct = String(media.headers.get("content-type") || "");
@@ -1968,16 +2059,16 @@ async function amfinderHandler(req, res) {
     const vid = String(data?.video?.id || data?.videoId || (/\/video\/(\d+)/.exec(String(data?.videoUrl || input)) || [])[1] || "");
     const raw = data?.video?.playUrlNoWm || "";
     const candidates = [];
-    if (vid) candidates.push(BASE4 + "/api/video/" + vid);
+    if (vid) candidates.push(BASE5 + "/api/video/" + vid);
     if (raw) {
-      const abs = /^https?:\/\//i.test(raw) ? raw : BASE4 + (raw.startsWith("/") ? "" : "/") + raw;
+      const abs = /^https?:\/\//i.test(raw) ? raw : BASE5 + (raw.startsWith("/") ? "" : "/") + raw;
       if (!candidates.includes(abs)) candidates.push(abs);
     }
     for (const src of candidates) {
       try {
-        const fromAmf = src.startsWith(BASE4);
+        const fromAmf = src.startsWith(BASE5);
         const r = await fetch(src, {
-          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA7, Referer: "https://www.tiktok.com/" },
+          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA8, Referer: "https://www.tiktok.com/" },
           signal: AbortSignal.timeout(2e4)
         });
         const ct = String(r.headers.get("content-type") || "");
@@ -2022,6 +2113,7 @@ var routers = {
   "download/aio": aio,
   "download/mediafire": mediafire,
   "download/capcut": capcut,
+  "download/instagram-v2": instagramV2,
   "download/anichin/search": anichinSearch,
   "download/anichin": anichinDownload,
   "download/melolo/home": meloloHome,
