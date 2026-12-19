@@ -301,7 +301,8 @@ const REST_DESC = {
     'search/pinterest': 'Cari gambar Pinterest berdasarkan kata kunci.',
     'amfinder/preset': 'Cari link preset Alight Motion dari video TikTok / YouTube (deskripsi, bio, komentar, link in bio), plus video tanpa watermark.',
     'amfinder/preset/video': 'Download video TikTok dari hasil AM Preset Finder lewat server Ayaka (respon berupa video MP4). Link ini sudah ada di field "video" hasil AM Preset Finder.',
-    'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.'
+    'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.',
+    'tools/ytcomment': 'Ambil 20 komentar teratas dari video YouTube (link biasa, youtu.be, shorts, live, atau video ID), lengkap dengan author, like, dan jumlah balasan.'
 };
 const REST_SAMPLE = {
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
@@ -323,6 +324,7 @@ const REST_SAMPLE = {
     'search/ytmusic/lyrics': { query: 'Hati-Hati di Jalan Tulus', title: 'TULUS - Hati-Hati di Jalan', artist: 'Tulus', album: 'TULUS - Hati-Hati di Jalan', duration: 261, synced: true, instrumental: false, translatedTo: 'en', totalLines: 42, lines: [{ time: 13.28, text: 'Perjalanan membawamu', translation: 'The journey takes you' }], plainLyrics: '...' },
     'search/pinterest': [{ id: '123456789', title: 'Anime aesthetic', image: 'https://i.pinimg.com/474x/xx/xx.jpg', board: 'Anime', username: 'ayaka', source: 'https://id.pinterest.com/pin/123456789/' }],
     'tools/shorturl': 'https://tinyurl.com/2998mnb9',
+    'tools/ytcomment': { video_id: 'dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', method: 'innertube', total_fetched: 20, has_continuation: true, comments: [{ comment_id: 'UgwPwTibxdgqCHZxktd4AaABAg', author: { name: '@user', channel_id: 'UCxxxx', avatar_url: 'https://yt3.ggpht.com/...' }, content: 'Komentar...', published_time: '2 hari yang lalu', like_count: '718', reply_count: 24 }], timestamp: '2026-12-19T10:00:00.000Z' },
     'amfinder/preset': { video: 'https://ayakasync-am.my.id/api/v1/amfinder/preset/video?src=...&apikey=amk_xxx', video_direct: 'https://v16m.tiktokcdn-us.com/...', presets: [{ type: '5mb', url: 'https://alight.link/9z1HdaVpkwxsE32V8', title: 'yeon.12', thumb: 'https://firebasestorage.googleapis.com/...thumb-small.jpg', source: 'description', verified: true }], ok: true, found: true, author: '@dddzmi', videoUrl: 'https://www.tiktok.com/@dddzmi/video/7393691659415883014', description: '(am prem cek di bio) 5mb:https://alight.link/9z1HdaVpkwxsE32V8 #presetalightmotion #jedagjedug', stats: { views: 5056719, likes: 285299, comments: 1350, shares: 36258 }, cover: 'https://p16-common-sign.tiktokcdn-us.com/...jpeg', authorDetail: { uniqueId: 'dddzmi', nickname: 'yeon', bio: '...', avatar: 'https://p19-common-sign.tiktokcdn-us.com/...jpeg' } }
 };
 async function loadRestEndpoints() {

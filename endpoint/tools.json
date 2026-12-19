@@ -18,5 +18,20 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "YouTube Comments",
+    "endpoint": "/api/v1/tools/ytcomment",
+    "filename": "ytcomment",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link YouTube atau Video ID",
+        "example": "https://youtu.be/dQw4w9WgXcQ"
+      }
+    ],
+    "response": "json"
   }
 ]

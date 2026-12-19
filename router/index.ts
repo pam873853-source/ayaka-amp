@@ -18,6 +18,7 @@ import yts from './search/yts';
 import pinterest from './search/pinterest';
 import ytmusic, { ytmusicAlbum, ytmusicArtist, ytmusicLyrics } from './search/ytmusic';
 import shorturl from './tools/shorturl';
+import ytcomment from './tools/ytcomment';
 import amfinder, { amfinderVideo } from './amfinder/preset';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
@@ -43,6 +44,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'search/ytmusic/artist': ytmusicArtist,
     'search/ytmusic/lyrics': ytmusicLyrics,
     'tools/shorturl': shorturl,
+    'tools/ytcomment': ytcomment,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo
 };

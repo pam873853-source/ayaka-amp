@@ -1675,12 +1675,122 @@ async function shortUrlHandler(req, res) {
   });
 }
 
+// router/tools/ytcomment.ts
+import { Innertube } from "youtubei.js";
+var UA6 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var fail7 = (res, code, message) => res.status(code).json({ status: false, message });
+function extractVideoId(input) {
+  if (!input) return null;
+  input = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  const m = input.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|live\/|watch\?v=|&v=)([^#&?]*).*/);
+  return m && m[2].length === 11 ? m[2] : null;
+}
+var ytClient = null;
+var getClient = () => ytClient ||= Innertube.create({ lang: "id", location: "ID", retrieve_player: false }).catch((e) => {
+  ytClient = null;
+  throw e;
+});
+async function viaInnertube(videoId) {
+  const yt = await getClient();
+  const data = await yt.getComments(videoId);
+  const comments = (data.contents || []).map((t) => {
+    const c = t.comment;
+    if (!c) return null;
+    return {
+      comment_id: c.comment_id,
+      author: {
+        name: c.author?.name?.toString() || "",
+        channel_id: c.author?.id || "",
+        avatar_url: c.author?.thumbnails?.[0]?.url || ""
+      },
+      content: c.content?.toString() || "",
+      published_time: (c.published_time ?? c.published)?.toString() || "",
+      like_count: (c.like_count ?? c.vote_count)?.toString() || "0",
+      reply_count: Number(c.reply_count) || 0
+    };
+  }).filter(Boolean);
+  return { comments, has_continuation: !!data.has_continuation };
+}
+async function ytNext(body) {
+  const r = await fetch("https://www.youtube.com/youtubei/v1/next?prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": UA6, Origin: "https://www.youtube.com" },
+    body: JSON.stringify({ context: { client: { hl: "id", gl: "ID", clientName: "WEB", clientVersion: "2.20241201.00.00" } }, ...body }),
+    signal: AbortSignal.timeout(2e4)
+  });
+  if (!r.ok) throw new Error(`YouTube HTTP ${r.status}`);
+  return r.json();
+}
+function findToken(obj) {
+  const stack = [obj];
+  while (stack.length) {
+    const o = stack.pop();
+    if (!o || typeof o !== "object") continue;
+    if (o.itemSectionRenderer?.sectionIdentifier === "comment-item-section") {
+      const tok = JSON.stringify(o.itemSectionRenderer).match(/"token":"([^"]+)"/);
+      if (tok) return tok[1];
+    }
+    for (const v of Object.values(o)) if (v && typeof v === "object") stack.push(v);
+  }
+  return null;
+}
+async function viaDirect(videoId) {
+  const first = await ytNext({ videoId });
+  const token = findToken(first);
+  if (!token) throw new Error("Komentar dinonaktifkan atau video tidak ditemukan");
+  const page = await ytNext({ continuation: token });
+  const muts = page?.frameworkUpdates?.entityBatchUpdate?.mutations || [];
+  const comments = muts.map((m) => m?.payload?.commentEntityPayload).filter(Boolean).map((p) => ({
+    comment_id: p.properties?.commentId || "",
+    author: {
+      name: p.author?.displayName || "",
+      channel_id: p.author?.channelId || "",
+      avatar_url: p.author?.avatarThumbnailUrl || ""
+    },
+    content: p.properties?.content?.content || "",
+    published_time: p.properties?.publishedTime || "",
+    like_count: p.toolbar?.likeCountNotliked?.trim() || "0",
+    reply_count: Number(p.toolbar?.replyCount) || 0
+  }));
+  if (!comments.length) throw new Error("Komentar tidak ditemukan");
+  return { comments, has_continuation: /"continuationCommand"/.test(JSON.stringify(page.onResponseReceivedEndpoints || [])) };
+}
+async function ytcomment(req, res) {
+  const input = String(req.query.url || req.query.id || req.body?.url || req.body?.id || "").trim();
+  if (!input) return fail7(res, 400, "Parameter 'url' diperlukan (link atau video ID YouTube).");
+  const videoId = extractVideoId(input);
+  if (!videoId) return fail7(res, 400, "Video ID tidak valid atau format URL salah.");
+  const errors = [];
+  for (const [name, fn] of [["innertube", viaInnertube], ["direct", viaDirect]]) {
+    try {
+      const r = await fn(videoId);
+      return res.json({
+        status: true,
+        message: `Berhasil mengambil ${r.comments.length} komentar`,
+        result: {
+          video_id: videoId,
+          url: `https://www.youtube.com/watch?v=${videoId}`,
+          method: name,
+          total_fetched: r.comments.length,
+          has_continuation: r.has_continuation,
+          comments: r.comments,
+          timestamp: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      });
+    } catch (e) {
+      errors.push(`${name}: ${e?.name === "TimeoutError" ? "timeout" : e?.message || String(e)}`);
+    }
+  }
+  return fail7(res, 502, "Gagal mengambil komentar: " + errors.join(" | "));
+}
+
 // router/amfinder/preset.ts
 import crypto from "node:crypto";
 var BASE4 = "https://amfinder.web.id";
-var UA6 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+var UA7 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 var BROWSER = {
-  "User-Agent": UA6,
+  "User-Agent": UA7,
   "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
   "sec-ch-ua": '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
   "sec-ch-ua-mobile": "?0",
@@ -1803,7 +1913,7 @@ async function findPresets(url) {
 async function uploadUguu2(buffer, filename) {
   const form = new FormData();
   form.append("files[]", new Blob([buffer], { type: "video/mp4" }), filename);
-  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA6 }, body: form, signal: AbortSignal.timeout(15e3) });
+  const res = await fetch("https://uguu.se/upload.php", { method: "POST", headers: { "User-Agent": UA7 }, body: form, signal: AbortSignal.timeout(15e3) });
   const j = await res.json().catch(() => ({}));
   const url = j?.files?.[0]?.url;
   if (!url) throw new Error("Uguu gagal: " + (j.description || "HTTP " + res.status));
@@ -1823,7 +1933,7 @@ async function amfinderVideo(req, res) {
     const range = String(req.headers?.range || "");
     const fromAmf = src.startsWith(BASE4);
     const media = await fetch(src, {
-      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA6, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
+      headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA7, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
     const ct = String(media.headers.get("content-type") || "");
@@ -1867,7 +1977,7 @@ async function amfinderHandler(req, res) {
       try {
         const fromAmf = src.startsWith(BASE4);
         const r = await fetch(src, {
-          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA6, Referer: "https://www.tiktok.com/" },
+          headers: fromAmf ? { ...BROWSER, Accept: "*/*", ...jar?.header ? { Cookie: jar.header } : {} } : { "User-Agent": UA7, Referer: "https://www.tiktok.com/" },
           signal: AbortSignal.timeout(2e4)
         });
         const ct = String(r.headers.get("content-type") || "");
@@ -1927,6 +2037,7 @@ var routers = {
   "search/ytmusic/artist": ytmusicArtist,
   "search/ytmusic/lyrics": ytmusicLyrics,
   "tools/shorturl": shortUrlHandler,
+  "tools/ytcomment": ytcomment,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo
 };

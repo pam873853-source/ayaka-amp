@@ -16,7 +16,8 @@
         "@neondatabase/serverless": "^0.10.4",
         "axios": "^1.7.9",
         "cheerio": "^1.0.0",
-        "qs": "^6.13.1"
+        "qs": "^6.13.1",
+        "youtubei.js": "^18.3.0"
     },
     "devDependencies": {
         "esbuild": "^0.24.0"
