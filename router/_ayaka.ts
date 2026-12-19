@@ -39,7 +39,7 @@ export const proxy = (req: Request, u: string, referer?: string, name?: string) 
     u && /^https?:\/\//i.test(u) ? proxyUrl(req, u, referer, name) : u;
 
 export function sendImage(res: Response, buf: Buffer, type = 'image/png') {
-    res.set({ 'Content-Type': type, 'X-Creator': CREATOR, 'X-Channel': CHANNEL });
+    res.set({ 'Content-Type': type, 'X-Creator': CREATOR, 'X-Channel': CHANNEL, ...(fontInfo && type === 'image/png' ? { 'X-Render': fontInfo } : {}) });
     return res.send(buf);
 }
 
@@ -74,17 +74,22 @@ export async function getBuffer(url: string, headers: Record<string, string> = {
 
 // ---------- render SVG -> PNG (resvg, font Noto Sans dibundel di /assets/fonts) ----------
 let fontBuffers: Buffer[] | null = null;
+export let fontInfo = '';
 async function fonts() {
     if (fontBuffers) return fontBuffers;
     const out: Buffer[] = [];
+    const dirs = [path.join(process.cwd(), 'assets', 'fonts'), '/var/task/assets/fonts', path.join(__dirname_safe(), '..', '..', 'assets', 'fonts')];
     for (const f of ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf']) {
-        const p = path.join(process.cwd(), 'assets', 'fonts', f);
-        try { out.push(fs.readFileSync(p)); continue; } catch (e) { /* fallback unduh */ }
-        try { out.push(await getBuffer(`https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/${f}`)); } catch (e) { /* abaikan */ }
+        let b: Buffer | null = null, src = '';
+        for (const d of dirs) { try { b = fs.readFileSync(path.join(d, f)); src = d; break; } catch (e) { /* coba lokasi lain */ } }
+        if (!b) try { b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`); src = 'remote'; } catch (e) { src = 'gagal'; }
+        if (b) out.push(b);
+        fontInfo += `${f}:${src}:${b?.length || 0};`;
     }
-    fontBuffers = out;
+    if (out.length) fontBuffers = out;
     return out;
 }
+function __dirname_safe() { try { return path.dirname(new URL(import.meta.url).pathname); } catch (e) { return process.cwd(); } }
 export async function svgToPng(svg: string): Promise<Buffer> {
     const { Resvg } = await import('@resvg/resvg-js');
     const r = new Resvg(svg, {

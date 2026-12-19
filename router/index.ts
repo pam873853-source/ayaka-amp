@@ -36,13 +36,13 @@ import { comicAsurascans, comicKomikcast, comicMangabats, comicMangadex, comicMa
 import { animeAnimetosho, animeGogoanime, animeNimegami } from './anime/scrapr';
 
 // AyakaSync — pindahan dari github.com/pam873853-source/Scrape
-import { animeWaifu, animeNeko, animeHusbu, animeMegumin, animeShinobu, animeWaifu2, animeQuote, animeOtakudesuSearch, animeOtakudesuDetail } from './anime/scrape';
+import { animeWaifu, animeNeko, animeHusbu, animeMegumin, animeShinobu, animeWaifu2, animeQuote, animeOtakudesuSearch } from './anime/scrape';
 import { funAlay, funHilih, funReverse, funApakah, funBisakah, funKapankah, funBucin, funDare, funTruth, funFakta, funJoke, funPantun, funQuote, funEmot, funDadu, funKoin, funCantikcek, funGantengcek, funCewek, funCowok, funJadian, funJodoh, funKhodam, funRate, funSuit, funZodiak } from './fun/scrape';
 import { gameAsahotak, gameCaklontong, gameSiapakahaku, gameSusunkata, gameTebakkata, gameTebaktebakan, gameTebakkimia, gameTebakgambar, gameTebakbendera, gameFamily100, gameMath, gameTebakangka } from './game/scrape';
 import { islamicBismillah, islamicIstighfar, islamicTasbih, islamicTahmid, islamicTakbir, islamicTahlil, islamicTahlilan, islamicDzikir, islamicWirid, islamicHadist, islamicAsmaulhusna, islamicDoa, islamicDoaharian, islamicNiatsholat, islamicSurah, islamicRandomayat, islamicJadwalsholat } from './islamic/scrape';
 import { infoWaktu, infoTanggal } from './info/scrape';
 import { makerBratfoto, makerFakegithub, makerFakenotif, makerFakecall, makerApplemusic, makerFaketiktok, makerIgprofile, makerIqc, makerMeledak } from './maker/scrape';
-import { stalkerGithub, stalkerTiktok, stalkerInstagram } from './stalker/scrape';
+import { stalkerGithub, stalkerTiktok } from './stalker/scrape';
 import { stickerStiker, stickerWm, stickerBrat, stickerBratvid } from './sticker/scrape';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
@@ -122,7 +122,6 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'anime/waifu2': animeWaifu2,
     'anime/quote': animeQuote,
     'anime/otakudesu-search': animeOtakudesuSearch,
-    'anime/otakudesu-detail': animeOtakudesuDetail,
     'fun/alay': funAlay,
     'fun/hilih': funHilih,
     'fun/reverse': funReverse,
@@ -191,7 +190,6 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'maker/meledak': makerMeledak,
     'stalker/github': stalkerGithub,
     'stalker/tiktok': stalkerTiktok,
-    'stalker/instagram': stalkerInstagram,
     'sticker/stiker': stickerStiker,
     'sticker/wm': stickerWm,
     'sticker/brat': stickerBrat,

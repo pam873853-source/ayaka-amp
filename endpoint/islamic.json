@@ -190,8 +190,8 @@
         "sample": {
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "hadist": "Senyummu kepada saudaramu adalah sedekah.",
-            "riwayat": "Tirmidzi"
+            "hadist": "Muslim yang baik adalah yang selamat muslim lainnya dari lisan dan tangannya.",
+            "riwayat": "Bukhari-Muslim"
         }
     },
     {
@@ -228,8 +228,8 @@
         "sample": {
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "nama": "Doa keluar rumah",
-            "bacaan": "Bismillahi tawakkaltu 'alallah, la hawla wa la quwwata illa billah"
+            "nama": "Doa sebelum makan",
+            "bacaan": "Allahumma barik lana fima razaqtana wa qina adzabannar"
         }
     },
     {
@@ -322,14 +322,14 @@
             "jumlah_ayat": 7,
             "tempat_turun": "Mekah",
             "deskripsi": "Surat Al Faatihah (Pembukaan) yang diturunkan di Mekah dan terdiri dari 7 ayat adalah surat yang pertama-tama diturunkan dengan lengkap  diantara surat-surat...",
-            "audio_full": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLWZ1bGwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxLm1wMyJ9.oZujZmBhi...",
+            "audio_full": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLWZ1bGwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxLm1wMyJ9.KldxZkMUE...",
             "ayat": [
                 {
                     "nomor": 1,
                     "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
                     "latin": "Bismillāhir-raḥmānir-raḥīm(i). ",
                     "arti": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.",
-                    "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxMDAxLm1wMyJ9.z..."
+                    "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxMDAxLm1wMyJ9.K..."
                 }
             ]
         }
@@ -345,13 +345,13 @@
         "sample": {
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "surah": "Yasin",
-            "nomor_surah": 36,
-            "ayat": 35,
-            "arab": "لِيَأْكُلُوْا مِنْ ثَمَرِهٖۙ وَمَا عَمِلَتْهُ اَيْدِيْهِمْ ۗ اَفَلَا يَشْكُرُوْنَ ",
-            "latin": "Liya'kulū min ṡamarihī wa mā ‘amilathu aidīhim, afalā yasykurūn(a).",
-            "arti": "agar mereka dapat makan dari buahnya, dan dari hasil usaha tangan mereka. Mengapa mereka tidak bersyukur?",
-            "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDM2MDM1Lm1wMyJ9.c..."
+            "surah": "Al-Qasas",
+            "nomor_surah": 28,
+            "ayat": 33,
+            "arab": "قَالَ رَبِّ اِنِّيْ قَتَلْتُ مِنْهُمْ نَفْسًا فَاَخَافُ اَنْ يَّقْتُلُوْنِ ",
+            "latin": "Qāla rabbi innī qataltu minhum nafsan fa'akhāfu ay yaqtulūn(i).",
+            "arti": "(Musa) berkata, “Ya Tuhanku, sesungguhnya aku telah membunuh seseorang dari mereka sehingga aku takut mereka akan membunuhku.",
+            "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDI4MDMzLm1wMyJ9.-..."
         }
     },
     {

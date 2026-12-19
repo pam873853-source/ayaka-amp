@@ -27,7 +27,7 @@
             "email": null,
             "twitter": null,
             "type": "User",
-            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.Wa97oWZzYq651qIn-0dcLX&api...",
+            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.q92V5Q0kudmgJVWya4jCCN&api...",
             "url": "https://github.com/torvalds",
             "public_repos": 13,
             "public_gists": 1,
@@ -101,26 +101,6 @@
             "videos": 1527,
             "friends": 2,
             "url": "https://www.tiktok.com/@tiktok"
-        }
-    },
-    {
-        "name": "Instagram Stalk",
-        "endpoint": "/api/v1/stalker/instagram",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "username",
-                "required": true,
-                "description": "Username Instagram",
-                "example": "instagram"
-            }
-        ],
-        "response": "json",
-        "description": "Info profil Instagram (followers, following, post).",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
         }
     }
 ]

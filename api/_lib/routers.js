@@ -9241,7 +9241,7 @@ var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 var rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 var proxy = (req, u, referer, name) => u && /^https?:\/\//i.test(u) ? proxyUrl2(req, u, referer, name) : u;
 function sendImage(res, buf, type = "image/png") {
-  res.set({ "Content-Type": type, "X-Creator": CREATOR3, "X-Channel": CHANNEL3 });
+  res.set({ "Content-Type": type, "X-Creator": CREATOR3, "X-Channel": CHANNEL3, ...fontInfo && type === "image/png" ? { "X-Render": fontInfo } : {} });
   return res.send(buf);
 }
 var wrap = (fn) => async (req, res) => {
@@ -9273,23 +9273,39 @@ async function getBuffer(url, headers2 = {}, max = 15 * 1024 * 1024) {
   return buf;
 }
 var fontBuffers = null;
+var fontInfo = "";
 async function fonts() {
   if (fontBuffers) return fontBuffers;
   const out = [];
+  const dirs = [path.join(process.cwd(), "assets", "fonts"), "/var/task/assets/fonts", path.join(__dirname_safe(), "..", "..", "assets", "fonts")];
   for (const f of ["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"]) {
-    const p = path.join(process.cwd(), "assets", "fonts", f);
-    try {
-      out.push(fs.readFileSync(p));
-      continue;
-    } catch (e) {
+    let b = null, src = "";
+    for (const d of dirs) {
+      try {
+        b = fs.readFileSync(path.join(d, f));
+        src = d;
+        break;
+      } catch (e) {
+      }
     }
-    try {
-      out.push(await getBuffer(`https://github.com/notofonts/notofonts.github.io/raw/main/fonts/NotoSans/hinted/ttf/${f}`));
+    if (!b) try {
+      b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
+      src = "remote";
     } catch (e) {
+      src = "gagal";
     }
+    if (b) out.push(b);
+    fontInfo += `${f}:${src}:${b?.length || 0};`;
   }
-  fontBuffers = out;
+  if (out.length) fontBuffers = out;
   return out;
+}
+function __dirname_safe() {
+  try {
+    return path.dirname(new URL(import.meta.url).pathname);
+  } catch (e) {
+    return process.cwd();
+  }
 }
 async function svgToPng(svg) {
   const { Resvg } = await import("@resvg/resvg-js");
@@ -9432,50 +9448,6 @@ var animeOtakudesuSearch = wrap(async (req, res) => {
   });
   if (!items.length) return fail17(res, 404, `Anime "${query}" tidak ditemukan di Otakudesu`);
   return ok2(res, { query, total: items.length, items });
-});
-var animeOtakudesuDetail = wrap(async (req, res) => {
-  let slug = q(req, "slug", "url");
-  if (!slug) throw bad("Parameter 'slug' wajib diisi (slug anime / episode dari hasil search). Contoh: borot-sub-indo");
-  let url = /^https?:\/\//i.test(slug) ? slug : `${OTAKU}/anime/${slug}/`;
-  let html;
-  try {
-    html = await ohtml(url);
-  } catch (e) {
-    if (/^https?:\/\//i.test(slug) || e?.response?.status !== 404) throw e;
-    url = `${OTAKU}/episode/${slug}/`;
-    html = await ohtml(url);
-  }
-  const $ = cheerio4.load(html);
-  const info = {};
-  $(".infozingle p").each((_i, p) => {
-    const t = $(p).text();
-    const i = t.indexOf(":");
-    if (i > 0) info[t.slice(0, i).trim().toLowerCase().replace(/\s+/g, "_")] = t.slice(i + 1).trim();
-  });
-  const episodes = [];
-  $(".episodelist ul li").each((_i, li) => {
-    const a = $(li).find("a").first();
-    const href = a.attr("href") || "";
-    episodes.push({ title: a.text().trim(), slug: slugOf(href), url: href, date: $(li).find(".zeebr").text().trim() });
-  });
-  const downloads = [];
-  $(".download ul, .download2 ul").each((_i, ul) => {
-    const group = $(ul).prev("h4").text().trim() || "Download";
-    const items = [];
-    $(ul).find("li").each((_j, li) => {
-      const links = [];
-      $(li).find("a").each((_k, a) => {
-        links.push({ host: $(a).text().trim(), url: $(a).attr("href") || "" });
-      });
-      items.push({ resolution: $(li).find("strong").first().text().trim(), size: $(li).find("i").last().text().trim(), links });
-    });
-    if (items.length) downloads.push({ group, items });
-  });
-  const title = $(".jdlrx h1, .venser h1, h1.posttl, .posttl").first().text().trim() || $("title").text().trim();
-  const poster = $(".fotoanime img, .cukder img").first().attr("src") || "";
-  const sinopsis = $(".sinopc").text().trim();
-  if (!title && !episodes.length && !downloads.length) return fail17(res, 404, "Detail anime / episode tidak ditemukan");
-  return ok2(res, { slug: slugOf(url) || slug, url, title, poster: proxy(req, poster, OTAKU + "/"), info, sinopsis, episodes, downloads });
 });
 
 // router/fun/scrape.ts
@@ -10472,62 +10444,6 @@ var stalkerTiktok = wrap(async (req, res) => {
     url: `https://www.tiktok.com/@${u.uniqueId}`
   });
 });
-var IG_APP = "936619743392459";
-async function igApi(username) {
-  const hosts = ["https://www.instagram.com", "https://i.instagram.com"];
-  let last;
-  for (const h of hosts) {
-    try {
-      const r = await axios10.get(`${h}/api/v1/users/web_profile_info/?username=${encodeURIComponent(username)}`, {
-        timeout: 15e3,
-        headers: { "User-Agent": UA15, "x-ig-app-id": IG_APP, Accept: "*/*", Referer: `https://www.instagram.com/${username}/`, "X-Requested-With": "XMLHttpRequest" }
-      });
-      const u = r.data?.data?.user;
-      if (u) return u;
-      last = new Error("kosong");
-    } catch (e) {
-      last = e;
-    }
-  }
-  throw last;
-}
-async function igMeta(username) {
-  const r = await axios10.get(`https://www.instagram.com/${encodeURIComponent(username)}/`, { timeout: 15e3, headers: { "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)" } });
-  const h = String(r.data);
-  const meta2 = (p) => (h.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]*)"`)) || h.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+property="${p}"`)) || [])[1] || "";
-  const desc = meta2("og:description").replace(/&quot;/g, '"').replace(/&#x27;|&#039;/g, "'").replace(/&amp;/g, "&");
-  const m = desc.match(/([\d.,]+[KMB]?)\s+Followers?,\s*([\d.,]+[KMB]?)\s+Following,\s*([\d.,]+[KMB]?)\s+Posts?/i) || desc.match(/([\d.,]+[KMBrbjt]*)\s+Pengikut,\s*([\d.,]+[KMBrbjt]*)\s+Mengikuti,\s*([\d.,]+[KMBrbjt]*)\s+Postingan/i);
-  if (!m) throw new Error("Profil Instagram tidak bisa diambil (private / diblokir Instagram)");
-  const title = meta2("og:title").replace(/&#064;|&#x40;/g, "@");
-  return { username, full_name: title.replace(/\s*\(@.*$/, "").trim(), followers: m[1], following: m[2], posts: m[3], avatar: meta2("og:image").replace(/&amp;/g, "&"), bio: (desc.split(/ - |: "/)[2] || "").replace(/"$/, ""), source: "meta" };
-}
-var stalkerInstagram = wrap(async (req, res) => {
-  const username = user(req, "instagram");
-  try {
-    const u = await igApi(username);
-    return ok2(res, {
-      id: u.id,
-      username: u.username,
-      full_name: u.full_name,
-      bio: u.biography,
-      external_url: u.external_url,
-      verified: u.is_verified,
-      private: u.is_private,
-      business: u.is_business_account,
-      category: u.category_name,
-      avatar: proxy(req, u.profile_pic_url_hd || u.profile_pic_url, "https://www.instagram.com/"),
-      followers: u.edge_followed_by?.count,
-      following: u.edge_follow?.count,
-      posts: u.edge_owner_to_timeline_media?.count,
-      url: `https://www.instagram.com/${u.username}/`,
-      source: "api"
-    });
-  } catch (e) {
-    if (e?.response?.status === 404) return fail17(res, 404, `User Instagram "${username}" tidak ditemukan`);
-    const m = await igMeta(username);
-    return ok2(res, { ...m, avatar: proxy(req, m.avatar, "https://www.instagram.com/"), url: `https://www.instagram.com/${username}/` });
-  }
-});
 
 // router/sticker/scrape.ts
 import sharp from "sharp";
@@ -10731,7 +10647,6 @@ var routers = {
   "anime/waifu2": animeWaifu2,
   "anime/quote": animeQuote,
   "anime/otakudesu-search": animeOtakudesuSearch,
-  "anime/otakudesu-detail": animeOtakudesuDetail,
   "fun/alay": funAlay,
   "fun/hilih": funHilih,
   "fun/reverse": funReverse,
@@ -10800,7 +10715,6 @@ var routers = {
   "maker/meledak": makerMeledak,
   "stalker/github": stalkerGithub,
   "stalker/tiktok": stalkerTiktok,
-  "stalker/instagram": stalkerInstagram,
   "sticker/stiker": stickerStiker,
   "sticker/wm": stickerWm,
   "sticker/brat": stickerBrat,
