@@ -14,6 +14,7 @@ import brat from './maker/brat';
 import blueArchive from './random/blue_archive';
 import yts from './search/yts';
 import pinterest from './search/pinterest';
+import ytmusic, { ytmusicAlbum, ytmusicArtist, ytmusicLyrics } from './search/ytmusic';
 import shorturl from './tools/shorturl';
 import amfinder, { amfinderVideo } from './amfinder/preset';
 
@@ -33,6 +34,10 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'random/blue_archive': blueArchive,
     'search/yts': yts,
     'search/pinterest': pinterest,
+    'search/ytmusic': ytmusic,
+    'search/ytmusic/album': ytmusicAlbum,
+    'search/ytmusic/artist': ytmusicArtist,
+    'search/ytmusic/lyrics': ytmusicLyrics,
     'tools/shorturl': shorturl,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo

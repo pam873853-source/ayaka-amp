@@ -28,5 +28,83 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "YouTube Music Search",
+    "endpoint": "/api/v1/search/ytmusic",
+    "filename": "ytmusic",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Judul lagu / artis, atau link YouTube",
+        "example": "tulus hati-hati di jalan"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": "all, songs, playlists, atau artists (default all)",
+        "example": "all"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "YouTube Music Album / Playlist",
+    "endpoint": "/api/v1/search/ytmusic/album",
+    "filename": "ytmusic",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID album (MPRE...) atau playlist (VL... / PL...) dari hasil search",
+        "example": "MPREb_7FNmIeIV9kf"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "YouTube Music Artist",
+    "endpoint": "/api/v1/search/ytmusic/artist",
+    "filename": "ytmusic",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID artis (UC...) dari hasil search",
+        "example": "UC_DHlXllTSMB8pTC38_leFg"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "YouTube Music Lyrics",
+    "endpoint": "/api/v1/search/ytmusic/lyrics",
+    "filename": "ytmusic",
+    "method": "GET",
+    "params": [
+      {
+        "name": "title",
+        "required": true,
+        "description": "Judul lagu",
+        "example": "Hati-Hati di Jalan"
+      },
+      {
+        "name": "artist",
+        "required": false,
+        "description": "Nama artis",
+        "example": "Tulus"
+      },
+      {
+        "name": "translate",
+        "required": false,
+        "description": "Kode bahasa terjemahan (kosongkan jika tidak perlu)",
+        "example": "en"
+      }
+    ],
+    "response": "json"
   }
 ]
