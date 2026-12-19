@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
-import { enforceExpiry } from './_lib/account.js';
+import { apiAccess } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
 import { routers as REST_ROUTERS } from './_lib/routers.js';
 
@@ -86,11 +86,16 @@ function readKey(req) {
 async function authenticate(req, res) {
     const key = readKey(req);
     if (!key) { fail(res, 401, 'API key wajib. Kirim lewat header X-API-Key atau Authorization: Bearer <key>'); return null; }
-    if (!/^amk_[A-Za-z0-9]{32}$/.test(key)) { fail(res, 401, 'Format API key tidak valid (harus amk_ + 32 karakter)'); return null; }
+    if (!KEY_RE.test(key)) { fail(res, 401, 'Format API key tidak valid (8-64 karakter: huruf, angka, _ atau -)'); return null; }
     const rows = await sql`SELECT * FROM api_keys WHERE key_hash = ${sha256(key)} LIMIT 1`;
     const row = rows[0];
     if (!row) { fail(res, 401, 'API key tidak ditemukan'); return null; }
     if (!row.is_active) { fail(res, 403, 'API key sudah dinonaktifkan'); return null; }
+    // Masa aktif plan pemilik key (Free = bill 3 hari, Pro = 1 bulan, Enterprise = 1 tahun)
+    const acc = await apiAccess(sql, row.owner_email);
+    if (!acc.ok) { blocked(res, acc, row.owner_email); return null; }
+    res.setHeader('X-Plan', acc.plan);
+    if (acc.until) res.setHeader('X-Plan-Expires', new Date(acc.until).toISOString());
     const day = today();
     const used = row.usage_day === day ? row.requests_today : 0;
     if (used >= row.daily_limit) {
@@ -103,25 +108,33 @@ async function authenticate(req, res) {
         WHERE id = ${row.id} RETURNING requests_today, daily_limit`;
     res.setHeader('X-RateLimit-Limit', String(upd[0].daily_limit));
     res.setHeader('X-RateLimit-Remaining', String(Math.max(0, upd[0].daily_limit - upd[0].requests_today)));
-    return { ...row, requests_today: upd[0].requests_today };
+    return { ...row, requests_today: upd[0].requests_today, access: acc };
 }
 
-// Endpoint Alight Motion (magic-link, activate, bulk) khusus Plan Pro & Enterprise
+const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const fmtWita = (ts) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', dateStyle: 'long', timeStyle: 'short' }).format(new Date(ts)) + ' WITA';
+function blocked(res, acc, email) {
+    const msg = acc.noTrial || !acc.until
+        ? `Plan akun ${email} sudah berakhir. API key tidak bisa dipakai lagi. Upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`
+        : `Bill Plan Free 3 hari untuk ${email} sudah habis (${fmtWita(acc.until)}). API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`;
+    return fail(res, 403, msg, { result: { plan: acc.plan, expired_at: acc.until ? new Date(acc.until).toISOString() : null, upgrade: 'https://ayakasync-am.my.id' } });
+}
+
+// Endpoint khusus Plan Pro & Enterprise:
+// - Alight Motion (magic-link, activate, bulk)
+// - Kategori REST: ai, maker, sticker, stalker, amfinder
 const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk'];
-async function requirePro(key, res) {
-    let rows = [];
-    try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; } catch (e) { rows = []; }
-    let user = rows[0];
-    if (user) { try { user = (await enforceExpiry(sql, user)).user; } catch (e) { /* abaikan */ } }
-    if (!user || !['pro', 'enterprise'].includes(user.plan)) {
-        fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync-am.my.id');
-        return false;
-    }
-    return true;
+const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder'];
+export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]);
+function requirePro(key, res) {
+    if (key.access?.pro) return true;
+    fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync-am.my.id',
+        { result: { plan: key.access?.plan || 'free', required: ['pro', 'enterprise'], upgrade: 'https://ayakasync-am.my.id' } });
+    return false;
 }
 
 // ---------- Statistik request (per menit) ----------
-const CORE_ENDPOINTS = ['status', 'keys', 'me', 'keys/revoke'];
+const CORE_ENDPOINTS = ['status', 'keys', 'me', 'keys/revoke', 'keys/set'];
 const AM_ENDPOINTS = ['am/send', 'am/verif', 'am/bulk'];
 async function recordRequest(route) {
     const bucket = Math.floor(Date.now() / 60000) * 60000;
@@ -245,7 +258,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -265,6 +278,8 @@ export default async function handler(req, res) {
             const { email, label } = getBody(req);
             if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
             const owner = email.trim().toLowerCase();
+            const acc = await apiAccess(sql, owner);
+            if (!acc.ok) return blocked(res, acc, owner);
             const cnt = await sql`SELECT COUNT(*)::int AS n FROM api_keys WHERE owner_email = ${owner} AND is_active = TRUE`;
             if (cnt[0].n >= MAX_KEYS_PER_EMAIL) return fail(res, 409, `Maksimal ${MAX_KEYS_PER_EMAIL} API key aktif per email. Revoke salah satu dulu.`);
             const key = newKey();
@@ -273,7 +288,7 @@ export default async function handler(req, res) {
                       VALUES (${sha256(key)}, ${key.slice(0, 10)}, ${owner}, ${String(label || 'default').slice(0, 40)}, ${now})`;
             return send(res, 201, {
                 message: 'API key berhasil dibuat. Simpan baik-baik, key hanya ditampilkan sekali.',
-                result: { api_key: key, owner: owner, label: String(label || 'default').slice(0, 40), daily_limit: DEFAULT_DAILY_LIMIT, created_at: new Date(now).toISOString() }
+                result: { api_key: key, owner: owner, label: String(label || 'default').slice(0, 40), daily_limit: DEFAULT_DAILY_LIMIT, plan: acc.plan, active_until: acc.until ? new Date(acc.until).toISOString() : null, created_at: new Date(now).toISOString() }
             });
         }
 
@@ -286,7 +301,7 @@ export default async function handler(req, res) {
         const key = await authenticate(req, res);
         if (!key) return;
         try { await recordRequest(route); } catch (e) { /* statistik opsional */ }
-        if (PRO_ROUTES.includes(route) && !(await requirePro(key, res))) return;
+        if (isProRoute(route) && !requirePro(key, res)) return;
 
         switch (route) {
             case 'me': {
@@ -298,8 +313,26 @@ export default async function handler(req, res) {
                         requests_today: key.requests_today,
                         remaining_today: Math.max(0, key.daily_limit - key.requests_today),
                         total_requests: Number(key.total_requests) + 1,
+                        plan: key.access.plan, pro_access: key.access.pro,
+                        active_until: key.access.until ? new Date(key.access.until).toISOString() : null,
                         created_at: new Date(Number(key.created_at)).toISOString()
                     }
+                });
+            }
+            case 'keys/set':
+            case 'keys/custom': {
+                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                const b = getBody(req);
+                const nk = String(b.new_key || b.newKey || b.key || '').trim();
+                if (!KEY_RE.test(nk)) return fail(res, 400, 'Field "new_key" wajib: 8-64 karakter (huruf, angka, _ atau -)');
+                if (nk === readKey(req)) return fail(res, 400, 'API key baru sama dengan key yang sekarang');
+                const dup = await sql`SELECT 1 FROM api_keys WHERE key_hash = ${sha256(nk)} LIMIT 1`;
+                if (dup.length) return fail(res, 409, 'API key itu sudah dipakai. Pilih key lain.');
+                await sql`UPDATE api_keys SET key_hash = ${sha256(nk)}, key_prefix = ${nk.slice(0, 10)} WHERE id = ${key.id}`;
+                return send(res, 200, {
+                    message: 'API key berhasil diganti. Key lama tidak berlaku lagi.',
+                    result: { api_key: nk, owner: key.owner_email, label: key.label, plan: key.access.plan,
+                        active_until: key.access.until ? new Date(key.access.until).toISOString() : null }
                 });
             }
             case 'keys/revoke': {

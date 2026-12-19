@@ -15,7 +15,7 @@ export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbea
 const WITA_OFFSET_MS = 8 * 3600 * 1000;
 
 export const PLAN_DEF = {
-    free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0 },
+    free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0, days: 3 },
     pro:        { key: 'pro',        label: 'Plan Pro',        limit: 500,  months: 1,  price: 10000 },
     enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: 1000, months: 12, price: 15000 }
 };
@@ -146,6 +146,48 @@ export async function sweepExpired(sql) {
     await sql`UPDATE bills SET status = 'expired' WHERE status = 'paid' AND period_end <= ${now}`;
 }
 
+// ---------------- Bill Plan Free 3 hari (akses API key) ----------------
+// Plan Free dapat 1 bill gratis berdurasi 3 hari, dimulai saat pertama kali dicek
+// (login / buat API key / request API). Selama bill aktif: boleh buat & ganti API key
+// dan akses endpoint Free. Setelah habis → API key tidak bisa dipakai lagi sampai upgrade.
+export const FREE_TRIAL_MS = PLAN_DEF.free.days * 24 * 3600 * 1000;
+export async function ensureFreeTrial(sql, email, userId = null) {
+    const e = String(email || '').trim().toLowerCase();
+    if (!e) return { start: 0, end: 0, created: false };
+    const rows = await sql`SELECT period_start, period_end FROM bills WHERE lower(user_email) = ${e} AND plan_key = 'free'
+        ORDER BY period_start ASC LIMIT 1`;
+    if (rows.length) return { start: Number(rows[0].period_start), end: Number(rows[0].period_end), created: false };
+    // Pernah langganan berbayar → tidak dapat bill Free lagi
+    const paid = await sql`SELECT 1 FROM bills WHERE lower(user_email) = ${e} AND plan_key IN ('pro', 'enterprise') LIMIT 1`;
+    if (paid.length) return { start: 0, end: 0, created: false, noTrial: true };
+    const now = Date.now();
+    const d = new Date(now + WITA_OFFSET_MS);
+    const invoiceId = `FREE.${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${rand(5)}`;
+    const end = now + FREE_TRIAL_MS;
+    await sql`INSERT INTO bills (bill_id, invoice_id, user_id, user_email, plan_key, plan_label, cycle_index, cycle_total, period_label, period_start, period_end, amount_num, plan_limit, order_id, source, status, created_at)
+        VALUES (${invoiceId + '-01'}, ${invoiceId}, ${userId}, ${e}, 'free', ${PLAN_DEF.free.label}, 1, 1, '3 Hari Akses API Key', ${now}, ${end}, 0, ${PLAN_DEF.free.limit}, NULL, 'free-trial', 'paid', ${now})
+        ON CONFLICT (bill_id) DO NOTHING`;
+    const again = await sql`SELECT period_start, period_end FROM bills WHERE lower(user_email) = ${e} AND plan_key = 'free' ORDER BY period_start ASC LIMIT 1`;
+    return { start: Number(again[0]?.period_start || now), end: Number(again[0]?.period_end || end), created: true };
+}
+
+// Hak akses REST API untuk pemilik API key (berdasarkan email)
+export async function apiAccess(sql, email) {
+    await ensureAccountTables(sql);
+    const e = String(email || '').trim().toLowerCase();
+    const now = Date.now();
+    let rows = [];
+    try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${e}
+        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`; } catch (er) { rows = []; }
+    let user = rows[0] || null;
+    if (user) user = (await enforceExpiry(sql, user)).user;
+    if (user && PAID.includes(user.plan) && Number(user.plan_expires_at || 0) > now) {
+        return { ok: true, plan: user.plan, pro: true, until: Number(user.plan_expires_at), user };
+    }
+    const t = await ensureFreeTrial(sql, e, user?.user_id || null);
+    return { ok: t.end > now, plan: 'free', pro: false, start: t.start, until: t.end, noTrial: !!t.noTrial, user };
+}
+
 // ---------------- Sesi ----------------
 export async function getSession(sql, req) {
     const token = readCookie(req, SESSION_COOKIE);
@@ -204,6 +246,14 @@ export async function login(sql, req, res, data) {
     return { status: 200, body: { success: true, isNew, expired: exp.expired, ...(await sessionPayload(sql, { sessionId, loginAt: now, lastSeen: now }, user)) } };
 }
 
+async function trialInfo(sql, user) {
+    if (!user || PAID.includes(user.plan)) return { freeTrialStartedAt: null, freeTrialEndsAt: null };
+    try {
+        const t = await ensureFreeTrial(sql, user.email, user.user_id);
+        return { freeTrialStartedAt: t.start || null, freeTrialEndsAt: t.end || 0 };
+    } catch (e) { return { freeTrialStartedAt: null, freeTrialEndsAt: null }; }
+}
+
 export async function sessionPayload(sql, sess, user) {
     const now = Date.now();
     const dev = await sql`SELECT COUNT(*)::int AS total,
@@ -212,7 +262,7 @@ export async function sessionPayload(sql, sess, user) {
     return {
         loggedIn: true,
         serverTime: now,
-        user: publicUser(user),
+        user: { ...publicUser(user), ...(await trialInfo(sql, user)) },
         session: { sessionId: sess.sessionId, loginAt: sess.loginAt, lastSeen: now },
         devices: { total: dev[0]?.total || 1, online: dev[0]?.online || 1 }
     };

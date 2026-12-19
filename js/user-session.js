@@ -4,7 +4,7 @@ import { neonDb } from './neon-client.js';
 // Durasi: Pro = 1 bulan, Enterprise = 1 tahun (12 bill bulanan). Free tanpa masa aktif.
 export const PLAN_CONFIG = {
     none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false, months: 0, durationLabel: '-' },
-    free: { name: 'FREE', maxLimit: 20, canBulk: false, months: 0, durationLabel: 'Permanen' },
+    free: { name: 'FREE', maxLimit: 20, canBulk: false, months: 0, days: 3, durationLabel: '3 Hari (API key)' },
     pro: { name: 'PRO', maxLimit: 500, canBulk: true, months: 1, durationLabel: '1 Bulan' },
     enterprise: { name: 'ENTERPRISE', maxLimit: 1000, canBulk: true, months: 12, durationLabel: '1 Tahun' }
 };
@@ -25,6 +25,8 @@ export let userAccountState = {
     hasClaimedFreePlan: false,
     planStartedAt: null,
     planExpiresAt: null,
+    freeTrialStartedAt: null,
+    freeTrialEndsAt: null,
     sessionId: '',
     loginTimestamp: 0,
     lastSyncAt: 0,
@@ -42,7 +44,7 @@ function resetToGuest() {
     Object.assign(userAccountState, {
         isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
         remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
-        sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0
+        freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0
     });
 }
 
@@ -57,6 +59,7 @@ export function applyServerAccount(p) {
         userId: u.userId, username: u.username, email: u.email,
         plan: u.plan || 'free', remainingLimit: u.remainingLimit, maxLimit: u.maxLimit,
         hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt,
+        ...(u.freeTrialEndsAt !== undefined ? { freeTrialStartedAt: u.freeTrialStartedAt, freeTrialEndsAt: u.freeTrialEndsAt } : {}),
         avatarVer: u.avatarVer || 0
     });
     if (p.session) {
@@ -283,7 +286,8 @@ export function refreshPlanAndProfileUI() {
     if ($('profile-devices')) $('profile-devices').textContent = userAccountState.isLoggedIn
         ? `${userAccountState.devicesOnline} online / ${userAccountState.devicesTotal} sesi` : '--';
     if ($('profile-plan-expiry')) $('profile-plan-expiry').textContent = !userAccountState.isLoggedIn ? '--'
-        : (planInfo.months && userAccountState.planExpiresAt ? fmtDate(userAccountState.planExpiresAt, true) : 'Tanpa batas waktu');
+        : (planInfo.months && userAccountState.planExpiresAt ? fmtDate(userAccountState.planExpiresAt, true)
+            : userAccountState.plan === 'free' ? (userAccountState.freeTrialEndsAt ? `${fmtDate(userAccountState.freeTrialEndsAt, true)} (bill Free 3 hari)` : 'Bill Free sudah habis') : '-');
 
     const profAuthStatus = $('profile-auth-status');
     if (profAuthStatus) {
@@ -308,14 +312,20 @@ function renderBillingSummary() {
     const key = userAccountState.isLoggedIn ? userAccountState.plan : 'none';
     const cfg = PLAN_CONFIG[key] || PLAN_CONFIG.none;
     const paid = cfg.months > 0 && userAccountState.planExpiresAt;
+    const trial = key === 'free' && userAccountState.freeTrialEndsAt;
+    const start = paid ? userAccountState.planStartedAt : trial ? userAccountState.freeTrialStartedAt : null;
+    const end = paid ? userAccountState.planExpiresAt : trial ? userAccountState.freeTrialEndsAt : null;
     $('billing-plan-duration').textContent = cfg.durationLabel;
-    $('billing-start').textContent = paid ? fmtDate(userAccountState.planStartedAt) : '-';
-    $('billing-end').textContent = paid ? fmtDate(userAccountState.planExpiresAt, true) : (key === 'free' ? 'Permanen (tanpa reset)' : '-');
-    $('billing-countdown-wrap').classList.toggle('hidden', !paid);
+    $('billing-start').textContent = start ? fmtDate(start) : '-';
+    $('billing-end').textContent = end ? fmtDate(end, true) : (key === 'free' ? 'Sudah berakhir' : '-');
+    $('billing-countdown-wrap').classList.toggle('hidden', !end);
+    const trialOver = key === 'free' && (!trial || serverNow() >= userAccountState.freeTrialEndsAt);
     $('billing-free-note').classList.toggle('hidden', !!paid);
     $('billing-free-note').textContent = !userAccountState.isLoggedIn
         ? 'Login dulu untuk melihat masa aktif & bill.'
-        : 'Plan Free tidak punya masa aktif. Upgrade ke Pro (1 bulan) atau Enterprise (1 tahun).';
+        : trialOver
+            ? 'Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Pro (1 bulan) atau Enterprise (1 tahun).'
+            : 'Plan Free: bill 3 hari untuk akses API key & endpoint Free (bisa ganti API key sendiri). Endpoint PRO khusus Pro & Enterprise.';
     tickLive();
 }
 
@@ -330,13 +340,17 @@ function tickLive() {
 
     // Hitung mundur masa aktif plan
     const cfg = PLAN_CONFIG[userAccountState.plan];
-    if (userAccountState.isLoggedIn && cfg?.months && userAccountState.planExpiresAt) {
-        const left = userAccountState.planExpiresAt - serverNow();
-        const total = userAccountState.planExpiresAt - (userAccountState.planStartedAt || userAccountState.planExpiresAt);
+    const isTrial = userAccountState.plan === 'free' && userAccountState.freeTrialEndsAt;
+    const endAt = cfg?.months ? userAccountState.planExpiresAt : isTrial ? userAccountState.freeTrialEndsAt : null;
+    const startAt = cfg?.months ? userAccountState.planStartedAt : isTrial ? userAccountState.freeTrialStartedAt : null;
+    if (userAccountState.isLoggedIn && endAt) {
+        const left = endAt - serverNow();
+        const total = endAt - (startAt || endAt);
         if ($('billing-countdown')) $('billing-countdown').textContent = fmtCountdown(left);
         if ($('billing-time-bar')) $('billing-time-bar').style.width = `${total > 0 ? Math.max(0, Math.min(100, (left / total) * 100)) : 0}%`;
         if ($('billing-days-left')) $('billing-days-left').textContent = `${Math.max(0, Math.ceil(left / 86400000))} hari lagi`;
-        if (left <= 0 && !tickLive.expiring) { tickLive.expiring = true; refreshSessionNow().finally(() => { tickLive.expiring = false; }); }
+        if (cfg?.months && left <= 0 && !tickLive.expiring) { tickLive.expiring = true; refreshSessionNow().finally(() => { tickLive.expiring = false; }); }
+        if (isTrial && left <= 0 && !tickLive.trialDone) { tickLive.trialDone = true; renderBillingSummary(); listeners.forEach(fn => { try { fn(userAccountState); } catch (e) {} }); }
     }
 }
 setInterval(tickLive, 1000);

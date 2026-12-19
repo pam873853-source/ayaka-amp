@@ -836,7 +836,7 @@
                     </div>
                     <div class="text-right">
                         <span class="text-lg font-black">Rp 0</span>
-                        <span class="text-[10px] font-bold text-gray-500 block">Total 20 Limit · Permanen</span>
+                        <span class="text-[10px] font-bold text-gray-500 block">20 Limit · Bill API 3 Hari</span>
                     </div>
                 </div>
                 <ul class="text-xs font-semibold space-y-1 text-gray-700">
@@ -844,6 +844,9 @@
                     <li>✓ Akses Aktivasi Magic Link Manual</li>
                     <li>✕ Tidak Bisa Akses Fitur Bulk Akun</li>
                     <li>✕ Tidak Ada Reset Limit Jika Habis</li>
+                    <li>✓ Bill 3 Hari: API key &amp; endpoint Free, bisa ganti API key sendiri</li>
+                    <li>✕ Endpoint PRO (AI, Maker, Sticker, Stalker, AM Finder, Alight Motion)</li>
+                    <li>✕ Setelah 3 hari, API key tidak bisa dipakai lagi</li>
                 </ul>
                 <button type="button" disabled class="w-full neo-btn py-2 text-xs opacity-60 cursor-not-allowed">Plan Bawaan (Default)</button>
             </div>
@@ -872,7 +875,7 @@
                     <li>✓ Pembayaran Instan via QRIS / QR Code</li>
                     <li>✓ Akses <b>Bulk Akun via Endpoint</b> REST API</li>
                     <li>✓ Bisa <b>atur Order ID</b> & pantau pesanan sendiri</li>
-                    <li>✓ Akses <b>REST API Key</b> (amk_) untuk bot / website</li>
+                    <li>✓ Akses <b>REST API Key</b> + <b>semua endpoint PRO</b> selama plan aktif</li>
                 </ul>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <!-- Memanggil handlePlanPayment agar harga otomatis terpotong -->
@@ -1073,13 +1076,18 @@
                 <button type="button" id="btn-api-eye" class="ak-icon" title="Lihat / sembunyikan key" aria-label="Lihat key"><i class="fa-regular fa-eye"></i></button>
                 <button type="button" id="btn-api-copy" class="ak-icon" title="Salin key" aria-label="Salin key"><i class="fa-regular fa-copy"></i></button>
             </div>
+            <p id="api-key-plan" class="ak-note hidden"></p>
+            <div class="ak-row">
+                <input id="api-key-custom" type="text" class="ak-field" placeholder="Tulis API key sendiri (8-64 karakter)" maxlength="64" spellcheck="false" autocomplete="off" aria-label="API key sendiri">
+                <button type="button" id="btn-api-custom" class="ak-btn" style="height:48px" title="Ganti dengan API key sendiri"><i class="fa-solid fa-pen"></i> Ganti</button>
+            </div>
             <div class="ak-actions">
                 <button type="button" id="btn-api-generate" class="ak-btn ak-btn-main"><i class="fa-solid fa-rotate"></i> Buat Key Baru</button>
                 <button type="button" onclick="setActiveTab('endpoint')" class="ak-btn">Docs</button>
             </div>
             <div id="api-key-lock" class="ak-lock hidden">
                 <i class="fa-solid fa-lock"></i>
-                <span>API key khusus akun Plan Pro &amp; Enterprise. Akun Free belum bisa membuat key.</span>
+                <span id="api-key-lock-text">Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi.</span>
             </div>
             <button type="button" id="api-key-pricing" onclick="setActiveTab('plan')" class="ak-btn ak-btn-main hidden"><i class="fa-solid fa-cart-shopping"></i> Lihat Pricing</button>
             <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>

@@ -499,7 +499,7 @@ window.loadMyBills = async function() {
     if (!userAccountState.isLoggedIn) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p>'; return; }
     try {
         const rows = await neonDb.myBills();
-        if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada bill. Bill dibuat otomatis setelah pembayaran plan lunas.</p>'; return; }
+        if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada bill. Bill Free 3 hari dibuat otomatis saat login, bill Pro / Enterprise setelah pembayaran lunas.</p>'; return; }
         // Kelompokkan per invoice
         const groups = [];
         const byInv = {};
@@ -522,7 +522,7 @@ window.loadMyBills = async function() {
                         <span class="text-[10px] font-semibold text-gray-500 block">${esc(g.planLabel)} · ${PLAN_CONFIG[g.planKey]?.durationLabel || ''} · ${lim} limit · ${total ? formatRupiah(total) : (String(g.source || '').startsWith('voucher') ? 'Voucher' : 'Rp 0')}</span>
                         <span class="text-[10px] font-bold block">${esc(fmtDate(first.periodStart))} → ${esc(fmtDate(last.periodEnd))}</span>
                     </div>
-                    <span class="order-chip ${active ? 'st-paid' : 'st-cancelled'}">${active ? (cur ? `Bulan ${cur.cycleIndex}/${cur.cycleTotal}` : 'Aktif') : (first.periodStart > now ? 'Antre' : 'Berakhir')}</span>
+                    <span class="order-chip ${active ? 'st-paid' : 'st-cancelled'}">${active ? (g.planKey === 'free' ? 'Aktif 3 Hari' : cur ? `Bulan ${cur.cycleIndex}/${cur.cycleTotal}` : 'Aktif') : (first.periodStart > now ? 'Antre' : 'Berakhir')}</span>
                 </summary>
                 <div class="bill-months">
                     ${items.map(b => `<div class="bill-month ph-${b.phase}">

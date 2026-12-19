@@ -27,13 +27,13 @@ const ENDPOINTS = [
     },
     {
         id: 'keys', group: 'apikey', plan: 'FREE', method: 'POST', path: '/keys', auth: false,
-        title: 'Buat API key', desc: 'Generate API key baru (amk_ + 32 karakter acak). Maks 3 key aktif per email. Key hanya ditampilkan sekali.',
+        title: 'Buat API key', desc: 'Generate API key baru (amk_ + 32 karakter acak). Maks 3 key aktif per email. Key hanya ditampilkan sekali. Plan Free dapat bill 3 hari: setelah habis, API key tidak bisa dibuat atau dipakai lagi sampai upgrade ke Pro / Enterprise.',
         params: [['email', 'string', 'wajib', 'Email pemilik key'], ['label', 'string', 'opsional', 'Nama key, misal "bot-wa"']],
         body: { email: 'kamu@gmail.com', label: 'bot-wa' },
         sample: {
             status: true, code: 201, creator: CREATOR, channel: CHANNEL,
             message: 'API key berhasil dibuat. Simpan baik-baik, key hanya ditampilkan sekali.',
-            result: { api_key: 'amk_7Qx2LpN9cV4kR8mT1wZ6yB3hJ5dF0sGa', owner: 'kamu@gmail.com', label: 'bot-wa', daily_limit: 1000, created_at: '2026-12-18T03:00:00.000Z' }
+            result: { api_key: 'amk_7Qx2LpN9cV4kR8mT1wZ6yB3hJ5dF0sGa', owner: 'kamu@gmail.com', label: 'bot-wa', daily_limit: 1000, plan: 'free', active_until: '2026-12-21T03:00:00.000Z', created_at: '2026-12-18T03:00:00.000Z' }
         }
     },
     {
@@ -74,6 +74,16 @@ const ENDPOINTS = [
         sample: {
             status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Bulk akun berhasil dibuat',
             result: { result: [{ email: 'user1@mail.com', password: '••••••' }] }, time_ms: 1530
+        }
+    },
+    {
+        id: 'keys-set', group: 'apikey', plan: 'FREE', method: 'POST', path: '/keys/set', auth: true,
+        title: 'Ganti API key sendiri', desc: 'Ganti API key yang sedang dipakai dengan key buatanmu sendiri (8-64 karakter: huruf, angka, _ atau -). Key lama langsung tidak berlaku. Plan Free hanya bisa selama bill 3 hari masih aktif.',
+        params: [['new_key', 'string', 'wajib', 'API key baru buatanmu, misal "ayaka_botwa_2026"']],
+        body: { new_key: 'ayaka_botwa_2026' },
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'API key berhasil diganti. Key lama tidak berlaku lagi.',
+            result: { api_key: 'ayaka_botwa_2026', owner: 'kamu@gmail.com', label: 'bot-wa', plan: 'free', active_until: '2026-12-23T03:00:00.000Z' }
         }
     },
     {
@@ -366,7 +376,7 @@ async function loadRestEndpoints() {
             const body = params.length ? Object.fromEntries((e.params || []).map(p => [p.name, p.example || ''])) : null;
             const isImg = e.response === 'image' || e.response === 'video';
             ENDPOINTS.push({
-                id, group: folder, plan: 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
+                id, group: folder, plan: (String(e.plan || '').toUpperCase() === 'PRO' || PRO_FOLDERS.includes(key.split('/')[0])) ? 'PRO' : 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
                 title: e.name || key, desc: REST_DESC[key] || e.description || (e.name || key), params, body,
                 image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
                 sample: { status: true, code: 200, creator: e.sample?.creator || CREATOR, channel: e.sample?.channel || CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
@@ -592,6 +602,10 @@ function bind() {
                 toast(userAccountState && userAccountState.isLoggedIn ? 'Endpoint ini khusus Plan Pro. Upgrade dulu di menu Plan.' : 'Login & upgrade ke Plan Pro untuk memakai endpoint ini.');
                 return;
             }
+            if (ep.auth && userAccountState?.isLoggedIn && !hasKeyAccess(userAccountState)) {
+                toast('Bill Plan Free 3 hari sudah habis. Upgrade ke Pro / Enterprise untuk memakai API key lagi.');
+                return;
+            }
             const wrap = run.closest('.api-ep-body');
             const out = wrap.querySelector('.api-live');
             let body = null;
@@ -656,7 +670,7 @@ function bind() {
     document.getElementById('btn-api-generate')?.addEventListener('click', async () => {
         const u = userAccountState;
         if (!u.isLoggedIn) { toast('Login dulu untuk membuat API key'); window.setActiveTab && window.setActiveTab('profil'); return; }
-        if (!hasProAccess(u)) { toast('API key khusus Plan Pro & Enterprise'); return; }
+        if (!hasKeyAccess(u)) { toast('Bill Plan Free 3 hari sudah habis. Upgrade ke Pro / Enterprise untuk memakai API key.'); return; }
         if (state.key && !(await window.showConfirm('Key baru akan dibuat dan menggantikan key yang tersimpan di browser ini.', { title: 'Buat key baru?', okText: 'Buat' }))) return;
         const btn = document.getElementById('btn-api-generate');
         btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat...';
@@ -664,6 +678,24 @@ function bind() {
             const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys'), { email: u.email, label: 'profil' });
             if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); toast('API key berhasil dibuat'); }
             else toast(r.data?.message || 'Gagal membuat API key');
+        } catch (er) { toast(er.message); }
+        finally { btn.disabled = false; btn.innerHTML = old; }
+    });
+    document.getElementById('btn-api-custom')?.addEventListener('click', async () => {
+        const u = userAccountState;
+        if (!u.isLoggedIn) { toast('Login dulu untuk mengganti API key'); window.setActiveTab && window.setActiveTab('profil'); return; }
+        if (!hasKeyAccess(u)) { toast('Bill Plan Free 3 hari sudah habis. API key tidak bisa diganti lagi.'); return; }
+        if (!state.key) { toast('Buat API key dulu, baru bisa diganti'); return; }
+        const inp = document.getElementById('api-key-custom');
+        const nk = (inp?.value || '').trim();
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(nk)) { toast('API key sendiri: 8-64 karakter (huruf, angka, _ atau -)'); return; }
+        if (!(await window.showConfirm('Key lama langsung tidak berlaku dan diganti dengan key yang kamu tulis.', { title: 'Ganti API key?', okText: 'Ganti' }))) return;
+        const btn = document.getElementById('btn-api-custom');
+        btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengganti...';
+        try {
+            const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys-set'), { new_key: nk });
+            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); if (inp) inp.value = ''; toast('API key berhasil diganti'); }
+            else toast(r.data?.message || 'Gagal mengganti API key');
         } catch (er) { toast(er.message); }
         finally { btn.disabled = false; btn.innerHTML = old; }
     });
@@ -690,7 +722,14 @@ function setKey(k, reveal) {
     refreshCodes();
 }
 
-// ---------- Gerbang Plan Pro ----------
+// ---------- Gerbang Plan ----------
+// Free: bill 3 hari untuk API key + endpoint Free. Pro & Enterprise: semua endpoint.
+const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder'];
+function hasKeyAccess(u) {
+    if (hasProAccess(u)) return true;
+    return !!(u && u.isLoggedIn && u.plan === 'free' && u.freeTrialEndsAt && serverNow() < u.freeTrialEndsAt);
+}
+const fmtTs = (t) => new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 function hasProAccess(u) {
     if (!u || !u.isLoggedIn) return false;
     const cfg = PLAN_CONFIG[u.plan];
@@ -700,12 +739,24 @@ function hasProAccess(u) {
 }
 function applyGate(u = userAccountState) {
     const ok = hasProAccess(u);
+    const keyOk = hasKeyAccess(u);
     document.getElementById('api-endpoints')?.classList.toggle('is-free', !ok);
-    document.getElementById('api-key-lock')?.classList.toggle('hidden', ok);
+    document.getElementById('api-key-lock')?.classList.toggle('hidden', keyOk);
     document.getElementById('api-key-pricing')?.classList.toggle('hidden', ok);
-    const gen = document.getElementById('btn-api-generate');
-    if (gen) gen.classList.toggle('is-off', !ok);
-    if (ok !== applyGate.last) { applyGate.last = ok; relayout(); }
+    const lockTxt = document.getElementById('api-key-lock-text');
+    if (lockTxt) lockTxt.textContent = !u?.isLoggedIn ? 'Login dulu untuk membuat API key.'
+        : 'Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Plan Pro / Enterprise.';
+    const info = document.getElementById('api-key-plan');
+    if (info) {
+        let t = '';
+        if (ok) t = `Plan ${String(u.plan).toUpperCase()} aktif${u.planExpiresAt ? ' sampai ' + fmtTs(u.planExpiresAt) : ''}. Semua endpoint (termasuk PRO) bisa dipakai.`;
+        else if (keyOk) { const d = Math.max(0, Math.ceil((u.freeTrialEndsAt - serverNow()) / 86400000)); t = `Plan Free: API key aktif sampai ${fmtTs(u.freeTrialEndsAt)} (${d} hari lagi). Endpoint PRO khusus Pro & Enterprise.`; }
+        info.textContent = t; info.classList.toggle('hidden', !t);
+    }
+    ['btn-api-generate', 'btn-api-custom'].forEach(id => document.getElementById(id)?.classList.toggle('is-off', !keyOk));
+    const ci = document.getElementById('api-key-custom'); if (ci) ci.disabled = !keyOk;
+    const sig = ok + '|' + keyOk;
+    if (sig !== applyGate.last) { applyGate.last = sig; relayout(); }
 }
 
 function init() {
