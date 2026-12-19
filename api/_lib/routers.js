@@ -9272,32 +9272,32 @@ async function getBuffer(url, headers2 = {}, max = 15 * 1024 * 1024) {
   if (buf.length < 100) throw new Error("File dari URL kosong / tidak valid");
   return buf;
 }
-var fontBuffers = null;
+var fontFiles = null;
 var fontInfo = "";
 async function fonts() {
-  if (fontBuffers) return fontBuffers;
+  if (fontFiles) return fontFiles;
   const out = [];
   const dirs = [path.join(process.cwd(), "assets", "fonts"), "/var/task/assets/fonts", path.join(__dirname_safe(), "..", "..", "assets", "fonts")];
+  fontInfo = "";
   for (const f of ["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"]) {
-    let b = null, src = "";
+    let file = "";
     for (const d of dirs) {
-      try {
-        b = fs.readFileSync(path.join(d, f));
-        src = d;
+      const p = path.join(d, f);
+      if (fs.existsSync(p)) {
+        file = p;
         break;
-      } catch (e) {
       }
     }
-    if (!b) try {
-      b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
-      src = "remote";
+    if (!file) try {
+      const b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
+      file = path.join("/tmp", f);
+      fs.writeFileSync(file, b);
     } catch (e) {
-      src = "gagal";
     }
-    if (b) out.push(b);
-    fontInfo += `${f}:${src}:${b?.length || 0};`;
+    if (file) out.push(file);
+    fontInfo += `${f}:${file ? "ok" : "gagal"};`;
   }
-  if (out.length) fontBuffers = out;
+  if (out.length) fontFiles = out;
   return out;
 }
 function __dirname_safe() {
@@ -9310,7 +9310,7 @@ function __dirname_safe() {
 async function svgToPng(svg) {
   const { Resvg } = await import("@resvg/resvg-js");
   const r = new Resvg(svg, {
-    font: { fontBuffers: await fonts(), loadSystemFonts: false, defaultFontFamily: "Noto Sans", sansSerifFamily: "Noto Sans" }
+    font: { fontFiles: await fonts(), loadSystemFonts: false, defaultFontFamily: "Noto Sans", sansSerifFamily: "Noto Sans" }
   });
   return Buffer.from(r.render().asPng());
 }

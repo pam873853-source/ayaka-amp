@@ -73,27 +73,31 @@ export async function getBuffer(url: string, headers: Record<string, string> = {
 }
 
 // ---------- render SVG -> PNG (resvg, font Noto Sans dibundel di /assets/fonts) ----------
-let fontBuffers: Buffer[] | null = null;
+let fontFiles: string[] | null = null;
 export let fontInfo = '';
 async function fonts() {
-    if (fontBuffers) return fontBuffers;
-    const out: Buffer[] = [];
+    if (fontFiles) return fontFiles;
+    const out: string[] = [];
     const dirs = [path.join(process.cwd(), 'assets', 'fonts'), '/var/task/assets/fonts', path.join(__dirname_safe(), '..', '..', 'assets', 'fonts')];
+    fontInfo = '';
     for (const f of ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf']) {
-        let b: Buffer | null = null, src = '';
-        for (const d of dirs) { try { b = fs.readFileSync(path.join(d, f)); src = d; break; } catch (e) { /* coba lokasi lain */ } }
-        if (!b) try { b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`); src = 'remote'; } catch (e) { src = 'gagal'; }
-        if (b) out.push(b);
-        fontInfo += `${f}:${src}:${b?.length || 0};`;
+        let file = '';
+        for (const d of dirs) { const p = path.join(d, f); if (fs.existsSync(p)) { file = p; break; } }
+        if (!file) try {
+            const b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
+            file = path.join('/tmp', f); fs.writeFileSync(file, b);
+        } catch (e) { /* abaikan */ }
+        if (file) out.push(file);
+        fontInfo += `${f}:${file ? 'ok' : 'gagal'};`;
     }
-    if (out.length) fontBuffers = out;
+    if (out.length) fontFiles = out;
     return out;
 }
 function __dirname_safe() { try { return path.dirname(new URL(import.meta.url).pathname); } catch (e) { return process.cwd(); } }
 export async function svgToPng(svg: string): Promise<Buffer> {
     const { Resvg } = await import('@resvg/resvg-js');
     const r = new Resvg(svg, {
-        font: { fontBuffers: await fonts(), loadSystemFonts: false, defaultFontFamily: 'Noto Sans', sansSerifFamily: 'Noto Sans' } as any
+        font: { fontFiles: await fonts(), loadSystemFonts: false, defaultFontFamily: 'Noto Sans', sansSerifFamily: 'Noto Sans' } as any
     });
     return Buffer.from(r.render().asPng());
 }
