@@ -15,6 +15,21 @@
     "response": "json"
   },
   {
+    "name": "GetDL All Media Downloader",
+    "endpoint": "/api/v1/download/getdl",
+    "filename": "getdl",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video / postingan dari berbagai platform (TikTok, Instagram, YouTube, Facebook, X, dll)",
+        "example": "https://vt.tiktok.com/ZSqJGDDKP/"
+      }
+    ],
+    "response": "json"
+  },
+  {
     "name": "Facebook Downloader",
     "endpoint": "/api/v1/download/facebook",
     "filename": "facebook",
