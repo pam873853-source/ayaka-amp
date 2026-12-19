@@ -1,0 +1,215 @@
+[
+  {
+    "name": "Sfile Resolver",
+    "endpoint": "/api/v1/resolver/sfile",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Sfile",
+        "example": "https://sfile.co/IfoNMF2mJlI"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file Sfile.",
+    "sample": {
+      "provider": "sfile",
+      "title": "Download 1.Obsidia Aspirant - Default.zip (ZIP, 85.06 MB) – sfile.co",
+      "filename": "Download 1.Obsidia Aspirant - Default.zip (ZIP, 85.06 MB) – sfile.co",
+      "size": "85.06 MB",
+      "url": "https://download5126.sfile.co/downloadfile/2429544/695910/0fc7e96bcf44...",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Direct Download",
+          "url": "https://download5126.sfile.co/downloadfile/2429544/695910/0fc7e96bcf44..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "MediaFire Resolver",
+    "endpoint": "/api/v1/resolver/mediafire",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link MediaFire",
+        "example": "https://www.mediafire.com/file/w4b1fjoijyug9qz/nix.py"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file MediaFire.",
+    "sample": {
+      "provider": "mediafire",
+      "title": "nix.py",
+      "filename": "nix.py",
+      "size": "55.97KB",
+      "url": "https://download937.mediafire.com/d5qlzcxwdeqgmZIsPvgizKC0uPMq-ZKYyz3V...",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Direct Download",
+          "url": "https://download937.mediafire.com/d5qlzcxwdeqgmZIsPvgizKC0uPMq-ZKYyz3V..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Unshorten URL Resolver",
+    "endpoint": "/api/v1/resolver/unshorten",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Unshorten URL",
+        "example": "https://aka.ms/vscode"
+      }
+    ],
+    "response": "json",
+    "description": "Buka link pendek (shortlink) dan ambil URL tujuan aslinya.",
+    "sample": {
+      "provider": "unshorten",
+      "title": "Unshortened URL",
+      "originalUrl": "https://aka.ms/vscode",
+      "destinationUrl": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa",
+      "url": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa",
+      "hops": [
+        "https://aka.ms/vscode"
+      ],
+      "downloads": [
+        {
+          "type": "link",
+          "quality": "Direct Link",
+          "url": "https://code.visualstudio.com/?WT.mc_id=devcloud-00000-cxa"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Pixeldrain Resolver",
+    "endpoint": "/api/v1/resolver/pixeldrain",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Pixeldrain",
+        "example": "https://pixeldrain.com/d/8xz8hcYJ"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file Pixeldrain.",
+    "sample": {
+      "provider": "pixeldrain",
+      "title": "test.mp4",
+      "filename": "test.mp4",
+      "size": "2.96 KB",
+      "url": "https://pixeldrain.com/api/filesystem/8xz8hcYJ?attach",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Direct Download",
+          "url": "https://pixeldrain.com/api/filesystem/8xz8hcYJ?attach"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Catbox Resolver",
+    "endpoint": "/api/v1/resolver/catbox",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Catbox",
+        "example": "https://files.catbox.moe/8ih3y7.png"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil info & link download file Catbox.",
+    "sample": {
+      "provider": "catbox",
+      "title": "8ih3y7.png",
+      "filename": "8ih3y7.png",
+      "size": "182.00 B",
+      "url": "https://files.catbox.moe/8ih3y7.png",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Direct Download",
+          "url": "https://files.catbox.moe/8ih3y7.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Krakenfiles Resolver",
+    "endpoint": "/api/v1/resolver/krakenfiles",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Krakenfiles",
+        "example": "https://krakenfiles.com/view/HYTyBNtl9u/file.html"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file Krakenfiles.",
+    "sample": {
+      "provider": "krakenfiles",
+      "title": "Econtent.AntiPlagiarism.NET.v4.158.0.0.Bilingual.Incl.Keymaker-CORE.rar",
+      "filename": "Econtent.AntiPlagiarism.NET.v4.158.0.0.Bilingual.Incl.Keymaker-CORE.rar",
+      "size": "87.35 MB",
+      "url": "https://krakenfiles.com/download/HYTyBNtl9u",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Download Page",
+          "url": "https://krakenfiles.com/download/HYTyBNtl9u"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Google Drive Resolver",
+    "endpoint": "/api/v1/resolver/gdrive",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Google Drive",
+        "example": "https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file Google Drive (publik).",
+    "sample": {
+      "provider": "gdrive",
+      "title": "Example Spreadsheet",
+      "filename": "Example Spreadsheet",
+      "fileId": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms",
+      "url": "https://drive.usercontent.google.com/download?id=1BxiMVs0XRA5nFMdKvBdB...",
+      "downloads": [
+        {
+          "type": "file",
+          "quality": "Direct Download (CDN)",
+          "url": "https://drive.usercontent.google.com/download?id=1BxiMVs0XRA5nFMdKvBdB..."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "Asura Scans",
+    "endpoint": "/api/v1/comic/asurascans",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Asura Scans",
+        "example": "https://asurascans.com/comics/reformation-of-the-deadbeat-noble-11fe7da3/chapter/1"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter Asura Scans: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "sample": {
+      "provider": "asurascans",
+      "title": "Reformation Of The Deadbeat Noble - Chapter 1: A Villager's Diary",
+      "author": "Asura Scans",
+      "thumbnail": "https://cdn.asurascans.com/asura-images/chapters/reformation-of-the-de...",
+      "type": "photo",
+      "downloads": [
+        {
+          "type": "photo",
+          "quality": "Page 1",
+          "url": "https://cdn.asurascans.com/asura-images/chapters/reformation-of-the-de..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Komikcast",
+    "endpoint": "/api/v1/comic/komikcast",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Komikcast",
+        "example": "https://komikcast.info/manga/lv-99-princess-of-black-flame/chapter/54"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter Komikcast: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "sample": {
+      "provider": "komikcast",
+      "title": "Lv. 99 Princess of Black Flame - Chapter 54",
+      "author": "Komikcast",
+      "thumbnail": "https://direct-stor.berkasdrive.com/komikcast_info/cover_komik/7601.we...",
+      "type": "photo",
+      "downloads": [
+        {
+          "type": "photo",
+          "quality": "Page 1",
+          "url": "https://direct-stor.berkasdrive.com/komikcast_info/gambar_komik/lv-99-..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "MangaBats",
+    "endpoint": "/api/v1/comic/mangabats",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link MangaBats",
+        "example": "https://www.mangabats.com/manga/snake-ancestor/chapter-110"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter MangaBats: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "sample": {
+      "provider": "mangabats",
+      "title": "Read Snake Ancestor Chapter 110 Free Online",
+      "author": "MangaBats",
+      "thumbnail": "https://img-r1.2xstorage.com/thumb/snake-ancestor.webp",
+      "type": "photo",
+      "downloads": [
+        {
+          "type": "photo",
+          "quality": "Page 1",
+          "url": "https://img-r1.2xstorage.com/snake-ancestor/110/0.webp"
+        }
+      ]
+    }
+  },
+  {
+    "name": "MangaDex",
+    "endpoint": "/api/v1/comic/mangadex",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link MangaDex",
+        "example": "https://mangadex.org/chapter/ef3fbcb1-1b53-4795-a534-74be24f03aac"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter MangaDex: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "sample": {
+      "provider": "mangadex",
+      "title": "Jashin no Mago - Dark Elf Shimai to Sugosu Isekai Hikikomori Seikatsu - Chapter 6",
+      "author": "Tomoshibi scan",
+      "thumbnail": "https://cmdxd98sb0x3yprd.mangadex.network/data/e1235171d626434945899ec...",
+      "type": "photo",
+      "downloads": [
+        {
+          "type": "photo",
+          "quality": "Page 1",
+          "url": "https://cmdxd98sb0x3yprd.mangadex.network/data/e1235171d626434945899ec..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Manhwaindo",
+    "endpoint": "/api/v1/comic/manhwaindo",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Manhwaindo",
+        "example": "https://www.manhwaindo.my/the-clans-failure-is-the-former-strongest-in-the-continent-chapter-60/"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter Manhwaindo: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "sample": {
+      "provider": "manhwaindo",
+      "title": "The Clan’s Failure is the Former Strongest in the Continent Chapter 60",
+      "author": "Manhwaindo",
+      "thumbnail": "https://cvr.voratoon.id/prod/series/the-clans-failure-is-the-former-st...",
+      "type": "photo",
+      "downloads": [
+        {
+          "type": "photo",
+          "quality": "Page 1",
+          "url": "https://upload.gmbr.pro/uploads/The_Clans_Failure_is_the_Former_Strong..."
+        }
+      ]
+    }
+  }
+]

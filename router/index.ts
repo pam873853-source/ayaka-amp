@@ -28,6 +28,11 @@ import shorturl from './tools/shorturl';
 import ytcomment from './tools/ytcomment';
 import getzip, { getzipDownload } from './tools/getzip';
 import amfinder, { amfinderVideo } from './amfinder/preset';
+// scrapr (github.com/coflyn/scrapr, MIT)
+import { mediaTiktok, mediaInstagram, mediaTwitter, mediaSpotify, mediaApplemusic, mediaSoundcloud, mediaBandcamp, mediaPinterest, mediaThreads, mediaFacebook, mediaDouyin, mediaBilibili, mediaPixiv, mediaRednote, mediaReddit, mediaTerabox } from './media/scrapr';
+import { resolverSfile, resolverMediafire, resolverUnshorten, resolverPixeldrain, resolverCatbox, resolverKrakenfiles, resolverGdrive } from './resolver/scrapr';
+import { comicAsurascans, comicKomikcast, comicMangabats, comicMangadex, comicManhwaindo } from './comic/scrapr';
+import { animeAnimetosho, animeGogoanime, animeNimegami } from './anime/scrapr';
 
 export const routers: Record<string, (req: any, res: any) => any> = {
     'ai/ayaka': ayaka,
@@ -64,5 +69,36 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'tools/getzip': getzip,
     'tools/getzip/download': getzipDownload,
     'amfinder/preset': amfinder,
-    'amfinder/preset/video': amfinderVideo
+    'amfinder/preset/video': amfinderVideo,
+    'media/tiktok': mediaTiktok,
+    'media/instagram': mediaInstagram,
+    'media/twitter': mediaTwitter,
+    'media/spotify': mediaSpotify,
+    'media/applemusic': mediaApplemusic,
+    'media/soundcloud': mediaSoundcloud,
+    'media/bandcamp': mediaBandcamp,
+    'media/pinterest': mediaPinterest,
+    'media/threads': mediaThreads,
+    'media/facebook': mediaFacebook,
+    'media/douyin': mediaDouyin,
+    'media/bilibili': mediaBilibili,
+    'media/pixiv': mediaPixiv,
+    'media/rednote': mediaRednote,
+    'media/reddit': mediaReddit,
+    'media/terabox': mediaTerabox,
+    'resolver/sfile': resolverSfile,
+    'resolver/mediafire': resolverMediafire,
+    'resolver/unshorten': resolverUnshorten,
+    'resolver/pixeldrain': resolverPixeldrain,
+    'resolver/catbox': resolverCatbox,
+    'resolver/krakenfiles': resolverKrakenfiles,
+    'resolver/gdrive': resolverGdrive,
+    'comic/asurascans': comicAsurascans,
+    'comic/komikcast': comicKomikcast,
+    'comic/mangabats': comicMangabats,
+    'comic/mangadex': comicMangadex,
+    'comic/manhwaindo': comicManhwaindo,
+    'anime/animetosho': animeAnimetosho,
+    'anime/gogoanime': animeGogoanime,
+    'anime/nimegami': animeNimegami
 };

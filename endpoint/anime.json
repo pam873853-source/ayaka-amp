@@ -1,0 +1,92 @@
+[
+  {
+    "name": "AnimeTosho",
+    "endpoint": "/api/v1/anime/animetosho",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link AnimeTosho",
+        "example": "https://animetosho.org/view/piyoko-onegai-aipri-05-web-amzn-1080p-h264.n2107633"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download (torrent / magnet / file host) rilisan anime dari AnimeTosho.",
+    "sample": {
+      "provider": "animetosho",
+      "title": "[Piyoko] Onegai AiPri - 05 [WEB AMZN 1080p h264 AC3 2.0]",
+      "author": "Piyoko",
+      "thumbnail": "",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "Torrent File",
+          "url": "https://nyaa.si/download/2107633.torrent"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Gogoanime",
+    "endpoint": "/api/v1/anime/gogoanime",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Gogoanime",
+        "example": "https://www14.gogoanime.me/liar-game-episode-3"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link streaming / download episode anime Gogoanime.",
+    "sample": {
+      "provider": "gogoanime",
+      "title": "Watch Liar Game Episode 3 English Subbed",
+      "author": "Gogoanime",
+      "thumbnail": "https://www14.gogoanime.me/cover/liar-game.png",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "link",
+          "quality": "Web Player (Tonton di Browser)",
+          "url": "https://megaplay.buzz/stream/s-2/170992/sub"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Nimegami",
+    "endpoint": "/api/v1/anime/nimegami",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Nimegami",
+        "example": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download anime Nimegami (sub Indo) per resolusi.",
+    "sample": {
+      "provider": "nimegami",
+      "title": "FX Senshi Kurumi-chan Sub Indo",
+      "author": "Nimegami",
+      "thumbnail": "https://nimegami.id/assets/anime-data/images/posters/2fc34f00ab5154a4af636d3e.jpg",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "360p (Berkasdrive [KC])",
+          "url": "https://nimegami.id/fx-senshi-kurumi-chan-sub-indo/download/1/360p/109dc1dc3ae5fa96d737/"
+        }
+      ]
+    }
+  }
+]

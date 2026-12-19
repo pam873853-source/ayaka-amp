@@ -1,4 +1,6060 @@
 // FILE HASIL BUILD dari folder /router (Ayaka Motion Rest Api | ayakasync-am.my.id ©Ayaka). Jangan diedit langsung, edit file .ts lalu jalankan: npm run build:routers
+import { createRequire as __ayakaCreateRequire } from 'module';
+const require = __ayakaCreateRequire(import.meta.url);
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+}) : x)(function(x) {
+  if (typeof require !== "undefined") return require.apply(this, arguments);
+  throw Error('Dynamic require of "' + x + '" is not supported');
+});
+var __commonJS = (cb, mod) => function __require2() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// router/scrapr/tiktok/snaptik/index.js
+var require_snaptik = __commonJS({
+  "router/scrapr/tiktok/snaptik/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var crypto4 = __require("crypto");
+    var salt = "sn4pt1k_v3r1fy2026";
+    var userAgents = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
+    ];
+    function sha256(text) {
+      return crypto4.createHash("sha256").update(text).digest();
+    }
+    function decryptAes(id, encryptedBase64) {
+      const data = Buffer.from(encryptedBase64, "base64");
+      const iv = data.subarray(0, 16);
+      const encrypted = data.subarray(16);
+      const keySource = salt + ":" + id;
+      const key = sha256(keySource);
+      const decipher = crypto4.createDecipheriv("aes-256-cbc", key, iv);
+      let decrypted = decipher.update(encrypted);
+      decrypted = Buffer.concat([decrypted, decipher.final()]);
+      return decrypted.toString("utf8");
+    }
+    function solveChallenge(challenge) {
+      switch (challenge.t) {
+        case "b":
+          return (challenge.a ^ challenge.b) >> challenge.s & 255;
+        case "r":
+          return challenge.n.reduce((m, f) => m + f, 0) * 2 + 1;
+        case "c":
+          return challenge.w.charCodeAt(challenge.i) * challenge.m;
+        case "m":
+          return (challenge.a + challenge.b) % 100 * challenge.c;
+        case "n":
+          return challenge.a * challenge.b + challenge.b * challenge.c + challenge.c * challenge.a - challenge.a;
+        default:
+          throw new Error("Unknown challenge type: " + challenge.t);
+      }
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().replace(
+          /^(?:https?:\/\/)?(?:www\.)?tt\.site\/(?:t\/)?/i,
+          "https://vt.tiktok.com/"
+        );
+        const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
+        const client = axios7.create({
+          baseURL: "https://snaptik.app",
+          timeout: 4e3,
+          headers: {
+            "User-Agent": userAgent2,
+            Referer: "https://snaptik.app/",
+            Origin: "https://snaptik.app"
+          }
+        });
+        const resToken = await client.post(
+          "/api/token",
+          {},
+          {
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "Content-Type": "application/json"
+            }
+          }
+        );
+        if (!resToken.data || !resToken.data.id || !resToken.data.p) {
+          throw new Error("Failed to retrieve token from SnapTik API.");
+        }
+        const { id, p } = resToken.data;
+        const decryptedJson = decryptAes(id, p);
+        const challenge = JSON.parse(decryptedJson);
+        const _e = challenge._e;
+        const _h = challenge._h;
+        delete challenge._e;
+        delete challenge._h;
+        const challengeResult = solveChallenge(challenge);
+        const xVerify = `${id}:${challengeResult}:${_e}:${_h}`;
+        const resExtract = await client.get(
+          `/api/extract?url=${encodeURIComponent(cleanUrl)}`,
+          {
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "X-Verify": xVerify
+            }
+          }
+        );
+        if (!resExtract.data || !resExtract.data.success || !resExtract.data.data) {
+          throw new Error(
+            resExtract.data.message || "Failed to extract download details from SnapTik API."
+          );
+        }
+        const info = resExtract.data.data;
+        const downloads = [];
+        if (info.downloadUrl) {
+          downloads.push({
+            type: "mp4",
+            quality: "Normal",
+            url: info.downloadUrl
+          });
+        }
+        if (info.hdDownloadUrl) {
+          const hdUrl = info.hdDownloadUrl.startsWith("http") ? info.hdDownloadUrl : "https://snaptik.app" + info.hdDownloadUrl;
+          downloads.push({
+            type: "mp4",
+            quality: "HD",
+            url: hdUrl
+          });
+        }
+        return {
+          status: true,
+          result: {
+            title: info.title || "TikTok Video",
+            thumbnail: info.thumbnail || "",
+            type: info.type || "video",
+            author: info.author || {},
+            stats: info.stats || {},
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/tiktok/ssstik/index.js
+var require_ssstik = __commonJS({
+  "router/scrapr/tiktok/ssstik/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var baseUrl = "https://ssstik.io";
+    var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
+    var regexSsstikToken = /s_tt\s*=\s*'([^']+)'/;
+    var userAgents = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
+    ];
+    var extractToken = async (client) => {
+      try {
+        let { data: html } = await client.get("/");
+        let matchedToken = html.match(regexSsstikToken);
+        if (matchedToken && matchedToken.length > 1) {
+          return matchedToken[1];
+        } else {
+          throw new Error("Can't find session token on ssstik.");
+        }
+      } catch (error) {
+        throw new Error(
+          "Something went wrong while fetching token: " + error.message
+        );
+      }
+    };
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().replace(
+          /^(?:https?:\/\/)?(?:www\.)?tt\.site\/(?:t\/)?/i,
+          "https://vt.tiktok.com/"
+        );
+        if (!regexTiktokUrl.test(cleanUrl)) {
+          throw new Error("Must be a valid tiktok url.");
+        }
+        const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
+        const client = axios7.create({
+          baseURL: baseUrl,
+          headers: {
+            "User-Agent": userAgent2,
+            Referer: "https://ssstik.io/id",
+            Origin: "https://ssstik.io"
+          }
+        });
+        let token = await extractToken(client);
+        const formData = new URLSearchParams();
+        formData.append("id", cleanUrl);
+        formData.append("locale", "id");
+        formData.append("tt", token);
+        let { data: html } = await client.post("/abc?url=dl", formData.toString(), {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "HX-Request": "true",
+            "HX-Trigger": "submit",
+            "HX-Target": "target"
+          }
+        });
+        let $ = cheerio4.load(html);
+        if ($("div.math-inline").length > 0 || html.includes("Please paste a valid link") || html.includes("Error")) {
+          throw new Error("Invalid link or failed to fetch data.");
+        }
+        let title = $("p.maintext").text().trim() || $("h2").text().trim();
+        let author = $("h2").text().trim();
+        let avatarUrl = $("img.result_author").attr("src");
+        let isPhoto = false;
+        let downloads = [];
+        if ($("ul.splide__list").length > 0 || $("a.slide").length > 0 || $("a.download_slide").length > 0) {
+          isPhoto = true;
+          $("a.slide, a.download_slide").each((i, el) => {
+            let href = $(el).attr("href");
+            if (href) {
+              downloads.push({ type: "photo", url: href });
+            }
+          });
+          let musicUrl = $("a.music").attr("href");
+          if (musicUrl) {
+            downloads.push({ type: "music", url: musicUrl });
+          }
+        } else {
+          $("a").each((i, el) => {
+            let href = $(el).attr("href");
+            let text = $(el).text().trim().toLowerCase();
+            if (href && href !== "/" && !href.includes("snaptik")) {
+              if ($(el).hasClass("without_watermark") || text.includes("tanpa tanda air") || text.includes("without watermark")) {
+                downloads.push({ type: "video", url: href });
+              } else if ($(el).hasClass("music") || text.includes("mp3") || text.includes("music")) {
+                downloads.push({ type: "music", url: href });
+              }
+            }
+          });
+          if (downloads.length === 0) {
+            $("a.pure-button").each((i, el) => {
+              let href = $(el).attr("href");
+              if (href && href.includes("dl=")) {
+                downloads.push({ type: "video", url: href });
+              }
+            });
+          }
+        }
+        return {
+          status: true,
+          result: {
+            title: title || "TikTok Content",
+            author: author || "Unknown",
+            thumbnail: avatarUrl || "",
+            type: isPhoto ? "photo" : "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/tiktok/tiktokio/index.js
+var require_tiktokio = __commonJS({
+  "router/scrapr/tiktok/tiktokio/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var baseUrl = "https://tiktokio.com";
+    var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
+    var userAgents = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
+    ];
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0].replace(
+          /^(?:https?:\/\/)?(?:www\.)?tt\.site\/(?:t\/)?/i,
+          "https://vt.tiktok.com/"
+        );
+        if (!regexTiktokUrl.test(cleanUrl)) {
+          throw new Error("Must be a valid tiktok url.");
+        }
+        const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
+        const client = axios7.create({
+          baseURL: baseUrl,
+          headers: {
+            "User-Agent": userAgent2,
+            "Content-Type": "application/json",
+            Origin: baseUrl,
+            Referer: baseUrl + "/"
+          }
+        });
+        const response = await client.post("/api/v1/tk/html", {
+          vid: cleanUrl,
+          prefix: "tiktokio.com"
+        });
+        const html = response.data;
+        if (!html || html.includes("Please paste a valid link") || html.includes("Error")) {
+          throw new Error("Invalid link or failed to fetch data from tiktokio.");
+        }
+        const $ = cheerio4.load(html);
+        const title = $(".video-info h3").text().trim() || $("h3").text().trim() || "TikTok Content";
+        const thumbnail = $(".video-info img").attr("src") || $("img").attr("src") || "";
+        const authorMatch = cleanUrl.match(/@([^\/]+)/);
+        const author = authorMatch ? authorMatch[1] : "Unknown";
+        let isPhoto = false;
+        let downloads = [];
+        const isSlideshow = $(".images-grid").length > 0 || $(".image-item").length > 0;
+        if (isSlideshow) {
+          isPhoto = true;
+          $(".image-item").each((i, el) => {
+            let href = $(el).find("a").attr("href");
+            if (!href) {
+              href = $(el).find("img").attr("src");
+            }
+            if (href) {
+              downloads.push({ type: "photo", url: href });
+            }
+          });
+          const musicUrl = $(
+            "a.download-btn-purple, a:contains('Mp3'), a:contains('music')"
+          ).attr("href");
+          if (musicUrl) {
+            downloads.push({ type: "music", url: musicUrl });
+          }
+        } else {
+          $("a.download-btn").each((i, el) => {
+            const href = $(el).attr("href");
+            const text = $(el).text().trim().toLowerCase();
+            if (href && href !== "#") {
+              if (text.includes("without watermark") || $(el).hasClass("download-btn-blue") || $(el).hasClass("download-btn-green")) {
+                const isHd = text.includes("hd") || $(el).hasClass("download-btn-blue");
+                downloads.push({
+                  type: "video",
+                  quality: isHd ? "1080p" : "720p",
+                  url: href
+                });
+              } else if (text.includes("mp3") || text.includes("music") || $(el).hasClass("download-btn-purple")) {
+                downloads.push({ type: "audio", quality: "MP3", url: href });
+              }
+            }
+          });
+        }
+        if (downloads.length === 0) {
+          throw new Error("No download links found.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author,
+            thumbnail,
+            type: isPhoto ? "photo" : "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/tiktok/tikdownloader/index.js
+var require_tikdownloader = __commonJS({
+  "router/scrapr/tiktok/tikdownloader/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var { execFile } = __require("child_process");
+    function fetchWithCurl(url, options = {}) {
+      return new Promise((resolve, reject) => {
+        const args = ["--http1.1", "-s", "-X", options.method || "GET", url];
+        if (options.headers) {
+          for (const [k, v] of Object.entries(options.headers)) {
+            args.push("-H", `${k}: ${v}`);
+          }
+        }
+        if (options.data) {
+          args.push("--data", options.data);
+        }
+        execFile(
+          "curl",
+          args,
+          { maxBuffer: 10 * 1024 * 1024, timeout: 15e3 },
+          (err, stdout) => {
+            if (err) return reject(err);
+            try {
+              const json = JSON.parse(stdout);
+              resolve(json);
+            } catch (_) {
+              resolve(stdout);
+            }
+          }
+        );
+      });
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0].replace(
+          /^(?:https?:\/\/)?(?:www\.)?tt\.site\/(?:t\/)?/i,
+          "https://vt.tiktok.com/"
+        );
+        const regex = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
+        if (!regex.test(cleanUrl)) {
+          throw new Error("Must be a valid TikTok URL.");
+        }
+        const payload = `q=${encodeURIComponent(cleanUrl)}&vt=id`;
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          "X-Requested-With": "XMLHttpRequest",
+          Origin: "https://tikdownloader.io",
+          Referer: "https://tikdownloader.io/id"
+        };
+        let json;
+        try {
+          const { data: res } = await axios7.post(
+            "https://tikdownloader.io/api/ajaxSearch",
+            payload,
+            { headers: headers2, timeout: 8e3 }
+          );
+          json = typeof res === "string" ? JSON.parse(res) : res;
+          if (typeof res === "string" && res.trim().startsWith("<")) {
+            throw new Error("Cloudflare challenge");
+          }
+        } catch (_) {
+          const res = await fetchWithCurl(
+            "https://tikdownloader.io/api/ajaxSearch",
+            {
+              method: "POST",
+              headers: headers2,
+              data: payload
+            }
+          );
+          json = typeof res === "string" ? JSON.parse(res) : res;
+        }
+        if (!json || json.status !== "ok" || !json.data) {
+          throw new Error(json?.msg || "TikDownloader extraction failed.");
+        }
+        const $ = cheerio4.load(json.data);
+        const title = $(".clearfix h3").first().text().trim() || $("h3").first().text().trim() || "TikTok Content";
+        const thumbnail = $(".image-tik img").first().attr("src") || $("img").first().attr("src") || "";
+        const downloads = [];
+        $("a.tik-button-dl").each((_, el) => {
+          const href = $(el).attr("href");
+          if (!href) return;
+          const text = $(el).text().trim().toLowerCase();
+          if (text.includes("mp4 hd") || text.includes("hd")) {
+            downloads.push({ quality: "1080p", type: "video", url: href });
+          } else if (text.includes("mp4 [1]") || text.includes("without watermark") || text.includes("mp4")) {
+            downloads.push({ quality: "720p", type: "video", url: href });
+          } else if (text.includes("mp4 [2]")) {
+            downloads.push({
+              quality: "720p",
+              type: "video",
+              url: href,
+              isMirror: true
+            });
+          } else if (text.includes("mp3") || text.includes("audio")) {
+            downloads.push({ quality: "MP3", type: "audio", url: href });
+          } else if (text.includes("photo") || text.includes("image")) {
+            downloads.push({ quality: "photo", type: "photo", url: href });
+          }
+        });
+        $(".image-item img, .photo-item img").each((_, el) => {
+          const src = $(el).attr("src");
+          if (src && !downloads.some((d) => d.url === src)) {
+            downloads.push({ quality: "photo", type: "photo", url: src });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No download links found from TikDownloader.");
+        }
+        const authorMatch = cleanUrl.match(/@([^\/]+)/);
+        const author = authorMatch ? authorMatch[1] : "TikTok User";
+        return {
+          status: true,
+          result: {
+            title,
+            author: { name: author },
+            thumbnail,
+            type: downloads.some((d) => d.type === "photo") ? "photo" : "video",
+            downloads
+          }
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message || "Failed to scrape TikTok via TikDownloader."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/instagram/direct/index.js
+var require_direct = __commonJS({
+  "router/scrapr/instagram/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var SAFARI_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
+    async function scrape(url) {
+      try {
+        const cleanUrlMatch = url.match(/https?:\/\/[^\s]+/i);
+        const cleanUrl = cleanUrlMatch ? cleanUrlMatch[0].split("?")[0] : url.split("?")[0];
+        const shortcodeMatch = cleanUrl.match(/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+        if (!shortcodeMatch) {
+          throw new Error("Must be a valid Instagram post, reel, or TV URL.");
+        }
+        const shortcode = shortcodeMatch[1];
+        const embedUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
+        const res = await axios7.get(embedUrl, {
+          headers: {
+            "User-Agent": SAFARI_MOBILE_UA,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9"
+          },
+          timeout: 1e4
+        });
+        const htmlText = typeof res.data === "string" ? res.data : String(res.data);
+        const unescaped = htmlText.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+        const idx = unescaped.indexOf('"shortcode_media":');
+        if (idx === -1) {
+          throw new Error("Could not find media in Instagram embed response.");
+        }
+        const start = idx + '"shortcode_media":'.length;
+        let depth = 0;
+        let end = -1;
+        for (let i = start; i < unescaped.length; i++) {
+          const char = unescaped[i];
+          if (char === "{") depth++;
+          else if (char === "}") {
+            depth--;
+            if (depth === 0) {
+              end = i + 1;
+              break;
+            }
+          }
+        }
+        if (end === -1) {
+          throw new Error("Failed to parse Instagram media JSON tree.");
+        }
+        const rawJson = unescaped.slice(start, end);
+        const media = JSON.parse(rawJson);
+        const caption = media.edge_media_to_caption?.edges?.[0]?.node?.text || `Instagram ${media.is_video ? "Video" : "Photo"} (${shortcode})`;
+        const downloads = [];
+        if (media.edge_sidecar_to_children?.edges?.length) {
+          media.edge_sidecar_to_children.edges.forEach((edge, i) => {
+            const n = edge.node;
+            const mediaUrl = n.video_url || n.display_url;
+            if (mediaUrl) {
+              downloads.push({
+                type: n.is_video ? "video" : "image",
+                quality: n.is_video ? "HD" : `Photo ${i + 1}`,
+                url: mediaUrl
+              });
+            }
+          });
+        } else {
+          const mediaUrl = media.video_url || media.display_url;
+          if (mediaUrl) {
+            downloads.push({
+              type: media.is_video ? "video" : "image",
+              quality: "HD",
+              url: mediaUrl
+            });
+          }
+        }
+        if (downloads.length === 0) {
+          throw new Error("No download links found from Instagram media.");
+        }
+        const thumbnail = media.display_url || downloads[0].url;
+        return {
+          status: true,
+          result: {
+            title: caption.slice(0, 90),
+            thumbnail,
+            type: media.is_video ? "video" : "image",
+            author: {
+              name: media.owner?.full_name || media.owner?.username || "Instagram Creator",
+              username: media.owner?.username ? `@${media.owner.username}` : ""
+            },
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/instagram/snapsave/index.js
+var require_snapsave = __commonJS({
+  "router/scrapr/instagram/snapsave/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    var fastdlTokenCache = { exp: "", token: "", timestamp: 0 };
+    async function getFastDLToken() {
+      const now = Date.now();
+      if (fastdlTokenCache.token && now - fastdlTokenCache.timestamp < 10 * 60 * 1e3) {
+        return fastdlTokenCache;
+      }
+      try {
+        const res = await axios7.get("https://fastdl.to/en", {
+          headers: { "User-Agent": CHROME_UA },
+          timeout: 8e3
+        });
+        const html = typeof res?.data === "string" ? res.data : String(res?.data || "");
+        const expMatch = html.match(/k_exp\s*=\s*["']([^"']+)["']/);
+        const tokenMatch = html.match(/k_token\s*=\s*["']([^"']+)["']/);
+        if (expMatch && tokenMatch) {
+          fastdlTokenCache = {
+            exp: expMatch[1],
+            token: tokenMatch[1],
+            timestamp: now
+          };
+          return fastdlTokenCache;
+        }
+      } catch (_) {
+      }
+      return null;
+    }
+    function cleanUrlString(input) {
+      if (!input) return null;
+      let raw = input.trim().replace(/^["'\\]+|["'\\]+$/g, "");
+      if (raw.startsWith("//")) raw = "https:" + raw;
+      return raw.startsWith("http") ? raw : null;
+    }
+    function checkIsVideo(href, text, title) {
+      const upper = (text + " " + title).toUpperCase();
+      if (upper.includes("VIDEO") || upper.includes("MP4") || upper.includes("REEL") || upper.includes("ICON-DLVIDEO")) {
+        return true;
+      }
+      if (upper.includes("PHOTO") || upper.includes("IMAGE") || upper.includes("ICON-DLIMAGE")) {
+        return false;
+      }
+      try {
+        const match = href.match(/token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
+        if (match) {
+          const payloadB64 = match[1].split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+          const decoded = Buffer.from(payloadB64, "base64").toString("utf-8");
+          if (/\.(mp4|mov|webm|mkv)(\?|"|$)/i.test(decoded)) return true;
+          if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return false;
+        }
+      } catch (_) {
+      }
+      return /\.(mp4|mov|webm)(\?|$)/i.test(href);
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0];
+        try {
+          const tokenData = await getFastDLToken();
+          const payload = new URLSearchParams({
+            q: cleanUrl,
+            vt: "reel",
+            t: "media",
+            lang: "en",
+            v: "v2",
+            ...tokenData ? { k_exp: tokenData.exp, k_token: tokenData.token } : {}
+          });
+          const res2 = await axios7.post(
+            "https://fastdl.to/api/ajaxSearch",
+            payload.toString(),
+            {
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "User-Agent": CHROME_UA,
+                "X-Requested-With": "XMLHttpRequest",
+                Origin: "https://fastdl.to",
+                Referer: "https://fastdl.to/en"
+              },
+              timeout: 12e3
+            }
+          );
+          const raw = res2.data;
+          const html = typeof raw === "object" ? raw?.data || "" : raw || "";
+          if (html) {
+            const $ = cheerio4.load(html);
+            const downloads = [];
+            const seen = /* @__PURE__ */ new Set();
+            let thumbnail = "";
+            $(".download-box > li, .download-items, .col-sm-4, .card").each((_, item) => {
+              const thumb = cleanUrlString($(item).find("img").attr("data-src")) || cleanUrlString($(item).find("img").attr("src")) || "";
+              if (thumb && !thumbnail) thumbnail = thumb;
+              $(item).find("a.abutton, a.btn, a[href*='snapcdn'], a[href*='rapidcdn'], a[href*='cdninstagram'], a[href*='fbcdn'], a[href^='http']").each((_2, a) => {
+                const href = cleanUrlString($(a).attr("href"));
+                if (!href || href.includes("fastdl.to") || href.includes("snapsave.app") || href.includes("play.google.com") || seen.has(href)) {
+                  return;
+                }
+                seen.add(href);
+                const text = $(a).text().trim();
+                const isVideo = checkIsVideo(href, text, $(a).attr("title") || "");
+                downloads.push({
+                  quality: isVideo ? "video" : "photo",
+                  type: isVideo ? "video" : "photo",
+                  url: href,
+                  thumbnail: thumb || void 0
+                });
+              });
+            });
+            if (downloads.length > 0) {
+              const title = $(".download-items__title, .card-title, .caption, h3").first().text().trim() || "Instagram Media";
+              return {
+                status: true,
+                result: {
+                  title,
+                  thumbnail: thumbnail || downloads[0].thumbnail || downloads[0].url,
+                  type: downloads.some((d) => d.type === "video") ? "video" : "photo",
+                  downloads
+                }
+              };
+            }
+          } else if (raw?.mess) {
+            const cleanMsg = String(raw.mess).replace(/<[^>]+>/g, "").trim();
+            return {
+              status: false,
+              message: cleanMsg || "SnapSave reported an error."
+            };
+          }
+        } catch (_) {
+        }
+        const headers2 = {
+          "User-Agent": CHROME_UA,
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          "X-Requested-With": "XMLHttpRequest",
+          Origin: "https://snapsave.app",
+          Referer: "https://snapsave.app/"
+        };
+        const res = await axios7.post(
+          "https://snapsave.app/action.php",
+          `url=${encodeURIComponent(cleanUrl)}`,
+          { headers: headers2, timeout: 8e3 }
+        );
+        let htmlContent = "";
+        const rawData = res.data;
+        if (typeof rawData === "string") {
+          try {
+            const codeToRun = rawData.replace(/\beval\s*\(\s*function/g, "(function");
+            const unpackedScript = (0, eval)(codeToRun);
+            const idxDouble = unpackedScript.indexOf('innerHTML = "');
+            if (idxDouble !== -1) {
+              const start = idxDouble + 'innerHTML = "'.length;
+              const end = unpackedScript.lastIndexOf('";');
+              if (end > start) {
+                htmlContent = (0, eval)('"' + unpackedScript.slice(start, end) + '"');
+              }
+            }
+          } catch (_) {
+          }
+        }
+        if (htmlContent) {
+          const $ = cheerio4.load(htmlContent);
+          const downloads = [];
+          const seen = /* @__PURE__ */ new Set();
+          $("a[href^='http'], a[href*='rapidcdn'], a[href*='snapcdn']").each((_, a) => {
+            const href = cleanUrlString($(a).attr("href"));
+            if (href && !href.includes("snapsave.app") && !href.includes("play.google.com") && !seen.has(href)) {
+              seen.add(href);
+              const isPhoto = href.includes("/image");
+              downloads.push({
+                quality: isPhoto ? "photo" : "HD",
+                type: isPhoto ? "photo" : "video",
+                url: href
+              });
+            }
+          });
+          if (downloads.length > 0) {
+            return {
+              status: true,
+              result: {
+                title: "Instagram Media",
+                thumbnail: downloads[0].url,
+                type: downloads.some((d) => d.type === "video") ? "video" : "photo",
+                downloads
+              }
+            };
+          }
+        }
+        throw new Error("No download links found from SnapSave.");
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message || "Failed to scrape Instagram via SnapSave."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/instagram/indown/index.js
+var require_indown = __commonJS({
+  "router/scrapr/instagram/indown/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.split("?")[0];
+        const payload = new URLSearchParams();
+        payload.append("q", cleanUrl);
+        payload.append("vt", "reel");
+        payload.append("t", "media");
+        payload.append("lang", "en");
+        payload.append("v", "v2");
+        const res = await axios7.post("https://indown.net/api/ajaxSearch", payload.toString(), {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "X-Requested-With": "XMLHttpRequest",
+            Origin: "https://indown.net",
+            Referer: "https://indown.net/"
+          },
+          timeout: 15e3
+        });
+        const json = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+        if (!json || json.status !== "ok" || !json.data) {
+          throw new Error(json?.mess?.replace(/<[^>]+>/g, "").trim() || "Failed to process Instagram URL on indown.net");
+        }
+        const $ = cheerio4.load(json.data);
+        const downloads = [];
+        let thumbnail = null;
+        const checkIsVideo = (href, text, title) => {
+          const upper = (text + " " + title).toUpperCase();
+          if (upper.includes("VIDEO") || upper.includes("MP4") || upper.includes("REEL")) return true;
+          if (upper.includes("PHOTO") || upper.includes("IMAGE")) return false;
+          try {
+            const match = href.match(/token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
+            if (match) {
+              const payloadB64 = match[1].split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+              const decoded = Buffer.from(payloadB64, "base64").toString("utf-8");
+              if (/\.(mp4|mov|webm|mkv)(\?|"|$)/i.test(decoded)) return true;
+              if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return false;
+            }
+          } catch (_) {
+          }
+          return /\.(mp4|mov|webm)(\?|$)/i.test(href);
+        };
+        $(".download-items").each((_, el) => {
+          const thumb = $(el).find("img").attr("src");
+          if (thumb && !thumbnail) thumbnail = thumb;
+          $(el).find("a[href*='download'], a.abutton, a.btn, a[href*='snapcdn'], a[href*='rapidcdn'], a[href*='cdninstagram']").each((_2, a) => {
+            const href = $(a).attr("href");
+            if (href && href.startsWith("http") && !downloads.some((d) => d.url === href)) {
+              const text = $(a).text().trim();
+              const title = $(a).attr("title") || "";
+              const isVideo = checkIsVideo(href, text, title);
+              downloads.push({
+                type: isVideo ? "video" : "image",
+                url: href,
+                thumbnail: thumb || href
+              });
+            }
+          });
+        });
+        if (downloads.length === 0) {
+          throw new Error("No media links found. The post might be private or unavailable.");
+        }
+        return {
+          status: true,
+          result: {
+            title: "Instagram Media",
+            thumbnail: thumbnail || downloads[0].thumbnail,
+            downloads
+          }
+        };
+      } catch (e) {
+        return {
+          status: false,
+          message: e.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/twitter/direct/index.js
+var require_direct2 = __commonJS({
+  "router/scrapr/twitter/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    async function scrape(url) {
+      try {
+        const idMatch = url.match(/status(?:es)?\/(\d+)/i);
+        if (!idMatch) {
+          throw new Error("Must be a valid Twitter/X post URL.");
+        }
+        const tweetId = idMatch[1];
+        const res = await axios7.get(`https://api.fxtwitter.com/status/${tweetId}`, {
+          headers: { "User-Agent": "Mozilla/5.0" },
+          timeout: 1e4
+        });
+        if (res.data?.code !== 200 || !res.data?.tweet) {
+          throw new Error(res.data?.message || "Failed to fetch tweet details.");
+        }
+        const tweet = res.data.tweet;
+        const author = tweet.author?.name || tweet.author?.screen_name || "Twitter User";
+        const text = tweet.text || "";
+        const title = text.replace(/https:\/\/t\.co\/\S+/g, "").trim() || `${author}'s Tweet`;
+        const downloads = [];
+        if (tweet.media?.videos?.length) {
+          tweet.media.videos.forEach((v) => {
+            downloads.push({
+              type: "video",
+              quality: `${v.width || ""}x${v.height || ""}`.trim() || "HD",
+              url: v.url
+            });
+          });
+        }
+        if (tweet.media?.photos?.length) {
+          tweet.media.photos.forEach((p, idx) => {
+            downloads.push({
+              type: "image",
+              quality: `Photo ${idx + 1}`,
+              url: p.url
+            });
+          });
+        }
+        if (downloads.length === 0 && tweet.media?.all?.length) {
+          tweet.media.all.forEach((m, idx) => {
+            downloads.push({
+              type: m.type === "photo" ? "image" : "video",
+              quality: `Media ${idx + 1}`,
+              url: m.url
+            });
+          });
+        }
+        if (downloads.length === 0) {
+          throw new Error("No media found in this tweet.");
+        }
+        const thumbnail = tweet.media?.videos?.[0]?.thumbnail_url || tweet.media?.photos?.[0]?.url || downloads[0].url;
+        return {
+          status: true,
+          result: {
+            title: title.slice(0, 90),
+            thumbnail,
+            type: downloads.some((d) => d.type === "video") ? "video" : "image",
+            author: {
+              name: author,
+              username: tweet.author?.screen_name ? `@${tweet.author.screen_name}` : ""
+            },
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/twitter/savetwt/index.js
+var require_savetwt = __commonJS({
+  "router/scrapr/twitter/savetwt/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var direct = require_direct2().scrape;
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0];
+        const twitterUrl = cleanUrl.replace(
+          /https:\/\/(?:fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
+          "https://x.com"
+        );
+        const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+        const r1 = await axios7.get("https://savetwt.com/", {
+          headers: {
+            "User-Agent": ua,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+          },
+          timeout: 8e3
+        });
+        const cookies1 = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const $1 = cheerio4.load(r1.data);
+        const csrf = $1('input[name="_token"]').val() || $1('meta[name="csrf-token"]').attr("content");
+        if (!csrf) {
+          throw new Error("Could not extract CSRF token from SaveTWT.");
+        }
+        const { data: postJson2, headers: postHeaders } = await axios7.post(
+          "https://savetwt.com/download",
+          new URLSearchParams({
+            _token: csrf,
+            return_locale: "en",
+            url: twitterUrl
+          }).toString(),
+          {
+            headers: {
+              Cookie: cookies1,
+              "Content-Type": "application/x-www-form-urlencoded",
+              Accept: "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "User-Agent": ua,
+              Referer: "https://savetwt.com/",
+              Origin: "https://savetwt.com"
+            },
+            timeout: 1e4
+          }
+        );
+        if (!postJson2 || !postJson2.redirect) {
+          throw new Error(
+            postJson2?.message || "SaveTWT did not return a valid download redirect."
+          );
+        }
+        let redirectUrl = postJson2.redirect;
+        if (redirectUrl.startsWith("/")) {
+          redirectUrl = "https://savetwt.com" + redirectUrl;
+        }
+        const cookies2 = (postHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const sessionCookies = [cookies1, cookies2].filter(Boolean).join("; ");
+        const r3 = await axios7.get(redirectUrl, {
+          headers: {
+            Cookie: sessionCookies || cookies1,
+            "User-Agent": ua,
+            Referer: "https://savetwt.com/"
+          },
+          timeout: 15e3
+        });
+        const $3 = cheerio4.load(r3.data);
+        const downloads = [];
+        $3("table tr, .result__quality__table tr").each((_, tr) => {
+          const btn = $3(tr).find(
+            "a.result__download__button, a.btn, a[href*='dl.savetwt.com']"
+          );
+          const qualityEl = $3(tr).find(".result__quality");
+          const href = btn.attr("href");
+          if (href && href.startsWith("http")) {
+            const quality = qualityEl.text().trim() || btn.text().trim() || "Download";
+            downloads.push({
+              quality,
+              url: href
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No download links found from SaveTWT.");
+        }
+        return {
+          status: true,
+          result: {
+            title: "Twitter Media",
+            downloads
+          }
+        };
+      } catch (error) {
+        try {
+          const fallback = await direct(url);
+          if (fallback.status) return fallback;
+        } catch (_) {
+        }
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/twitter/tweeload/index.js
+var require_tweeload = __commonJS({
+  "router/scrapr/twitter/tweeload/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var userAgents = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
+    ];
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.replace(
+          /https:\/\/(fixupx|fxtwitter|vxtwitter|nitter|twitter)\.com/g,
+          "https://x.com"
+        );
+        const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
+        const client = axios7.create({
+          baseURL: "https://tweeload.com",
+          headers: {
+            "User-Agent": userAgent2,
+            Referer: "https://tweeload.com/"
+          }
+        });
+        const response1 = await client.get("/en");
+        const cookies = response1.headers["set-cookie"];
+        const cookieHeader = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
+        const params = new URLSearchParams();
+        params.append("url", cleanUrl);
+        const { data: html } = await client.post(
+          "/en/download",
+          params.toString(),
+          {
+            headers: {
+              Cookie: cookieHeader,
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          }
+        );
+        const $ = cheerio4.load(html);
+        const downloads = [];
+        const name = $(".download__item__info__user__name").first().text().trim();
+        const handle = $(".download__item__info__user__handle").first().text().trim();
+        let mediaType = "video";
+        $(".download__item__info__actions tbody tr").each((i, el) => {
+          const $tds = $(el).find("td");
+          const quality = $tds.eq(0).text().trim();
+          const downloadUrl = $(el).find("a.download__item__info__actions__button").attr("href");
+          if (downloadUrl) {
+            if (downloadUrl.includes("/image?")) mediaType = "image";
+            downloads.push({
+              quality,
+              url: downloadUrl
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          $("a.btn").each((i, el) => {
+            const href = $(el).attr("href");
+            if (href && href.includes("downloads.acxcdn.com")) {
+              const text = $(el).text().trim();
+              if (text.toLowerCase() !== "download via the mobile app") {
+                if (href.includes("/image?")) mediaType = "image";
+                downloads.push({
+                  quality: text || "Download",
+                  url: href
+                });
+              }
+            }
+          });
+        }
+        if (downloads.length === 0) {
+          throw new Error(
+            "Failed to extract download links. The tweet might be private or invalid."
+          );
+        }
+        const titleText = name ? `${name} on Twitter` : "Twitter Media";
+        return {
+          status: true,
+          result: {
+            title: titleText,
+            type: mediaType,
+            user: {
+              name: name || "Twitter User",
+              handle: handle || "@"
+            },
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/twitter/tvd/index.js
+var require_tvd = __commonJS({
+  "router/scrapr/twitter/tvd/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var direct = require_direct2().scrape;
+    async function scrape(url) {
+      try {
+        const normalizedUrl = url.replace(
+          /https:\/\/(x|fxtwitter|vxtwitter|nitter)\.com/g,
+          "https://twitter.com"
+        );
+        const client = axios7.create({
+          baseURL: "https://twittervideodownloader.com",
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            Referer: "https://twittervideodownloader.com/"
+          },
+          timeout: 1e4
+        });
+        const res1 = await client.get("/");
+        const $1 = cheerio4.load(res1.data);
+        const csrf = $1('input[name="csrfmiddlewaretoken"]').val();
+        const gql = $1('input[name="gql"]').val();
+        const cookies = res1.headers["set-cookie"] ? res1.headers["set-cookie"].map((c) => c.split(";")[0]).join("; ") : "";
+        if (!csrf) {
+          throw new Error(
+            "Could not find CSRF token. The site might be protected by Cloudflare."
+          );
+        }
+        const payload = new URLSearchParams();
+        payload.append("tweet", normalizedUrl);
+        payload.append("csrfmiddlewaretoken", csrf);
+        payload.append("gql", gql || "");
+        const { data: html } = await client.post(
+          "/download",
+          payload.toString(),
+          {
+            headers: {
+              Cookie: cookies,
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          }
+        );
+        const $ = cheerio4.load(html);
+        const downloads = [];
+        $(".card-body").each((i, el) => {
+          const $card = $(el);
+          const qualityText = $card.find(".card-text").text().trim() || "Quality unknown";
+          $card.find("a.btn-download, a.btn").each((j, btn) => {
+            const href = $(btn).attr("href");
+            const btnText = $(btn).text().trim();
+            if (href && href.startsWith("http")) {
+              downloads.push({
+                quality: btnText.includes(":") ? btnText : `${qualityText} (${btnText})`,
+                url: href
+              });
+            }
+          });
+        });
+        if (downloads.length === 0) {
+          $('a[href*="video.twimg.com"], a[href*="pbs.twimg.com"]').each(
+            (i, el) => {
+              const href = $(el).attr("href");
+              if (href && href.startsWith("http")) {
+                downloads.push({
+                  quality: $(el).text().trim() || "Download",
+                  url: href
+                });
+              }
+            }
+          );
+        }
+        const uniqueDownloads = Array.from(
+          new Set(downloads.map((d) => d.url))
+        ).map((dlUrl) => downloads.find((d) => d.url === dlUrl));
+        if (uniqueDownloads.length === 0) {
+          throw new Error(
+            "No video links found. Ensure the link is public and contains a video."
+          );
+        }
+        return {
+          status: true,
+          result: {
+            title: "Twitter Video",
+            downloads: uniqueDownloads
+          }
+        };
+      } catch (error) {
+        try {
+          const fallback = await direct(url);
+          if (fallback.status) return fallback;
+        } catch (_) {
+        }
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/spotify/spotmate/index.js
+var require_spotmate = __commonJS({
+  "router/scrapr/spotify/spotmate/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function createMultipartBody(fields) {
+      const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
+      let body = "";
+      for (const [k, v] of Object.entries(fields)) {
+        if (v !== void 0 && v !== null) {
+          body += `--${boundary}\r
+Content-Disposition: form-data; name="${k}"\r
+\r
+${v}\r
+`;
+        }
+      }
+      body += `--${boundary}--\r
+`;
+      return {
+        body,
+        contentType: `multipart/form-data; boundary=${boundary}`
+      };
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0];
+        const BASE7 = "https://spotimate.app";
+        const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+        const r1 = await axios7.get(BASE7 + "/en1", {
+          headers: { "User-Agent": ua, Accept: "*/*" },
+          timeout: 1e4
+        });
+        let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        let token = "";
+        try {
+          const vRes = await axios7.post(
+            BASE7 + "/api/userverify",
+            "url=" + encodeURIComponent(cleanUrl),
+            {
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "User-Agent": ua,
+                "X-Requested-With": "XMLHttpRequest",
+                Referer: BASE7 + "/en1",
+                Origin: BASE7,
+                Cookie: cookies
+              },
+              timeout: 8e3
+            }
+          );
+          if (vRes.data?.token) token = vRes.data.token;
+          const vCookies = (vRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+          if (vCookies) cookies = cookies ? `${cookies}; ${vCookies}` : vCookies;
+        } catch (_) {
+        }
+        const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
+        const { data: actRes, headers: actHeaders } = await axios7.post(
+          BASE7 + "/action",
+          actMp.body,
+          {
+            headers: {
+              "Content-Type": actMp.contentType,
+              "User-Agent": ua,
+              Referer: BASE7 + "/en1",
+              Origin: BASE7,
+              Cookie: cookies
+            },
+            timeout: 15e3
+          }
+        );
+        const actCookies = (actHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        if (actCookies) cookies = cookies ? `${cookies}; ${actCookies}` : actCookies;
+        if (!actRes || actRes.success === false) {
+          throw new Error(actRes?.message || "Spotmate returned failure.");
+        }
+        const html = actRes.html || "";
+        const $ = cheerio4.load(html);
+        const titleH = $("h2, h3").first().text().trim();
+        const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
+        const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
+        const tracks = [];
+        $("form").each((_, form) => {
+          const dataVal = $(form).find('input[name="data"]').val() || "";
+          const trackToken = $(form).find('input[name="token"]').val() || $(form).find('input[name="track_token"]').val() || "";
+          const baseVal = $(form).find('input[name="base"]').val() || cleanUrl;
+          if (!dataVal && !trackToken) return;
+          let tid = "";
+          const trackInfo = {};
+          if (dataVal) {
+            try {
+              const decoded = JSON.parse(Buffer.from(dataVal, "base64").toString());
+              trackInfo.title = decoded.name || decoded.title || "";
+              trackInfo.artist = decoded.artist || decoded.singer || "";
+              trackInfo.thumbnail = decoded.cover || "";
+              tid = decoded.tid || "";
+            } catch (_2) {
+            }
+          }
+          tracks.push({
+            data: dataVal,
+            base: baseVal,
+            trackToken,
+            title: trackInfo.title || titleH || "Spotify Track",
+            artist: trackInfo.artist || artistP || "",
+            thumbnail: trackInfo.thumbnail || thumbImg,
+            track_url: tid ? `https://open.spotify.com/track/${tid}` : void 0
+          });
+        });
+        if (tracks.length === 0) {
+          throw new Error("No tracks found from Spotmate.");
+        }
+        const downloads = [];
+        const firstTrack = tracks[0];
+        if (firstTrack.data && firstTrack.trackToken) {
+          try {
+            const trackMp = createMultipartBody({
+              data: firstTrack.data,
+              base: firstTrack.base || cleanUrl,
+              token: firstTrack.trackToken
+            });
+            const { data: dlRes } = await axios7.post(
+              BASE7 + "/action/track",
+              trackMp.body,
+              {
+                headers: {
+                  "Content-Type": trackMp.contentType,
+                  "User-Agent": ua,
+                  Referer: BASE7 + "/en1",
+                  Origin: BASE7,
+                  Cookie: cookies
+                },
+                timeout: 15e3
+              }
+            );
+            const dlHtml = dlRes?.data || dlRes?.html || "";
+            if (dlHtml) {
+              const $dl = cheerio4.load(dlHtml);
+              $dl("a[href^='http']").each((_, a) => {
+                const href = $dl(a).attr("href");
+                const text = $dl(a).text().trim();
+                if (href && !href.includes("tunecable") && !href.includes("premium") && !text.toLowerCase().includes("another song")) {
+                  const isCover = text.toLowerCase().includes("cover") || href.includes("cover") || href.includes("scdn.co") || /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(href);
+                  downloads.push({
+                    quality: isCover ? "cover" : "320kbps",
+                    type: isCover ? "photo" : "mp3",
+                    url: href
+                  });
+                }
+              });
+            }
+          } catch (_) {
+          }
+        }
+        if (downloads.length === 0) {
+          tracks.forEach((t, i) => {
+            const label = t.artist ? `${t.artist} - ${t.title}` : t.title;
+            downloads.push({
+              quality: "320kbps",
+              type: "mp3",
+              title: label,
+              trackIndex: i + 1,
+              url: BASE7 + "/action"
+            });
+          });
+        }
+        const isMultiTrack = tracks.length > 1;
+        const displayTitle = firstTrack.artist ? `${firstTrack.artist} - ${firstTrack.title}` : firstTrack.title || titleH || "Spotify Track";
+        const result = {
+          title: isMultiTrack ? `${firstTrack.artist ? firstTrack.artist + " - " : ""}${titleH || firstTrack.title} (${tracks.length} tracks)` : displayTitle,
+          thumbnail: firstTrack.thumbnail || thumbImg,
+          type: isMultiTrack ? "playlist" : "audio",
+          trackCount: isMultiTrack ? tracks.length : 1,
+          downloads
+        };
+        if (isMultiTrack) {
+          result.tracks = tracks.map((t, i) => ({
+            index: i + 1,
+            title: t.title,
+            artist: t.artist,
+            thumbnail: t.thumbnail,
+            track_url: t.track_url
+          }));
+        }
+        return {
+          status: true,
+          result
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message || "Failed to scrape Spotify via Spotmate."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/spotify/soundloaders/index.js
+var require_soundloaders = __commonJS({
+  "router/scrapr/spotify/soundloaders/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function createMultipartBody(fields) {
+      const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
+      let body = "";
+      for (const [k, v] of Object.entries(fields)) {
+        if (v !== void 0 && v !== null) {
+          body += `--${boundary}\r
+Content-Disposition: form-data; name="${k}"\r
+\r
+${v}\r
+`;
+        }
+      }
+      body += `--${boundary}--\r
+`;
+      return {
+        body,
+        contentType: `multipart/form-data; boundary=${boundary}`
+      };
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim().split("?")[0];
+        const BASE7 = "https://spotimate.app";
+        const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+        const r1 = await axios7.get(BASE7 + "/en1", {
+          headers: { "User-Agent": ua, Accept: "*/*" },
+          timeout: 1e4
+        });
+        let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        let token = "";
+        try {
+          const vRes = await axios7.post(
+            BASE7 + "/api/userverify",
+            "url=" + encodeURIComponent(cleanUrl),
+            {
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "User-Agent": ua,
+                "X-Requested-With": "XMLHttpRequest",
+                Referer: BASE7 + "/en1",
+                Origin: BASE7,
+                Cookie: cookies
+              },
+              timeout: 8e3
+            }
+          );
+          if (vRes.data?.token) token = vRes.data.token;
+          const vCookies = (vRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+          if (vCookies) cookies = cookies ? `${cookies}; ${vCookies}` : vCookies;
+        } catch (_) {
+        }
+        const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
+        const { data: actRes, headers: actHeaders } = await axios7.post(
+          BASE7 + "/action",
+          actMp.body,
+          {
+            headers: {
+              "Content-Type": actMp.contentType,
+              "User-Agent": ua,
+              Referer: BASE7 + "/en1",
+              Origin: BASE7,
+              Cookie: cookies
+            },
+            timeout: 15e3
+          }
+        );
+        const actCookies = (actHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        if (actCookies) cookies = cookies ? `${cookies}; ${actCookies}` : actCookies;
+        if (!actRes || actRes.success === false) {
+          throw new Error(actRes?.message || "Spotmate returned failure.");
+        }
+        const html = actRes.html || "";
+        const $ = cheerio4.load(html);
+        const titleH = $("h2, h3").first().text().trim();
+        const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
+        const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
+        const tracks = [];
+        $("form").each((_, form) => {
+          const dataVal = $(form).find('input[name="data"]').val() || "";
+          const trackToken = $(form).find('input[name="token"]').val() || $(form).find('input[name="track_token"]').val() || "";
+          const baseVal = $(form).find('input[name="base"]').val() || cleanUrl;
+          if (!dataVal && !trackToken) return;
+          let trackInfo = { title: "", artist: "", thumbnail: "" };
+          if (dataVal) {
+            try {
+              const decoded = JSON.parse(Buffer.from(dataVal, "base64").toString());
+              trackInfo.title = decoded.name || decoded.title || "";
+              trackInfo.artist = decoded.artist || decoded.singer || "";
+              trackInfo.thumbnail = decoded.cover || "";
+            } catch (_2) {
+            }
+          }
+          tracks.push({
+            data: dataVal,
+            base: baseVal,
+            trackToken,
+            title: trackInfo.title || titleH || "Spotify Track",
+            artist: trackInfo.artist || artistP || "",
+            thumbnail: trackInfo.thumbnail || thumbImg
+          });
+        });
+        if (tracks.length === 0) {
+          throw new Error("No tracks found from SoundLoaders.");
+        }
+        const downloads = [];
+        const firstTrack = tracks[0];
+        if (firstTrack.data && firstTrack.trackToken) {
+          try {
+            const trackMp = createMultipartBody({
+              data: firstTrack.data,
+              base: firstTrack.base || cleanUrl,
+              token: firstTrack.trackToken
+            });
+            const { data: dlRes } = await axios7.post(
+              BASE7 + "/action/track",
+              trackMp.body,
+              {
+                headers: {
+                  "Content-Type": trackMp.contentType,
+                  "User-Agent": ua,
+                  Referer: BASE7 + "/en1",
+                  Origin: BASE7,
+                  Cookie: cookies
+                },
+                timeout: 15e3
+              }
+            );
+            const dlHtml = dlRes?.data || dlRes?.html || "";
+            if (dlHtml) {
+              const $dl = cheerio4.load(dlHtml);
+              $dl("a[href^='http']").each((_, a) => {
+                const href = $dl(a).attr("href");
+                const text = $dl(a).text().trim();
+                if (href && !href.includes("tunecable") && !href.includes("premium") && !text.toLowerCase().includes("another song")) {
+                  const isCover = text.toLowerCase().includes("cover") || href.includes("cover") || href.includes("scdn.co") || /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(href);
+                  downloads.push({
+                    quality: isCover ? "cover" : "320kbps",
+                    type: isCover ? "photo" : "audio",
+                    url: href
+                  });
+                }
+              });
+            }
+          } catch (_) {
+          }
+        }
+        if (downloads.length === 0) {
+          tracks.forEach((t, i) => {
+            const label = t.artist ? `${t.artist} - ${t.title}` : t.title;
+            downloads.push({
+              quality: "320kbps",
+              type: "audio",
+              title: label,
+              trackIndex: i + 1,
+              url: BASE7 + "/action"
+            });
+          });
+        }
+        return {
+          status: true,
+          result: {
+            title: firstTrack.title || titleH || "Spotify Track",
+            artist: firstTrack.artist || artistP || void 0,
+            thumbnail: firstTrack.thumbnail || thumbImg,
+            type: "audio",
+            downloads
+          }
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message || "Failed to scrape Spotify via SoundLoaders."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/spotify/spotidown/index.js
+var require_spotidown = __commonJS({
+  "router/scrapr/spotify/spotidown/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    async function resolveSpotifyUrl(url) {
+      let target = url.trim();
+      if (target.includes("spotify.link") || target.includes("spotify.com/s/")) {
+        try {
+          const res = await axios7.get(target, {
+            headers: {
+              "User-Agent": "WhatsApp/2.21.19.21 A"
+            },
+            maxRedirects: 5,
+            validateStatus: (s) => s >= 200 && s < 400,
+            timeout: 1e4
+          });
+          if (res.headers.location) {
+            target = res.headers.location.split("?")[0];
+          } else if (res.data && typeof res.data === "string") {
+            const ogMatch = res.data.match(/<meta property="og:url" content="([^"]+)"/i);
+            if (ogMatch && ogMatch[1]) {
+              target = ogMatch[1].split("?")[0];
+            }
+          }
+        } catch (_) {
+        }
+      }
+      return target.split("?")[0];
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("URL is required");
+        }
+        const cleanUrl = await resolveSpotifyUrl(url);
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Accept: "application/json, text/javascript, */*; q=0.01",
+          "X-Requested-With": "XMLHttpRequest",
+          Referer: "https://spotidown.app/",
+          Origin: "https://spotidown.app"
+        };
+        const r2 = await axios7.post(
+          "https://spotidown.app/action",
+          new URLSearchParams({
+            url: cleanUrl,
+            "g-recaptcha-response": "dummy_token"
+          }).toString(),
+          {
+            headers: {
+              ...headers2,
+              "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+            },
+            timeout: 15e3
+          }
+        );
+        const cookies = (r2.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const r2Data = typeof r2.data === "string" ? JSON.parse(r2.data) : r2.data;
+        if (!r2Data || r2Data.error) {
+          throw new Error(r2Data?.message || "Failed to process Spotify URL on SpotiDown.");
+        }
+        const $ = cheerio4.load(r2Data.data || r2Data);
+        const forms = $('form[name="submitspurl"]');
+        if (!forms.length) {
+          throw new Error("No tracks found for this Spotify link.");
+        }
+        const isMultiTrack = forms.length > 1;
+        const tracks = [];
+        forms.each((i, form) => {
+          const dataVal = $(form).find('input[name="data"]').val() || "";
+          const baseVal = $(form).find('input[name="base"]').val() || cleanUrl;
+          const tokenVal = $(form).find('input[name="token"]').val() || "";
+          let meta = {};
+          if (dataVal) {
+            try {
+              meta = JSON.parse(Buffer.from(dataVal, "base64").toString("utf-8"));
+            } catch (_) {
+            }
+          }
+          const container = $(form).closest(".grid-container, .row, .spotidown-downloader, div");
+          const name = meta.name || meta.title || container.find("h1, h2, h3").first().text().trim() || "Spotify Track";
+          const artist = meta.artist || meta.singer || container.find("p").first().text().trim() || "";
+          const thumbnail = meta.cover || $(form).closest(".grid-container").find("img").attr("src") || $(".spotidown-downloader-left img").attr("src") || "";
+          tracks.push({
+            index: i + 1,
+            title: name,
+            artist,
+            album: meta.album || void 0,
+            duration: meta.duration || void 0,
+            thumbnail,
+            track_url: meta.tid ? `https://open.spotify.com/track/${meta.tid}` : void 0,
+            payload: {
+              data: dataVal,
+              base: baseVal,
+              token: tokenVal,
+              "g-recaptcha-response": "dummy_token"
+            }
+          });
+        });
+        const first = tracks[0];
+        const r3 = await axios7.post(
+          "https://spotidown.app/action/track",
+          new URLSearchParams(first.payload).toString(),
+          {
+            headers: {
+              ...headers2,
+              "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+              Cookie: cookies
+            },
+            timeout: 15e3
+          }
+        );
+        const r3Data = typeof r3.data === "string" ? JSON.parse(r3.data) : r3.data;
+        if (!r3Data || r3Data.error) {
+          throw new Error(r3Data?.message || "Failed to resolve track download link.");
+        }
+        const $3 = cheerio4.load(r3Data.data || r3Data);
+        const downloads = [];
+        $3("a").each((_, a) => {
+          const href = $3(a).attr("href");
+          const text = $3(a).text().trim();
+          if (href && href.startsWith("http") && !href.includes("premium.html") && text !== "Download Another Song") {
+            const isCover = text.toLowerCase().includes("cover") || href.includes("cover");
+            downloads.push({
+              type: isCover ? "image" : "audio",
+              quality: isCover ? "Cover [HD]" : "320kbps",
+              url: href
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No download links found from SpotiDown.");
+        }
+        const result = {
+          title: isMultiTrack ? `${first.artist ? first.artist + " - " : ""}${first.album || first.title} (${tracks.length} tracks)` : first.artist ? `${first.artist} - ${first.title}` : first.title,
+          artist: first.artist || void 0,
+          album: first.album || void 0,
+          thumbnail: first.thumbnail,
+          type: isMultiTrack ? "playlist" : "audio",
+          trackCount: isMultiTrack ? tracks.length : 1,
+          downloads
+        };
+        if (isMultiTrack) {
+          result.tracks = tracks.map((t) => ({
+            index: t.index,
+            title: t.title,
+            artist: t.artist,
+            duration: t.duration,
+            thumbnail: t.thumbnail,
+            track_url: t.track_url
+          }));
+        }
+        return {
+          status: true,
+          result
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to scrape Spotify via SpotiDown."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/spotify/spotisaver/index.js
+var require_spotisaver = __commonJS({
+  "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var BASE7 = "https://spotisaver.net";
+    var UA14 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
+    async function scrape(url) {
+      try {
+        const match = url.match(REGEX_SPOTIFY);
+        if (!match) throw new Error("Must be a valid Spotify URL.");
+        const type = match[1];
+        const id = match[2];
+        const lang = "en";
+        const r1 = await axios7.get(BASE7 + "/en1", {
+          headers: { "User-Agent": UA14 },
+          timeout: 1e4
+        });
+        const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const html = r1.data;
+        const matchSig = html.match(/playlistRequestSignature\s*=\s*(\{.*?\});/s);
+        if (!matchSig) {
+          throw new Error("Could not parse signature configuration from Spotisaver.");
+        }
+        let sigConfig;
+        try {
+          sigConfig = new Function(`return (${matchSig[1]});`)();
+        } catch (_) {
+          throw new Error("Failed to evaluate signature configuration.");
+        }
+        const matchIp = html.match(/user_ip\s*=\s*["\x27](.*?)["\x27]/);
+        const userIp = matchIp ? matchIp[1] : "";
+        const wire = sigConfig.wire || {};
+        const ctxObj = { id, type, lang };
+        const b64 = Buffer.from(JSON.stringify(ctxObj)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+        const sigParams = new URLSearchParams();
+        sigParams.set(wire.token_param, sigConfig.requestToken);
+        sigParams.set(wire.action_param, wire.actions["get_playlist"]);
+        sigParams.set(wire.ctx_param, b64);
+        const rSig = await axios7.get(
+          BASE7 + sigConfig.endpoint + "?" + sigParams.toString(),
+          {
+            headers: {
+              "User-Agent": UA14,
+              Accept: "application/json",
+              Referer: BASE7 + "/en1",
+              Cookie: cookies
+            },
+            timeout: 1e4
+          }
+        );
+        if (!rSig.data || !rSig.data.success || !rSig.data.token) {
+          throw new Error("Failed to obtain request signature from Spotisaver.");
+        }
+        const reqHeaders = {
+          "User-Agent": UA14,
+          Accept: "application/json",
+          Referer: BASE7 + "/en1",
+          Cookie: cookies
+        };
+        reqHeaders[wire.sig_header] = rSig.data.token;
+        reqHeaders[wire.exp_header] = String(rSig.data.exp);
+        const rPlay = await axios7.get(
+          BASE7 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
+          {
+            headers: reqHeaders,
+            timeout: 15e3
+          }
+        );
+        const data = rPlay.data;
+        if (!data || data.error) {
+          throw new Error(
+            data?.error || "Failed to retrieve Spotify data from Spotisaver."
+          );
+        }
+        const info = data.playlist_info || {};
+        const rawTracks = data.tracks || [];
+        if (rawTracks.length === 0) {
+          throw new Error("No tracks found from Spotisaver.");
+        }
+        const first = rawTracks[0];
+        const isMultiTrack = type !== "track" || rawTracks.length > 1;
+        const title = first.name || info.name || "Spotify Track";
+        const artist = first.artists && first.artists.length > 0 ? first.artists.join(", ") : info.owner || "";
+        const thumbnail = first.image?.url || info.images && info.images[0]?.url || "";
+        const downloads = [
+          {
+            type: "audio",
+            quality: "320kbps",
+            url: `${BASE7}/api/download_track.php?id=${first.id}`
+          }
+        ];
+        if (thumbnail) {
+          downloads.push({
+            type: "image",
+            quality: "Cover [HD]",
+            url: thumbnail
+          });
+        }
+        const tracks = rawTracks.map((t, idx) => ({
+          index: idx + 1,
+          id: t.id,
+          title: t.name,
+          artist: t.artists ? t.artists.join(", ") : "",
+          album: t.album || void 0,
+          duration: t.duration_ms ? Math.round(t.duration_ms / 1e3) : void 0,
+          thumbnail: t.image?.url || t.thumb_image?.url || thumbnail
+        }));
+        const result = {
+          title: isMultiTrack ? `${artist ? artist + " - " : ""}${info.name || title} (${tracks.length} tracks)` : artist ? `${artist} - ${title}` : title,
+          artist: artist || void 0,
+          album: first.album || (type === "album" ? info.name : void 0),
+          thumbnail,
+          type: isMultiTrack ? "playlist" : "audio",
+          trackCount: tracks.length,
+          downloads
+        };
+        if (isMultiTrack) {
+          result.tracks = tracks;
+        }
+        result.getAudioBuffer = async (trackIndex = 0) => {
+          const target = rawTracks[trackIndex] || first;
+          const dlCtx = {
+            lang: "en",
+            id: String(target.id).trim(),
+            name: String(target.name).trim(),
+            duration_ms: String(Math.trunc(target.duration_ms || 0))
+          };
+          const b64Dl = Buffer.from(JSON.stringify(dlCtx)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+          const dlSigParams = new URLSearchParams();
+          dlSigParams.set(wire.token_param, sigConfig.requestToken);
+          dlSigParams.set(wire.action_param, wire.actions["download_track"]);
+          dlSigParams.set(wire.ctx_param, b64Dl);
+          const rDlSig = await axios7.get(
+            BASE7 + sigConfig.endpoint + "?" + dlSigParams.toString(),
+            {
+              headers: {
+                "User-Agent": UA14,
+                Accept: "application/json",
+                Referer: BASE7 + "/en1",
+                Cookie: cookies
+              },
+              timeout: 1e4
+            }
+          );
+          const dlHeaders = {
+            "User-Agent": UA14,
+            "Content-Type": "application/json",
+            Referer: BASE7 + "/en1",
+            Cookie: cookies
+          };
+          dlHeaders[wire.sig_header] = rDlSig.data.token;
+          dlHeaders[wire.exp_header] = String(rDlSig.data.exp);
+          const rDl = await axios7.post(
+            BASE7 + "/api/download_track.php",
+            {
+              track: target,
+              download_dir: "downloads",
+              filename_tag: "SPOTISAVER",
+              user_ip: userIp,
+              is_premium: false,
+              lang: "en"
+            },
+            {
+              headers: dlHeaders,
+              responseType: "arraybuffer",
+              timeout: 45e3
+            }
+          );
+          return Buffer.from(rDl.data);
+        };
+        return {
+          status: true,
+          result
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message || "Failed to scrape Spotify via Spotisaver."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/applemusic/aplmate/index.js
+var require_aplmate = __commonJS({
+  "router/scrapr/applemusic/aplmate/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    async function scrape(url) {
+      try {
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Accept: "application/json, text/javascript, */*; q=0.01",
+          "X-Requested-With": "XMLHttpRequest",
+          Referer: "https://aplmate.com/",
+          Origin: "https://aplmate.com"
+        };
+        const r1 = await axios7.get("https://aplmate.com/", { headers: { ...headers2, Accept: "text/html" } });
+        const cookieStr = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const r2 = await axios7.post("https://aplmate.com/action/userverify", `url=${encodeURIComponent(url)}`, {
+          headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Cookie: cookieStr }
+        });
+        const token = r2.data?.success ? r2.data.token : null;
+        if (!token) throw new Error(r2.data?.message || "Failed to get verification token.");
+        const fd1 = new URLSearchParams();
+        fd1.append("url", url);
+        fd1.append("cf-turnstile-response", token);
+        const r3 = await axios7.post("https://aplmate.com/action", fd1.toString(), {
+          headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr }
+        });
+        if (r3.data.error) throw new Error(r3.data.message || "Error during initial action.");
+        let firstMeta = null;
+        let finalHtml = r3.data.html;
+        const $ = cheerio4.load(r3.data.html);
+        const form2 = $('form[name="submitapurl"]');
+        if (form2.length) {
+          const fb = form2.find('input[name="data"]').val();
+          if (fb) {
+            try {
+              firstMeta = JSON.parse(Buffer.from(fb, "base64").toString("utf-8"));
+            } catch (_) {
+            }
+          }
+          try {
+            const fd2 = new URLSearchParams();
+            form2.find("input").each((i, el) => {
+              const name = $(el).attr("name");
+              const value = $(el).attr("value") || "";
+              if (name) fd2.append(name, value);
+            });
+            const r4 = await axios7.post("https://aplmate.com/action/track", fd2.toString(), {
+              headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr },
+              timeout: 8e3
+            });
+            if (!r4.data.error && r4.data.data) {
+              finalHtml = r4.data.data;
+            }
+          } catch (_) {
+          }
+        }
+        const $2 = cheerio4.load(finalHtml);
+        const title = firstMeta?.name || $2(".hover-underline").first().text().trim() || $2("h3").first().text().trim() || "Apple Music Content";
+        const artist = firstMeta?.artist || $2("p").first().text().trim() || "";
+        const thumbnail = firstMeta?.cover || $2("img").first().attr("src") || null;
+        const downloads = [];
+        $2("a").each((i, el) => {
+          const link = $2(el).attr("href");
+          const text = $2(el).text().trim();
+          if (link && (link.includes("/dl?token=") || $2(el).hasClass("abutton"))) {
+            if (link.includes("ko-fi.com") || link.includes("premium.html")) return;
+            downloads.push({ type: text || "Download", url: link.startsWith("http") ? link : "https://aplmate.com" + link });
+          }
+        });
+        if (downloads.length === 0 && (firstMeta?.cover || thumbnail)) {
+          downloads.push({
+            type: "cover",
+            quality: "HD Cover",
+            url: firstMeta?.cover || thumbnail
+          });
+        }
+        return { status: true, result: { title: artist ? `${artist} - ${title}` : title, thumbnail, type: "audio", downloads } };
+      } catch (error) {
+        return { status: false, message: error.message };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/soundcloud/direct/index.js
+var require_direct3 = __commonJS({
+  "router/scrapr/soundcloud/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var DEFAULT_CLIENT_ID = "Hpp4j7peQTPimFlKMjTX3y3mK2946b7y";
+    var cachedClientId = null;
+    var lastClientFetch = 0;
+    async function getSoundcloudClientId() {
+      if (cachedClientId && Date.now() - lastClientFetch < 36e5) {
+        return cachedClientId;
+      }
+      try {
+        const res = await axios7.get("https://soundcloud.com", {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+          },
+          timeout: 8e3
+        });
+        const $ = cheerio4.load(res.data);
+        const scriptSrcs = $("script[src]").map((_, el) => $(el).attr("src")).get().filter((s) => s && s.includes("sndcdn.com"));
+        for (const src of scriptSrcs.slice(-5)) {
+          const sr = await axios7.get(src, { timeout: 6e3 });
+          const match = sr.data?.match(/client_id[:=]["']([a-zA-Z0-9]{32})["']/);
+          if (match && match[1]) {
+            cachedClientId = match[1];
+            lastClientFetch = Date.now();
+            return cachedClientId;
+          }
+        }
+      } catch (_) {
+      }
+      cachedClientId = DEFAULT_CLIENT_ID;
+      return cachedClientId;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid SoundCloud URL.");
+        }
+        const cleanUrl = url.trim().split("?")[0];
+        const clientId = await getSoundcloudClientId();
+        const resolveRes = await axios7.get(
+          `https://api-v2.soundcloud.com/resolve?url=${encodeURIComponent(
+            cleanUrl
+          )}&client_id=${clientId}`,
+          {
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            timeout: 12e3
+          }
+        );
+        const data = resolveRes.data;
+        if (!data) throw new Error("Could not resolve SoundCloud track metadata.");
+        const title = data.title || "SoundCloud Track";
+        const author = data.user?.username || data.user?.name || "SoundCloud Artist";
+        const thumbnail = data.artwork_url || data.user?.avatar_url || "";
+        const transcodings = data.media?.transcodings || [];
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        for (const t of transcodings) {
+          if (t.url) {
+            try {
+              const sRes = await axios7.get(`${t.url}?client_id=${clientId}`, {
+                timeout: 6e3
+              });
+              const streamUrl2 = sRes.data?.url;
+              if (streamUrl2 && !seen.has(streamUrl2)) {
+                seen.add(streamUrl2);
+                const isHls = t.format?.protocol === "hls";
+                const quality = t.preset || (isHls ? "HLS Stream" : "128kbps MP3");
+                downloads.push({
+                  type: "audio",
+                  quality,
+                  url: streamUrl2
+                });
+              }
+            } catch (_) {
+            }
+          }
+        }
+        if (downloads.length === 0) {
+          const fallbackUrl = `https://soundcloudtomp3download.com/download.php?sc=${encodeURIComponent(
+            cleanUrl
+          )}&title=${encodeURIComponent(title)}&artist=${encodeURIComponent(author)}`;
+          downloads.push({
+            type: "audio",
+            quality: "MP3 (128kbps)",
+            url: fallbackUrl
+          });
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: { name: author },
+            thumbnail,
+            type: "audio",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to resolve SoundCloud track."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/soundcloud/klickaud/index.js
+var require_klickaud = __commonJS({
+  "router/scrapr/soundcloud/klickaud/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    async function scrape(url) {
+      try {
+        const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+        let cookies = [];
+        const updateCookies = (res) => {
+          const setCookie = res.headers["set-cookie"] || [];
+          setCookie.forEach((c) => {
+            const val = c.split(";")[0];
+            if (val) cookies.push(val);
+          });
+        };
+        const getCookieHeader = () => cookies.join("; ");
+        const tokenRes = await axios7.get("https://www.klickaud.org/csrf-token-endpoint.php", {
+          headers: {
+            "User-Agent": ua,
+            Referer: "https://www.klickaud.org/en17/",
+            Accept: "application/json"
+          },
+          timeout: 1e4
+        });
+        updateCookies(tokenRes);
+        const csrfToken = tokenRes.data?.csrf_token;
+        if (!csrfToken) {
+          return { status: false, message: "Failed to obtain CSRF token from Klickaud." };
+        }
+        const params = new URLSearchParams();
+        params.append("value", url);
+        params.append("csrf_token", csrfToken);
+        const postRes = await axios7.post("https://www.klickaud.org/download.php", params.toString(), {
+          headers: {
+            "User-Agent": ua,
+            Referer: "https://www.klickaud.org/en17/",
+            Origin: "https://www.klickaud.org",
+            "Content-Type": "application/x-www-form-urlencoded",
+            Cookie: getCookieHeader()
+          },
+          timeout: 15e3
+        });
+        updateCookies(postRes);
+        const html = postRes.data || "";
+        const downloadMode = (html.match(/const\s+downloadMode\s*=\s*["']([^"']+)["']/) || [])[1];
+        const directUrl = (html.match(/const\s+directDownloadUrl\s*=\s*["']([^"']*)["']/) || [])[1];
+        const defaultFileName = (html.match(/const\s+defaultFileName\s*=\s*["']([^"']+)["']/) || [])[1] || "SoundCloud Track";
+        const sseGrant = (html.match(/const\s+sseGrant\s*=\s*["']([^"']+)["']/) || [])[1];
+        const cleanTitle2 = (raw) => raw.replace(/_KLICKAUD\.mp3$/i, "").replace(/_forhub_soundcloud_to_mp3\.mp3$/i, "").replace(/\.mp3$/i, "").replace(/_/g, " ").trim();
+        if (downloadMode === "direct" && directUrl) {
+          return {
+            status: true,
+            result: {
+              title: cleanTitle2(defaultFileName),
+              type: "audio",
+              downloads: [{ type: "MP3 (128kbps)", url: directUrl }]
+            }
+          };
+        }
+        if (!sseGrant) {
+          return { status: false, message: "Could not retrieve download session grant from Klickaud." };
+        }
+        const capRes = await axios7.post(
+          "https://www.klickaud.org/sse_capability.php",
+          { grant: sseGrant, url },
+          {
+            headers: {
+              "User-Agent": ua,
+              Referer: "https://www.klickaud.org/download.php",
+              Origin: "https://www.klickaud.org",
+              "Content-Type": "application/json",
+              Cookie: getCookieHeader()
+            },
+            timeout: 1e4
+          }
+        );
+        updateCookies(capRes);
+        const capability = capRes.data?.capability;
+        if (!capability) {
+          return { status: false, message: "Could not authorize download capability." };
+        }
+        const sseUrl = `https://www.klickaud.org/worker_sse.php?url=${encodeURIComponent(url)}&cap=${encodeURIComponent(capability)}`;
+        return await new Promise((resolve) => {
+          axios7({
+            method: "get",
+            url: sseUrl,
+            responseType: "stream",
+            headers: {
+              "User-Agent": ua,
+              Referer: "https://www.klickaud.org/download.php",
+              Cookie: getCookieHeader(),
+              Accept: "text/event-stream"
+            },
+            timeout: 45e3
+          }).then((response) => {
+            let buffer = "";
+            let found = false;
+            response.data.on("data", (chunk) => {
+              if (found) return;
+              buffer += chunk.toString();
+              if (buffer.includes("event: ready")) {
+                const lines = buffer.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                  if (lines[i].trim() === "event: ready" && lines[i + 1]?.startsWith("data:")) {
+                    try {
+                      const data = JSON.parse(lines[i + 1].replace("data:", "").trim());
+                      if (data.download_url) {
+                        found = true;
+                        const title = data.file_name ? cleanTitle2(data.file_name) : cleanTitle2(defaultFileName);
+                        resolve({
+                          status: true,
+                          result: {
+                            title,
+                            type: "audio",
+                            downloads: [{ type: "MP3 (128kbps)", url: data.download_url }]
+                          }
+                        });
+                        response.data.destroy();
+                      }
+                    } catch (e) {
+                    }
+                  }
+                }
+              }
+              if (buffer.includes("event: failed")) {
+                found = true;
+                resolve({ status: false, message: "Worker failed to process this track." });
+                response.data.destroy();
+              }
+            });
+            response.data.on("end", () => {
+              if (!found) resolve({ status: false, message: "SSE stream ended without download URL." });
+            });
+            response.data.on("error", (err) => {
+              if (!found) resolve({ status: false, message: err.message });
+            });
+          }).catch((err) => resolve({ status: false, message: err.message }));
+        });
+      } catch (err) {
+        try {
+          const direct = require_direct3();
+          const fallback = await direct.scrape(url);
+          if (fallback.status && fallback.result) return fallback;
+        } catch (_) {
+        }
+        return { status: false, message: err.message };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/bandcamp/direct/index.js
+var require_direct4 = __commonJS({
+  "router/scrapr/bandcamp/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    async function scrape(url, options = {}) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("URL is required");
+        }
+        const cleanUrl = url.trim().split("?")[0];
+        const res = await axios7.get(cleanUrl, {
+          headers: {
+            "User-Agent": "curl/8.7.1",
+            Accept: "*/*"
+          },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        const tralbumEl = $("script[data-tralbum]");
+        const tralbumRaw = tralbumEl.attr("data-tralbum");
+        if (!tralbumRaw) {
+          throw new Error("Could not find track metadata in Bandcamp page.");
+        }
+        const data = JSON.parse(tralbumRaw);
+        const artist = data.artist || $("meta[property='og:site_name']").attr("content") || "Bandcamp Artist";
+        let cover = $("link[rel='image_src']").attr("href") || $("meta[property='og:image']").attr("content") || "";
+        if (cover && cover.includes("_16.")) {
+          cover = cover.replace("_16.", "_10.");
+        }
+        const title = data.current?.title || $("meta[property='og:title']").attr("content") || "Bandcamp Track";
+        const releaseYear = data.current?.publish_date ? new Date(data.current.publish_date).getFullYear().toString() : null;
+        const album = data.current?.type === "album" ? title : null;
+        const isAlbum = data.current?.type === "album" || Array.isArray(data.trackinfo) && data.trackinfo.length > 1;
+        const tracks = (data.trackinfo || []).map((t, idx) => {
+          const streamUrl2 = t.file ? t.file["mp3-128"] || Object.values(t.file)[0] : null;
+          const dlLinks = [];
+          if (streamUrl2) {
+            dlLinks.push({
+              type: "Download MP3 (128kb)",
+              quality: "128kbps",
+              url: streamUrl2
+            });
+          }
+          if (cover) {
+            dlLinks.push({
+              type: "Download Cover [HD]",
+              quality: "Cover [HD]",
+              url: cover
+            });
+          }
+          return {
+            index: t.track_num || idx + 1,
+            title: t.title,
+            artist: t.artist || artist,
+            album: album || null,
+            cover: cover || null,
+            releaseYear: releaseYear || null,
+            downloads: dlLinks
+          };
+        });
+        const downloads = [];
+        for (const track of tracks) {
+          for (const dl of track.downloads) {
+            if (!downloads.some((d) => d.url === dl.url)) {
+              downloads.push(dl);
+            }
+          }
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            artist,
+            album,
+            cover,
+            releaseYear,
+            type: isAlbum ? "album" : "track",
+            trackCount: tracks.length,
+            tracks,
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/bandcamp/bandcampdownloader/index.js
+var require_bandcampdownloader = __commonJS({
+  "router/scrapr/bandcamp/bandcampdownloader/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function createMultipartBody(fields) {
+      const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
+      let body = "";
+      for (const [k, v] of Object.entries(fields)) {
+        if (v !== void 0 && v !== null) {
+          body += `--${boundary}\r
+Content-Disposition: form-data; name="${k}"\r
+\r
+${v}\r
+`;
+        }
+      }
+      body += `--${boundary}--\r
+`;
+      return {
+        body,
+        contentType: `multipart/form-data; boundary=${boundary}`
+      };
+    }
+    async function scrape(url, options = {}) {
+      const quality = options.quality || "320";
+      try {
+        const cleanUrl = url.trim().split("?")[0];
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+        };
+        const r1 = await axios7.get("https://bandcampdownloader.app/", {
+          headers: headers2,
+          timeout: 15e3
+        });
+        let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const tokenRes = await axios7.post(
+          "https://bandcampdownloader.app/get/token",
+          null,
+          {
+            headers: {
+              ...headers2,
+              "X-BandcampDownloader": "form",
+              Referer: "https://bandcampdownloader.app/",
+              Origin: "https://bandcampdownloader.app",
+              Cookie: cookies
+            },
+            timeout: 15e3
+          }
+        );
+        const tokenCookies = (tokenRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        if (tokenCookies) {
+          cookies = cookies ? `${cookies}; ${tokenCookies}` : tokenCookies;
+        }
+        const csrfToken = tokenRes.data?.token;
+        if (!csrfToken) {
+          throw new Error("Failed to extract CSRF token from page.");
+        }
+        const actMp = createMultipartBody({
+          url: cleanUrl,
+          lang: "en",
+          csrf_token: csrfToken
+        });
+        const r2 = await axios7.post(
+          "https://bandcampdownloader.app/action",
+          actMp.body,
+          {
+            headers: {
+              ...headers2,
+              "Content-Type": actMp.contentType,
+              Referer: "https://bandcampdownloader.app/",
+              Origin: "https://bandcampdownloader.app",
+              Cookie: cookies
+            },
+            timeout: 3e4
+          }
+        );
+        if (r2.data.error) {
+          throw new Error(r2.data.message || "Failed to process Bandcamp URL.");
+        }
+        if (!r2.data.success || !r2.data.html) {
+          throw new Error("Unexpected response from server.");
+        }
+        const $2 = cheerio4.load(r2.data.html);
+        const trackForms = $2('form[name="submitapurl"]');
+        if (trackForms.length === 0) {
+          throw new Error("No tracks found in the response.");
+        }
+        const firstDataB64 = $2(trackForms.first()).find('input[name="data"]').val();
+        const firstMeta = JSON.parse(
+          Buffer.from(firstDataB64, "base64").toString("utf8")
+        );
+        const isAlbum = trackForms.length > 1;
+        const tracks = [];
+        trackForms.each((i, form) => {
+          const formFields = {};
+          $2(form).find("input").each((_, inp) => {
+            const name = $2(inp).attr("name");
+            const val = $2(inp).attr("value");
+            if (name) formFields[name] = val || "";
+          });
+          const meta = JSON.parse(
+            Buffer.from(formFields.data, "base64").toString("utf8")
+          );
+          tracks.push({
+            index: i + 1,
+            title: meta.name,
+            artist: meta.artist,
+            album: meta.album || null,
+            cover: meta.cover || null,
+            releaseYear: meta.release_year || null,
+            fields: formFields
+          });
+        });
+        const downloads = [];
+        for (const track of tracks) {
+          try {
+            const trackMp = createMultipartBody({
+              ...track.fields,
+              type: quality,
+              csrf_token: csrfToken
+            });
+            const r3 = await axios7.post(
+              "https://bandcampdownloader.app/action/track",
+              trackMp.body,
+              {
+                headers: {
+                  ...headers2,
+                  "Content-Type": trackMp.contentType,
+                  Referer: "https://bandcampdownloader.app/",
+                  Origin: "https://bandcampdownloader.app",
+                  Cookie: cookies
+                },
+                timeout: 6e4
+              }
+            );
+            if (r3.data.error) {
+              downloads.push({
+                index: track.index,
+                title: track.title,
+                artist: track.artist,
+                album: track.album,
+                cover: track.cover,
+                releaseYear: track.releaseYear,
+                error: r3.data.message || "Download failed"
+              });
+              continue;
+            }
+            const trackHtml = typeof r3.data === "object" ? r3.data.data : r3.data;
+            const $3 = cheerio4.load(trackHtml);
+            const dlLinks = [];
+            $3("a").each((_, el) => {
+              const href = $3(el).attr("href");
+              const label = $3(el).text().trim();
+              if (href && href.includes("/dl?token=") && !label.toLowerCase().includes("another song")) {
+                dlLinks.push({
+                  type: label,
+                  url: href.startsWith("http") ? href : `https://bandcampdownloader.app${href}`
+                });
+              }
+            });
+            downloads.push({
+              index: track.index,
+              title: track.title,
+              artist: track.artist,
+              album: track.album,
+              cover: track.cover,
+              releaseYear: track.releaseYear,
+              downloads: dlLinks
+            });
+          } catch (trackErr) {
+            downloads.push({
+              index: track.index,
+              title: track.title,
+              artist: track.artist,
+              error: trackErr.message
+            });
+          }
+        }
+        return {
+          status: true,
+          result: {
+            title: isAlbum ? firstMeta.album || firstMeta.name : firstMeta.name,
+            artist: firstMeta.artist,
+            album: firstMeta.album || null,
+            cover: firstMeta.cover || null,
+            releaseYear: firstMeta.release_year || null,
+            type: isAlbum ? "album" : "track",
+            trackCount: downloads.length,
+            tracks: downloads,
+            downloads: downloads.flatMap((t) => t.downloads || [])
+          }
+        };
+      } catch (error) {
+        try {
+          const direct = require_direct4();
+          const directRes = await direct.scrape(url, options);
+          if (directRes && directRes.status) {
+            return directRes;
+          }
+        } catch (_) {
+        }
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/pinterest/direct/index.js
+var require_direct5 = __commonJS({
+  "router/scrapr/pinterest/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var userAgents = [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ];
+    var isSiteAsset = (u) => u.includes("s.pinimg.com") || u.includes("/avatars/") || u.includes("/profile/") || u.includes("sprite") || u.includes("favicon") || u.includes("placeholder");
+    async function scrape(url) {
+      try {
+        const res = await axios7.get(url, {
+          headers: {
+            "User-Agent": userAgents[0],
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.5"
+          },
+          timeout: 1e4,
+          maxRedirects: 5
+        });
+        const html = res.data;
+        if (typeof html !== "string") {
+          throw new Error("Invalid response received from Pinterest.");
+        }
+        let title = "Pinterest Pin";
+        const ogTitle = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i);
+        if (ogTitle && ogTitle[1]) {
+          title = ogTitle[1].replace(/\s*\|\s*Pinterest$/i, "").trim();
+        }
+        const downloads = [];
+        const videoMatches = html.match(
+          /https:\/\/(?:v1\.pinimg\.com|7\.pinimg\.com|v\.pinimg\.com)\/[^"'\s]+\.mp4/gi
+        ) || html.match(/https:\/\/[^"'\s]+\.mp4[^\s"']*/gi) || [];
+        let rawImageMatches = html.match(
+          /https:\/\/i\.pinimg\.com\/originals\/[a-zA-Z0-9\/._-]+\.(?:jpg|jpeg|png|webp)/gi
+        ) || [];
+        if (rawImageMatches.length === 0) {
+          rawImageMatches = html.match(
+            /https:\/\/i\.pinimg\.com\/736x\/[a-zA-Z0-9\/._-]+\.(?:jpg|jpeg|png|webp)/gi
+          ) || [];
+        }
+        const uniqueVideos = [...new Set(videoMatches)];
+        const uniqueImages = [...new Set(rawImageMatches.filter((u) => !isSiteAsset(u)))];
+        uniqueVideos.forEach((vUrl) => {
+          downloads.push({ quality: "HD Video", type: "video", url: vUrl });
+        });
+        uniqueImages.forEach((iUrl) => {
+          downloads.push({ quality: "Original Image", type: "image", url: iUrl });
+        });
+        if (downloads.length === 0) {
+          throw new Error("Could not find pin media links directly from Pinterest.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            thumbnail: uniqueImages[0] || (uniqueVideos[0] ? downloads[0].url : ""),
+            type: uniqueVideos.length > 0 ? "video" : "image",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/pinterest/pindown/index.js
+var require_pindown = __commonJS({
+  "router/scrapr/pinterest/pindown/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var crypto4 = __require("crypto");
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim();
+        const userAgent2 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+        const client = axios7.create({
+          baseURL: "https://pindown.io",
+          headers: {
+            "User-Agent": userAgent2,
+            Referer: "https://pindown.io/",
+            Origin: "https://pindown.io"
+          },
+          timeout: 15e3
+        });
+        const { data: homeHtml, headers: homeHeaders } = await client.get("/");
+        const $home = cheerio4.load(homeHtml);
+        const cfgVal = $home("input[data-challenge-config]").attr("value") || $home("input[data-challenge-config]").val();
+        let config = { seedParts: ["PinDown.io", ":browser:", "challenge:v1"], lang: "en" };
+        if (cfgVal) {
+          try {
+            config = { ...config, ...JSON.parse(cfgVal) };
+          } catch (_) {
+          }
+        }
+        const homeCookies = (homeHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const { data: tokenData, headers: tokenHeaders } = await client.post(
+          "/api/token",
+          { url: cleanUrl },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "X-Form-Language": config.lang || "en",
+              "X-Requested-With": "XMLHttpRequest",
+              Cookie: homeCookies
+            }
+          }
+        );
+        const { id, p } = tokenData || {};
+        if (!id || !p) {
+          throw new Error("Could not acquire challenge token from pindown.io.");
+        }
+        const key = crypto4.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
+        const bytes = Buffer.from(p, "base64");
+        const decipher = crypto4.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
+        const challenge = JSON.parse(
+          Buffer.concat([decipher.update(bytes.slice(16)), decipher.final()]).toString("utf8")
+        );
+        let answer;
+        switch (challenge.t) {
+          case "r":
+            answer = challenge.n.reduce((s, n) => s + n, 0) * 2 + 1;
+            break;
+          case "b":
+            answer = (challenge.a ^ challenge.b) >> challenge.shift & 255;
+            break;
+          case "c":
+            answer = challenge.word.charCodeAt(challenge.index) * challenge.multiplier;
+            break;
+          case "m":
+            answer = (challenge.a + challenge.b) % 100 * challenge.multiplier;
+            break;
+          case "n":
+            answer = challenge.a * challenge.b + challenge.b * challenge.c + challenge.c * challenge.a - challenge.a;
+            break;
+          default:
+            throw new Error("Unknown challenge type from pindown.io.");
+        }
+        const verify = `${id}:${answer}:${challenge._e}:${challenge._h}`;
+        const tokenCookies = (tokenHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const allCookies = [homeCookies, tokenCookies].filter(Boolean).join("; ");
+        const formData = new URLSearchParams();
+        formData.append("url", cleanUrl);
+        formData.append("lang", config.lang || "en");
+        const { data: actionData } = await client.post("/action", formData.toString(), {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "X-Verify": verify,
+            "X-Requested-With": "XMLHttpRequest",
+            Cookie: allCookies
+          }
+        });
+        if (!actionData.success || !actionData.html) {
+          throw new Error(actionData.message || "Failed to process pin on pindown.io.");
+        }
+        const $ = cheerio4.load(actionData.html);
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $("table tr").each((_, tr) => {
+          const $tr = $(tr);
+          const rowText = $tr.text().trim();
+          const $btn = $tr.find("a[href^='http']").first();
+          const dlUrl = $btn.attr("href");
+          if (dlUrl && !seen.has(dlUrl)) {
+            seen.add(dlUrl);
+            const isVideo = rowText.toLowerCase().includes("video") || dlUrl.includes(".mp4");
+            downloads.push({
+              quality: rowText.replace(/download/i, "").trim() || (isVideo ? "720p" : "orig"),
+              type: isVideo ? "video" : "image",
+              url: dlUrl
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          $("a[href^='http']").each((_, a) => {
+            const href = $(a).attr("href");
+            if (href && !href.includes("pindown.io") && !seen.has(href)) {
+              seen.add(href);
+              const isVideo = href.includes(".mp4");
+              downloads.push({
+                quality: isVideo ? "video" : "image",
+                type: isVideo ? "video" : "image",
+                url: href
+              });
+            }
+          });
+        }
+        if (downloads.length === 0) {
+          throw new Error("No download links found from pindown.io.");
+        }
+        let thumbnail = "";
+        try {
+          const firstToken = downloads[0].url.split("token=")[1];
+          if (firstToken) {
+            const payloadJson = Buffer.from(firstToken.split(".")[1], "base64").toString("utf8");
+            const payload = JSON.parse(payloadJson);
+            thumbnail = payload.cover || "";
+          }
+        } catch (_) {
+        }
+        const title = $(".columns .column").first().find("h2, .title, p").first().text().trim() || $(".columns .column").first().text().trim().split("\n")[0].trim() || "Pinterest Media";
+        return {
+          status: true,
+          result: {
+            title,
+            thumbnail,
+            type: downloads.some((d) => d.type === "video") ? "video" : "image",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/threads/threadster/index.js
+var require_threadster = __commonJS({
+  "router/scrapr/threads/threadster/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function decodeBase64Url(str) {
+      try {
+        let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        return Buffer.from(base64, "base64").toString("utf8");
+      } catch (_) {
+        return null;
+      }
+    }
+    async function scrape(url) {
+      try {
+        let cleanUrl = url.split("?")[0].trim();
+        cleanUrl = cleanUrl.replace("threads.com", "threads.net");
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+          Origin: "https://threadster.app",
+          Referer: "https://threadster.app/"
+        };
+        const r1 = await axios7.get("https://threadster.app/", { headers: headers2, timeout: 1e4 });
+        const cookies = r1.headers["set-cookie"];
+        const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
+        const params = new URLSearchParams();
+        params.append("url", cleanUrl);
+        const response = await axios7.post(
+          "https://threadster.app/download",
+          params.toString(),
+          {
+            headers: {
+              ...headers2,
+              "Content-Type": "application/x-www-form-urlencoded",
+              Cookie: cookieStr
+            },
+            timeout: 15e3
+          }
+        );
+        const $ = cheerio4.load(response.data);
+        const downloads = [];
+        let detectedThumb = "";
+        $("a").each((i, el) => {
+          const href = $(el).attr("href");
+          if (href && (href.includes("token=") || href.includes("acxcdn.com"))) {
+            let finalUrl = href.startsWith("http") ? href : `https://threadster.app${href}`;
+            let type = href.includes("/image") ? "image" : "video";
+            try {
+              const urlObj = new URL(finalUrl);
+              const token = urlObj.searchParams.get("token");
+              if (token) {
+                const payloadPart = token.split(".")[1];
+                if (payloadPart) {
+                  const decodedStr = decodeBase64Url(payloadPart);
+                  if (decodedStr) {
+                    const payload = JSON.parse(decodedStr);
+                    if (payload.url) {
+                      const lowerUrl = payload.url.toLowerCase();
+                      if (lowerUrl.includes(".jpg") || lowerUrl.includes(".jpeg") || lowerUrl.includes(".png") || lowerUrl.includes(".webp") || href.includes("/image")) {
+                        type = "image";
+                      } else if (lowerUrl.includes(".mp4") || lowerUrl.includes(".m3u8") || href.includes("/video")) {
+                        type = "video";
+                      }
+                      if (!detectedThumb && (type === "image" || lowerUrl.includes(".jpg") || lowerUrl.includes(".webp"))) {
+                        detectedThumb = payload.url;
+                      }
+                    }
+                  }
+                }
+              }
+            } catch (_) {
+            }
+            if (!downloads.some((d) => d.url === finalUrl)) {
+              downloads.push({ type, url: finalUrl });
+            }
+          }
+        });
+        if (downloads.length === 0) {
+          const errorMsg = $(
+            ".download_result_section .error__msg, .alert-danger, .alert-warning"
+          ).first().text().trim() || "No download links found. The post may be private, text-only, or removed.";
+          throw new Error(errorMsg);
+        }
+        const captionEl = $(
+          ".download__item__caption__text, .download__item__caption, .card-text, .post-text"
+        ).first();
+        let caption = captionEl ? captionEl.text().trim().replace(/\s+/g, " ") : "";
+        if (/please enter a valid threads link/i.test(caption) || caption.toLowerCase().includes("download")) {
+          caption = "";
+        }
+        const authorEl = $(
+          ".download__item__user_info span, .download__item__user_info"
+        ).first();
+        let authorText = authorEl ? authorEl.text().trim() : "";
+        const authorMatchFromHtml = authorText.match(/@([A-Za-z0-9_.-]+)/);
+        const authorMatchFromUrl = url.match(
+          /threads\.(?:net|com)\/@([A-Za-z0-9_.-]+)/i
+        );
+        const username = authorMatchFromHtml ? authorMatchFromHtml[1].replace(/·$/, "") : authorMatchFromUrl ? authorMatchFromUrl[1] : "";
+        let threadsTitle = "";
+        if (username && caption) {
+          threadsTitle = `@${username}: ${caption}`;
+        } else if (caption) {
+          threadsTitle = caption;
+        } else if (username) {
+          threadsTitle = `@${username} - Threads Post`;
+        } else {
+          threadsTitle = "Threads Media";
+        }
+        if (threadsTitle.length > 90) {
+          threadsTitle = threadsTitle.substring(0, 87) + "...";
+        }
+        return {
+          status: true,
+          result: {
+            title: threadsTitle,
+            thumbnail: detectedThumb || downloads.find((d) => d.type === "image")?.url || "",
+            type: downloads.some((d) => d.type === "video") ? "video" : "image",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/facebook/snapsave/index.js
+var require_snapsave2 = __commonJS({
+  "router/scrapr/facebook/snapsave/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function decodeSnapSave(data) {
+      try {
+        const regex = /eval\(function\(h,u,n,t,e,r\)\{.*?\}\("(.*?)",(\d+),"(.*?)",(\d+),(\d+),(\d+)\)\)/;
+        const match = data.match(regex);
+        if (match) {
+          const h = match[1];
+          const u = parseInt(match[2]);
+          const n = match[3];
+          const t = parseInt(match[4]);
+          const e = parseInt(match[5]);
+          const delimiter = n[e];
+          const parts = h.split(delimiter);
+          let decoded = "";
+          for (let s of parts) {
+            if (s === "") continue;
+            let val = 0;
+            for (let j = 0; j < s.length; j++) {
+              val += n.indexOf(s[j]) * Math.pow(e, s.length - 1 - j);
+            }
+            decoded += String.fromCharCode(val - t);
+          }
+          return decodeURIComponent(escape(decoded));
+        }
+        return data;
+      } catch (err) {
+        return data;
+      }
+    }
+    function extractFinalUrl(input) {
+      if (!input) return null;
+      let raw = input.trim().replace(/^["'\\]+|["'\\]+$/g, "");
+      let isRender = false;
+      if (raw.includes("get_progressApi")) {
+        isRender = true;
+        const tokenMatch = raw.match(/token=([^&'"]+)/);
+        if (tokenMatch) {
+          raw = tokenMatch[1];
+        }
+      }
+      if (raw.includes(".") && !raw.startsWith("http")) {
+        try {
+          const payloadPart = raw.split(".")[1];
+          if (payloadPart) {
+            const payload = JSON.parse(
+              Buffer.from(payloadPart, "base64").toString()
+            );
+            if (payload.video_url)
+              return { url: payload.video_url, isRender: true };
+            if (payload.url) return { url: payload.url, isRender: false };
+          }
+        } catch (e) {
+        }
+      }
+      if (raw.startsWith("//")) return { url: "https:" + raw, isRender };
+      if (raw.startsWith("/"))
+        return { url: "https://snapsave.app" + raw, isRender };
+      return { url: raw, isRender };
+    }
+    async function scrape(url) {
+      try {
+        const headers2 = {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          Origin: "https://snapsave.app",
+          Referer: "https://snapsave.app/id"
+        };
+        let finalUrl = url.trim();
+        try {
+          const redirectCheck = await axios7.get(finalUrl, {
+            headers: headers2,
+            maxRedirects: 5,
+            timeout: 2e4
+          });
+          finalUrl = redirectCheck.request.res.responseUrl || finalUrl;
+        } catch (e) {
+        }
+        const r1 = await axios7.get("https://snapsave.app/id", {
+          headers: headers2,
+          timeout: 2e4
+        });
+        const cookies = r1.headers["set-cookie"];
+        const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
+        const params = new URLSearchParams();
+        params.append("url", finalUrl);
+        const response = await axios7.post(
+          "https://snapsave.app/action.php?lang=id",
+          params.toString(),
+          {
+            headers: {
+              ...headers2,
+              "Content-Type": "application/x-www-form-urlencoded",
+              Cookie: cookieStr
+            },
+            timeout: 2e4
+          }
+        );
+        const decodedHtml = decodeSnapSave(response.data);
+        const $ = cheerio4.load(decodedHtml);
+        const downloads = [];
+        $("table tbody tr").each((i, el) => {
+          const quality = $(el).find("td.video-quality").length ? $(el).find("td.video-quality").text().trim() : $(el).find("td").eq(0).text().trim();
+          const renderStatus = $(el).find("td").eq(1).text().trim().toLowerCase();
+          const linkAttr = $(el).find("a.btn-download").attr("href") || $(el).find("button").attr("onclick") || $(el).find("a").attr("href");
+          const extracted = extractFinalUrl(linkAttr);
+          if (extracted && extracted.url.startsWith("http")) {
+            const hasAudio = renderStatus === "no" || renderStatus === "tidak" || !extracted.isRender;
+            downloads.push({
+              quality: quality || "Normal",
+              url: extracted.url,
+              hasAudio,
+              type: "video"
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("Could not extract download links.");
+        }
+        const sorted = downloads.sort((a, b) => {
+          if (a.hasAudio && !b.hasAudio) return -1;
+          if (!a.hasAudio && b.hasAudio) return 1;
+          const aVal = a.quality.toLowerCase();
+          const bVal = b.quality.toLowerCase();
+          if (aVal.includes("hd") || aVal.includes("720")) return -1;
+          if (bVal.includes("hd") || bVal.includes("720")) return 1;
+          return 0;
+        });
+        return {
+          status: true,
+          result: {
+            title: "Facebook Video",
+            thumbnail: "",
+            type: "video",
+            downloads: sorted
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/douyin/direct/index.js
+var require_direct6 = __commonJS({
+  "router/scrapr/douyin/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var crypto4 = __require("crypto");
+    async function getTtwid() {
+      try {
+        const postData = {
+          region: "cn",
+          aid: 1768,
+          needFparam: "0",
+          unionHost: "https://ttwid.bytedance.com",
+          service: "www.ixigua.com",
+          migrate_info: { ticket: "", src: "ucp" },
+          cbUrlProtocol: "https"
+        };
+        const res = await axios7.post(
+          "https://ttwid.bytedance.com/ttwid/union/register/",
+          JSON.stringify(postData),
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            },
+            timeout: 8e3
+          }
+        );
+        const rawCookie = res.headers["set-cookie"]?.[0];
+        if (rawCookie) {
+          return rawCookie.split(";")[0];
+        }
+      } catch (_) {
+      }
+      return null;
+    }
+    function solveWafChallenge(html) {
+      try {
+        const csMatch = html.match(/cs\s*=\s*"([^"]+)"/);
+        if (!csMatch) return null;
+        const c = JSON.parse(Buffer.from(csMatch[1], "base64").toString("utf8"));
+        const prefixBuf = Buffer.from(c.v.a, "base64");
+        const expectHex = Buffer.from(c.v.c, "base64").toString("hex");
+        for (let i = 0; i <= 1e6; i++) {
+          const hash = crypto4.createHash("sha256").update(Buffer.concat([prefixBuf, Buffer.from(String(i))])).digest("hex");
+          if (hash === expectHex) {
+            c.d = Buffer.from(String(i)).toString("base64");
+            return Buffer.from(JSON.stringify(c)).toString("base64");
+          }
+        }
+      } catch (_) {
+      }
+      return null;
+    }
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    function extractDouyinItemId(text) {
+      if (!text || typeof text !== "string") return null;
+      const match = text.match(/(?:video|note|share\/(?:video|slides))\b[\/?](\d{15,22})/i) || text.match(/modal_id=(\d{15,22})/i) || text.match(/group_id=(\d{15,22})/i) || text.match(/aweme_id=(\d{15,22})/i) || text.match(/\/(\d{18,20})\b/);
+      return match ? match[1] : null;
+    }
+    function parseJSObject(slice) {
+      let braceCount = 0, inStr = false, strChar = null, escape2 = false, endIdx = -1;
+      for (let i = 0; i < slice.length; i++) {
+        const c = slice[i];
+        if (escape2) {
+          escape2 = false;
+          continue;
+        }
+        if (c === "\\") {
+          escape2 = true;
+          continue;
+        }
+        if (inStr) {
+          if (c === strChar) inStr = false;
+          continue;
+        }
+        if (c === '"' || c === "'") {
+          inStr = true;
+          strChar = c;
+          continue;
+        }
+        if (c === "{") braceCount++;
+        else if (c === "}") {
+          braceCount--;
+          if (braceCount === 0) {
+            endIdx = i + 1;
+            break;
+          }
+        }
+      }
+      if (endIdx !== -1) {
+        try {
+          return JSON.parse(slice.substring(0, endIdx));
+        } catch (_) {
+        }
+      }
+      return null;
+    }
+    function extractRouterOrSSRData(htmlStr) {
+      if (!htmlStr || typeof htmlStr !== "string") return null;
+      const markers = [
+        "window._ROUTER_DATA =",
+        "window._SSR_DATA =",
+        "window._RENDER_DATA =",
+        "window.__INIT_PROPS__ =",
+        "window.SSR_HYDRATED_DATA ="
+      ];
+      for (const marker of markers) {
+        const startIdx = htmlStr.indexOf(marker);
+        if (startIdx === -1) continue;
+        let slice = htmlStr.substring(startIdx + marker.length).trim();
+        if (slice.startsWith('"') && slice.includes("%7B")) {
+          try {
+            const matchStr = slice.match(/^"([^"]+)"/);
+            if (matchStr) slice = decodeURIComponent(matchStr[1]);
+          } catch (_) {
+          }
+        } else if (slice.startsWith("%7B")) {
+          try {
+            slice = decodeURIComponent(slice);
+          } catch (_) {
+          }
+        }
+        const data = parseJSObject(slice);
+        if (data) return data;
+      }
+      const scriptMatches = htmlStr.matchAll(
+        /<script[^>]*id="RENDER_DATA"[^>]*>([\s\S]*?)<\/script>/gi
+      );
+      for (const m of scriptMatches) {
+        try {
+          const decoded = decodeURIComponent(m[1].trim());
+          return JSON.parse(decoded);
+        } catch (_) {
+        }
+      }
+      return null;
+    }
+    async function fetchDouyinApi(itemId, cookieHeader = "") {
+      try {
+        const apiUrl = `https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=${itemId}`;
+        const res = await axios7.get(apiUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1",
+            Referer: "https://www.iesdouyin.com/",
+            Accept: "application/json",
+            Cookie: cookieHeader
+          },
+          timeout: 1e4
+        });
+        const d = res.data;
+        if (d && d.item_list && d.item_list.length > 0) {
+          return d.item_list[0];
+        }
+      } catch (_) {
+      }
+      return null;
+    }
+    function getItemFromData(data) {
+      if (!data) return null;
+      const loaderData = data.loaderData || {};
+      for (const key in loaderData) {
+        if (loaderData[key] && loaderData[key].videoInfoRes) {
+          const itemList = loaderData[key].videoInfoRes.item_list;
+          if (itemList && itemList.length > 0) return itemList[0];
+        }
+      }
+      if (data.aweme && data.aweme.detail) return data.aweme.detail;
+      if (data.item_list && data.item_list.length > 0) return data.item_list[0];
+      if (data.aweme_detail) return data.aweme_detail;
+      return null;
+    }
+    function buildResult(item) {
+      const title = item.desc || item.share_info?.share_desc || "Douyin Content";
+      const author = item.author ? item.author.nickname : "Douyin User";
+      const thumbnail = item.video?.cover?.url_list?.[0] || item.images?.[0]?.url_list?.[0] || "";
+      const downloads = [];
+      if (item.images && item.images.length > 0) {
+        item.images.forEach((img, i) => {
+          const imgUrl = img.url_list?.[0] || img.download_url_list?.[0];
+          if (imgUrl) {
+            downloads.push({
+              type: "image",
+              quality: `Photo ${i + 1}`,
+              url: imgUrl.replace(/^http:/, "https:")
+            });
+          }
+        });
+      } else {
+        let videoUrl = item.video?.play_addr?.url_list?.[0] || item.video?.download_addr?.url_list?.[0];
+        if (videoUrl) {
+          videoUrl = videoUrl.replace(/^http:/, "https:").replace("playwm", "play");
+          let videoId = null;
+          try {
+            videoId = new URL(videoUrl).searchParams.get("video_id");
+          } catch (_) {
+          }
+          if (!videoId) {
+            const m = videoUrl.match(/video_id=([^&]+)/);
+            if (m) videoId = m[1];
+          }
+          const noWatermarkUrl = videoId ? `https://aweme.snssdk.com/aweme/v1/play/?video_id=${videoId}` : videoUrl;
+          downloads.push({
+            type: "video",
+            quality: "HD No Watermark",
+            url: noWatermarkUrl
+          });
+          downloads.push({
+            type: "video",
+            quality: "Standard",
+            url: videoUrl
+          });
+        }
+      }
+      const musicUrl = item.music?.play_url?.url_list?.[0] || item.music?.play_url?.uri || null;
+      if (musicUrl && typeof musicUrl === "string" && musicUrl.startsWith("http")) {
+        downloads.push({
+          type: "audio",
+          quality: "Original Audio",
+          url: musicUrl.replace(/^http:/, "https:")
+        });
+      }
+      if (downloads.length === 0) {
+        throw new Error("No downloadable media found.");
+      }
+      return {
+        status: true,
+        result: {
+          title,
+          author,
+          thumbnail,
+          type: item.images?.length ? "image" : "video",
+          downloads
+        }
+      };
+    }
+    async function scrapeOnce(url) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const cleanUrl = extractCleanUrl(url);
+        const mobileUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
+        const cookieJar = {};
+        const saveCookies = (headers2) => {
+          const raw = headers2?.["set-cookie"];
+          if (!raw) return;
+          (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
+            const part = c.split(";")[0];
+            const [k, v] = part.split("=");
+            if (k && v) cookieJar[k.trim()] = v.trim();
+          });
+        };
+        const getCookieHeader = () => Object.entries(cookieJar).map(([k, v]) => `${k}=${v}`).join("; ");
+        let targetUrl = cleanUrl;
+        let itemId = extractDouyinItemId(cleanUrl);
+        const initTtwid = await getTtwid();
+        if (initTtwid) {
+          const [k, v] = initTtwid.split("=");
+          if (k && v) cookieJar[k.trim()] = v.trim();
+        }
+        if (cleanUrl.includes("v.douyin.com")) {
+          try {
+            const r1 = await axios7.get(cleanUrl, {
+              headers: {
+                "User-Agent": mobileUA,
+                Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                Cookie: getCookieHeader()
+              },
+              maxRedirects: 0,
+              validateStatus: (s) => s >= 200 && s < 400,
+              timeout: 1e4
+            });
+            saveCookies(r1.headers);
+            if (r1.headers.location) {
+              targetUrl = r1.headers.location;
+            }
+          } catch (e) {
+            if (e.response?.headers?.location) {
+              saveCookies(e.response.headers);
+              targetUrl = e.response.headers.location;
+            }
+          }
+        }
+        if (!itemId) itemId = extractDouyinItemId(targetUrl);
+        const slidesMatch = targetUrl.match(/share\/slides\/([0-9]{15,22})/i);
+        if (slidesMatch && slidesMatch[1]) {
+          targetUrl = `https://www.iesdouyin.com/share/video/${slidesMatch[1]}/`;
+          itemId = slidesMatch[1];
+        }
+        let htmlStr = "";
+        try {
+          const r2 = await axios7.get(targetUrl, {
+            headers: {
+              "User-Agent": mobileUA,
+              Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+              "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+              Cookie: getCookieHeader(),
+              Referer: "https://www.douyin.com/"
+            },
+            timeout: 15e3,
+            validateStatus: () => true
+          });
+          saveCookies(r2.headers);
+          htmlStr = typeof r2.data === "string" ? r2.data : "";
+        } catch (_) {
+        }
+        if (htmlStr.includes("_wafchallengeid")) {
+          const wafToken = solveWafChallenge(htmlStr);
+          if (wafToken) {
+            cookieJar["_wafchallengeid"] = wafToken;
+            try {
+              const rWaf = await axios7.get(targetUrl, {
+                headers: {
+                  "User-Agent": mobileUA,
+                  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+                  "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                  Cookie: getCookieHeader(),
+                  Referer: targetUrl
+                },
+                timeout: 15e3,
+                validateStatus: () => true
+              });
+              saveCookies(rWaf.headers);
+              htmlStr = typeof rWaf.data === "string" ? rWaf.data : "";
+            } catch (_) {
+            }
+          }
+        }
+        if (!itemId) itemId = extractDouyinItemId(targetUrl) || extractDouyinItemId(htmlStr);
+        let parsedData = extractRouterOrSSRData(htmlStr);
+        let item = getItemFromData(parsedData);
+        if (!item) {
+          try {
+            const r3 = await axios7.get(targetUrl, {
+              headers: {
+                "User-Agent": mobileUA,
+                Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                Cookie: getCookieHeader(),
+                Referer: "https://www.douyin.com/"
+              },
+              timeout: 15e3,
+              validateStatus: () => true
+            });
+            saveCookies(r3.headers);
+            htmlStr = typeof r3.data === "string" ? r3.data : "";
+            parsedData = extractRouterOrSSRData(htmlStr);
+            item = getItemFromData(parsedData);
+          } catch (_) {
+          }
+        }
+        if (!item && itemId) {
+          const apiItem = await fetchDouyinApi(itemId, getCookieHeader());
+          if (apiItem) return buildResult(apiItem);
+        }
+        if (!item) {
+          const desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+          try {
+            const fallbackRes = await axios7.get(targetUrl, {
+              headers: {
+                "User-Agent": desktopUA,
+                Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                Cookie: getCookieHeader()
+              },
+              timeout: 15e3,
+              validateStatus: () => true
+            });
+            const fallbackHtmlStr = typeof fallbackRes.data === "string" ? fallbackRes.data : "";
+            const fallbackData = extractRouterOrSSRData(fallbackHtmlStr);
+            item = getItemFromData(fallbackData);
+          } catch (_) {
+          }
+        }
+        if (!item) {
+          throw new Error("Could not find video data in Douyin page.");
+        }
+        return buildResult(item);
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    async function scrape(url) {
+      let res;
+      try {
+        res = await scrapeOnce(url);
+        if (!res || !res.status) {
+          await new Promise((r) => setTimeout(r, 400));
+          res = await scrapeOnce(url);
+        }
+      } catch (_) {
+        await new Promise((r) => setTimeout(r, 400));
+        res = await scrapeOnce(url);
+      }
+      return res;
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/bilibili/direct/index.js
+var require_direct7 = __commonJS({
+  "router/scrapr/bilibili/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    async function scrape(url) {
+      try {
+        const cleanUrl = url.trim();
+        if (cleanUrl.includes("bilibili.tv")) {
+          const urlObj = new URL(cleanUrl);
+          const parts = urlObj.pathname.split("/").filter(Boolean);
+          let apiInfo = null;
+          let title = "Bilibili.tv Video";
+          let thumbnail = "";
+          const idxVideo = parts.indexOf("video");
+          if (idxVideo !== -1) {
+            const aid2 = parts[idxVideo + 1];
+            if (aid2 && /^\d+$/.test(aid2)) apiInfo = { tipo: "video", id: aid2 };
+          }
+          const idxPlay = parts.indexOf("play");
+          if (idxPlay !== -1) {
+            const numericParts = parts.slice(idxPlay + 1).filter((p) => /^\d+$/.test(p));
+            if (numericParts.length > 1) {
+              apiInfo = { tipo: "anime", id: numericParts[1] };
+            } else if (numericParts.length === 1) {
+              apiInfo = { tipo: "anime", id: null, seasonId: numericParts[0] };
+            }
+          }
+          if (!apiInfo) {
+            throw new Error("Could not parse Bilibili.tv video or episode ID.");
+          }
+          if (apiInfo.tipo === "anime" && !apiInfo.id && apiInfo.seasonId) {
+            try {
+              const { data: epData } = await axios7.get(
+                `https://api.bilibili.tv/intl/gateway/web/v2/ogv/play/episodes?season_id=${apiInfo.seasonId}&platform=web&s_locale=en_US`,
+                { timeout: 8e3 }
+              );
+              if (epData?.data?.sections?.[0]?.episodes?.[0]) {
+                const firstEp = epData.data.sections[0].episodes[0];
+                apiInfo.id = firstEp.episode_id || firstEp.ep_id || firstEp.id;
+                title = firstEp.title_display || title;
+                thumbnail = firstEp.cover || thumbnail;
+              }
+            } catch (_) {
+            }
+          }
+          const downloads2 = [];
+          if (apiInfo.tipo === "anime" && (apiInfo.id || apiInfo.seasonId)) {
+            const param = apiInfo.id ? `ep_id=${apiInfo.id}` : `season_id=${apiInfo.seasonId}`;
+            const { data: v2Data } = await axios7.get(
+              `https://api.bilibili.tv/intl/gateway/v2/ogv/playurl?${param}&platform=web&s_locale=en_US`,
+              { timeout: 8e3 }
+            );
+            const streamList = v2Data?.data?.video_info?.stream_list || [];
+            streamList.forEach((s) => {
+              const playUrl2 = s.url || s.url_list?.[0]?.url || s.dash_video?.base_url || s.dash_video?.backup_url?.[0];
+              if (playUrl2) {
+                const quality = s.stream_info?.display_desc || s.stream_info?.description || (s.quality ? `${s.quality}p` : "720p");
+                downloads2.push({
+                  quality,
+                  type: "video",
+                  url: playUrl2.replace("http://", "https://")
+                });
+              }
+            });
+          }
+          if (downloads2.length === 0) {
+            throw new Error("No download streams returned from Bilibili.tv API.");
+          }
+          return {
+            status: true,
+            result: {
+              title,
+              thumbnail,
+              type: "video",
+              downloads: downloads2
+            }
+          };
+        }
+        const bvMatch = cleanUrl.match(/(BV[a-zA-Z0-9]+)/i);
+        const bvid = bvMatch ? bvMatch[1] : null;
+        const avMatch = cleanUrl.match(/(?:video\/av|[?&]aid=)(\d+)/i);
+        const aid = avMatch ? avMatch[1] : null;
+        if (!bvid && !aid) {
+          throw new Error("Must be a valid Bilibili video URL (containing BV or AV id).");
+        }
+        const viewUrl = bvid ? `https://api.bilibili.com/x/web-interface/view?bvid=${bvid}` : `https://api.bilibili.com/x/web-interface/view?aid=${aid}`;
+        const headers2 = {
+          Referer: "https://www.bilibili.com/",
+          "User-Agent": "Bilibili/1.0"
+        };
+        const { data: viewRes } = await axios7.get(viewUrl, { headers: headers2, timeout: 8e3 });
+        if (!viewRes || viewRes.code !== 0 || !viewRes.data) {
+          throw new Error(viewRes?.message || "Failed to fetch video details from Bilibili API.");
+        }
+        const data = viewRes.data;
+        const cid = data.cid || data.pages?.[0]?.cid;
+        const effectiveBvid = data.bvid || bvid;
+        if (!cid) {
+          throw new Error("Could not find video cid from Bilibili API.");
+        }
+        const playUrl = `https://api.bilibili.com/x/player/playurl?bvid=${effectiveBvid}&cid=${cid}&qn=64`;
+        const { data: playRes } = await axios7.get(playUrl, { headers: headers2, timeout: 8e3 });
+        const durl = playRes?.data?.durl || [];
+        const downloads = durl.map((item) => ({
+          quality: "720p",
+          type: "video",
+          url: item.url
+        }));
+        if (downloads.length === 0) {
+          throw new Error("No download stream URLs returned from Bilibili API.");
+        }
+        return {
+          status: true,
+          result: {
+            title: data.title || "Bilibili Video",
+            thumbnail: data.pic || "",
+            type: "video",
+            author: {
+              name: data.owner?.name || "Bilibili Creator",
+              mid: data.owner?.mid
+            },
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/pixiv/ajax/index.js
+var require_ajax = __commonJS({
+  "router/scrapr/pixiv/ajax/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        const illustIdMatch = url.match(/artworks\/(\d+)/) || url.match(/illust_id=(\d+)/);
+        if (!illustIdMatch) throw new Error("Invalid Pixiv URL.");
+        const illustId = illustIdMatch[1];
+        let illustData = null;
+        try {
+          const res = await axios7.get(
+            `https://www.pixiv.net/ajax/illust/${illustId}?lang=en`,
+            {
+              headers: {
+                "User-Agent": CHROME_UA,
+                Referer: "https://www.pixiv.net/"
+              },
+              timeout: 1e4
+            }
+          );
+          if (res.data && !res.data.error && res.data.body) {
+            illustData = res.data.body;
+          }
+        } catch (_) {
+        }
+        if (!illustData) {
+          try {
+            const pageRes = await axios7.get(
+              `https://www.pixiv.net/en/artworks/${illustId}`,
+              {
+                headers: {
+                  "User-Agent": CHROME_UA,
+                  "Accept-Language": "en-US,en;q=0.9"
+                },
+                timeout: 1e4
+              }
+            );
+            const html = pageRes.data;
+            if (typeof html === "string") {
+              const match = html.match(/id="meta-preload-data"\s+content='([^']+)'/i) || html.match(/id="meta-preload-data"\s+content="([^"]+)"/i);
+              if (match && match[1]) {
+                const rawContent = match[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+                const preload = JSON.parse(rawContent);
+                if (preload?.illust?.[illustId]) {
+                  illustData = preload.illust[illustId];
+                }
+              }
+            }
+          } catch (_) {
+          }
+        }
+        if (!illustData) {
+          try {
+            const oembedRes = await axios7.get(
+              `https://embed.pixiv.net/oembed.php?url=https://www.pixiv.net/artworks/${illustId}`,
+              { timeout: 1e4 }
+            );
+            if (oembedRes.data && oembedRes.data.title) {
+              const d = oembedRes.data;
+              const authorIdMatch = d.author_url ? d.author_url.match(/users\/(\d+)/) : null;
+              return {
+                status: true,
+                result: {
+                  title: `${d.title} by ${d.author_name}`,
+                  thumbnail: d.thumbnail_url || `https://pixiv.re/${illustId}.jpg`,
+                  type: d.work_type === "ugoira" ? "video" : "image",
+                  author: {
+                    name: d.author_name || "Pixiv Artist",
+                    id: authorIdMatch ? authorIdMatch[1] : ""
+                  },
+                  downloads: [
+                    {
+                      type: "image",
+                      quality: "Original",
+                      url: `https://pixiv.re/${illustId}.jpg`
+                    }
+                  ]
+                }
+              };
+            }
+          } catch (_) {
+          }
+        }
+        if (!illustData) {
+          throw new Error("Could not fetch Pixiv artwork data.");
+        }
+        const isUgoira = String(illustData.illustType) === "2" || illustData.illustType == 2 || illustData.type === "ugoira";
+        const title = illustData.title || illustData.illustTitle ? `${illustData.title || illustData.illustTitle} by ${illustData.userName || illustData.userAccount || "Artist"}` : "Pixiv Artwork";
+        const downloads = [];
+        if (isUgoira) {
+          const ugoiraThumb = `https://pixiv.re/${illustId}.gif`;
+          downloads.push({
+            type: "video",
+            quality: "MP4 Animation",
+            url: `https://ugoira.com/api/mp4/${illustId}`
+          });
+          downloads.push({
+            type: "image",
+            quality: "GIF Animation",
+            url: ugoiraThumb
+          });
+        } else {
+          const pageCount = illustData.pageCount || 1;
+          const originalUrl = illustData.urls?.original;
+          if (originalUrl) {
+            for (let i = 0; i < pageCount; i++) {
+              const quality = pageCount > 1 ? `Page ${i + 1}` : "Original";
+              let pageUrl = originalUrl.replace("_p0", `_p${i}`);
+              pageUrl = pageUrl.replace("i.pximg.net", "i.pixiv.re");
+              downloads.push({
+                type: "image",
+                quality,
+                url: pageUrl
+              });
+            }
+          } else {
+            downloads.push({
+              type: "image",
+              quality: "Original",
+              url: `https://pixiv.re/${illustId}.jpg`
+            });
+          }
+        }
+        const thumbnail = isUgoira ? `https://pixiv.re/${illustId}.gif` : illustData.urls?.regular?.replace("i.pximg.net", "i.pixiv.re") || illustData.urls?.original?.replace("i.pximg.net", "i.pixiv.re") || `https://pixiv.re/${illustId}.jpg`;
+        return {
+          status: true,
+          result: {
+            title,
+            thumbnail,
+            type: isUgoira ? "video" : "image",
+            author: {
+              name: illustData.userName || "Pixiv Artist",
+              id: illustData.userId || ""
+            },
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/rednote/direct/index.js
+var require_direct8 = __commonJS({
+  "router/scrapr/rednote/direct/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var CHROME_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
+    var CHROME_DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    function isLandingOrErrorPage(title, imgUrl) {
+      const invalidTitles = [
+        "\u4F60\u7684\u751F\u6D3B\u5174\u8DA3\u793E\u533A",
+        "\u4F60\u8BBF\u95EE\u7684\u9875\u9762\u4E0D\u89C1\u4E86",
+        "\u9875\u9762\u4E0D\u89C1\u4E86",
+        "404 Not Found",
+        "Page Not Found"
+      ];
+      if (title && invalidTitles.some((t) => title.includes(t))) return true;
+      if (imgUrl && (imgUrl.includes("e6214e4fbfae2cf14d634d4296916e8a5eaefdf4") || imgUrl.includes("fe-platform"))) {
+        return true;
+      }
+      return false;
+    }
+    function findNoteObjectFromState(state) {
+      if (!state) return null;
+      if (state.noteData?.data?.noteData) {
+        const nd = state.noteData.data.noteData;
+        if (nd.title || nd.desc || nd.imageList || nd.video) return nd;
+      }
+      if (state.note?.noteDetailMap) {
+        const map = state.note.noteDetailMap;
+        for (const k of Object.keys(map)) {
+          const item = map[k]?.note || map[k];
+          if (item && !Array.isArray(item) && (item.title || item.desc || item.imageList || item.video)) {
+            return item;
+          }
+        }
+      }
+      const alt = [
+        state.noteData?.note,
+        state.noteData,
+        state.note?.firstNote,
+        state.feed?.note,
+        state.firstNote
+      ];
+      for (const cand of alt) {
+        if (cand && !Array.isArray(cand) && (cand.title || cand.desc || cand.imageList || cand.video)) {
+          return cand;
+        }
+      }
+      return null;
+    }
+    function extractMediaFromHtml(htmlContent, sourceUrl) {
+      const htmlStr = typeof htmlContent === "string" ? htmlContent : "";
+      const matchState = htmlStr.match(/window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]+?\});?<\/script>/) || htmlStr.match(/window\.__INITIAL_DATA__\s*=\s*(\{[\s\S]+?\});?<\/script>/) || htmlStr.match(/__INITIAL_STATE__\s*=\s*(\{[\s\S]+?\});?<\/script>/) || htmlStr.match(/window\.__PRELOADED_STATE__\s*=\s*(\{[\s\S]+?\});?<\/script>/);
+      if (matchState) {
+        try {
+          const rawJson = matchState[1].replace(/;\s*$/, "").replace(/:\s*undefined/g, ":null");
+          const state = JSON.parse(rawJson);
+          const noteData = findNoteObjectFromState(state);
+          if (noteData) {
+            const title = noteData.title || noteData.desc || "RedNote Post";
+            const author = noteData.user?.nickname || noteData.user?.nickName || "RedNote Creator";
+            let thumbnail = "";
+            const downloads = [];
+            if (noteData.imageList && noteData.imageList.length > 0) {
+              const firstImg = noteData.imageList[0].urlDefault || noteData.imageList[0].urlOriginal || noteData.imageList[0].url;
+              if (firstImg) thumbnail = firstImg.startsWith("//") ? `https:${firstImg}` : firstImg;
+            }
+            if (!isLandingOrErrorPage(title, thumbnail)) {
+              if (noteData.video && noteData.video.media) {
+                const streamObj = noteData.video.media.stream || {};
+                let videoUrl = null;
+                const codecs = ["h264", "h265", "h266", "av1"];
+                for (const c of codecs) {
+                  if (Array.isArray(streamObj[c]) && streamObj[c].length > 0) {
+                    const firstStream = streamObj[c][0];
+                    videoUrl = firstStream.masterUrl || firstStream.backupUrls?.[0] || firstStream.url;
+                    if (videoUrl) break;
+                  }
+                }
+                if (!videoUrl && noteData.video.media.video) {
+                  videoUrl = noteData.video.media.video.masterUrl;
+                }
+                if (videoUrl) {
+                  if (videoUrl.startsWith("//")) videoUrl = `https:${videoUrl}`;
+                  downloads.push({
+                    type: "video",
+                    quality: "HD Video",
+                    url: videoUrl
+                  });
+                }
+              }
+              if (noteData.imageList && noteData.imageList.length > 0) {
+                noteData.imageList.forEach((img, i) => {
+                  let u = img.urlOriginal || img.urlDefault || img.url;
+                  if (u) {
+                    if (u.startsWith("//")) u = `https:${u}`;
+                    downloads.push({
+                      type: "image",
+                      quality: `Photo ${i + 1}`,
+                      url: u
+                    });
+                  }
+                });
+              }
+              if (downloads.length > 0) {
+                return {
+                  title,
+                  thumbnail: thumbnail || downloads[0].url,
+                  type: noteData.video ? "video" : "image",
+                  author: { name: author },
+                  downloads
+                };
+              }
+            }
+          }
+        } catch (_) {
+        }
+      }
+      const ogTitleMatch = htmlStr.match(/<meta\s+property="og:title"\s+content="([^"]+)"/i) || htmlStr.match(/<meta\s+name="og:title"\s+content="([^"]+)"/i) || htmlStr.match(/<title>([^<]+)<\/title>/i);
+      const ogImageMatch = htmlStr.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i) || htmlStr.match(/<meta\s+name="og:image"\s+content="([^"]+)"/i);
+      const ogVideoMatch = htmlStr.match(/<meta\s+property="og:video"\s+content="([^"]+)"/i) || htmlStr.match(/<meta\s+property="og:video:url"\s+content="([^"]+)"/i);
+      let rawTitle = ogTitleMatch ? ogTitleMatch[1] : "";
+      let rawImage = ogImageMatch ? ogImageMatch[1] : "";
+      if (rawImage.startsWith("//")) rawImage = `https:${rawImage}`;
+      if (!isLandingOrErrorPage(rawTitle, rawImage) && (ogImageMatch || ogVideoMatch)) {
+        const title = rawTitle.replace(/ - (?:小红书|RedNote).*/i, "").trim() || "RedNote Post";
+        const downloads = [];
+        if (ogVideoMatch) {
+          let vUrl = ogVideoMatch[1];
+          if (vUrl.startsWith("//")) vUrl = `https:${vUrl}`;
+          downloads.push({ type: "video", quality: "HD Video", url: vUrl });
+        }
+        if (ogImageMatch && rawImage) {
+          downloads.push({ type: "image", quality: "Photo", url: rawImage });
+        }
+        if (downloads.length > 0) {
+          return {
+            title,
+            thumbnail: rawImage || downloads[0].url,
+            type: ogVideoMatch ? "video" : "image",
+            author: { name: "RedNote Creator" },
+            downloads
+          };
+        }
+      }
+      return null;
+    }
+    async function scrape(url) {
+      try {
+        const cleanUrlMatch = url.match(/https?:\/\/[^\s]+/i);
+        let cleanUrl = cleanUrlMatch ? cleanUrlMatch[0] : url;
+        let extractedNoteId = null;
+        const userAgentsToTry = [CHROME_DESKTOP_UA, CHROME_MOBILE_UA];
+        if (cleanUrl.includes("xhslink.com") || cleanUrl.includes("xhslink.cn")) {
+          for (const ua of userAgentsToTry) {
+            try {
+              const redirectRes = await axios7.get(cleanUrl, {
+                headers: { "User-Agent": ua },
+                maxRedirects: 5,
+                timeout: 1e4
+              });
+              const resHtml = typeof redirectRes.data === "string" ? redirectRes.data : "";
+              const extracted = extractMediaFromHtml(resHtml, cleanUrl);
+              if (extracted) {
+                return { status: true, result: extracted };
+              }
+              const locationHdr = redirectRes.headers?.location || "";
+              const targetSearchStr = `${redirectRes.request?.res?.responseUrl || ""} ${locationHdr} ${resHtml}`;
+              const noteIdMatch = targetSearchStr.match(/\/([a-f0-9]{24})/i);
+              if (noteIdMatch) extractedNoteId = noteIdMatch[1];
+              if (redirectRes.request?.res?.responseUrl && !redirectRes.request.res.responseUrl.includes("xhslink.com")) {
+                cleanUrl = redirectRes.request.res.responseUrl;
+                break;
+              }
+            } catch (_) {
+            }
+          }
+        }
+        if (!extractedNoteId) {
+          const noteIdMatch = cleanUrl.match(/\/(?:explore|discovery\/item|red_video)\/([a-f0-9]{24})/i) || cleanUrl.match(/\/([a-f0-9]{24})/i);
+          if (noteIdMatch) extractedNoteId = noteIdMatch[1];
+        }
+        const urlsToTry = [];
+        if (cleanUrl && !cleanUrl.includes("xhslink.com") && !cleanUrl.includes("xhslink.cn")) {
+          urlsToTry.push(cleanUrl);
+        }
+        if (extractedNoteId) {
+          urlsToTry.push(`https://www.xiaohongshu.com/discovery/item/${extractedNoteId}`);
+          urlsToTry.push(`https://www.xiaohongshu.com/explore/${extractedNoteId}`);
+          urlsToTry.push(`https://www.rednote.com/discovery/item/${extractedNoteId}`);
+          urlsToTry.push(`https://www.rednote.com/explore/${extractedNoteId}`);
+        }
+        for (const targetUrl of urlsToTry) {
+          for (const ua of userAgentsToTry) {
+            try {
+              const res = await axios7.get(targetUrl, {
+                headers: {
+                  "User-Agent": ua,
+                  Cookie: "a1=18a1234567890abcdef1234567890abc; webId=1234567890abcdef",
+                  "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+                },
+                timeout: 1e4,
+                maxRedirects: 5
+              });
+              const extracted = extractMediaFromHtml(res.data, targetUrl);
+              if (extracted) {
+                return { status: true, result: extracted };
+              }
+            } catch (_) {
+            }
+          }
+        }
+        throw new Error("RedNote post not found or link has expired.");
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/reddit/rapidsave/index.js
+var require_rapidsave = __commonJS({
+  "router/scrapr/reddit/rapidsave/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    async function resolveCanonicalUrl(url) {
+      try {
+        const res = await axios7.get(url, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1"
+          },
+          maxRedirects: 0,
+          validateStatus: (s) => s >= 200 && s < 400,
+          timeout: 1e4
+        });
+        if (res.headers.location) {
+          return res.headers.location;
+        }
+      } catch (e) {
+        if (e.response?.headers?.location) {
+          return e.response.headers.location;
+        }
+      }
+      return url;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const cleanUrl = extractCleanUrl(url);
+        let targetUrl = cleanUrl;
+        if (cleanUrl.includes("/s/")) {
+          targetUrl = await resolveCanonicalUrl(cleanUrl);
+        }
+        const rapidUrl = `https://rapidsave.com/info?url=${encodeURIComponent(targetUrl)}`;
+        const res = await axios7.get(rapidUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+            Referer: "https://rapidsave.com/"
+          },
+          timeout: 15e3
+        });
+        const html = typeof res.data === "string" ? res.data : "";
+        const dlMatch = html.match(/class="downloadbutton"[^>]*href="([^"]+)"/i) || html.match(/href="([^"]*sd\.rapidsave\.com\/download\.php[^"]*)"/i) || html.match(/href="([^"]*download[^"]*)"/i);
+        if (!dlMatch) {
+          if (html.includes("alert-info") && html.includes("Reddit is limiting")) {
+            throw new Error("Reddit is limiting upstream access on RapidSave.");
+          }
+          throw new Error("Could not extract video download link from RapidSave.");
+        }
+        let title = "Reddit Video";
+        const titleMatch = html.match(/class="text-center">([^<]+)<\/p>/i) || html.match(/<h2>([\s\S]*?)<\/h2>/i) || html.match(/<strong>([\s\S]*?)<\/strong>/i);
+        if (titleMatch && titleMatch[1].trim()) {
+          title = titleMatch[1].trim();
+        } else {
+          const slugMatch = targetUrl.match(/comments\/[^\/]+\/([^\/\?#]+)/);
+          if (slugMatch && slugMatch[1]) {
+            title = decodeURIComponent(slugMatch[1].replace(/_/g, " "));
+          }
+        }
+        const thumbMatch = html.match(/<img[^>]+src="([^">]*thumbs\.rapidsave\.com[^">]*)"/i);
+        const thumbnail = thumbMatch ? thumbMatch[1] : "";
+        const videoUrl = dlMatch[1].replace(/&amp;/g, "&");
+        let audioUrl = null;
+        try {
+          const parsed = new URL(videoUrl);
+          const audioParam = parsed.searchParams.get("audio_url");
+          if (audioParam && audioParam.startsWith("http")) {
+            audioUrl = audioParam;
+          }
+        } catch (_) {
+        }
+        const downloads = [
+          {
+            type: "video",
+            quality: "HD Video (with Audio)",
+            url: videoUrl
+          }
+        ];
+        if (audioUrl) {
+          downloads.push({
+            type: "audio",
+            quality: "Audio Track",
+            url: audioUrl
+          });
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            thumbnail,
+            type: "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/terabox/sechno/index.js
+var require_sechno = __commonJS({
+  "router/scrapr/terabox/sechno/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const cleanUrl = extractCleanUrl(url);
+        const apiUrl = "https://sechno.com/api/terabox";
+        const res = await axios7.post(
+          apiUrl,
+          { url: cleanUrl },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+              Referer: "https://sechno.com/tools/terabox-downloader"
+            },
+            timeout: 1e4
+          }
+        );
+        const data = res.data;
+        if (!data || !data.success) {
+          throw new Error(data?.error || "Failed to resolve TeraBox link.");
+        }
+        const title = data.title || "TeraBox Shared Files";
+        const files = Array.isArray(data.files) ? data.files : [];
+        if (files.length === 0) {
+          throw new Error("No files found in TeraBox share.");
+        }
+        const downloads = [];
+        files.forEach((f) => {
+          if (f.isDir) return;
+          if (f.downloadUrl) {
+            downloads.push({
+              type: "file",
+              filename: f.filename,
+              size: f.sizeFormatted || `${f.size} B`,
+              quality: "Direct Download",
+              url: f.downloadUrl
+            });
+          }
+          if (f.streamUrl) {
+            downloads.push({
+              type: "video",
+              filename: f.filename,
+              size: f.sizeFormatted || `${f.size} B`,
+              quality: "Fast Stream (m3u8)",
+              url: f.streamUrl
+            });
+          }
+        });
+        const firstThumb = files.find((f) => f.thumbUrl)?.thumbUrl || "";
+        return {
+          status: true,
+          result: {
+            title,
+            thumbnail: firstThumb,
+            totalFiles: files.length,
+            downloads
+          }
+        };
+      } catch (error) {
+        let msg = error.message;
+        if (msg.includes("timeout") || msg.includes("ECONNABORTED")) {
+          msg = "TeraBox resolver service (sechno) timed out or is unresponsive.";
+        }
+        return {
+          status: false,
+          message: msg
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/sfile/index.js
+var require_sfile = __commonJS({
+  "router/scrapr/resolver/sfile/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    function parseCookies(setCookieHeaders) {
+      if (!setCookieHeaders) return "";
+      const headers2 = Array.isArray(setCookieHeaders) ? setCookieHeaders : [setCookieHeaders];
+      return headers2.map((c) => c.split(";")[0].trim()).filter(Boolean).join("; ");
+    }
+    function mergeCookies(oldCookie, newCookie) {
+      const map = /* @__PURE__ */ new Map();
+      const add = (str) => {
+        if (!str) return;
+        str.split(";").forEach((pair) => {
+          const idx = pair.indexOf("=");
+          if (idx !== -1) {
+            map.set(pair.slice(0, idx).trim(), pair.slice(idx + 1).trim());
+          }
+        });
+      };
+      add(oldCookie);
+      add(newCookie);
+      return Array.from(map.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const cleanUrl = extractCleanUrl(url);
+        let cookie = "";
+        const res1 = await axios7.get(cleanUrl, {
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9"
+          },
+          timeout: 15e3,
+          maxRedirects: 5
+        });
+        cookie = parseCookies(res1.headers["set-cookie"]);
+        const $1 = cheerio4.load(res1.data);
+        let title = $1('meta[property="og:title"]').attr("content") || $1("h1").first().text().trim() || "Sfile Download";
+        title = title.replace(/\s*-\s*Sfile\.co$/i, "").trim();
+        let size = "";
+        const desc = $1('meta[property="og:description"]').attr("content") || "";
+        const sizeMatch = desc.match(/size\s+([0-9.]+\s*[KMGT]?B)/i);
+        if (sizeMatch) {
+          size = sizeMatch[1];
+        } else {
+          const rawText = $1("body").text();
+          const matchText = rawText.match(/([0-9.]+\s*(?:KB|MB|GB|B))/i);
+          if (matchText) size = matchText[1];
+        }
+        const downloadBtn = $1("#download, a[data-dw-url]");
+        const dwUrl = downloadBtn.attr("data-dw-url");
+        if (!dwUrl) {
+          throw new Error("Could not find download gate link on Sfile page.");
+        }
+        const gateUrl = dwUrl.startsWith("http") ? dwUrl : new URL(dwUrl, cleanUrl).href;
+        const res2 = await axios7.get(gateUrl, {
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+            Referer: cleanUrl,
+            Cookie: cookie
+          },
+          timeout: 15e3,
+          maxRedirects: 5
+        });
+        const newCookies = parseCookies(res2.headers["set-cookie"]);
+        cookie = mergeCookies(cookie, newCookies);
+        const html2 = typeof res2.data === "string" ? res2.data : "";
+        if (html2.includes("download link for this file has expired")) {
+          throw new Error("Sfile download session expired.");
+        }
+        let directUrl = "";
+        const fileMatches = html2.match(
+          /https?:\\?\/\\?\/download\d*\.sfile\.co\\?\/downloadfile\\?\/[^\s"']+/gi
+        );
+        if (fileMatches && fileMatches.length > 0) {
+          directUrl = fileMatches[0].replace(/\\/g, "");
+        }
+        if (!directUrl) {
+          const directMatch = html2.match(
+            /data-direct-download=["']([^"']+)["']/i
+          );
+          if (directMatch) {
+            directUrl = directMatch[1].replace(/&amp;/g, "&");
+          }
+        }
+        if (!directUrl) {
+          const $2 = cheerio4.load(html2);
+          directUrl = $2("#download").attr("href") || "";
+          if (directUrl === "#" || !directUrl.startsWith("http")) {
+            directUrl = "";
+          }
+        }
+        if (!directUrl) {
+          throw new Error("Could not extract final direct download URL from Sfile.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            filename: title,
+            size: size || "Unknown",
+            url: directUrl,
+            downloads: [
+              {
+                type: "file",
+                quality: "Direct Download",
+                url: directUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/mediafire/index.js
+var require_mediafire = __commonJS({
+  "router/scrapr/resolver/mediafire/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const cleanUrl = extractCleanUrl(url);
+        const res = await axios7.get(cleanUrl, {
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9"
+          },
+          timeout: 15e3,
+          maxRedirects: 5
+        });
+        const html = typeof res.data === "string" ? res.data : "";
+        if (html.includes("error.php?errno=") || res.status === 404) {
+          throw new Error("MediaFire file not found or has been removed.");
+        }
+        const $ = cheerio4.load(html);
+        let directUrl = $("#downloadButton").attr("href") || "";
+        if (!directUrl || !directUrl.startsWith("http")) {
+          const match = html.match(
+            /href=["'](https?:\/\/download\d*\.mediafire\.com\/[^"']+)["']/i
+          );
+          if (match) directUrl = match[1];
+        }
+        if (!directUrl) {
+          const aria = $('a[aria-label^="Download file"]').attr("href");
+          if (aria && aria.startsWith("http")) directUrl = aria;
+        }
+        if (!directUrl) {
+          throw new Error("Could not find direct download link on MediaFire page.");
+        }
+        let filename = $(".filename").first().text().trim();
+        if (!filename) {
+          const aria = $('a[aria-label^="Download file"]').attr("aria-label");
+          if (aria) {
+            filename = aria.replace(/^Download file\s*/i, "").trim();
+          }
+        }
+        if (!filename) {
+          filename = $('meta[property="og:title"]').attr("content") || "MediaFire File";
+        }
+        let size = "";
+        const sizeLi = $("ul.details li:contains('File size:')");
+        if (sizeLi.length > 0) {
+          size = sizeLi.find("span").text().trim();
+        }
+        if (!size) {
+          const sizeMatch = html.match(/\(([\d.]+\s*(?:MB|GB|KB|B))\)/i);
+          if (sizeMatch) size = sizeMatch[1];
+        }
+        return {
+          status: true,
+          result: {
+            title: filename,
+            filename,
+            size: size || "Unknown",
+            url: directUrl,
+            downloads: [
+              {
+                type: "file",
+                quality: "Direct Download",
+                url: directUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/unshorten/index.js
+var require_unshorten = __commonJS({
+  "router/scrapr/resolver/unshorten/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    function extractCleanUrl(text) {
+      if (!text || typeof text !== "string") return "";
+      const match = text.match(/https?:\/\/[^\s]+/i);
+      let clean2 = match ? match[0] : text.trim();
+      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
+        clean2 = "https://" + clean2;
+      }
+      return clean2;
+    }
+    async function scrape(url, options = {}) {
+      try {
+        if (!url || typeof url !== "string") throw new Error("Invalid URL.");
+        const initialUrl = extractCleanUrl(url);
+        const autoResolve = options.autoResolve !== false;
+        let currentUrl = initialUrl;
+        const visited = /* @__PURE__ */ new Set();
+        const hops = [currentUrl];
+        const maxHops = 10;
+        for (let i = 0; i < maxHops; i++) {
+          if (visited.has(currentUrl)) break;
+          visited.add(currentUrl);
+          const res = await axios7({
+            url: currentUrl,
+            method: "GET",
+            headers: {
+              "User-Agent": DEFAULT_UA,
+              Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "Accept-Language": "en-US,en;q=0.9"
+            },
+            maxRedirects: 0,
+            validateStatus: (status) => status >= 200 && status < 400,
+            timeout: 1e4
+          });
+          if (res.status >= 300 && res.status < 400 && res.headers.location) {
+            const nextUrl = new URL(res.headers.location, currentUrl).href;
+            currentUrl = nextUrl;
+            hops.push(currentUrl);
+            continue;
+          }
+          const html = typeof res.data === "string" ? res.data : "";
+          const metaRefresh = html.match(
+            /<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*url=([^"']+)["']/i
+          );
+          if (metaRefresh && metaRefresh[1]) {
+            const nextUrl = new URL(metaRefresh[1].trim(), currentUrl).href;
+            currentUrl = nextUrl;
+            hops.push(currentUrl);
+            continue;
+          }
+          break;
+        }
+        if (autoResolve) {
+          if (/https?:\/\/(?:www\.)?mediafire\.com\//i.test(currentUrl)) {
+            const mediafire2 = require_mediafire();
+            const mfRes = await mediafire2.scrape(currentUrl);
+            if (mfRes.status && mfRes.result) {
+              return {
+                status: true,
+                result: {
+                  ...mfRes.result,
+                  originalUrl: initialUrl,
+                  destinationUrl: currentUrl,
+                  hops
+                }
+              };
+            }
+          }
+          if (/https?:\/\/(?:www\.)?sfile\.(?:co|mobi)\//i.test(currentUrl)) {
+            const sfile = require_sfile();
+            const sfileRes = await sfile.scrape(currentUrl);
+            if (sfileRes.status && sfileRes.result) {
+              return {
+                status: true,
+                result: {
+                  ...sfileRes.result,
+                  originalUrl: initialUrl,
+                  destinationUrl: currentUrl,
+                  hops
+                }
+              };
+            }
+          }
+        }
+        return {
+          status: true,
+          result: {
+            title: "Unshortened URL",
+            originalUrl: initialUrl,
+            destinationUrl: currentUrl,
+            url: currentUrl,
+            hops,
+            downloads: [
+              {
+                type: "link",
+                quality: "Direct Link",
+                url: currentUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/pixeldrain/index.js
+var require_pixeldrain = __commonJS({
+  "router/scrapr/resolver/pixeldrain/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    function formatBytes(bytes) {
+      if (!bytes || isNaN(bytes)) return "Unknown";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0;
+      let num3 = Number(bytes);
+      while (num3 >= 1024 && i < units.length - 1) {
+        num3 /= 1024;
+        i++;
+      }
+      return `${num3.toFixed(2)} ${units[i]}`;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Pixeldrain URL or ID.");
+        }
+        const idMatch = url.match(
+          /pixeldrain\.com\/(?:u|d|l|api\/file|api\/filesystem)\/([a-zA-Z0-9_-]+)/i
+        ) || url.match(/^([a-zA-Z0-9_-]{6,16})$/);
+        if (!idMatch) throw new Error("Invalid Pixeldrain URL or ID.");
+        const id = idMatch[1];
+        const isFs = url.includes("/d/") || url.includes("/filesystem/");
+        const isList = url.includes("/l/") || url.includes("/list/");
+        if (isList) {
+          const res = await axios7.get(`https://pixeldrain.com/api/list/${id}`, {
+            timeout: 15e3
+          });
+          const data = res.data;
+          if (!data || !data.success) throw new Error("Pixeldrain list not found.");
+          return {
+            status: true,
+            result: {
+              title: data.title || "Pixeldrain Album",
+              type: "album",
+              trackCount: data.files?.length || 0,
+              downloads: (data.files || []).map((f) => ({
+                type: "file",
+                filename: f.name,
+                size: formatBytes(f.size),
+                url: `https://pixeldrain.com/api/file/${f.id}?download`
+              }))
+            }
+          };
+        }
+        if (isFs) {
+          const res = await axios7.get(
+            `https://pixeldrain.com/api/filesystem/${id}?stat`,
+            { timeout: 15e3 }
+          );
+          const data = res.data;
+          const file2 = data?.path?.[data?.base_index ?? 0];
+          if (!file2) throw new Error("Pixeldrain file not found.");
+          const directUrl2 = `https://pixeldrain.com/api/filesystem${file2.path || "/" + id}?attach`;
+          return {
+            status: true,
+            result: {
+              title: file2.name || "Pixeldrain File",
+              filename: file2.name,
+              size: formatBytes(file2.file_size),
+              url: directUrl2,
+              downloads: [
+                { type: "file", quality: "Direct Download", url: directUrl2 }
+              ]
+            }
+          };
+        }
+        try {
+          const res = await axios7.get(
+            `https://pixeldrain.com/api/file/${id}/info`,
+            { timeout: 15e3 }
+          );
+          const data = res.data;
+          if (data && data.success) {
+            const directUrl2 = `https://pixeldrain.com/api/file/${id}?download`;
+            return {
+              status: true,
+              result: {
+                title: data.name || "Pixeldrain File",
+                filename: data.name,
+                size: formatBytes(data.size),
+                url: directUrl2,
+                downloads: [
+                  { type: "file", quality: "Direct Download", url: directUrl2 }
+                ]
+              }
+            };
+          }
+        } catch (_) {
+        }
+        const fsRes = await axios7.get(
+          `https://pixeldrain.com/api/filesystem/${id}?stat`,
+          { timeout: 15e3 }
+        );
+        const fsData = fsRes.data;
+        const file = fsData?.path?.[fsData?.base_index ?? 0];
+        if (!file) throw new Error("Pixeldrain file not found.");
+        const directUrl = `https://pixeldrain.com/api/filesystem${file.path || "/" + id}?attach`;
+        return {
+          status: true,
+          result: {
+            title: file.name || "Pixeldrain File",
+            filename: file.name,
+            size: formatBytes(file.file_size),
+            url: directUrl,
+            downloads: [
+              { type: "file", quality: "Direct Download", url: directUrl }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to resolve Pixeldrain link."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/catbox/index.js
+var require_catbox = __commonJS({
+  "router/scrapr/resolver/catbox/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    function formatBytes(bytes) {
+      if (!bytes || isNaN(bytes)) return "Unknown";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0;
+      let num3 = Number(bytes);
+      while (num3 >= 1024 && i < units.length - 1) {
+        num3 /= 1024;
+        i++;
+      }
+      return `${num3.toFixed(2)} ${units[i]}`;
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Catbox URL.");
+        }
+        const cleanUrl = url.trim();
+        const albumMatch = cleanUrl.match(/catbox\.moe\/c\/([a-zA-Z0-9]+)/i);
+        if (albumMatch) {
+          const res = await axios7.get(cleanUrl, { timeout: 15e3 });
+          const $ = cheerio4.load(res.data);
+          const title = $(".title h1").text().trim() || $("title").text().trim() || "Catbox Collection";
+          const downloads = [];
+          $("a[href*='files.catbox.moe'], a[href*='litter.catbox.moe']").each(
+            (_, el) => {
+              const href = $(el).attr("href");
+              if (href && !downloads.some((d) => d.url === href)) {
+                const fn = href.split("/").pop() || "file";
+                downloads.push({
+                  type: "file",
+                  filename: fn,
+                  quality: "Original",
+                  url: href
+                });
+              }
+            }
+          );
+          if (downloads.length === 0) {
+            throw new Error("No files found in Catbox collection.");
+          }
+          return {
+            status: true,
+            result: {
+              title,
+              type: "album",
+              trackCount: downloads.length,
+              url: cleanUrl,
+              downloads
+            }
+          };
+        }
+        const targetUrl = cleanUrl.startsWith("http") ? cleanUrl : `https://${cleanUrl}`;
+        const fileMatch = cleanUrl.match(
+          /(?:files|litter|de)\.catbox\.moe\/([a-zA-Z0-9_.-]+)/i
+        );
+        let contentLength;
+        try {
+          const headRes = await axios7.head(targetUrl, { timeout: 1e4 });
+          contentLength = headRes.headers["content-length"];
+          if (contentLength === "0" || contentLength === 0) contentLength = void 0;
+        } catch (_) {
+        }
+        if (!contentLength) {
+          try {
+            const rangeRes = await axios7.get(targetUrl, {
+              headers: { Range: "bytes=0-0" },
+              timeout: 1e4
+            });
+            contentLength = rangeRes.headers["content-range"]?.split("/")[1] || rangeRes.headers["content-length"];
+          } catch (err) {
+          }
+        }
+        const filename = fileMatch ? fileMatch[1] : targetUrl.split("/").pop().split("?")[0] || "catbox_file";
+        return {
+          status: true,
+          result: {
+            title: filename,
+            filename,
+            size: formatBytes(contentLength),
+            url: targetUrl,
+            downloads: [
+              {
+                type: "file",
+                quality: "Direct Download",
+                url: targetUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to resolve Catbox URL."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/krakenfiles/index.js
+var require_krakenfiles = __commonJS({
+  "router/scrapr/resolver/krakenfiles/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Krakenfiles URL.");
+        }
+        const match = url.match(
+          /krakenfiles\.com\/(?:view|download)\/([a-zA-Z0-9]+)/i
+        );
+        if (!match) {
+          throw new Error("Could not extract Krakenfiles file ID from URL.");
+        }
+        const fileId = match[1];
+        const pageUrl = `https://krakenfiles.com/view/${fileId}/file.html`;
+        const getRes = await axios7.get(pageUrl, {
+          headers: {
+            "User-Agent": DEFAULT_UA,
+            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+          },
+          timeout: 15e3
+        });
+        const html = getRes.data || "";
+        if (html.includes("File not found") || html.includes("file-not-found")) {
+          throw new Error("Krakenfiles file not found or has been deleted.");
+        }
+        const cookies = (getRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+        const $ = cheerio4.load(html);
+        let filename = $(".coin-info h5").text().trim() || $(".coin-info").first().text().trim() || $(".file-name").text().trim() || $("h5.nk-block-title").text().trim() || $("title").text().replace("- Krakenfiles.com", "").trim() || "Krakenfiles File";
+        if (filename.includes("\n")) filename = filename.split("\n")[0].trim();
+        let size = $(".lead-text").filter((_, el) => /[\d.]+\s*(?:MB|GB|KB|bytes)/i.test($(el).text())).first().text().trim() || $(".coin-info span").text().trim() || $(".file-size").text().trim() || "";
+        if (!size) {
+          const sizeMatch = html.match(
+            /\b([\d.]+\s*(?:MB|GB|KB|bytes|B))\b/i
+          );
+          if (sizeMatch) size = sizeMatch[1];
+        }
+        const dlForm = $("#dl-form");
+        const action = dlForm.attr("action") || `/download/${fileId}`;
+        const token = dlForm.find('input[name="token"]').val() || "";
+        const postUrl = action.startsWith("http") ? action : `https://krakenfiles.com${action}`;
+        const formFields = {};
+        dlForm.find("input").each((_, inp) => {
+          const name = $(inp).attr("name");
+          const val = $(inp).val();
+          if (name) formFields[name] = val || "";
+        });
+        if (!formFields.token && token) formFields.token = token;
+        let directUrl = "";
+        try {
+          const postRes = await axios7.post(
+            postUrl,
+            new URLSearchParams(formFields).toString(),
+            {
+              headers: {
+                "User-Agent": DEFAULT_UA,
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "X-Requested-With": "XMLHttpRequest",
+                Referer: pageUrl,
+                Origin: "https://krakenfiles.com",
+                Cookie: cookies
+              },
+              timeout: 15e3
+            }
+          );
+          if (postRes.data?.status === "ok" && postRes.data?.url) {
+            directUrl = postRes.data.url;
+          }
+        } catch (_) {
+        }
+        const downloadUrl = directUrl || postUrl;
+        return {
+          status: true,
+          result: {
+            title: filename,
+            filename,
+            size: size || "Unknown",
+            url: downloadUrl,
+            downloads: [
+              {
+                type: "file",
+                quality: directUrl ? "Direct Download" : "Download Page",
+                url: downloadUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to resolve Krakenfiles URL."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/resolver/gdrive/index.js
+var require_gdrive = __commonJS({
+  "router/scrapr/resolver/gdrive/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Google Drive URL or file ID.");
+        }
+        const idMatch = url.match(
+          /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)|docs\.google\.com\/[a-z]+\/d\/)([a-zA-Z0-9_-]+)/i
+        ) || url.match(/^([a-zA-Z0-9_-]{25,50})$/);
+        if (!idMatch) {
+          throw new Error("Could not extract Google Drive file ID from URL.");
+        }
+        const id = idMatch[1];
+        const directUrl = `https://drive.usercontent.google.com/download?id=${id}&export=download&authuser=0`;
+        const ucUrl = `https://docs.google.com/uc?export=download&id=${id}`;
+        let title = "Google Drive File";
+        try {
+          const res = await axios7.get(
+            `https://drive.google.com/file/d/${id}/view`,
+            {
+              headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+              },
+              timeout: 8e3
+            }
+          );
+          const $ = cheerio4.load(res.data);
+          title = $('meta[property="og:title"]').attr("content") || $("title").text().replace(/ - Google Drive.*$/, "").trim() || "Google Drive File";
+        } catch (_) {
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            filename: title,
+            fileId: id,
+            url: directUrl,
+            downloads: [
+              {
+                type: "file",
+                quality: "Direct Download (CDN)",
+                url: directUrl
+              },
+              {
+                type: "file",
+                quality: "Export URL",
+                url: ucUrl
+              }
+            ]
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message || "Failed to resolve Google Drive link."
+        };
+      }
+    }
+    module.exports = { scrape };
+  }
+});
+
+// router/scrapr/comic/asurascans/index.js
+var require_asurascans = __commonJS({
+  "router/scrapr/comic/asurascans/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Asura Scans URL.");
+        }
+        const cleanUrl = url.trim();
+        const chapterMatch = cleanUrl.match(/comics\/([^\/]+)\/chapter\/([^\/]+)/);
+        if (chapterMatch) {
+          const [, seriesSlug, chapterSlug] = chapterMatch;
+          try {
+            const apiRes = await axios7.get(
+              `https://api.asurascans.com/api/series/${seriesSlug}/chapters/${chapterSlug}`,
+              { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
+            );
+            const data = apiRes.data?.data;
+            const ch = data?.chapter;
+            if (ch?.pages && ch.pages.length > 0) {
+              const seriesName = seriesSlug.replace(/-[a-f0-9]+$/i, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+              const title2 = `${seriesName} - Chapter ${ch.number}${ch.title ? `: ${ch.title}` : ""}`;
+              const downloads2 = ch.pages.map((p, i) => ({
+                type: "photo",
+                quality: `Page ${i + 1}`,
+                url: p.url
+              }));
+              return {
+                status: true,
+                result: {
+                  title: title2,
+                  author: "Asura Scans",
+                  thumbnail: downloads2[0]?.url || "",
+                  type: "photo",
+                  downloads: downloads2
+                }
+              };
+            }
+          } catch (_) {
+          }
+        }
+        const res = await axios7.get(cleanUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("h1.entry-title, h1, title").first().text().trim();
+        title = title.replace(/\s*-\s*Asura Scans.*$/i, "").replace(/\s*\|\s*Asura Scans.*$/i, "").trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || "";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $("img[data-page-index], div[class*='chapter'] img, #readerarea img").each((_, el) => {
+          const src = $(el).attr("src") || $(el).attr("data-src");
+          if (src && !src.includes("covers/") && !src.includes(".gif") && !seen.has(src.trim())) {
+            seen.add(src.trim());
+            downloads.push({
+              type: "photo",
+              quality: `Page ${downloads.length + 1}`,
+              url: src.trim()
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No chapter images found on Asura Scans page (may be premium/locked).");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "Asura Scans",
+            thumbnail: thumbnail || downloads[0].url,
+            type: "photo",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    async function search(query) {
+      try {
+        if (!query || typeof query !== "string") {
+          throw new Error("Query is required.");
+        }
+        const cleanQuery = query.trim();
+        const res = await axios7.get(
+          `https://api.asurascans.com/api/series?search=${encodeURIComponent(cleanQuery)}`,
+          {
+            headers: { "User-Agent": CHROME_UA },
+            timeout: 1e4
+          }
+        );
+        const data = res.data?.data || [];
+        const results = data.map((item) => {
+          const slug = item.slug;
+          const pubUrl = item.public_url || `/comics/${slug}`;
+          const url = pubUrl.startsWith("http") ? pubUrl : `https://asurascans.com${pubUrl}`;
+          return {
+            title: item.title,
+            url,
+            thumbnail: item.cover || "",
+            status: item.status || "",
+            type: item.type || "manhwa"
+          };
+        });
+        return {
+          status: true,
+          result: results
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message
+        };
+      }
+    }
+    async function getChapters(comicUrl) {
+      try {
+        if (!comicUrl || typeof comicUrl !== "string") {
+          throw new Error("Comic URL is required.");
+        }
+        const cleanUrl = comicUrl.trim();
+        const match = cleanUrl.match(/comics\/([^\/\?#]+)/);
+        const seriesSlug = match ? match[1] : cleanUrl.split("/").filter(Boolean).pop();
+        if (seriesSlug) {
+          try {
+            const apiRes = await axios7.get(
+              `https://api.asurascans.com/api/series/${seriesSlug}/chapters`,
+              { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
+            );
+            const list = apiRes.data?.data;
+            if (Array.isArray(list) && list.length > 0) {
+              const sorted = [...list].sort(
+                (a, b) => (Number(a.number) || 0) - (Number(b.number) || 0)
+              );
+              const chapters2 = sorted.map((ch) => ({
+                title: `Chapter ${ch.number}${ch.title ? `: ${ch.title}` : ""}`,
+                url: `https://asurascans.com/comics/${seriesSlug}/chapter/${ch.slug}`
+              }));
+              return {
+                status: true,
+                result: chapters2
+              };
+            }
+          } catch (_) {
+          }
+        }
+        const res = await axios7.get(cleanUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        const chapters = [];
+        $("a[href*='/chapter/']").each((_, a) => {
+          const href = $(a).attr("href");
+          let title = $(a).text().trim() || $(a).attr("title") || "";
+          if (href && !chapters.some((c) => c.url === href)) {
+            chapters.push({
+              title: title.replace(/\s+/g, " "),
+              url: href.startsWith("http") ? href : `https://asurascans.com${href}`
+            });
+          }
+        });
+        chapters.reverse();
+        return {
+          status: true,
+          result: chapters
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    scrape.api = scrape;
+    scrape.search = search;
+    scrape.getChapters = getChapters;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/comic/komikcast/index.js
+var require_komikcast = __commonJS({
+  "router/scrapr/comic/komikcast/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Komikcast URL.");
+        }
+        let targetUrl = url.trim();
+        if (!targetUrl.includes("/chapter/") && targetUrl.includes("/manga/")) {
+          const pageRes = await axios7.get(targetUrl, {
+            headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
+            timeout: 1e4
+          });
+          const $page = cheerio4.load(pageRes.data);
+          const chapterLinks = [];
+          $page("a[href*='/chapter/']").each((_, el) => {
+            const h = $page(el).attr("href");
+            if (h && !chapterLinks.includes(h.trim())) chapterLinks.push(h.trim());
+          });
+          if (chapterLinks.length > 0) {
+            const latest = chapterLinks.find((l) => !l.endsWith("/chapter/1")) || chapterLinks[0];
+            targetUrl = latest.startsWith("http") ? latest : `https://komikcast.info${latest}`;
+          }
+        }
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        const dataPageRaw = $("#app").attr("data-page");
+        if (dataPageRaw) {
+          try {
+            const pageData = JSON.parse(dataPageRaw);
+            const manga = pageData.props?.manga || {};
+            const chapter = pageData.props?.chapter || {};
+            if (chapter.images && chapter.images.length > 0) {
+              const title2 = `${manga.title || "Komikcast"} - ${chapter.title || `Chapter ${chapter.chapter_number || ""}`}`.trim();
+              const author = manga.author && manga.author !== "-" ? manga.author : manga.artist && manga.artist !== "-" ? manga.artist : "Komikcast";
+              const thumbnail2 = manga.poster || "";
+              const downloads2 = chapter.images.map((img, i) => ({
+                type: "photo",
+                quality: `Page ${i + 1}`,
+                url: img.r2_url || img.image_path
+              }));
+              return {
+                status: true,
+                result: {
+                  title: title2,
+                  author,
+                  thumbnail: thumbnail2 || downloads2[0].url,
+                  type: "photo",
+                  downloads: downloads2
+                }
+              };
+            }
+          } catch (_) {
+          }
+        }
+        const title = $("h1.entry-title").text().trim() || $("title").text().trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || "";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $(".main-reading-area img, #readerarea img").each((_, el) => {
+          const src = $(el).attr("src") || $(el).attr("data-src") || $(el).attr("data-lazy-src");
+          if (src && !seen.has(src.trim())) {
+            seen.add(src.trim());
+            downloads.push({
+              type: "photo",
+              quality: `Page ${downloads.length + 1}`,
+              url: src.trim()
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No chapter images found on Komikcast page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "Komikcast",
+            thumbnail: thumbnail || downloads[0].url,
+            type: "photo",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/comic/mangabats/index.js
+var require_mangabats = __commonJS({
+  "router/scrapr/comic/mangabats/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid MangaBats URL.");
+        }
+        let targetUrl = url.trim();
+        if (!targetUrl.includes("chapter") && targetUrl.includes("/manga/")) {
+          const pageRes = await axios7.get(targetUrl, {
+            headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
+            timeout: 1e4
+          });
+          const $page = cheerio4.load(pageRes.data);
+          const chLink = $page("ul.row-content-chapter a[href*='chapter'], a[href*='chapter']").first().attr("href");
+          if (chLink) targetUrl = chLink.trim();
+        }
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("div.panel-chapter-info-top h1, h1, title").first().text().trim();
+        title = title.replace(/\s*\|\s*Mangabat.*$/i, "").replace(/\s*-\s*Mangabat.*$/i, "").trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $(".container-chapter-reader img, #readerarea img").each((_, el) => {
+          const src = $(el).attr("src") || $(el).attr("data-src");
+          if (src && !seen.has(src.trim())) {
+            seen.add(src.trim());
+            downloads.push({
+              type: "photo",
+              quality: `Page ${downloads.length + 1}`,
+              url: src.trim()
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No chapter images found on MangaBats page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "MangaBats",
+            thumbnail: thumbnail || downloads[0].url,
+            type: "photo",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/comic/mangadex/index.js
+var require_mangadex = __commonJS({
+  "router/scrapr/comic/mangadex/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var UA14 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid MangaDex URL.");
+        }
+        const cleanUrl = url.trim();
+        const uuidMatch = cleanUrl.match(
+          /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+        );
+        if (!uuidMatch) {
+          throw new Error("No UUID found in MangaDex URL.");
+        }
+        let chapterId = uuidMatch[0];
+        if (cleanUrl.includes("/title/")) {
+          const listRes = await axios7.get(
+            `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
+            { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+          );
+          const latestCh = listRes.data?.data?.[0];
+          if (!latestCh) {
+            throw new Error("No readable chapters found for this MangaDex title.");
+          }
+          chapterId = latestCh.id;
+        }
+        const chRes = await axios7.get(
+          `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
+          { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+        );
+        const chData = chRes.data?.data;
+        if (!chData) {
+          throw new Error("MangaDex chapter metadata not found.");
+        }
+        const mangaRel = chData.relationships?.find((r) => r.type === "manga");
+        const groupRel = chData.relationships?.find(
+          (r) => r.type === "scanlation_group"
+        );
+        let mangaTitle = "";
+        if (mangaRel?.attributes?.title) {
+          const titles = mangaRel.attributes.title;
+          mangaTitle = titles.en || titles["ja-ro"] || Object.values(titles)[0] || "";
+        }
+        const chNum = chData.attributes?.chapter || "";
+        const chTitle = chData.attributes?.title || "";
+        const titleParts = [];
+        if (mangaTitle) titleParts.push(mangaTitle);
+        if (chNum) titleParts.push(`Chapter ${chNum}`);
+        if (chTitle) titleParts.push(chTitle);
+        const title = titleParts.join(" - ") || "MangaDex Chapter";
+        const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
+        const atHomeRes = await axios7.get(
+          `https://api.mangadex.org/at-home/server/${chapterId}`,
+          { headers: { "User-Agent": UA14 }, timeout: 1e4 }
+        );
+        const atHome = atHomeRes.data;
+        if (!atHome?.baseUrl || !atHome?.chapter?.data) {
+          throw new Error("Could not retrieve MangaDex@Home server node.");
+        }
+        const baseUrl = atHome.baseUrl;
+        const hash = atHome.chapter.hash;
+        const files = atHome.chapter.data;
+        const downloads = files.map((file, i) => ({
+          type: "photo",
+          quality: `Page ${i + 1}`,
+          url: `${baseUrl}/data/${hash}/${file}`
+        }));
+        return {
+          status: true,
+          result: {
+            title,
+            author,
+            thumbnail: downloads[0]?.url || "",
+            type: "photo",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.api = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/comic/manhwaindo/index.js
+var require_manhwaindo = __commonJS({
+  "router/scrapr/comic/manhwaindo/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Manhwaindo URL.");
+        }
+        let targetUrl = url.trim();
+        if (!targetUrl.includes("chapter") && (targetUrl.includes("/series/") || targetUrl.includes("/manga/"))) {
+          const pageRes = await axios7.get(targetUrl, {
+            headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
+            timeout: 1e4
+          });
+          const $page = cheerio4.load(pageRes.data);
+          const chLink = $page("div.eplister a[href*='chapter'], a[href*='chapter']").first().attr("href");
+          if (chLink) targetUrl = chLink.trim();
+        }
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("h1.entry-title, h1, title").first().text().trim();
+        title = title.replace(/\s*—\s*Baca Online.*$/i, "").replace(/\s*-\s*ManhwaIndo.*$/i, "").replace(/\s*\|\s*ManhwaIndo.*$/i, "").trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $("img[alt='uploaded image']").each((_, el) => {
+          const src = $(el).attr("src") || $(el).attr("data-src") || $(el).attr("data-lazy-src");
+          if (src && !seen.has(src.trim())) {
+            seen.add(src.trim());
+            downloads.push({
+              type: "photo",
+              quality: `Page ${downloads.length + 1}`,
+              url: src.trim()
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          $("#content img, #readerarea img, main img").each((_, el) => {
+            const src = $(el).attr("src") || $(el).attr("data-src") || $(el).attr("data-lazy-src");
+            if (src && !src.includes(".gif") && !src.includes("attachments") && !src.includes("banner") && !src.includes("iklan") && !src.includes("ads") && !seen.has(src.trim())) {
+              seen.add(src.trim());
+              downloads.push({
+                type: "photo",
+                quality: `Page ${downloads.length + 1}`,
+                url: src.trim()
+              });
+            }
+          });
+        }
+        if (downloads.length === 0) {
+          throw new Error("No chapter images found on Manhwaindo page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "Manhwaindo",
+            thumbnail: thumbnail || downloads[0].url,
+            type: "photo",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/anime/animetosho/index.js
+var require_animetosho = __commonJS({
+  "router/scrapr/anime/animetosho/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid AnimeTosho URL.");
+        }
+        const targetUrl = url.trim();
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://animetosho.org/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("title").first().text().trim();
+        title = title.replace(/\s*\|\s*Anime Tosho.*$/i, "").replace(/\s*-\s*Anime Tosho.*$/i, "").trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || "";
+        const authorMatch = title.match(/^\[([^\]]+)\]/);
+        const author = authorMatch ? authorMatch[1] : "AnimeTosho";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $("a").each((_, a) => {
+          const href = $(a).attr("href");
+          const text = $(a).text().trim();
+          if (href && (href.includes("multiup") || href.includes("storage") || href.includes(".torrent") || href.startsWith("magnet:"))) {
+            if (!seen.has(href)) {
+              seen.add(href);
+              let quality = "Direct Download";
+              if (href.startsWith("magnet:")) quality = "Magnet URI";
+              else if (href.includes(".torrent")) quality = "Torrent File";
+              else if (text) quality = `DDL (${text})`;
+              downloads.push({
+                type: "video",
+                quality,
+                url: href
+              });
+            }
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No download mirrors or torrents found on AnimeTosho page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author,
+            thumbnail,
+            type: "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/anime/gogoanime/index.js
+var require_gogoanime = __commonJS({
+  "router/scrapr/anime/gogoanime/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var crypto4 = __require("crypto");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    function padKey(str, len) {
+      const buf = Buffer.alloc(len, 0);
+      const src = Buffer.from(str, "utf8");
+      src.copy(buf, 0, 0, Math.min(len, src.length));
+      return buf;
+    }
+    function b64urlDecode(str) {
+      let s = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      return Buffer.from(s, "base64");
+    }
+    function b64urlEncode(buf) {
+      return Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function decryptMegaplay(enc) {
+      try {
+        const gpul = "i?LMTAx0Q6,:}50U";
+        const Akll = "W0;27ToaUpl_P%'c";
+        const cGbm = 90;
+        const cmol = "MpCdnT0k3n!9f2K#xQ7vL5mR8wN1pY4s";
+        const key = padKey(gpul, 32);
+        const iv = padKey(Akll, 16);
+        const decipher = crypto4.createDecipheriv("aes-256-cbc", key, iv);
+        const cipherBytes = b64urlDecode(enc);
+        const decryptedBuf = Buffer.concat([
+          decipher.update(cipherBytes),
+          decipher.final()
+        ]);
+        const decryptedJson = JSON.parse(decryptedBuf.toString("utf8"));
+        const exp = Math.floor(Date.now() / 1e3) + cGbm;
+        const payload = String(exp) + "|" + enc;
+        const hmac = crypto4.createHmac("sha256", cmol).update(payload).digest();
+        const token = b64urlEncode(Buffer.from(payload, "utf8")) + "." + b64urlEncode(hmac);
+        return `${decryptedJson.file}?token=${token}`;
+      } catch (_) {
+        return null;
+      }
+    }
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Gogoanime URL.");
+        }
+        const targetUrl = url.trim();
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("div.title_name h2, h1, title").first().text().trim();
+        title = title.replace(/^You are Watching\s*/i, "").replace(/\s*at gogoanime.*$/i, "").replace(/\s*on Gogoanime.*$/i, "").trim();
+        let thumbnail = $('meta[property="og:image"]').attr("content") || $("div.anime_info_body_bg img").attr("src") || "";
+        if (thumbnail && thumbnail.startsWith("/")) {
+          const u = new URL(targetUrl);
+          thumbnail = `${u.origin}${thumbnail}`;
+        }
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        const scripts = $("script").text();
+        const frameMatch = scripts.match(
+          /video_frame\.outerHTML\s*=\s*['"]<iframe[^>]+src=['"]([^'"]+)['"]/i
+        );
+        let primaryEmbed = frameMatch ? frameMatch[1] : null;
+        if (!primaryEmbed) {
+          $("div.play-video iframe, iframe").each((_, el) => {
+            let src = $(el).attr("src");
+            if (src && !src.includes("google") && !src.includes("ads") && !src.includes("salapis")) {
+              primaryEmbed = src;
+              return false;
+            }
+          });
+        }
+        if (primaryEmbed) {
+          if (primaryEmbed.startsWith("//")) primaryEmbed = `https:${primaryEmbed}`;
+          else if (primaryEmbed.startsWith("/")) {
+            const u = new URL(targetUrl);
+            primaryEmbed = `${u.origin}${primaryEmbed}`;
+          }
+          if (!seen.has(primaryEmbed)) {
+            seen.add(primaryEmbed);
+            downloads.push({
+              type: "link",
+              quality: "Web Player (Tonton di Browser)",
+              url: primaryEmbed
+            });
+          }
+          try {
+            const pRes = await axios7.get(primaryEmbed, {
+              headers: { "User-Agent": CHROME_UA, Referer: targetUrl },
+              timeout: 7e3
+            });
+            const megaUrl = cheerio4.load(pRes.data)("iframe").first().attr("src");
+            if (megaUrl) {
+              const mRes = await axios7.get(megaUrl, {
+                headers: { "User-Agent": CHROME_UA, Referer: primaryEmbed },
+                timeout: 7e3
+              });
+              const dataId = cheerio4.load(mRes.data)("#megaplay-player").attr("data-id");
+              if (dataId) {
+                const sRes = await axios7.get(
+                  `https://megaplay.buzz/stream/getSources?id=${dataId}&platform=OTHER`,
+                  {
+                    headers: {
+                      "User-Agent": CHROME_UA,
+                      Referer: megaUrl,
+                      "X-Requested-With": "XMLHttpRequest"
+                    },
+                    timeout: 7e3
+                  }
+                );
+                if (sRes.data?.enc) {
+                  const hlsUrl = decryptMegaplay(sRes.data.enc);
+                  if (hlsUrl && !seen.has(hlsUrl)) {
+                    seen.add(hlsUrl);
+                    downloads.push({
+                      type: "link",
+                      quality: "Direct HLS Stream (Untuk VLC / mpv / ffmpeg)",
+                      url: hlsUrl,
+                      headers: {
+                        Referer: "https://megaplay.buzz/",
+                        "User-Agent": CHROME_UA
+                      }
+                    });
+                  }
+                }
+              }
+            }
+          } catch (_) {
+          }
+        }
+        $("div.anime_muti_link ul li a").each((_, a) => {
+          const serverName = $(a).text().replace("Choose this server", "").trim().split(/\s{2,}|\n/)[0].trim() || "Mirror";
+          let videoUrl = $(a).attr("data-video");
+          if (videoUrl) {
+            if (videoUrl.startsWith("//")) videoUrl = `https:${videoUrl}`;
+            if (!seen.has(videoUrl)) {
+              seen.add(videoUrl);
+              downloads.push({
+                type: "link",
+                quality: `Web Player (${serverName})`,
+                url: videoUrl
+              });
+            }
+          }
+        });
+        $("li.downds a").each((_, a) => {
+          const href = $(a).attr("href");
+          if (href && !seen.has(href)) {
+            seen.add(href);
+            downloads.push({
+              type: "link",
+              quality: "Download Mirror",
+              url: href
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No video streams found on Gogoanime page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "Gogoanime",
+            thumbnail,
+            type: "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    async function search(query) {
+      try {
+        if (!query || typeof query !== "string") {
+          throw new Error("Query is required.");
+        }
+        const cleanQuery = query.trim();
+        const mirrors = ["https://ww25.gogoanimes.fi", "https://www14.gogoanime.me"];
+        let results = [];
+        for (const host of mirrors) {
+          try {
+            const url = `${host}/search.html?keyword=${encodeURIComponent(cleanQuery)}`;
+            const res = await axios7.get(url, {
+              headers: { "User-Agent": CHROME_UA },
+              timeout: 1e4
+            });
+            const $ = cheerio4.load(res.data);
+            $("div.last_episodes ul.items li").each((_, el) => {
+              const a = $(el).find("p.name a");
+              const title = a.attr("title") || a.text().trim();
+              let href = a.attr("href") || "";
+              if (href && !href.startsWith("http")) href = `${host}${href}`;
+              let thumb = $(el).find("div.img a img").attr("src") || "";
+              if (thumb && !thumb.startsWith("http")) thumb = `${host}${thumb}`;
+              const released = $(el).find("p.released").text().replace(/\s+/g, " ").trim();
+              if (title && href) {
+                results.push({
+                  title: released ? `${title} (${released})` : title,
+                  url: href,
+                  thumbnail: thumb
+                });
+              }
+            });
+            if (results.length > 0) break;
+          } catch (_) {
+          }
+        }
+        return {
+          status: true,
+          result: results
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message
+        };
+      }
+    }
+    async function getEpisodes(animeUrl) {
+      try {
+        if (!animeUrl || typeof animeUrl !== "string") {
+          throw new Error("Anime URL is required.");
+        }
+        let cleanUrl = animeUrl.trim();
+        const res = await axios7.get(cleanUrl, {
+          headers: { "User-Agent": CHROME_UA },
+          timeout: 12e3
+        });
+        const $ = cheerio4.load(res.data);
+        const host = new URL(cleanUrl).origin;
+        const episodes = [];
+        $("#episode_related li").each((_, el) => {
+          const a = $(el).find("a");
+          let href = a.attr("href") || "";
+          let epTitle = a.find(".name").text().trim() || a.text().trim();
+          if (href) {
+            if (!href.startsWith("http")) href = `${host}${href}`;
+            episodes.push({
+              title: epTitle.toUpperCase(),
+              url: href
+            });
+          }
+        });
+        if (episodes.length === 0) {
+          const movieId = $("#movie_id").val();
+          const alias = $("#alias_anime").val();
+          if (movieId && alias) {
+            const epStart = 0;
+            const epEnd = 2e3;
+            const ajaxHosts = [host, "https://ww25.gogoanimes.fi"];
+            for (const ah of ajaxHosts) {
+              try {
+                const ajaxUrl = `${ah}/ajax/load-list-episode?ep_start=${epStart}&ep_end=${epEnd}&id=${movieId}&default_ep=0&alias=${alias}`;
+                const ajaxRes = await axios7.get(ajaxUrl, {
+                  headers: { "User-Agent": CHROME_UA },
+                  timeout: 8e3
+                });
+                const $a = cheerio4.load(ajaxRes.data);
+                $a("li a").each((_, el) => {
+                  let href = $a(el).attr("href") || "";
+                  let epTitle = $a(el).find(".name").text().trim() || $a(el).text().trim();
+                  if (href) {
+                    if (!href.startsWith("http")) href = `${host}${href}`;
+                    episodes.push({
+                      title: epTitle.toUpperCase(),
+                      url: href
+                    });
+                  }
+                });
+                if (episodes.length > 0) break;
+              } catch (_) {
+              }
+            }
+          }
+        }
+        episodes.reverse();
+        return {
+          status: true,
+          result: episodes
+        };
+      } catch (err) {
+        return {
+          status: false,
+          message: err.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    scrape.search = search;
+    scrape.getEpisodes = getEpisodes;
+    module.exports = scrape;
+  }
+});
+
+// router/scrapr/anime/nimegami/index.js
+var require_nimegami = __commonJS({
+  "router/scrapr/anime/nimegami/index.js"(exports, module) {
+    var axios7 = __require("axios");
+    var cheerio4 = __require("cheerio");
+    var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    async function scrape(url) {
+      try {
+        if (!url || typeof url !== "string") {
+          throw new Error("Invalid Nimegami URL.");
+        }
+        const targetUrl = url.trim();
+        const res = await axios7.get(targetUrl, {
+          headers: { "User-Agent": CHROME_UA, Referer: "https://nimegami.id/" },
+          timeout: 15e3
+        });
+        const $ = cheerio4.load(res.data);
+        let title = $("h1.title, h1, title").first().text().trim();
+        title = title.replace(/\s*-\s*Nimegami.*$/i, "").replace(/\s*\|\s*Nimegami.*$/i, "").trim();
+        const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
+        const downloads = [];
+        const seen = /* @__PURE__ */ new Set();
+        $("div.download-box a, .download-area a, table a, a[href*='/download/']").each((_, a) => {
+          let href = $(a).attr("href");
+          if (!href) return;
+          if (href.startsWith("/")) {
+            href = `https://nimegami.id${href}`;
+          }
+          const serverName = $(a).text().trim() || "Download";
+          const parentRow = $(a).closest("tr, li, div.download-box");
+          const quality = parentRow.find("td, strong, span.quality").first().text().trim() || "Download";
+          if (!seen.has(href)) {
+            seen.add(href);
+            downloads.push({
+              type: "video",
+              quality: `${quality} (${serverName})`,
+              url: href
+            });
+          }
+        });
+        if (downloads.length === 0) {
+          throw new Error("No download links found on Nimegami page.");
+        }
+        return {
+          status: true,
+          result: {
+            title,
+            author: "Nimegami",
+            thumbnail,
+            type: "video",
+            downloads
+          }
+        };
+      } catch (error) {
+        return {
+          status: false,
+          message: error.message
+        };
+      }
+    }
+    scrape.scrape = scrape;
+    scrape.direct = scrape;
+    module.exports = scrape;
+  }
+});
 
 // router/ai/ayaka.ts
 import axios from "axios";
@@ -2893,6 +8949,149 @@ async function amfinderHandler(req, res) {
   }
 }
 
+// router/scrapr/_handler.ts
+var PER_PROVIDER_MS = 25e3;
+var TOTAL_MS = 52e3;
+var fnOf = (m) => {
+  if (typeof m === "function") return m;
+  if (m && typeof m.scrape === "function") return m.scrape;
+  if (m && typeof m.default === "function") return m.default;
+  if (m && m.default && typeof m.default.scrape === "function") return m.default.scrape;
+  return null;
+};
+function withTimeout(p, ms, name) {
+  let t;
+  return Promise.race([
+    p.finally(() => clearTimeout(t)),
+    new Promise((_, rej) => {
+      t = setTimeout(() => rej(new Error(`${name}: timeout ${Math.round(ms / 1e3)}s`)), ms);
+    })
+  ]);
+}
+function scraprRoute(opts) {
+  const order = Object.keys(opts.providers);
+  const param = opts.param || "url";
+  return async function handler(req, res) {
+    const url = String(req.query[param] || req.body?.[param] || "").trim();
+    if (!url) return res.status(400).json({ status: false, message: `Parameter '${param}' diperlukan.` });
+    if (!/^https?:\/\//i.test(url)) return res.status(400).json({ status: false, message: "URL harus diawali http:// atau https://" });
+    if (opts.hosts && !opts.hosts.test(url)) return res.status(400).json({ status: false, message: `URL bukan link ${opts.name} yang didukung.` });
+    const want = String(req.query.method || req.body?.method || "").trim().toLowerCase();
+    if (want && !order.includes(want)) {
+      return res.status(400).json({ status: false, message: `method tidak dikenal. Pilihan: ${order.join(", ")}` });
+    }
+    const list = want ? [want] : order;
+    const started = Date.now();
+    const errors = [];
+    for (const name of list) {
+      const left = TOTAL_MS - (Date.now() - started);
+      if (left < 3e3) {
+        errors.push(`${name}: dilewati (waktu habis)`);
+        break;
+      }
+      const fn = fnOf(opts.providers[name]);
+      if (!fn) {
+        errors.push(`${name}: tidak tersedia`);
+        continue;
+      }
+      try {
+        const r = await withTimeout(Promise.resolve(fn(url)), Math.min(PER_PROVIDER_MS, left), name);
+        if (r && r.status && r.result) {
+          return res.json({ status: true, message: `Berhasil (${opts.name} via ${name})`, result: { provider: name, ...r.result } });
+        }
+        errors.push(`${name}: ${r?.message || "gagal"}`);
+      } catch (e) {
+        errors.push(`${name}: ${e?.message || String(e)}`);
+      }
+    }
+    return res.status(502).json({ status: false, message: `Gagal mengambil data ${opts.name}. ${errors.join(" | ")}` });
+  };
+}
+
+// router/media/scrapr.ts
+var import_snaptik = __toESM(require_snaptik(), 1);
+var import_ssstik = __toESM(require_ssstik(), 1);
+var import_tiktokio = __toESM(require_tiktokio(), 1);
+var import_tikdownloader = __toESM(require_tikdownloader(), 1);
+var import_direct = __toESM(require_direct(), 1);
+var import_snapsave = __toESM(require_snapsave(), 1);
+var import_indown = __toESM(require_indown(), 1);
+var import_direct2 = __toESM(require_direct2(), 1);
+var import_savetwt = __toESM(require_savetwt(), 1);
+var import_tweeload = __toESM(require_tweeload(), 1);
+var import_tvd = __toESM(require_tvd(), 1);
+var import_spotmate = __toESM(require_spotmate(), 1);
+var import_soundloaders = __toESM(require_soundloaders(), 1);
+var import_spotidown = __toESM(require_spotidown(), 1);
+var import_spotisaver = __toESM(require_spotisaver(), 1);
+var import_aplmate = __toESM(require_aplmate(), 1);
+var import_direct3 = __toESM(require_direct3(), 1);
+var import_klickaud = __toESM(require_klickaud(), 1);
+var import_direct4 = __toESM(require_direct4(), 1);
+var import_bandcampdownloader = __toESM(require_bandcampdownloader(), 1);
+var import_direct5 = __toESM(require_direct5(), 1);
+var import_pindown = __toESM(require_pindown(), 1);
+var import_threadster = __toESM(require_threadster(), 1);
+var import_snapsave2 = __toESM(require_snapsave2(), 1);
+var import_direct6 = __toESM(require_direct6(), 1);
+var import_direct7 = __toESM(require_direct7(), 1);
+var import_ajax = __toESM(require_ajax(), 1);
+var import_direct8 = __toESM(require_direct8(), 1);
+var import_rapidsave = __toESM(require_rapidsave(), 1);
+var import_sechno = __toESM(require_sechno(), 1);
+var mediaTiktok = scraprRoute({ name: "TikTok", hosts: /tiktok\.com|tt\.site/i, providers: { snaptik: import_snaptik.default, ssstik: import_ssstik.default, tiktokio: import_tiktokio.default, tikdownloader: import_tikdownloader.default } });
+var mediaInstagram = scraprRoute({ name: "Instagram", hosts: /instagram\.com/i, providers: { direct: import_direct.default, snapsave: import_snapsave.default, indown: import_indown.default } });
+var mediaTwitter = scraprRoute({ name: "Twitter / X", hosts: /(twitter|x)\.com/i, providers: { direct: import_direct2.default, savetwt: import_savetwt.default, tweeload: import_tweeload.default, tvd: import_tvd.default } });
+var mediaSpotify = scraprRoute({ name: "Spotify", hosts: /spotify\.com|spotify\.link/i, providers: { spotmate: import_spotmate.default, soundloaders: import_soundloaders.default, spotidown: import_spotidown.default, spotisaver: import_spotisaver.default } });
+var mediaApplemusic = scraprRoute({ name: "Apple Music", hosts: /music\.apple\.com/i, providers: { aplmate: import_aplmate.default } });
+var mediaSoundcloud = scraprRoute({ name: "SoundCloud", hosts: /soundcloud\.com/i, providers: { direct: import_direct3.default, klickaud: import_klickaud.default } });
+var mediaBandcamp = scraprRoute({ name: "Bandcamp", hosts: /bandcamp\.com/i, providers: { direct: import_direct4.default, bandcampdownloader: import_bandcampdownloader.default } });
+var mediaPinterest = scraprRoute({ name: "Pinterest", hosts: /pinterest\.|pin\.it/i, providers: { direct: import_direct5.default, pindown: import_pindown.default } });
+var mediaThreads = scraprRoute({ name: "Threads", hosts: /threads\.(net|com)/i, providers: { threadster: import_threadster.default } });
+var mediaFacebook = scraprRoute({ name: "Facebook", hosts: /facebook\.com|fb\.watch|fb\.com/i, providers: { snapsave: import_snapsave2.default } });
+var mediaDouyin = scraprRoute({ name: "Douyin", hosts: /douyin\.com/i, providers: { direct: import_direct6.default } });
+var mediaBilibili = scraprRoute({ name: "Bilibili", hosts: /bilibili\.(com|tv)|b23\.tv/i, providers: { direct: import_direct7.default } });
+var mediaPixiv = scraprRoute({ name: "Pixiv", hosts: /pixiv\.net/i, providers: { ajax: import_ajax.default } });
+var mediaRednote = scraprRoute({ name: "RedNote", hosts: /rednote\.com|xiaohongshu\.com|xhslink\.com/i, providers: { direct: import_direct8.default } });
+var mediaReddit = scraprRoute({ name: "Reddit", hosts: /reddit\.com|redd\.it/i, providers: { rapidsave: import_rapidsave.default } });
+var mediaTerabox = scraprRoute({ name: "TeraBox", hosts: /terabox|1024tera|teraboxapp|4funbox|mirrobox|nephobox|freeterabox/i, providers: { sechno: import_sechno.default } });
+
+// router/resolver/scrapr.ts
+var import_sfile = __toESM(require_sfile(), 1);
+var import_mediafire = __toESM(require_mediafire(), 1);
+var import_unshorten = __toESM(require_unshorten(), 1);
+var import_pixeldrain = __toESM(require_pixeldrain(), 1);
+var import_catbox = __toESM(require_catbox(), 1);
+var import_krakenfiles = __toESM(require_krakenfiles(), 1);
+var import_gdrive = __toESM(require_gdrive(), 1);
+var resolverSfile = scraprRoute({ name: "Sfile", hosts: /sfile\.(co|mobi)/i, providers: { sfile: import_sfile.default } });
+var resolverMediafire = scraprRoute({ name: "MediaFire", hosts: /mediafire\.com/i, providers: { mediafire: import_mediafire.default } });
+var resolverUnshorten = scraprRoute({ name: "Unshorten URL", providers: { unshorten: import_unshorten.default } });
+var resolverPixeldrain = scraprRoute({ name: "Pixeldrain", hosts: /pixeldrain\./i, providers: { pixeldrain: import_pixeldrain.default } });
+var resolverCatbox = scraprRoute({ name: "Catbox", hosts: /catbox\.moe/i, providers: { catbox: import_catbox.default } });
+var resolverKrakenfiles = scraprRoute({ name: "Krakenfiles", hosts: /krakenfiles\.com/i, providers: { krakenfiles: import_krakenfiles.default } });
+var resolverGdrive = scraprRoute({ name: "Google Drive", hosts: /drive\.google\.com|docs\.google\.com/i, providers: { gdrive: import_gdrive.default } });
+
+// router/comic/scrapr.ts
+var import_asurascans = __toESM(require_asurascans(), 1);
+var import_komikcast = __toESM(require_komikcast(), 1);
+var import_mangabats = __toESM(require_mangabats(), 1);
+var import_mangadex = __toESM(require_mangadex(), 1);
+var import_manhwaindo = __toESM(require_manhwaindo(), 1);
+var comicAsurascans = scraprRoute({ name: "Asura Scans", hosts: /asura/i, providers: { asurascans: import_asurascans.default } });
+var comicKomikcast = scraprRoute({ name: "Komikcast", hosts: /komikcast/i, providers: { komikcast: import_komikcast.default } });
+var comicMangabats = scraprRoute({ name: "MangaBats", hosts: /mangabat/i, providers: { mangabats: import_mangabats.default } });
+var comicMangadex = scraprRoute({ name: "MangaDex", hosts: /mangadex\.org/i, providers: { mangadex: import_mangadex.default } });
+var comicManhwaindo = scraprRoute({ name: "Manhwaindo", hosts: /manhwaindo/i, providers: { manhwaindo: import_manhwaindo.default } });
+
+// router/anime/scrapr.ts
+var import_animetosho = __toESM(require_animetosho(), 1);
+var import_gogoanime = __toESM(require_gogoanime(), 1);
+var import_nimegami = __toESM(require_nimegami(), 1);
+var animeAnimetosho = scraprRoute({ name: "AnimeTosho", hosts: /animetosho\.org/i, providers: { animetosho: import_animetosho.default } });
+var animeGogoanime = scraprRoute({ name: "Gogoanime", hosts: /gogoanime|anitaku|gogotaku/i, providers: { gogoanime: import_gogoanime.default } });
+var animeNimegami = scraprRoute({ name: "Nimegami", hosts: /nimegami/i, providers: { nimegami: import_nimegami.default } });
+
 // router/index.ts
 var routers = {
   "ai/ayaka": ayakaHandler,
@@ -2929,7 +9128,38 @@ var routers = {
   "tools/getzip": getzip,
   "tools/getzip/download": getzipDownload,
   "amfinder/preset": amfinderHandler,
-  "amfinder/preset/video": amfinderVideo
+  "amfinder/preset/video": amfinderVideo,
+  "media/tiktok": mediaTiktok,
+  "media/instagram": mediaInstagram,
+  "media/twitter": mediaTwitter,
+  "media/spotify": mediaSpotify,
+  "media/applemusic": mediaApplemusic,
+  "media/soundcloud": mediaSoundcloud,
+  "media/bandcamp": mediaBandcamp,
+  "media/pinterest": mediaPinterest,
+  "media/threads": mediaThreads,
+  "media/facebook": mediaFacebook,
+  "media/douyin": mediaDouyin,
+  "media/bilibili": mediaBilibili,
+  "media/pixiv": mediaPixiv,
+  "media/rednote": mediaRednote,
+  "media/reddit": mediaReddit,
+  "media/terabox": mediaTerabox,
+  "resolver/sfile": resolverSfile,
+  "resolver/mediafire": resolverMediafire,
+  "resolver/unshorten": resolverUnshorten,
+  "resolver/pixeldrain": resolverPixeldrain,
+  "resolver/catbox": resolverCatbox,
+  "resolver/krakenfiles": resolverKrakenfiles,
+  "resolver/gdrive": resolverGdrive,
+  "comic/asurascans": comicAsurascans,
+  "comic/komikcast": comicKomikcast,
+  "comic/mangabats": comicMangabats,
+  "comic/mangadex": comicMangadex,
+  "comic/manhwaindo": comicManhwaindo,
+  "anime/animetosho": animeAnimetosho,
+  "anime/gogoanime": animeGogoanime,
+  "anime/nimegami": animeNimegami
 };
 export {
   routers

@@ -275,7 +275,9 @@ const GROUPS = [
 // ---------- Ayaka Motion Rest Api: endpoint dari folder /endpoint/*.json ----------
 const REST_FOLDERS = [
     ['ai', 'AI'], ['download', 'Download'], ['maker', 'Maker'],
-    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder']
+    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder'],
+    // scrapr (github.com/coflyn/scrapr, MIT)
+    ['media', 'Media'], ['resolver', 'Resolver'], ['comic', 'Komik'], ['anime', 'Anime']
 ];
 const REST_DESC = {
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
@@ -363,9 +365,9 @@ async function loadRestEndpoints() {
             const isImg = e.response === 'image' || e.response === 'video';
             ENDPOINTS.push({
                 id, group: folder, plan: 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
-                title: e.name || key, desc: REST_DESC[key] || (e.name || key), params, body,
+                title: e.name || key, desc: REST_DESC[key] || e.description || (e.name || key), params, body,
                 image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
-                sample: { status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? {}, time_ms: 1200 }
+                sample: { status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
             });
             added++;
         });

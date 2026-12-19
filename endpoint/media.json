@@ -1,0 +1,565 @@
+[
+  {
+    "name": "TikTok Downloader",
+    "endpoint": "/api/v1/media/tiktok",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link TikTok",
+        "example": "https://www.tiktok.com/@starxcean/video/7641620679846153492"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: snaptik, ssstik, tiktokio, tikdownloader (default otomatis berurutan)",
+        "example": "snaptik"
+      }
+    ],
+    "response": "json",
+    "description": "Download video / slide TikTok tanpa watermark (HD), lengkap dengan judul & author.",
+    "sample": {
+      "provider": "snaptik",
+      "title": "#SASAKOI / #IZUMISHIHO — this is my first post y'all! ( i love my gf s...",
+      "thumbnail": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/ocfI5QoMA4eC...",
+      "type": "video",
+      "author": {
+        "name": "✦ ݁˖ Reivan .ᐟ『𝐂'𝐚𝐧𝐨』",
+        "username": "starxcean",
+        "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/c387cc94c9..."
+      },
+      "stats": {
+        "playCount": 29000,
+        "commentCount": 56,
+        "shareCount": 593
+      },
+      "downloads": [
+        {
+          "type": "mp4",
+          "quality": "Normal",
+          "url": "https://d.rapidcdn.app/v2?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.e..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Instagram Downloader",
+    "endpoint": "/api/v1/media/instagram",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Instagram",
+        "example": "https://www.instagram.com/p/Dc8-_DptXHe/"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: direct, snapsave, indown (default otomatis berurutan)",
+        "example": "direct"
+      }
+    ],
+    "response": "json",
+    "description": "Download foto / video / reel / carousel Instagram.",
+    "sample": {
+      "provider": "direct",
+      "title": "💻✨ Every pixel begins with Python.\n\nTurning Python code into digital art, where logic, ma",
+      "thumbnail": "https:\\/\\/scontent-iad6-1.cdninstagram.com\\/v\\/t51.82787-15\\/798393109...",
+      "type": "video",
+      "author": {
+        "name": "progzeina",
+        "username": "@progzeina"
+      },
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "HD",
+          "url": "https:\\/\\/scontent-iad6-1.cdninstagram.com\\/v\\/t51.82787-15\\/798393109..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Twitter / X Downloader",
+    "endpoint": "/api/v1/media/twitter",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Twitter / X",
+        "example": "https://x.com/Interior/status/463440424141459456"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: direct, savetwt, tweeload, tvd (default otomatis berurutan)",
+        "example": "direct"
+      }
+    ],
+    "response": "json",
+    "description": "Download video / foto Twitter (X) berbagai resolusi.",
+    "sample": {
+      "provider": "direct",
+      "title": "Sunsets don't get much better than this one over @GrandTetonNPS. #nature #sunset",
+      "thumbnail": "https://pbs.twimg.com/media/Bm54nBCCYAACwBi.jpg?name=orig",
+      "type": "image",
+      "author": {
+        "name": "U.S. Department of the Interior",
+        "username": "@Interior"
+      },
+      "downloads": [
+        {
+          "type": "image",
+          "quality": "Photo 1",
+          "url": "https://pbs.twimg.com/media/Bm54nBCCYAACwBi.jpg?name=orig"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Spotify Downloader",
+    "endpoint": "/api/v1/media/spotify",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Spotify",
+        "example": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: spotmate, soundloaders, spotidown, spotisaver (default otomatis berurutan)",
+        "example": "spotmate"
+      }
+    ],
+    "response": "json",
+    "description": "Download lagu Spotify (MP3) lengkap dengan judul, artis, dan cover.",
+    "sample": {
+      "provider": "spotmate",
+      "title": "wave to earth - homesick",
+      "thumbnail": "https://i.scdn.co/image/ab67616d0000b27324f8c3ad20b7c6cfecb5832e",
+      "type": "audio",
+      "trackCount": 1,
+      "downloads": [
+        {
+          "quality": "320kbps",
+          "type": "mp3",
+          "url": "https://dl.spotimate.app/v1?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Apple Music Downloader",
+    "endpoint": "/api/v1/media/applemusic",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Apple Music",
+        "example": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359"
+      }
+    ],
+    "response": "json",
+    "description": "Download lagu Apple Music (MP3) dengan judul & cover.",
+    "sample": {
+      "provider": "aplmate",
+      "title": "Rick Astley - Never Gonna Give You Up",
+      "thumbnail": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/69/5b/e3/695be316...",
+      "type": "audio",
+      "downloads": [
+        {
+          "type": "cover",
+          "quality": "HD Cover",
+          "url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/69/5b/e3/695be316..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "SoundCloud Downloader",
+    "endpoint": "/api/v1/media/soundcloud",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link SoundCloud",
+        "example": "https://soundcloud.com/forss/flickermood"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: direct, klickaud (default otomatis berurutan)",
+        "example": "direct"
+      }
+    ],
+    "response": "json",
+    "description": "Download track SoundCloud (MP3) lengkap dengan metadata.",
+    "sample": {
+      "provider": "direct",
+      "title": "Flickermood",
+      "author": {
+        "name": "Forss"
+      },
+      "thumbnail": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-large.jpg",
+      "type": "audio",
+      "downloads": [
+        {
+          "type": "audio",
+          "quality": "aac_160k",
+          "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Bandcamp Downloader",
+    "endpoint": "/api/v1/media/bandcamp",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Bandcamp",
+        "example": "https://tycho.bandcamp.com/track/awake"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: direct, bandcampdownloader (default otomatis berurutan)",
+        "example": "direct"
+      }
+    ],
+    "response": "json",
+    "description": "Download track / album Bandcamp (MP3 128k).",
+    "sample": {
+      "provider": "direct",
+      "title": "Awake",
+      "artist": "Tycho",
+      "album": null,
+      "cover": "https://f4.bcbits.com/img/a3370493783_10.jpg",
+      "releaseYear": "2014",
+      "type": "track",
+      "trackCount": 1,
+      "tracks": [
+        {
+          "index": 1,
+          "title": "Awake",
+          "artist": "Tycho",
+          "album": null,
+          "cover": "https://f4.bcbits.com/img/a3370493783_10.jpg",
+          "releaseYear": "2014",
+          "downloads": [
+            {
+              "type": "Download MP3 (128kb)",
+              "quality": "128kbps",
+              "url": "https://t4.bcbits.com/stream/3ee7fa01d4d455e747c86eea06aefe2d/mp3-128/..."
+            }
+          ]
+        }
+      ],
+      "downloads": [
+        {
+          "type": "Download MP3 (128kb)",
+          "quality": "128kbps",
+          "url": "https://t4.bcbits.com/stream/3ee7fa01d4d455e747c86eea06aefe2d/mp3-128/..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Pinterest Downloader",
+    "endpoint": "/api/v1/media/pinterest",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Pinterest",
+        "example": "https://www.pinterest.com/pin/298363544078970034/"
+      },
+      {
+        "name": "method",
+        "required": false,
+        "description": "Paksa provider: direct, pindown (default otomatis berurutan)",
+        "example": "direct"
+      }
+    ],
+    "response": "json",
+    "description": "Download gambar / video Pinterest kualitas original.",
+    "sample": {
+      "provider": "direct",
+      "title": "Pinterest Pin",
+      "thumbnail": "https://i.pinimg.com/originals/d5/3b/01/d53b014d86a6b6761bf649a0ed813c2b.png",
+      "type": "image",
+      "downloads": [
+        {
+          "quality": "Original Image",
+          "type": "image",
+          "url": "https://i.pinimg.com/originals/d5/3b/01/d53b014d86a6b6761bf649a0ed813c2b.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Threads Downloader",
+    "endpoint": "/api/v1/media/threads",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Threads",
+        "example": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7"
+      }
+    ],
+    "response": "json",
+    "description": "Download video / foto dari postingan Threads.",
+    "sample": {
+      "provider": "threadster",
+      "title": "@threadster.app: We see the same moon, you and i.",
+      "thumbnail": "",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "url": "https://downloads.acxcdn.com/threadster/video?token=eyJhbGciOiJIUzI1Ni..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Facebook Downloader",
+    "endpoint": "/api/v1/media/facebook",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Facebook",
+        "example": "https://www.facebook.com/watch/?v=10153231379946729"
+      }
+    ],
+    "response": "json",
+    "description": "Download video Facebook (HD / SD) via SnapSave.",
+    "sample": {
+      "provider": "snapsave",
+      "title": "Facebook Video",
+      "thumbnail": "",
+      "type": "video",
+      "downloads": [
+        {
+          "quality": "720p (HD)",
+          "url": "https://d.rapidcdn.app/v2?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.e...",
+          "hasAudio": true,
+          "type": "video"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Douyin Downloader",
+    "endpoint": "/api/v1/media/douyin",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Douyin",
+        "example": "https://v.douyin.com/o-P-4yQzt5c/"
+      }
+    ],
+    "response": "json",
+    "description": "Download video Douyin (TikTok China) tanpa watermark.",
+    "sample": {
+      "provider": "direct",
+      "title": "Douyin Content",
+      "author": "喜欢粉色",
+      "thumbnail": "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogBp4BxPF...",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "HD No Watermark",
+          "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=v2700fgi0000d9nke6vog65n7o26ri7g"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Bilibili Downloader",
+    "endpoint": "/api/v1/media/bilibili",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Bilibili",
+        "example": "https://www.bilibili.com/video/BV1xx411c7mD"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link video Bilibili beserta judul, author, dan thumbnail.",
+    "sample": {
+      "provider": "direct",
+      "title": "字幕君交流场所",
+      "thumbnail": "https://i0.hdslb.com/bfs/archive/transparent.png",
+      "type": "video",
+      "author": {
+        "name": "碧诗",
+        "mid": 2
+      },
+      "downloads": [
+        {
+          "quality": "720p",
+          "type": "video",
+          "url": "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/31/21/62131/62131-1..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Pixiv Downloader",
+    "endpoint": "/api/v1/media/pixiv",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Pixiv",
+        "example": "https://www.pixiv.net/en/artworks/150068059"
+      }
+    ],
+    "response": "json",
+    "description": "Download ilustrasi Pixiv (semua halaman) kualitas original.",
+    "sample": {
+      "provider": "ajax",
+      "title": "アーミヤ by Binato_Lulu",
+      "thumbnail": "https://i.pixiv.re/img-master/img/2026/09/25/00/05/27/150068059_p0_master1200.jpg",
+      "type": "image",
+      "author": {
+        "name": "Binato_Lulu",
+        "id": "4136449"
+      },
+      "downloads": [
+        {
+          "type": "image",
+          "quality": "Original",
+          "url": "https://i.pixiv.re/img-original/img/2026/09/25/00/05/27/150068059_p0.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "RedNote Downloader",
+    "endpoint": "/api/v1/media/rednote",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link RedNote",
+        "example": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9"
+      }
+    ],
+    "response": "json",
+    "description": "Download foto / video RedNote (Xiaohongshu).",
+    "sample": {
+      "provider": "direct",
+      "title": "jennie新歌mv法式盘发教程 一眼爱上！",
+      "thumbnail": "https://sns-web-i10.rednotecdn.com/202612192048/62de1ec048910e46d9711a...",
+      "type": "image",
+      "author": {
+        "name": "RedNote Creator"
+      },
+      "downloads": [
+        {
+          "type": "image",
+          "quality": "Photo",
+          "url": "https://sns-web-i10.rednotecdn.com/202612192048/62de1ec048910e46d9711a..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Reddit Downloader",
+    "endpoint": "/api/v1/media/reddit",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link Reddit",
+        "example": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS"
+      }
+    ],
+    "response": "json",
+    "description": "Download video Reddit lengkap dengan audio.",
+    "sample": {
+      "provider": "rapidsave",
+      "title": "Reddit Video",
+      "thumbnail": "",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "HD Video (with Audio)",
+          "url": "https://sd.rapidsave.com/download.php?permalink=https://reddit.com/r/i..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "TeraBox Downloader",
+    "endpoint": "/api/v1/media/terabox",
+    "filename": "scrapr",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link TeraBox",
+        "example": "https://www.terabox.com/s/1xxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil link download langsung file TeraBox dari link share.",
+    "sample": {
+      "provider": "sechno",
+      "title": "video.mp4",
+      "thumbnail": "https://...jpg",
+      "type": "video",
+      "downloads": [
+        {
+          "type": "video",
+          "quality": "Original",
+          "filename": "video.mp4",
+          "size": "120 MB",
+          "url": "https://..."
+        }
+      ]
+    }
+  }
+]
