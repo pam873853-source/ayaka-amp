@@ -136,7 +136,10 @@ export async function mediaProxy(req: Request, res: Response) {
     if (!res.stream) return fail(res, 500, 'Streaming tidak didukung server');
 
     const range = String(req.headers?.range || '');
-    const headers: Record<string, string> = { 'User-Agent': UA, Accept: '*/*' };
+    // Beberapa CDN (nekos.best) memblokir UA desktop Chrome -> pakai UA khusus per host
+    let host = ''; try { host = new URL(tok.u).hostname; } catch { /* abaikan */ }
+    const ua = /(^|\.)nekos\.best$/i.test(host) ? 'AyakaSync/1.0 (+https://ayakasync-am.my.id)' : UA;
+    const headers: Record<string, string> = { 'User-Agent': ua, Accept: '*/*' };
     if (tok.r) { headers.Referer = tok.r; }
     if (range) headers.Range = range;
 

@@ -6,5 +6,292 @@
     "method": "GET",
     "params": [],
     "response": "image"
+  },
+  {
+    "name": "Random Blue Archive v2",
+    "endpoint": "/api/v1/random/barandom",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak karakter Blue Archive. Setiap request menghasilkan gambar baru.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "barandom",
+        "title": "Random Blue Archive",
+        "mimetype": "image/png",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan Indonesia",
+    "endpoint": "/api/v1/random/cecanindo",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik Indonesia.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecanindo",
+        "title": "Random Cecan Indonesia",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan China",
+    "endpoint": "/api/v1/random/cecanchina",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik China.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecanchina",
+        "title": "Random Cecan China",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan Jepang",
+    "endpoint": "/api/v1/random/cecanjepang",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik Jepang.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecanjepang",
+        "title": "Random Cecan Jepang",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan Korea",
+    "endpoint": "/api/v1/random/cecankorea",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik Korea.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecankorea",
+        "title": "Random Cecan Korea",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan Thailand",
+    "endpoint": "/api/v1/random/cecanthai",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik Thailand.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecanthai",
+        "title": "Random Cecan Thailand",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Cecan Vietnam",
+    "endpoint": "/api/v1/random/cecanvietnam",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Gambar acak cewek cantik Vietnam.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "cecanvietnam",
+        "title": "Random Cecan Vietnam",
+        "mimetype": "image/jpeg",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random PP Couple",
+    "endpoint": "/api/v1/random/ppcouple",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Sepasang foto profil couple (cowo & cewe).",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "ppcouple",
+        "title": "Random PP Couple",
+        "cowo": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9...",
+        "cewe": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9..."
+      }
+    }
+  },
+  {
+    "name": "Random Meme",
+    "endpoint": "/api/v1/random/meme",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Meme Indonesia acak (gambar).",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "meme",
+        "title": "Meresahkan!!!",
+        "kind": "image",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9...",
+        "source": "https://redd.it/..."
+      }
+    }
+  },
+  {
+    "name": "Random Lahelu",
+    "endpoint": "/api/v1/random/lahelu",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Postingan acak dari Lahelu (gambar atau video). Field kind = image / video.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "lahelu",
+        "id": "PaRxRrDet",
+        "title": "Kucing",
+        "kind": "video",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9...",
+        "hashtags": [
+          "meme"
+        ],
+        "upvotes": 77,
+        "comments": 10,
+        "source": "https://lahelu.com/post/PaRxRrDet"
+      }
+    }
+  },
+  {
+    "name": "Random Quotes Image",
+    "endpoint": "/api/v1/random/quotesimage",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": false,
+        "description": "Nomor quote 0 - 23 (kosong = acak)",
+        "example": "7"
+      },
+      {
+        "name": "format",
+        "required": false,
+        "description": "Isi 'image' untuk respon PNG langsung",
+        "example": "image"
+      }
+    ],
+    "response": "json",
+    "description": "Gambar kutipan motivasi (PNG 1080x1080) yang dirender di server Ayaka. Pakai format=image untuk langsung mendapat file PNG.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "quotesimage",
+        "id": 7,
+        "quote": "Jadilah perubahan yang ingin kamu lihat di dunia.",
+        "author": "Mahatma Gandhi",
+        "url": "https://ayakasync-am.my.id/api/v1/random/quotesimage?id=7&format=image&apikey=amk_xxx"
+      }
+    }
+  },
+  {
+    "name": "Random Anime / Reaction",
+    "endpoint": "/api/v1/random/anime",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "type",
+        "required": false,
+        "description": "Salah satu dari 29 tipe (kosong = acak)",
+        "example": "hug"
+      }
+    ],
+    "response": "json",
+    "description": "Gambar / GIF anime acak untuk 29 tipe: waifu, neko, shinobu, megumin, bully, cuddle, cry, hug, awoo, kiss, lick, pat, smug, bonk, yeet, blush, smile, wave, highfive, handhold, nom, bite, glomp, slap, kill, happy, poke, dance, cringe.",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "type": "hug",
+        "title": "Random HUG",
+        "kind": "gif",
+        "anime": "Hibike! Euphonium",
+        "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9...",
+        "types": [
+          "waifu",
+          "neko",
+          "..."
+        ]
+      }
+    }
   }
 ]
