@@ -13,6 +13,7 @@ import { ok, q, wrap, bad, proxy, UA, Handler } from '../_ayaka';
 const need = (v: string, name: string, ex: string) => { if (!v) throw bad(`Parameter '${name}' wajib diisi. Contoh: ${ex}`); return v; };
 const upstream = (msg: string) => { const e: any = new Error(msg); e.response = { status: 502 }; return e; };
 const notFound = (msg: string) => { const e: any = new Error(msg); e.response = { status: 404 }; return e; };
+const media = (req: any, u: any, name: string) => (typeof u === 'string' && /^https?:\/\//.test(u) ? proxy(req, u, undefined, name) : u ?? null);
 const lim = (req: any, d = 10, m = 30) => Math.min(m, Math.max(1, parseInt(q(req, 'limit')) || d));
 async function html(url: string, headers: Record<string, string> = {}) {
     const r = await axios.get(url, { timeout: 25000, validateStatus: () => true, responseType: 'text', headers: { 'User-Agent': UA, 'Accept-Language': 'id-ID,id;q=0.9,en;q=0.8', ...headers } });
@@ -58,7 +59,7 @@ export const searchWikipedia = wrap(async (req, res) => {
     const p = d.data || {};
     return ok(res, {
         query, title: p.title || title, description: p.description || null, extract: p.extract || '',
-        thumbnail: p.thumbnail?.source || null, url: p.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+        thumbnail: media(req, p.thumbnail?.source, 'wiki.jpg'), url: p.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
         related: hits.slice(1).map((x: any) => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title)}` }))
     });
 });
@@ -70,7 +71,7 @@ export const searchSoundcloud = wrap(async (req, res) => {
     if (!m) throw upstream('Gagal membaca hasil SoundCloud');
     const tracks = JSON.parse(m[1])?.props?.pageProps?.initialStoreState?.entities?.tracks || {};
     const list = Object.values(tracks).map((t: any) => t?.data).filter((d: any) => d && d.title).slice(0, lim(req)).map((d: any) => ({
-        title: d.title, artist: d.user?.username || null, url: d.permalink_url, artwork: d.artwork_url ? d.artwork_url.replace('-large', '-t500x500') : null,
+        title: d.title, artist: d.user?.username || null, url: d.permalink_url, artwork: d.artwork_url ? media(req, d.artwork_url.replace('-large', '-t500x500'), 'artwork.jpg') : null,
         duration_ms: d.duration ?? d.full_duration ?? null, plays: d.playback_count ?? null, likes: d.likes_count ?? null, comments: d.comment_count ?? null, reposts: d.reposts_count ?? null, genre: d.genre || null
     }));
     if (!list.length) throw notFound('Lagu tidak ditemukan');
@@ -82,7 +83,7 @@ export const searchPixiv = wrap(async (req, res) => {
     const query = need(q(req, 'q', 'query', 'text'), 'q', 'hatsune miku');
     const mode = q(req, 'mode') === 'all' ? 'all' : 'safe';
     const { data } = await axios.get(`https://www.pixiv.net/ajax/search/artworks/${encodeURIComponent(query)}`, { params: { word: query, order: 'date_d', mode, p: 1, s_mode: 's_tag', type: 'all', lang: 'en' }, headers: PIXIV_H, timeout: 20000, validateStatus: () => true });
-    if (!data || data.error) throw upstream('Pixiv sedang gagal');
+    if (!data || data.error) throw upstream('Server sumber sedang gagal');
     const list = (data.body?.illustManga?.data || []).filter((x: any) => x.id && x.xRestrict === 0).slice(0, lim(req, 15)).map((x: any) => ({
         id: x.id, title: x.title, author: x.userName, author_id: x.userId, tags: x.tags || [], pages: x.pageCount, created: x.createDate,
         url: `https://www.pixiv.net/artworks/${x.id}`, thumbnail: proxy(req, x.url, 'https://www.pixiv.net/', `pixiv_${x.id}.jpg`)
@@ -114,7 +115,7 @@ export const searchThatsong = wrap(async (req, res) => {
     const query = need(q(req, 'q', 'query', 'text'), 'q', 'lagu tentang hujan dan patah hati');
     const H = { 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://searchthatsong.com', Referer: 'https://searchthatsong.com/' };
     const r1 = await axios.post('https://searchthatsong.com/api/search/route-preview', { query }, { headers: H, timeout: 25000, validateStatus: () => true });
-    if (r1.status !== 200) throw upstream(`SearchThatSong sedang gagal (HTTP ${r1.status})`);
+    if (r1.status !== 200) throw upstream(`Server pencarian lagu sedang gagal (HTTP ${r1.status})`);
     const cookie = ((r1.headers['set-cookie'] || []) as string[]).map(c => c.split(';')[0]).join('; ');
     const route = r1.data?.route || {};
     let a: any = route;
@@ -128,7 +129,7 @@ export const searchThatsong = wrap(async (req, res) => {
     return ok(res, {
         query, song, artist: t('artist'), album: t('album'), year: t('year_song_released') || t('year'), genre: t('genre'),
         confidence: t('router_confidence') || t('confidence'), message: t('message'), lyrics: t('plain_lyrics'), relevant_chunk: t('most_relevant_chunk'),
-        preview_url: t('preview_audio_url'), album_artwork: t('album_artwork_url') || t('album_artwork'), youtube_url: t('Youtube_URL') || t('youtube_url')
+        preview_url: media(req, t('preview_audio_url'), 'preview.mp3'), album_artwork: media(req, t('album_artwork_url') || t('album_artwork'), 'cover.jpg'), youtube_url: t('Youtube_URL') || t('youtube_url')
     });
 });
 
@@ -146,6 +147,7 @@ export const searchNerdfont = wrap(async (req, res) => {
             download: it.find('a.nf-fa-download').attr('href') || it.find('a.font-preview').attr('href'), preview: it.find('a.nf-oct-link_external').attr('href') || null,
             preview_image: pv ? 'https://www.nerdfonts.com' + encodeURI(pv) : null };
     }).get().filter((x: any) => x.name);
+    list = list.map((x: any) => ({ ...x, preview_image: media(req, x.preview_image, 'preview.svg'), download: media(req, x.download, x.name.replace(/\W+/g, '') + '.zip') }));
     if (query) list = list.filter((x: any) => x.name.toLowerCase().includes(query) || (x.original_name || '').toLowerCase().includes(query));
     if (!list.length) throw notFound('Font tidak ditemukan');
     return ok(res, { query: query || null, total: list.length, results: list });
@@ -160,7 +162,11 @@ async function nexray(path: string) {
 const nexSearch = (path: string, ex: string): Handler => wrap(async (req, res) => {
     const query = need(q(req, 'q', 'query', 'text'), 'q', ex);
     const r = await nexray(`${path}?q=${encodeURIComponent(query)}`);
-    const results = Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r;
+    const MEDIA = /^(thumbnail|image|cover|artwork|preview|audio|download)$/i;
+    const clean = (v: any): any => Array.isArray(v) ? v.map(clean) : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? '.mp3' : '.jpg')) : clean(x)]))
+        : v;
+    const results = clean(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
     return ok(res, { query, total: Array.isArray(results) ? results.length : 1, results });
 });
 

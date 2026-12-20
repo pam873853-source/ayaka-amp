@@ -58,7 +58,7 @@ async function overchat(model: string, personaId: string, prompt: string, system
     const r = await postRaw('https://api.overchat.ai/v1/chat/completions', {
         chatId: uuid(), model, messages, personaId, frequency_penalty: 0, max_tokens: 4000, presence_penalty: 0, stream: true, temperature: 0.5, top_p: 0.95
     }, { 'x-device-uuid': uuid(), 'x-device-platform': 'web', 'x-device-language': 'en-US', 'x-device-version': '1.0.44', Origin: 'https://overchat.ai', Referer: 'https://overchat.ai/' });
-    if (r.status >= 300) throw upstream(`OverChat menolak permintaan (HTTP ${r.status})`);
+    if (r.status >= 300) throw upstream(`AI sedang sibuk (HTTP ${r.status})`);
     let out = '';
     for (let line of r.text.split('\n')) {
         line = line.trim();
@@ -72,7 +72,7 @@ async function overchat(model: string, personaId: string, prompt: string, system
             else if (v?.event === 'response.output_text.delta' && typeof v?.data?.delta === 'string') out += v.data.delta;
         } catch (e) { /* lewati */ }
     }
-    if (!out.trim()) throw upstream('OverChat tidak memberi jawaban, coba lagi');
+    if (!out.trim()) throw upstream('AI tidak memberi jawaban, coba lagi');
     return out.trim();
 }
 const SYS = 'Ikuti bahasa user dan jawab dengan gaya natural, singkat, dan jelas.';
@@ -88,27 +88,27 @@ export const aiFeelbetter = wrap(async (req, res) => {
         { role: 'assistant', content: "Hi, I'm FeelBetterBot — I'm here to listen and help you carry whatever feels heavy, without judgment. So, how are you doing right now?" },
         { role: 'user', content: text }
     ] });
-    if (r.status >= 300) throw upstream(`FeelBetterBot sedang gagal (HTTP ${r.status})`);
+    if (r.status >= 300) throw upstream(`AI sedang gagal (HTTP ${r.status})`);
     const out = r.text.split('\n').map(l => {
         let d = l.trim(); if (!d || d === '[DONE]') return '';
         if (d.startsWith('data:')) d = d.slice(5).trim();
         if (!d || d === '[DONE]') return '';
         try { const v = JSON.parse(d); if (typeof v === 'string') return v; for (const k of ['content', 'text', 'delta', 'message', 'response', 'answer']) if (typeof v[k] === 'string') return v[k]; return v?.choices?.[0]?.delta?.content || ''; } catch (e) { return d; }
     }).join('\n').trim();
-    if (!out) throw upstream('FeelBetterBot tidak memberi jawaban');
-    return ok(res, { model: 'FeelBetterBot', question: text, answer: clip(out) });
+    if (!out) throw upstream('AI tidak memberi jawaban');
+    return ok(res, { model: 'Ayaka FeelBetter', question: text, answer: clip(out) });
 });
 
 export const aiMuslimai = wrap(async (req, res) => {
     const text = textOf(req);
     const r = await postRaw('https://www.muslimai.io/api/chat', { query: text, distinctId: uuid() }, { Origin: 'https://www.muslimai.io', Referer: 'https://www.muslimai.io/' });
-    if (r.status >= 300) throw upstream(`Muslim AI sedang gagal (HTTP ${r.status})`);
+    if (r.status >= 300) throw upstream(`AI sedang gagal (HTTP ${r.status})`);
     let answer = ''; let sources: any[] = [];
     for (const line of r.text.split('\n')) {
         try { const p = JSON.parse(line); if (p.type === 'text' && typeof p.data === 'string') answer += p.data; if (p.type === 'sources' && Array.isArray(p.data)) sources = p.data.slice(0, 5).map((s: any) => ({ surah: s.surah_title, content: s.content, url: s.surah_url })); } catch (e) { /* lewati */ }
     }
-    if (!answer.trim()) throw upstream('Muslim AI tidak memberi jawaban');
-    return ok(res, { model: 'Muslim AI', question: text, answer: clip(answer.trim()), sources });
+    if (!answer.trim()) throw upstream('AI tidak memberi jawaban');
+    return ok(res, { model: 'Ayaka Muslim AI', question: text, answer: clip(answer.trim()), sources });
 });
 
 const NEX = 'https://api.nexray.eu.cc';
@@ -120,7 +120,7 @@ async function nexray(path: string, timeout = 55000) {
 export const aiSimi = wrap(async (req, res) => {
     const text = textOf(req);
     const r = await nexray(`/ai/simisimi?text=${encodeURIComponent(text)}`);
-    return ok(res, { model: 'SimiSimi', question: text, answer: String(r).trim() });
+    return ok(res, { model: 'Ayaka Simi', question: text, answer: String(r).trim() });
 });
 export const aiSologo = wrap(async (req, res) => {
     const prompt = need(q(req, 'prompt', 'text', 'q'), 'prompt', 'kopi senja warna coklat');
@@ -136,21 +136,23 @@ export const aiOktzimagine = wrap(async (req, res) => {
     const h = Math.min(1536, Math.max(256, parseInt(q(req, 'height')) || 1024));
     const seed = parseInt(q(req, 'seed')) || Math.floor(Math.random() * 1e9);
     const model = q(req, 'model') || 'flux';
-    const r = await axios.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
+    const get = () => axios.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
         params: { width: w, height: h, seed, model, nologo: true, enhance: q(req, 'enhance') === 'true' },
-        responseType: 'arraybuffer', timeout: 58000, validateStatus: () => true, headers: { 'User-Agent': UA }
+        responseType: 'arraybuffer', timeout: 28000, validateStatus: () => true, headers: { 'User-Agent': UA }
     });
+    let r = await get();
+    if (r.status >= 300) r = await get();
     const buf = Buffer.from(r.data);
-    if (r.status >= 300 || buf.length < 1000) throw upstream(`Pollinations sedang gagal (HTTP ${r.status})`);
+    if (r.status >= 300 || buf.length < 1000) throw upstream(`Server gambar sedang gagal (HTTP ${r.status})`);
     res.set({ 'X-Seed': String(seed) });
     return sendImage(res, buf, String(r.headers['content-type'] || 'image/jpeg'));
 });
 
 export const aiRoutes: Record<string, Handler> = {
     ...Object.fromEntries(Object.keys(PERSONA).map(k => [k, persona(k)])),
-    claudehaiku: overchatHandler('Claude Haiku (OverChat)', 'claude-haiku-4-5-20251001', 'claude-haiku-4-5-landing', SYS),
-    gpt5: overchatHandler('GPT-4.1 Nano (OverChat)', 'openai/gpt-4.1-nano-2025-04-14', 'gpt-4o-landing'),
-    qwen3: overchatHandler('Qwen3 80B (OverChat)', 'alibaba/qwen3-next-80b-a3b-instruct', 'qwen-3-landing', SYS),
+    claudehaiku: overchatHandler('Ayaka Claude Haiku', 'claude-haiku-4-5-20251001', 'claude-haiku-4-5-landing', SYS),
+    gpt5: overchatHandler('Ayaka GPT', 'openai/gpt-4.1-nano-2025-04-14', 'gpt-4o-landing'),
+    qwen3: overchatHandler('Ayaka Qwen3', 'alibaba/qwen3-next-80b-a3b-instruct', 'qwen-3-landing', SYS),
     feelbetter: aiFeelbetter,
     muslimai: aiMuslimai,
     simi: aiSimi,

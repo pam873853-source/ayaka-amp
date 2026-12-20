@@ -334,7 +334,7 @@
                 "title": "Bali",
                 "description": "provinsi di Kepulauan Nusa Tenggara, Indonesia",
                 "extract": "Bali adalah sebuah provinsi di Indonesia yang terletak pada bagian barat Kepulauan Nusa Tenggara yang dahulu dikenal sebagai Kepulauan Sunda Kecil. Provinsi ...",
-                "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Pura_Ulun_Danu_Bratan%2C_2022.jpg/330px-Pura_Ulun_Danu_Bratan%2C_2022.jpg?utm_source=id.wikipedia.or...",
+                "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly90aHVtYi53aWtpbWVkaWEub3JnL3dpa2lwZWRpYS9jb21tb25zL3RodW1iLzcvNzcvUHVyYV9VbHVuX0RhbnVfQn...",
                 "url": "https://id.wikipedia.org/wiki/Bali",
                 "related": [
                     {
@@ -346,8 +346,8 @@
                         "url": "https://id.wikipedia.org/wiki/Bahasa%20Bali"
                     },
                     {
-                        "title": "Aksara Bali",
-                        "url": "https://id.wikipedia.org/wiki/Aksara%20Bali"
+                        "title": "Bom Bali 2002",
+                        "url": "https://id.wikipedia.org/wiki/Bom%20Bali%202002"
                     }
                 ]
             }
@@ -386,9 +386,9 @@
                         "title": "Faded",
                         "artist": null,
                         "url": "https://soundcloud.com/alanwalker/faded-1",
-                        "artwork": "https://i1.sndcdn.com/artworks-hlSZpf49mSb6-0-t500x500.jpg",
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS5zbmRjZG4uY29tL2FydHdvcmtzLWhsU1pwZjQ5bVNiNi0wLXQ1MDB4NTAwLmpwZyIsIm4iOiJhcnR3b3JrLm...",
                         "duration_ms": 212673,
-                        "plays": 15100062,
+                        "plays": 15100081,
                         "likes": 260414,
                         "comments": 8619,
                         "reposts": 6430,
@@ -398,9 +398,9 @@
                         "title": "Alok & Alan Walker - Headlights (feat. KIDDO)",
                         "artist": null,
                         "url": "https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link",
-                        "artwork": "https://i1.sndcdn.com/artworks-o1ySVNteRW1IDshO-gPuSgw-t500x500.jpg",
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS5zbmRjZG4uY29tL2FydHdvcmtzLW8xeVNWTnRlUlcxSURzaE8tZ1B1U2d3LXQ1MDB4NTAwLmpwZyIsIm4iOi...",
                         "duration_ms": 158446,
-                        "plays": 12668754,
+                        "plays": 12668785,
                         "likes": 178847,
                         "comments": 3790,
                         "reposts": 2425,
@@ -410,9 +410,9 @@
                         "title": "Spectre",
                         "artist": null,
                         "url": "https://soundcloud.com/alanwalker/alan-walker-spectre",
-                        "artwork": "https://i1.sndcdn.com/artworks-000102464816-26g2sw-t500x500.jpg",
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS5zbmRjZG4uY29tL2FydHdvcmtzLTAwMDEwMjQ2NDgxNi0yNmcyc3ctdDUwMHg1MDAuanBnIiwibiI6ImFydH...",
                         "duration_ms": 230733,
-                        "plays": 11296035,
+                        "plays": 11296046,
                         "likes": 161093,
                         "comments": 4814,
                         "reposts": 6494,
@@ -452,6 +452,21 @@
                 "total": 15,
                 "results": [
                     {
+                        "id": "153482907",
+                        "title": "SNOW MEMORY",
+                        "author": "柊まも",
+                        "author_id": "772789",
+                        "tags": [
+                            "VOCALOID",
+                            "初音ミク",
+                            "雪ミク"
+                        ],
+                        "pages": 1,
+                        "created": "2026-12-20T21:39:33+09:00",
+                        "url": "https://www.pixiv.net/artworks/153482907",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8zOS8zMy8xNT..."
+                    },
+                    {
                         "id": "153482097",
                         "title": "「おはよっ」",
                         "author": "ずきみかん🍊水曜東7M16a",
@@ -467,34 +482,19 @@
                         "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8yNS8wNC8xNT..."
                     },
                     {
-                        "id": "153481619",
-                        "title": "ボカロ紅白歌合戦2026ミク",
-                        "author": "鈴月@Riru",
-                        "author_id": "85335950",
+                        "id": "153482061",
+                        "title": "あぁ！夏を今もう一回！",
+                        "author": "るみな",
+                        "author_id": "127823526",
                         "tags": [
-                            "イラスト",
+                            "アナログイラスト",
                             "VOCALOID",
-                            "ボカロ"
+                            "初音ミク"
                         ],
                         "pages": 1,
-                        "created": "2026-12-20T21:14:56+09:00",
-                        "url": "https://www.pixiv.net/artworks/153481619",
-                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8xNC81Ni8xNT..."
-                    },
-                    {
-                        "id": "153481616",
-                        "title": "ミクミク",
-                        "author": "M0Nell",
-                        "author_id": "19082531",
-                        "tags": [
-                            "VOCALOID",
-                            "初音ミク",
-                            "ミク"
-                        ],
-                        "pages": 3,
-                        "created": "2026-12-20T21:14:55+09:00",
-                        "url": "https://www.pixiv.net/artworks/153481616",
-                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8xNC81NS8xNT..."
+                        "created": "2026-12-20T21:24:19+09:00",
+                        "url": "https://www.pixiv.net/artworks/153482061",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8yNC8xOS8xNT..."
                     }
                 ]
             }
@@ -530,9 +530,9 @@
                     "初音ミク",
                     "HatsuneMiku"
                 ],
-                "views": 27,
-                "likes": 5,
-                "bookmarks": 7,
+                "views": 34,
+                "likes": 10,
+                "bookmarks": 14,
                 "created": "2026-12-20T12:25:00+00:00",
                 "url": "https://www.pixiv.net/artworks/153482097",
                 "total": 1,
@@ -568,18 +568,18 @@
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
                 "query": "lagu tentang hujan dan patah hati",
-                "song": "Hujan Bulan Juni",
-                "artist": "Dee Lestari & Gardika Gigih",
+                "song": "Menghapus Jejakmu",
+                "artist": "Peterpan",
                 "album": null,
                 "year": null,
                 "genre": null,
                 "confidence": null,
-                "message": "Kalau maksudmu lagu Indonesia dengan nuansa hujan, rindu, dan hati yang terluka, kemungkinan besar **“Hujan Bulan Juni.”** Lagu ini memang kuat pada tema per...",
+                "message": "Kemungkinan paling cocok adalah “Menghapus Jejakmu” — temanya jelas tentang melupakan seseorang setelah hubungan yang tidak bertahan, dengan lirik “Biar huja...",
                 "lyrics": null,
-                "relevant_chunk": null,
-                "preview_url": "https://cdnt-preview.dzcdn.net/api/1/1/a/d/7/0/ad785fff6d7f0856782caf33262371ba.mp3?hdnea=exp=1797771492~acl=/api/1/1/a/d/7/0/ad785fff6d7f0856782caf33262371b...",
-                "album_artwork": "https://cdn-images.dzcdn.net/images/cover/22c7fd67d5524e948c1c3928f90e7da6/1000x1000-000000-80-0-0.jpg",
-                "youtube_url": "https://www.youtube.com/watch?v=jhS-t4s9mkM"
+                "relevant_chunk": "Biar hujan menghapus jejakmu\n",
+                "preview_url": null,
+                "album_artwork": null,
+                "youtube_url": "https://www.youtube.com/watch?v=Qk8C5dDz3LU"
             }
         }
     },
@@ -611,18 +611,18 @@
                         "original_name": null,
                         "version": "6.2",
                         "info": "Programming ligatures, extension of Fira Mono font, enlarged operators",
-                        "download": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/FiraCode.zip",
+                        "download": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9naXRodWIuY29tL3J5YW5vYXNpcy9uZXJkLWZvbnRzL3JlbGVhc2VzL2Rvd25sb2FkL3YzLjUuMS9GaXJhQ29kZS...",
                         "preview": "https://www.programmingfonts.org/#firacode",
-                        "preview_image": "https://www.nerdfonts.com/assets/img/previews/FiraCode%20Nerd%20Font.svg"
+                        "preview_image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3cubmVyZGZvbnRzLmNvbS9hc3NldHMvaW1nL3ByZXZpZXdzL0ZpcmFDb2RlJTIwTmVyZCUyMEZvbnQuc3ZnIi..."
                     },
                     {
                         "name": "FiraMono",
                         "original_name": "Fira",
                         "version": "3.206",
                         "info": "Mozilla typeface, dotted zero",
-                        "download": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/FiraMono.zip",
+                        "download": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9naXRodWIuY29tL3J5YW5vYXNpcy9uZXJkLWZvbnRzL3JlbGVhc2VzL2Rvd25sb2FkL3YzLjUuMS9GaXJhTW9uby...",
                         "preview": "https://www.programmingfonts.org/#fira",
-                        "preview_image": "https://www.nerdfonts.com/assets/img/previews/FiraMono%20Nerd%20Font.svg"
+                        "preview_image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly93d3cubmVyZGZvbnRzLmNvbS9hc3NldHMvaW1nL3ByZXZpZXdzL0ZpcmFNb25vJTIwTmVyZCUyMEZvbnQuc3ZnIi..."
                     }
                 ]
             }
@@ -653,7 +653,7 @@
                 "results": {
                     "title": "Someone Like You",
                     "artist": "Adele",
-                    "thumbnail": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+                    "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpYzIyMS92NC9lYi9jYS8yNS9lYmNhMjU5Ni1jZD...",
                     "url": "-",
                     "lyrics": {
                         "id": 15850,
@@ -703,19 +703,19 @@
                         "title": "About You",
                         "subtitle": "Song · The 1975",
                         "link": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038",
-                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1f/c7/98/1fc7988e-0a39-5724-1390-e45246250e24/198704825934_Cover.jpg/110x110bb-60.jpg"
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpYzIyMS92NC8xZi9jNy85OC8xZmM3OTg4ZS0wYT..."
                     },
                     {
                         "title": "The 1975",
                         "subtitle": "Artist",
                         "link": "https://music.apple.com/id/artist/the-1975/542640016",
-                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Features126/v4/14/ba/24/14ba24a3-d042-5b63-7db1-8897db1041ae/mza_2338388919779827451.png/110x110bb-60.jpg"
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9GZWF0dXJlczEyNi92NC8xNC9iYS8yNC8xNGJhMjRhMy..."
                     },
                     {
                         "title": "Being Funny In A Foreign Language",
                         "subtitle": "Album · The 1975",
                         "link": "https://music.apple.com/id/album/being-funny-in-a-foreign-language/1850018862",
-                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1f/c7/98/1fc7988e-0a39-5724-1390-e45246250e24/198704825934_Cover.jpg/110x110bb-60.jpg"
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpYzIyMS92NC8xZi9jNy85OC8xZmM3OTg4ZS0wYT..."
                     }
                 ]
             }
@@ -754,7 +754,7 @@
                         "title": "For Revenge - Serana",
                         "artist": "For Revenge",
                         "duration": "4:11",
-                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b27366de8f7224e459d2cc0f9a1f",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnNjZG4uY28vaW1hZ2UvYWI2NzYxNmQwMDAwYjI3MzY2ZGU4ZjcyMjRlNDU5ZDJjYzBmOWExZiIsIm4iOiJ0aH...",
                         "popularity": 72,
                         "album": "Serana",
                         "release_date": "2020-01-30",
@@ -764,7 +764,7 @@
                         "title": "Whiskey Myers - Broken Window Serenade",
                         "artist": "Whiskey Myers",
                         "duration": "5:46",
-                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b2732a56fbcf4c26d35d6e0bd9f1",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnNjZG4uY28vaW1hZ2UvYWI2NzYxNmQwMDAwYjI3MzJhNTZmYmNmNGMyNmQzNWQ2ZTBiZDlmMSIsIm4iOiJ0aH...",
                         "popularity": 87,
                         "album": "Firewater",
                         "release_date": "2011-04-26",
@@ -774,7 +774,7 @@
                         "title": "For Revenge - Serana",
                         "artist": "For Revenge",
                         "duration": "4:10",
-                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b273322ce4ba8eb959ebee609fd8",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnNjZG4uY28vaW1hZ2UvYWI2NzYxNmQwMDAwYjI3MzMyMmNlNGJhOGViOTU5ZWJlZTYwOWZkOCIsIm4iOiJ0aH...",
                         "popularity": 81,
                         "album": "Perayaan Patah Hati - Babak 1",
                         "release_date": "2022-09-06",

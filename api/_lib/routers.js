@@ -579,11 +579,11 @@ var require_direct = __commonJS({
           throw new Error("Failed to parse Instagram media JSON tree.");
         }
         const rawJson = unescaped.slice(start, end);
-        const media = JSON.parse(rawJson);
-        const caption = media.edge_media_to_caption?.edges?.[0]?.node?.text || `Instagram ${media.is_video ? "Video" : "Photo"} (${shortcode})`;
+        const media2 = JSON.parse(rawJson);
+        const caption = media2.edge_media_to_caption?.edges?.[0]?.node?.text || `Instagram ${media2.is_video ? "Video" : "Photo"} (${shortcode})`;
         const downloads = [];
-        if (media.edge_sidecar_to_children?.edges?.length) {
-          media.edge_sidecar_to_children.edges.forEach((edge, i) => {
+        if (media2.edge_sidecar_to_children?.edges?.length) {
+          media2.edge_sidecar_to_children.edges.forEach((edge, i) => {
             const n = edge.node;
             const mediaUrl = n.video_url || n.display_url;
             if (mediaUrl) {
@@ -595,10 +595,10 @@ var require_direct = __commonJS({
             }
           });
         } else {
-          const mediaUrl = media.video_url || media.display_url;
+          const mediaUrl = media2.video_url || media2.display_url;
           if (mediaUrl) {
             downloads.push({
-              type: media.is_video ? "video" : "image",
+              type: media2.is_video ? "video" : "image",
               quality: "HD",
               url: mediaUrl
             });
@@ -607,16 +607,16 @@ var require_direct = __commonJS({
         if (downloads.length === 0) {
           throw new Error("No download links found from Instagram media.");
         }
-        const thumbnail = media.display_url || downloads[0].url;
+        const thumbnail = media2.display_url || downloads[0].url;
         return {
           status: true,
           result: {
             title: caption.slice(0, 90),
             thumbnail,
-            type: media.is_video ? "video" : "image",
+            type: media2.is_video ? "video" : "image",
             author: {
-              name: media.owner?.full_name || media.owner?.username || "Instagram Creator",
-              username: media.owner?.username ? `@${media.owner.username}` : ""
+              name: media2.owner?.full_name || media2.owner?.username || "Instagram Creator",
+              username: media2.owner?.username ? `@${media2.owner.username}` : ""
             },
             downloads
           }
@@ -7113,8 +7113,8 @@ async function callApi(endpoint, url, cookie, retries = 2) {
   }
   throw last || new Error("Gagal menghubungi igexport");
 }
-function normalize(media) {
-  const list = Array.isArray(media?.items) ? media.items : media?.videoUrl ? [{ type: "video", url: media.videoUrl, thumbnailUrl: media.thumbnailUrl, filename: media.filename }] : [];
+function normalize(media2) {
+  const list = Array.isArray(media2?.items) ? media2.items : media2?.videoUrl ? [{ type: "video", url: media2.videoUrl, thumbnailUrl: media2.thumbnailUrl, filename: media2.filename }] : [];
   return list.filter((i) => i?.url).map((i) => ({
     type: i.type === "image" ? "image" : i.type || "video",
     url: i.url,
@@ -7270,8 +7270,8 @@ async function bilibiliStream(req, res) {
     if (!MEDIA_RE.test(direct)) return fail7(res, 400, "src harus direct link dari bilivideo.com");
     if (!res.stream) return fail7(res, 500, "Streaming tidak didukung server");
     const range = String(req.headers?.range || "");
-    const media = await fetch(direct, { headers: { ...MEDIA_HEADERS, ...range ? { Range: range } : {} } });
-    if (!media.ok) return fail7(res, 502, `Media HTTP ${media.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
+    const media2 = await fetch(direct, { headers: { ...MEDIA_HEADERS, ...range ? { Range: range } : {} } });
+    if (!media2.ok) return fail7(res, 502, `Media HTTP ${media2.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
     const ext = type === "audio" ? "m4a" : "mp4";
     const h = {
       "Content-Type": type === "audio" ? "audio/mp4" : "video/mp4",
@@ -7279,10 +7279,10 @@ async function bilibiliStream(req, res) {
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media.headers.get(k);
+      const v = media2.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media.body, media.status, h);
+    return await res.stream(media2.body, media2.status, h);
   } catch (e) {
     return fail7(res, 500, e?.message || "Gagal streaming video Bilibili");
   }
@@ -7683,18 +7683,18 @@ async function meloloStream(req, res) {
     if (!isMelolo(direct) || !/\.mp4(?:\?|$)/i.test(direct)) return fail10(res, 400, "src harus direct .mp4 dari melolo.com");
     if (!res.stream) return fail10(res, 500, "Streaming tidak didukung server");
     const range = String(req.headers?.range || "");
-    const media = await fetch(direct, { headers: { ...MEDIA_HEADERS2, ...range ? { Range: range } : {} } });
-    if (!media.ok) return fail10(res, 502, `Media HTTP ${media.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
+    const media2 = await fetch(direct, { headers: { ...MEDIA_HEADERS2, ...range ? { Range: range } : {} } });
+    if (!media2.ok) return fail10(res, 502, `Media HTTP ${media2.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
     const h = {
-      "Content-Type": media.headers.get("content-type") || "video/mp4",
+      "Content-Type": media2.headers.get("content-type") || "video/mp4",
       "Content-Disposition": `attachment; filename="melolo-episode-${episode}.mp4"`,
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media.headers.get(k);
+      const v = media2.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media.body, media.status, h);
+    return await res.stream(media2.body, media2.status, h);
   } catch (e) {
     return fail10(res, 500, e?.message || "Gagal streaming video Melolo");
   }
@@ -8868,13 +8868,13 @@ async function amfinderVideo(req, res) {
   try {
     const range = String(req.headers?.range || "");
     const fromAmf = src.startsWith(BASE6);
-    const media = await fetch(src, {
+    const media2 = await fetch(src, {
       headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA13, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
-    const ct = String(media.headers.get("content-type") || "");
-    if (!media.ok || ct.includes("json") || ct.includes("html")) {
-      return res.status(502).json({ status: false, message: `Video HTTP ${media.status} (link mungkin sudah kedaluwarsa, cari ulang presetnya)` });
+    const ct = String(media2.headers.get("content-type") || "");
+    if (!media2.ok || ct.includes("json") || ct.includes("html")) {
+      return res.status(502).json({ status: false, message: `Video HTTP ${media2.status} (link mungkin sudah kedaluwarsa, cari ulang presetnya)` });
     }
     const id = (/\/video\/(\d+)/.exec(src) || [])[1] || String(Date.now());
     const h = {
@@ -8883,10 +8883,10 @@ async function amfinderVideo(req, res) {
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media.headers.get(k);
+      const v = media2.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media.body, media.status, h);
+    return await res.stream(media2.body, media2.status, h);
   } catch (e) {
     return res.status(500).json({ status: false, message: e?.message || "Gagal streaming video" });
   }
@@ -10922,7 +10922,7 @@ async function overchat(model, personaId, prompt, system) {
     temperature: 0.5,
     top_p: 0.95
   }, { "x-device-uuid": uuid(), "x-device-platform": "web", "x-device-language": "en-US", "x-device-version": "1.0.44", Origin: "https://overchat.ai", Referer: "https://overchat.ai/" });
-  if (r.status >= 300) throw upstream(`OverChat menolak permintaan (HTTP ${r.status})`);
+  if (r.status >= 300) throw upstream(`AI sedang sibuk (HTTP ${r.status})`);
   let out = "";
   for (let line of r.text.split("\n")) {
     line = line.trim();
@@ -10937,7 +10937,7 @@ async function overchat(model, personaId, prompt, system) {
     } catch (e) {
     }
   }
-  if (!out.trim()) throw upstream("OverChat tidak memberi jawaban, coba lagi");
+  if (!out.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
   return out.trim();
 }
 var SYS = "Ikuti bahasa user dan jawab dengan gaya natural, singkat, dan jelas.";
@@ -10951,7 +10951,7 @@ var aiFeelbetter = wrap(async (req, res) => {
     { role: "assistant", content: "Hi, I'm FeelBetterBot \u2014 I'm here to listen and help you carry whatever feels heavy, without judgment. So, how are you doing right now?" },
     { role: "user", content: text }
   ] });
-  if (r.status >= 300) throw upstream(`FeelBetterBot sedang gagal (HTTP ${r.status})`);
+  if (r.status >= 300) throw upstream(`AI sedang gagal (HTTP ${r.status})`);
   const out = r.text.split("\n").map((l) => {
     let d = l.trim();
     if (!d || d === "[DONE]") return "";
@@ -10966,13 +10966,13 @@ var aiFeelbetter = wrap(async (req, res) => {
       return d;
     }
   }).join("\n").trim();
-  if (!out) throw upstream("FeelBetterBot tidak memberi jawaban");
-  return ok2(res, { model: "FeelBetterBot", question: text, answer: clip(out) });
+  if (!out) throw upstream("AI tidak memberi jawaban");
+  return ok2(res, { model: "Ayaka FeelBetter", question: text, answer: clip(out) });
 });
 var aiMuslimai = wrap(async (req, res) => {
   const text = textOf(req);
   const r = await postRaw("https://www.muslimai.io/api/chat", { query: text, distinctId: uuid() }, { Origin: "https://www.muslimai.io", Referer: "https://www.muslimai.io/" });
-  if (r.status >= 300) throw upstream(`Muslim AI sedang gagal (HTTP ${r.status})`);
+  if (r.status >= 300) throw upstream(`AI sedang gagal (HTTP ${r.status})`);
   let answer2 = "";
   let sources = [];
   for (const line of r.text.split("\n")) {
@@ -10983,8 +10983,8 @@ var aiMuslimai = wrap(async (req, res) => {
     } catch (e) {
     }
   }
-  if (!answer2.trim()) throw upstream("Muslim AI tidak memberi jawaban");
-  return ok2(res, { model: "Muslim AI", question: text, answer: clip(answer2.trim()), sources });
+  if (!answer2.trim()) throw upstream("AI tidak memberi jawaban");
+  return ok2(res, { model: "Ayaka Muslim AI", question: text, answer: clip(answer2.trim()), sources });
 });
 var NEX2 = "https://api.nexray.eu.cc";
 async function nexray(path2, timeout = 55e3) {
@@ -10995,7 +10995,7 @@ async function nexray(path2, timeout = 55e3) {
 var aiSimi = wrap(async (req, res) => {
   const text = textOf(req);
   const r = await nexray(`/ai/simisimi?text=${encodeURIComponent(text)}`);
-  return ok2(res, { model: "SimiSimi", question: text, answer: String(r).trim() });
+  return ok2(res, { model: "Ayaka Simi", question: text, answer: String(r).trim() });
 });
 var aiSologo = wrap(async (req, res) => {
   const prompt = need4(q(req, "prompt", "text", "q"), "prompt", "kopi senja warna coklat");
@@ -11009,23 +11009,25 @@ var aiOktzimagine = wrap(async (req, res) => {
   const h = Math.min(1536, Math.max(256, parseInt(q(req, "height")) || 1024));
   const seed = parseInt(q(req, "seed")) || Math.floor(Math.random() * 1e9);
   const model = q(req, "model") || "flux";
-  const r = await axios12.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
+  const get2 = () => axios12.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
     params: { width: w, height: h, seed, model, nologo: true, enhance: q(req, "enhance") === "true" },
     responseType: "arraybuffer",
-    timeout: 58e3,
+    timeout: 28e3,
     validateStatus: () => true,
     headers: { "User-Agent": UA15 }
   });
+  let r = await get2();
+  if (r.status >= 300) r = await get2();
   const buf = Buffer.from(r.data);
-  if (r.status >= 300 || buf.length < 1e3) throw upstream(`Pollinations sedang gagal (HTTP ${r.status})`);
+  if (r.status >= 300 || buf.length < 1e3) throw upstream(`Server gambar sedang gagal (HTTP ${r.status})`);
   res.set({ "X-Seed": String(seed) });
   return sendImage(res, buf, String(r.headers["content-type"] || "image/jpeg"));
 });
 var aiRoutes = {
   ...Object.fromEntries(Object.keys(PERSONA).map((k) => [k, persona(k)])),
-  claudehaiku: overchatHandler("Claude Haiku (OverChat)", "claude-haiku-4-5-20251001", "claude-haiku-4-5-landing", SYS),
-  gpt5: overchatHandler("GPT-4.1 Nano (OverChat)", "openai/gpt-4.1-nano-2025-04-14", "gpt-4o-landing"),
-  qwen3: overchatHandler("Qwen3 80B (OverChat)", "alibaba/qwen3-next-80b-a3b-instruct", "qwen-3-landing", SYS),
+  claudehaiku: overchatHandler("Ayaka Claude Haiku", "claude-haiku-4-5-20251001", "claude-haiku-4-5-landing", SYS),
+  gpt5: overchatHandler("Ayaka GPT", "openai/gpt-4.1-nano-2025-04-14", "gpt-4o-landing"),
+  qwen3: overchatHandler("Ayaka Qwen3", "alibaba/qwen3-next-80b-a3b-instruct", "qwen-3-landing", SYS),
   feelbetter: aiFeelbetter,
   muslimai: aiMuslimai,
   simi: aiSimi,
@@ -11050,6 +11052,7 @@ var notFound = (msg) => {
   e.response = { status: 404 };
   return e;
 };
+var media = (req, u, name) => typeof u === "string" && /^https?:\/\//.test(u) ? proxy(req, u, void 0, name) : u ?? null;
 var lim = (req, d = 10, m = 30) => Math.min(m, Math.max(1, parseInt(q(req, "limit")) || d));
 async function html(url, headers2 = {}) {
   const r = await axios13.get(url, { timeout: 25e3, validateStatus: () => true, responseType: "text", headers: { "User-Agent": UA15, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8", ...headers2 } });
@@ -11100,7 +11103,7 @@ var searchWikipedia = wrap(async (req, res) => {
     title: p.title || title,
     description: p.description || null,
     extract: p.extract || "",
-    thumbnail: p.thumbnail?.source || null,
+    thumbnail: media(req, p.thumbnail?.source, "wiki.jpg"),
     url: p.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
     related: hits.slice(1).map((x) => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title)}` }))
   });
@@ -11115,7 +11118,7 @@ var searchSoundcloud = wrap(async (req, res) => {
     title: d.title,
     artist: d.user?.username || null,
     url: d.permalink_url,
-    artwork: d.artwork_url ? d.artwork_url.replace("-large", "-t500x500") : null,
+    artwork: d.artwork_url ? media(req, d.artwork_url.replace("-large", "-t500x500"), "artwork.jpg") : null,
     duration_ms: d.duration ?? d.full_duration ?? null,
     plays: d.playback_count ?? null,
     likes: d.likes_count ?? null,
@@ -11131,7 +11134,7 @@ var searchPixiv = wrap(async (req, res) => {
   const query = need5(q(req, "q", "query", "text"), "q", "hatsune miku");
   const mode = q(req, "mode") === "all" ? "all" : "safe";
   const { data } = await axios13.get(`https://www.pixiv.net/ajax/search/artworks/${encodeURIComponent(query)}`, { params: { word: query, order: "date_d", mode, p: 1, s_mode: "s_tag", type: "all", lang: "en" }, headers: PIXIV_H, timeout: 2e4, validateStatus: () => true });
-  if (!data || data.error) throw upstream2("Pixiv sedang gagal");
+  if (!data || data.error) throw upstream2("Server sumber sedang gagal");
   const list = (data.body?.illustManga?.data || []).filter((x) => x.id && x.xRestrict === 0).slice(0, lim(req, 15)).map((x) => ({
     id: x.id,
     title: x.title,
@@ -11178,7 +11181,7 @@ var searchThatsong = wrap(async (req, res) => {
   const query = need5(q(req, "q", "query", "text"), "q", "lagu tentang hujan dan patah hati");
   const H2 = { "Content-Type": "application/json", "User-Agent": UA15, Origin: "https://searchthatsong.com", Referer: "https://searchthatsong.com/" };
   const r1 = await axios13.post("https://searchthatsong.com/api/search/route-preview", { query }, { headers: H2, timeout: 25e3, validateStatus: () => true });
-  if (r1.status !== 200) throw upstream2(`SearchThatSong sedang gagal (HTTP ${r1.status})`);
+  if (r1.status !== 200) throw upstream2(`Server pencarian lagu sedang gagal (HTTP ${r1.status})`);
   const cookie = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
   const route = r1.data?.route || {};
   let a = route;
@@ -11204,8 +11207,8 @@ var searchThatsong = wrap(async (req, res) => {
     message: t("message"),
     lyrics: t("plain_lyrics"),
     relevant_chunk: t("most_relevant_chunk"),
-    preview_url: t("preview_audio_url"),
-    album_artwork: t("album_artwork_url") || t("album_artwork"),
+    preview_url: media(req, t("preview_audio_url"), "preview.mp3"),
+    album_artwork: media(req, t("album_artwork_url") || t("album_artwork"), "cover.jpg"),
     youtube_url: t("Youtube_URL") || t("youtube_url")
   });
 });
@@ -11232,6 +11235,7 @@ var searchNerdfont = wrap(async (req, res) => {
       preview_image: pv ? "https://www.nerdfonts.com" + encodeURI(pv) : null
     };
   }).get().filter((x) => x.name);
+  list = list.map((x) => ({ ...x, preview_image: media(req, x.preview_image, "preview.svg"), download: media(req, x.download, x.name.replace(/\W+/g, "") + ".zip") }));
   if (query) list = list.filter((x) => x.name.toLowerCase().includes(query) || (x.original_name || "").toLowerCase().includes(query));
   if (!list.length) throw notFound("Font tidak ditemukan");
   return ok2(res, { query: query || null, total: list.length, results: list });
@@ -11245,7 +11249,9 @@ async function nexray2(path2) {
 var nexSearch = (path2, ex) => wrap(async (req, res) => {
   const query = need5(q(req, "q", "query", "text"), "q", ex);
   const r = await nexray2(`${path2}?q=${encodeURIComponent(query)}`);
-  const results = Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r;
+  const MEDIA = /^(thumbnail|image|cover|artwork|preview|audio|download)$/i;
+  const clean2 = (v) => Array.isArray(v) ? v.map(clean2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean2(x)])) : v;
+  const results = clean2(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
   return ok2(res, { query, total: Array.isArray(results) ? results.length : 1, results });
 });
 var searchRoutes = {

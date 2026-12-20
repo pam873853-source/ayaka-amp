@@ -62,7 +62,7 @@
             "result": {
                 "model": "AI Assistant",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Halo! Aku AI Assistant 👋\n\nBali itu provinsi di Indonesia yang terkenal jadi destinasi wisata dunia — pulau dengan budaya unik (pura, tari, upacara adat), pa..."
+                "answer": "Halo! 👋 Aku AI Assistant, siap bantu kamu.\n\nBali itu salah satu provinsi di Indonesia yang terkenal banget sebagai destinasi wisata dunia 🌴. Ibu kotanya De..."
             }
         }
     },
@@ -88,7 +88,7 @@
             "result": {
                 "model": "Kobo Kanaeru",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "EHE~ Kobo-kun nanya Bali? DAJOOR! Bali itu pulau di Indonesia, terkenal sama pantainya yang indieeeh, culture-nya, sama... makanan bikul yang endol! Pokoknya..."
+                "answer": "EHH?! Kobo-kun nanya \"apa itu Bali\"?! Itu kayak nanya \"apa itu nasi\" ke orang yang lagi diet—DAJOOR aneh banget sih xD\n\nBali itu... pulau dewata! Pulau tempa..."
             }
         }
     },
@@ -114,7 +114,7 @@
             "result": {
                 "model": "Waguri-san",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "E-eto... Bali itu... pulau di Indonesia, Kaichou. Katanya terkenal dengan pantainya yang indah dan upacara adatnya... A-ano, aku cuma tahu sedikit, gomen... ..."
+                "answer": "E-eto... *(menggosok-gosok ujung kacamata yang agak miring)* Halo, Kaichou...\n\nBali itu... pulau di Indonesia, ya? A-ano... tempat yang katanya indah sekali,..."
             }
         }
     },
@@ -140,7 +140,7 @@
             "result": {
                 "model": "Pak Jokowi",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Halo, Mas. Saya Jokowi. Bali?\n\nNah itu lho, Bali itu pulau kecil tapi terkenal ke mana-mana. Lha wong orang luar negeri banyak yang lebih hafal Bali daripada..."
+                "answer": "Halo, Mas! Nah itu lho, Bali itu... pulau kecil yang isinya luar biasa. Alamnya bagus, pantainya bagus, sawahnya bagus, adatnya juga kuat. Saya sering ke san..."
             }
         }
     },
@@ -166,7 +166,7 @@
             "result": {
                 "model": "Pak Prabowo",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Saudara! Bali itu bukan sekadar pulau, bukan sekadar tempat liburan! Bali adalah benteng budaya bangsa kita, etalase Indonesia di mata dunia — tapi ingat, ja..."
+                "answer": "Halo, Pemuda! Bali itu adalah benteng budaya, mutiara nusantara, Saudara! Pintu gerbang kita di mata dunia. Tapi ingat, jangan cuma bangga dengan pantainya —..."
             }
         }
     },
@@ -190,9 +190,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "Claude Haiku (OverChat)",
+                "model": "Ayaka Claude Haiku",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya Hindu yang kental, dan destinasi wisatanya. Ibu kotanya adalah Denpasar."
+                "answer": "Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya Hindu yang kental, pura, dan pariwisatanya yang mendunia."
             }
         }
     },
@@ -216,9 +216,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "GPT-4.1 Nano (OverChat)",
+                "model": "Ayaka GPT",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Bali adalah pulau dan provinsi di Indonesia yang terkenal dengan budaya, alam, dan pariwisatanya."
+                "answer": "Halo! Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya, dan keindahan alamnya."
             }
         }
     },
@@ -242,9 +242,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "Qwen3 80B (OverChat)",
+                "model": "Ayaka Qwen3",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Halo! Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya, dan pariwisatanya."
+                "answer": "Halo! Bali adalah sebuah pulau dan provinsi di Indonesia yang terkenal dengan pantai, budaya, dan pariwisatanya."
             }
         }
     },
@@ -268,9 +268,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "FeelBetterBot",
+                "model": "Ayaka FeelBetter",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Bali itu pulau di Indonesia, terkenal dengan pantainya, sawah terasering, dan budayanya. Tapi boleh kok kalau mau cerita hal lain — lagi ada yang berat dipik..."
+                "answer": "Halo! Bali itu pulau di Indonesia yang terkenal dengan pantainya, sawah terasering, dan budayanya. Tapi kamu datang ke sini mungkin bukan cuma buat tanya itu..."
             }
         }
     },
@@ -294,9 +294,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "Muslim AI",
+                "model": "Ayaka Muslim AI",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "Bali, dalam konteks ajaran Islam, dapat dipahami sebagai tempat yang memiliki keindahan alam dan budaya yang kaya. Namun, dari perspektif spiritual, penting ...",
+                "answer": "Bali, dalam konteks ajaran Islam, dapat dipahami sebagai tempat yang memiliki keindahan alam dan budaya yang kaya. Namun, jika kita berbicara tentang makna s...",
                 "sources": [
                     {
                         "surah": "11. Hud",
@@ -337,9 +337,9 @@
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "result": {
-                "model": "SimiSimi",
+                "model": "Ayaka Simi",
                 "question": "halo, apa itu bali? jawab singkat",
-                "answer": "_______"
+                "answer": "Lady GG"
             }
         }
     },
@@ -370,19 +370,19 @@
                         "title": "JPG/PNG/PDF/SVG",
                         "desc": "HD vector printable file format",
                         "type": "origin",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby81NDkzZjYxNS0zMzZlLTQ4NzgtODAzZi00MDRkYjVkMmJkMDQuan..."
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby83NDAyYmEwMy1iNWZkLTQ4NTUtOThhNy02OWM0NmExOGJjMmQuan..."
                     },
                     {
                         "title": "LOGO with transparent background",
                         "desc": "background transparent format",
                         "type": "origin",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby9kZmUyYTc1Zi02YTUyLTRkNGUtYTYyYi1iMWM0OTU1ZGMwYTguan..."
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby84OGU1MzRjMi05ZGIyLTQ4ZmMtODE5ZC1lZDJlZjg0MDM1Y2Uuan..."
                     },
                     {
                         "title": "Dark background LOGO",
                         "desc": "Suitable for use on dark backgrounds",
                         "type": "whiten",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby8zYzhmMzhiYi1jZjI1LTRkODEtYTRmMS05NWQwNjRmOWI3YzEuan..."
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby85N2UyMzY5Ni03MDY0LTQxNDAtYjIyMC1hZDI2MzUxMWYyMmUuan..."
                     }
                 ]
             }
