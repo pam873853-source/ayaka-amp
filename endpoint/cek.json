@@ -1,0 +1,1016 @@
+[
+    {
+        "name": "cekbaik",
+        "endpoint": "/api/v1/cek/cekbaik",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa baik kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "cek": "kebaikan",
+                "persen": 46,
+                "hasil": "Sedikit baik 🙂",
+                "text": "Tingkat kebaikan Ayaka: 46%\nSedikit baik 🙂"
+            }
+        }
+    },
+    {
+        "name": "cekbucin",
+        "endpoint": "/api/v1/cek/cekbucin",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa bucin kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "cek": "kebucinan",
+                "persen": 60,
+                "hasil": "Lumayan bucin 💕",
+                "text": "Tingkat kebucinan Ayaka: 60%\nLumayan bucin 💕"
+            }
+        }
+    },
+    {
+        "name": "cekcantik",
+        "endpoint": "/api/v1/cek/cekcantik",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa cantik kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekcreative",
+        "endpoint": "/api/v1/cek/cekcreative",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kreativitas kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekcupu",
+        "endpoint": "/api/v1/cek/cekcupu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kecupuan kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekgabut",
+        "endpoint": "/api/v1/cek/cekgabut",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat keGabutan kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekgacha",
+        "endpoint": "/api/v1/cek/cekgacha",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek hoki gacha kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekgamer",
+        "endpoint": "/api/v1/cek/cekgamer",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa pro gamer kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekganteng",
+        "endpoint": "/api/v1/cek/cekganteng",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa ganteng kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekgila",
+        "endpoint": "/api/v1/cek/cekgila",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa gila kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekhoki",
+        "endpoint": "/api/v1/cek/cekhoki",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa hoki kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekimut",
+        "endpoint": "/api/v1/cek/cekimut",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa imut kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekintrovert",
+        "endpoint": "/api/v1/cek/cekintrovert",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat introvert kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekjahat",
+        "endpoint": "/api/v1/cek/cekjahat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa jahat kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekjomblo",
+        "endpoint": "/api/v1/cek/cekjomblo",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kejombloan kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekkaya",
+        "endpoint": "/api/v1/cek/cekkaya",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa kaya kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekkece",
+        "endpoint": "/api/v1/cek/cekkece",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa kece kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekkpopers",
+        "endpoint": "/api/v1/cek/cekkpopers",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kpopers kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceklapar",
+        "endpoint": "/api/v1/cek/ceklapar",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kelaparan kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekmalas",
+        "endpoint": "/api/v1/cek/cekmalas",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa malas kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekmesum",
+        "endpoint": "/api/v1/cek/cekmesum",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa mesum kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekngantuk",
+        "endpoint": "/api/v1/cek/cekngantuk",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat ngantuk kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekotaku",
+        "endpoint": "/api/v1/cek/cekotaku",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat otaku kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekoverpower",
+        "endpoint": "/api/v1/cek/cekoverpower",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat overpower kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekpelit",
+        "endpoint": "/api/v1/cek/cekpelit",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa pelit kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekprocastinator",
+        "endpoint": "/api/v1/cek/cekprocastinator",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat suka menunda",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekpsikopat",
+        "endpoint": "/api/v1/cek/cekpsikopat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa psikopat kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekrezeki",
+        "endpoint": "/api/v1/cek/cekrezeki",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat rezeki kamu hari ini",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceksabar",
+        "endpoint": "/api/v1/cek/ceksabar",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kesabaran kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceksetia",
+        "endpoint": "/api/v1/cek/ceksetia",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kesetiaan kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceksexy",
+        "endpoint": "/api/v1/cek/ceksexy",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa sexy kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceksial",
+        "endpoint": "/api/v1/cek/ceksial",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa sial kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "ceksocmed",
+        "endpoint": "/api/v1/cek/ceksocmed",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat kecanduan sosmed",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cektsundere",
+        "endpoint": "/api/v1/cek/cektsundere",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat tsundere kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekwibu",
+        "endpoint": "/api/v1/cek/cekwibu",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek seberapa wibu kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekyandere",
+        "endpoint": "/api/v1/cek/cekyandere",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat yandere kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+        }
+    },
+    {
+        "name": "cekberat",
+        "endpoint": "/api/v1/cek/cekberat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek berat badan (acak, untuk hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "berat_kg": 99,
+                "hasil": "Big boy/girl! 💪"
+            }
+        }
+    },
+    {
+        "name": "cektinggi",
+        "endpoint": "/api/v1/cek/cektinggi",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tinggi badan (acak, untuk hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "tinggi_cm": 164,
+                "hasil": "Standard kok 🙂"
+            }
+        }
+    },
+    {
+        "name": "cekpintar",
+        "endpoint": "/api/v1/cek/cekpintar",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek IQ kamu (acak, untuk hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "iq": 101,
+                "hasil": "Normal, rata-rata 😊"
+            }
+        }
+    },
+    {
+        "name": "cekumur",
+        "endpoint": "/api/v1/cek/cekumur",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek umur mental kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "umur_mental": 40,
+                "hasil": "Dewasa dan matang~ 🧑"
+            }
+        }
+    },
+    {
+        "name": "ceksisaumur",
+        "endpoint": "/api/v1/cek/ceksisaumur",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek sisa umur (acak, untuk hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "tahun": 53,
+                "bulan": 5,
+                "hari": 28,
+                "hasil": "Cukup lah ya 😊"
+            }
+        }
+    },
+    {
+        "name": "cekkarma",
+        "endpoint": "/api/v1/cek/cekkarma",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek karma kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "persen": 52,
+                "hasil": "Netral, perbanyak kebaikan~ ⚖️"
+            }
+        }
+    },
+    {
+        "name": "cekfemboy",
+        "endpoint": "/api/v1/cek/cekfemboy",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tingkat femboy kamu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "persen": 71,
+                "hasil": "Femboy banget~ 💅"
+            }
+        }
+    },
+    {
+        "name": "cekkepribadian",
+        "endpoint": "/api/v1/cek/cekkepribadian",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama yang ingin dicek",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json",
+        "description": "Cek tipe kepribadian MBTI (acak)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama": "Ayaka",
+                "tipe": "ENFJ",
+                "julukan": "The Protagonist",
+                "sifat": "Karismatik, inspiratif, dan peduli"
+            }
+        }
+    },
+    {
+        "name": "cekjodoh",
+        "endpoint": "/api/v1/cek/cekjodoh",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama1",
+                "required": true,
+                "description": "Nama pertama",
+                "example": "Ayaka"
+            },
+            {
+                "name": "nama2",
+                "required": true,
+                "description": "Nama kedua",
+                "example": "Furina"
+            }
+        ],
+        "response": "json",
+        "description": "Cek kecocokan jodoh dua nama",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "nama1": "Ayaka",
+                "nama2": "Furina",
+                "persen": 58,
+                "hasil": "Lumayan cocok~ 😊"
+            }
+        }
+    }
+]

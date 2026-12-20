@@ -36,7 +36,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // router/scrapr/tiktok/snaptik/index.js
 var require_snaptik = __commonJS({
   "router/scrapr/tiktok/snaptik/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var crypto5 = __require("crypto");
     var salt = "sn4pt1k_v3r1fy2026";
     var userAgents = [
@@ -83,7 +83,7 @@ var require_snaptik = __commonJS({
           "https://vt.tiktok.com/"
         );
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: "https://snaptik.app",
           timeout: 4e3,
           headers: {
@@ -170,8 +170,8 @@ var require_snaptik = __commonJS({
 // router/scrapr/tiktok/ssstik/index.js
 var require_ssstik = __commonJS({
   "router/scrapr/tiktok/ssstik/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var baseUrl = "https://ssstik.io";
     var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
     var regexSsstikToken = /s_tt\s*=\s*'([^']+)'/;
@@ -184,8 +184,8 @@ var require_ssstik = __commonJS({
     ];
     var extractToken = async (client) => {
       try {
-        let { data: html } = await client.get("/");
-        let matchedToken = html.match(regexSsstikToken);
+        let { data: html2 } = await client.get("/");
+        let matchedToken = html2.match(regexSsstikToken);
         if (matchedToken && matchedToken.length > 1) {
           return matchedToken[1];
         } else {
@@ -207,7 +207,7 @@ var require_ssstik = __commonJS({
           throw new Error("Must be a valid tiktok url.");
         }
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: baseUrl,
           headers: {
             "User-Agent": userAgent2,
@@ -220,7 +220,7 @@ var require_ssstik = __commonJS({
         formData.append("id", cleanUrl);
         formData.append("locale", "id");
         formData.append("tt", token);
-        let { data: html } = await client.post("/abc?url=dl", formData.toString(), {
+        let { data: html2 } = await client.post("/abc?url=dl", formData.toString(), {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
             "HX-Request": "true",
@@ -228,8 +228,8 @@ var require_ssstik = __commonJS({
             "HX-Target": "target"
           }
         });
-        let $ = cheerio5.load(html);
-        if ($("div.math-inline").length > 0 || html.includes("Please paste a valid link") || html.includes("Error")) {
+        let $ = cheerio6.load(html2);
+        if ($("div.math-inline").length > 0 || html2.includes("Please paste a valid link") || html2.includes("Error")) {
           throw new Error("Invalid link or failed to fetch data.");
         }
         let title = $("p.maintext").text().trim() || $("h2").text().trim();
@@ -294,8 +294,8 @@ var require_ssstik = __commonJS({
 // router/scrapr/tiktok/tiktokio/index.js
 var require_tiktokio = __commonJS({
   "router/scrapr/tiktok/tiktokio/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var baseUrl = "https://tiktokio.com";
     var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
     var userAgents = [
@@ -315,7 +315,7 @@ var require_tiktokio = __commonJS({
           throw new Error("Must be a valid tiktok url.");
         }
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: baseUrl,
           headers: {
             "User-Agent": userAgent2,
@@ -328,11 +328,11 @@ var require_tiktokio = __commonJS({
           vid: cleanUrl,
           prefix: "tiktokio.com"
         });
-        const html = response.data;
-        if (!html || html.includes("Please paste a valid link") || html.includes("Error")) {
+        const html2 = response.data;
+        if (!html2 || html2.includes("Please paste a valid link") || html2.includes("Error")) {
           throw new Error("Invalid link or failed to fetch data from tiktokio.");
         }
-        const $ = cheerio5.load(html);
+        const $ = cheerio6.load(html2);
         const title = $(".video-info h3").text().trim() || $("h3").text().trim() || "TikTok Content";
         const thumbnail = $(".video-info img").attr("src") || $("img").attr("src") || "";
         const authorMatch = cleanUrl.match(/@([^\/]+)/);
@@ -402,8 +402,8 @@ var require_tiktokio = __commonJS({
 // router/scrapr/tiktok/tikdownloader/index.js
 var require_tikdownloader = __commonJS({
   "router/scrapr/tiktok/tikdownloader/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var { execFile } = __require("child_process");
     function fetchWithCurl(url, options = {}) {
       return new Promise((resolve, reject) => {
@@ -452,7 +452,7 @@ var require_tikdownloader = __commonJS({
         };
         let json;
         try {
-          const { data: res } = await axios11.post(
+          const { data: res } = await axios14.post(
             "https://tikdownloader.io/api/ajaxSearch",
             payload,
             { headers: headers2, timeout: 8e3 }
@@ -475,7 +475,7 @@ var require_tikdownloader = __commonJS({
         if (!json || json.status !== "ok" || !json.data) {
           throw new Error(json?.msg || "TikDownloader extraction failed.");
         }
-        const $ = cheerio5.load(json.data);
+        const $ = cheerio6.load(json.data);
         const title = $(".clearfix h3").first().text().trim() || $("h3").first().text().trim() || "TikTok Content";
         const thumbnail = $(".image-tik img").first().attr("src") || $("img").first().attr("src") || "";
         const downloads = [];
@@ -535,7 +535,7 @@ var require_tikdownloader = __commonJS({
 // router/scrapr/instagram/direct/index.js
 var require_direct = __commonJS({
   "router/scrapr/instagram/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var SAFARI_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
     async function scrape(url) {
       try {
@@ -547,7 +547,7 @@ var require_direct = __commonJS({
         }
         const shortcode = shortcodeMatch[1];
         const embedUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
-        const res = await axios11.get(embedUrl, {
+        const res = await axios14.get(embedUrl, {
           headers: {
             "User-Agent": SAFARI_MOBILE_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -635,8 +635,8 @@ var require_direct = __commonJS({
 // router/scrapr/instagram/snapsave/index.js
 var require_snapsave = __commonJS({
   "router/scrapr/instagram/snapsave/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     var fastdlTokenCache = { exp: "", token: "", timestamp: 0 };
     async function getFastDLToken() {
@@ -645,13 +645,13 @@ var require_snapsave = __commonJS({
         return fastdlTokenCache;
       }
       try {
-        const res = await axios11.get("https://fastdl.to/en", {
+        const res = await axios14.get("https://fastdl.to/en", {
           headers: { "User-Agent": CHROME_UA },
           timeout: 8e3
         });
-        const html = typeof res?.data === "string" ? res.data : String(res?.data || "");
-        const expMatch = html.match(/k_exp\s*=\s*["']([^"']+)["']/);
-        const tokenMatch = html.match(/k_token\s*=\s*["']([^"']+)["']/);
+        const html2 = typeof res?.data === "string" ? res.data : String(res?.data || "");
+        const expMatch = html2.match(/k_exp\s*=\s*["']([^"']+)["']/);
+        const tokenMatch = html2.match(/k_token\s*=\s*["']([^"']+)["']/);
         if (expMatch && tokenMatch) {
           fastdlTokenCache = {
             exp: expMatch[1],
@@ -703,7 +703,7 @@ var require_snapsave = __commonJS({
             v: "v2",
             ...tokenData ? { k_exp: tokenData.exp, k_token: tokenData.token } : {}
           });
-          const res2 = await axios11.post(
+          const res2 = await axios14.post(
             "https://fastdl.to/api/ajaxSearch",
             payload.toString(),
             {
@@ -718,9 +718,9 @@ var require_snapsave = __commonJS({
             }
           );
           const raw = res2.data;
-          const html = typeof raw === "object" ? raw?.data || "" : raw || "";
-          if (html) {
-            const $ = cheerio5.load(html);
+          const html2 = typeof raw === "object" ? raw?.data || "" : raw || "";
+          if (html2) {
+            const $ = cheerio6.load(html2);
             const downloads = [];
             const seen = /* @__PURE__ */ new Set();
             let thumbnail = "";
@@ -771,7 +771,7 @@ var require_snapsave = __commonJS({
           Origin: "https://snapsave.app",
           Referer: "https://snapsave.app/"
         };
-        const res = await axios11.post(
+        const res = await axios14.post(
           "https://snapsave.app/action.php",
           `url=${encodeURIComponent(cleanUrl)}`,
           { headers: headers2, timeout: 8e3 }
@@ -794,7 +794,7 @@ var require_snapsave = __commonJS({
           }
         }
         if (htmlContent) {
-          const $ = cheerio5.load(htmlContent);
+          const $ = cheerio6.load(htmlContent);
           const downloads = [];
           const seen = /* @__PURE__ */ new Set();
           $("a[href^='http'], a[href*='rapidcdn'], a[href*='snapcdn']").each((_, a) => {
@@ -836,8 +836,8 @@ var require_snapsave = __commonJS({
 // router/scrapr/instagram/indown/index.js
 var require_indown = __commonJS({
   "router/scrapr/instagram/indown/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     async function scrape(url) {
       try {
         const cleanUrl = url.split("?")[0];
@@ -847,7 +847,7 @@ var require_indown = __commonJS({
         payload.append("t", "media");
         payload.append("lang", "en");
         payload.append("v", "v2");
-        const res = await axios11.post("https://indown.net/api/ajaxSearch", payload.toString(), {
+        const res = await axios14.post("https://indown.net/api/ajaxSearch", payload.toString(), {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -861,7 +861,7 @@ var require_indown = __commonJS({
         if (!json || json.status !== "ok" || !json.data) {
           throw new Error(json?.mess?.replace(/<[^>]+>/g, "").trim() || "Failed to process Instagram URL on indown.net");
         }
-        const $ = cheerio5.load(json.data);
+        const $ = cheerio6.load(json.data);
         const downloads = [];
         let thumbnail = null;
         const checkIsVideo = (href, text, title) => {
@@ -922,7 +922,7 @@ var require_indown = __commonJS({
 // router/scrapr/twitter/direct/index.js
 var require_direct2 = __commonJS({
   "router/scrapr/twitter/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     async function scrape(url) {
       try {
         const idMatch = url.match(/status(?:es)?\/(\d+)/i);
@@ -930,7 +930,7 @@ var require_direct2 = __commonJS({
           throw new Error("Must be a valid Twitter/X post URL.");
         }
         const tweetId = idMatch[1];
-        const res = await axios11.get(`https://api.fxtwitter.com/status/${tweetId}`, {
+        const res = await axios14.get(`https://api.fxtwitter.com/status/${tweetId}`, {
           headers: { "User-Agent": "Mozilla/5.0" },
           timeout: 1e4
         });
@@ -1000,8 +1000,8 @@ var require_direct2 = __commonJS({
 // router/scrapr/twitter/savetwt/index.js
 var require_savetwt = __commonJS({
   "router/scrapr/twitter/savetwt/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var direct = require_direct2().scrape;
     async function scrape(url) {
       try {
@@ -1011,7 +1011,7 @@ var require_savetwt = __commonJS({
           "https://x.com"
         );
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios11.get("https://savetwt.com/", {
+        const r1 = await axios14.get("https://savetwt.com/", {
           headers: {
             "User-Agent": ua,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -1019,12 +1019,12 @@ var require_savetwt = __commonJS({
           timeout: 8e3
         });
         const cookies1 = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const $1 = cheerio5.load(r1.data);
+        const $1 = cheerio6.load(r1.data);
         const csrf = $1('input[name="_token"]').val() || $1('meta[name="csrf-token"]').attr("content");
         if (!csrf) {
           throw new Error("Could not extract CSRF token from SaveTWT.");
         }
-        const { data: postJson2, headers: postHeaders } = await axios11.post(
+        const { data: postJson2, headers: postHeaders } = await axios14.post(
           "https://savetwt.com/download",
           new URLSearchParams({
             _token: csrf,
@@ -1055,7 +1055,7 @@ var require_savetwt = __commonJS({
         }
         const cookies2 = (postHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         const sessionCookies = [cookies1, cookies2].filter(Boolean).join("; ");
-        const r3 = await axios11.get(redirectUrl, {
+        const r3 = await axios14.get(redirectUrl, {
           headers: {
             Cookie: sessionCookies || cookies1,
             "User-Agent": ua,
@@ -1063,7 +1063,7 @@ var require_savetwt = __commonJS({
           },
           timeout: 15e3
         });
-        const $3 = cheerio5.load(r3.data);
+        const $3 = cheerio6.load(r3.data);
         const downloads = [];
         $3("table tr, .result__quality__table tr").each((_, tr) => {
           const btn = $3(tr).find(
@@ -1108,8 +1108,8 @@ var require_savetwt = __commonJS({
 // router/scrapr/twitter/tweeload/index.js
 var require_tweeload = __commonJS({
   "router/scrapr/twitter/tweeload/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -1124,7 +1124,7 @@ var require_tweeload = __commonJS({
           "https://x.com"
         );
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: "https://tweeload.com",
           headers: {
             "User-Agent": userAgent2,
@@ -1136,7 +1136,7 @@ var require_tweeload = __commonJS({
         const cookieHeader = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
         const params = new URLSearchParams();
         params.append("url", cleanUrl);
-        const { data: html } = await client.post(
+        const { data: html2 } = await client.post(
           "/en/download",
           params.toString(),
           {
@@ -1146,7 +1146,7 @@ var require_tweeload = __commonJS({
             }
           }
         );
-        const $ = cheerio5.load(html);
+        const $ = cheerio6.load(html2);
         const downloads = [];
         const name = $(".download__item__info__user__name").first().text().trim();
         const handle = $(".download__item__info__user__handle").first().text().trim();
@@ -1210,8 +1210,8 @@ var require_tweeload = __commonJS({
 // router/scrapr/twitter/tvd/index.js
 var require_tvd = __commonJS({
   "router/scrapr/twitter/tvd/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var direct = require_direct2().scrape;
     async function scrape(url) {
       try {
@@ -1219,7 +1219,7 @@ var require_tvd = __commonJS({
           /https:\/\/(x|fxtwitter|vxtwitter|nitter)\.com/g,
           "https://twitter.com"
         );
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: "https://twittervideodownloader.com",
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -1228,7 +1228,7 @@ var require_tvd = __commonJS({
           timeout: 1e4
         });
         const res1 = await client.get("/");
-        const $1 = cheerio5.load(res1.data);
+        const $1 = cheerio6.load(res1.data);
         const csrf = $1('input[name="csrfmiddlewaretoken"]').val();
         const gql = $1('input[name="gql"]').val();
         const cookies = res1.headers["set-cookie"] ? res1.headers["set-cookie"].map((c) => c.split(";")[0]).join("; ") : "";
@@ -1241,7 +1241,7 @@ var require_tvd = __commonJS({
         payload.append("tweet", normalizedUrl);
         payload.append("csrfmiddlewaretoken", csrf);
         payload.append("gql", gql || "");
-        const { data: html } = await client.post(
+        const { data: html2 } = await client.post(
           "/download",
           payload.toString(),
           {
@@ -1251,7 +1251,7 @@ var require_tvd = __commonJS({
             }
           }
         );
-        const $ = cheerio5.load(html);
+        const $ = cheerio6.load(html2);
         const downloads = [];
         $(".card-body").each((i, el) => {
           const $card = $(el);
@@ -1314,8 +1314,8 @@ var require_tvd = __commonJS({
 // router/scrapr/spotify/spotmate/index.js
 var require_spotmate = __commonJS({
   "router/scrapr/spotify/spotmate/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -1340,14 +1340,14 @@ ${v}\r
         const cleanUrl = url.trim().split("?")[0];
         const BASE7 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios11.get(BASE7 + "/en1", {
+        const r1 = await axios14.get(BASE7 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         let token = "";
         try {
-          const vRes = await axios11.post(
+          const vRes = await axios14.post(
             BASE7 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
@@ -1368,7 +1368,7 @@ ${v}\r
         } catch (_) {
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
-        const { data: actRes, headers: actHeaders } = await axios11.post(
+        const { data: actRes, headers: actHeaders } = await axios14.post(
           BASE7 + "/action",
           actMp.body,
           {
@@ -1387,8 +1387,8 @@ ${v}\r
         if (!actRes || actRes.success === false) {
           throw new Error(actRes?.message || "Spotmate returned failure.");
         }
-        const html = actRes.html || "";
-        const $ = cheerio5.load(html);
+        const html2 = actRes.html || "";
+        const $ = cheerio6.load(html2);
         const titleH = $("h2, h3").first().text().trim();
         const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
         const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
@@ -1432,7 +1432,7 @@ ${v}\r
               base: firstTrack.base || cleanUrl,
               token: firstTrack.trackToken
             });
-            const { data: dlRes } = await axios11.post(
+            const { data: dlRes } = await axios14.post(
               BASE7 + "/action/track",
               trackMp.body,
               {
@@ -1448,7 +1448,7 @@ ${v}\r
             );
             const dlHtml = dlRes?.data || dlRes?.html || "";
             if (dlHtml) {
-              const $dl = cheerio5.load(dlHtml);
+              const $dl = cheerio6.load(dlHtml);
               $dl("a[href^='http']").each((_, a) => {
                 const href = $dl(a).attr("href");
                 const text = $dl(a).text().trim();
@@ -1513,8 +1513,8 @@ ${v}\r
 // router/scrapr/spotify/soundloaders/index.js
 var require_soundloaders = __commonJS({
   "router/scrapr/spotify/soundloaders/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -1539,14 +1539,14 @@ ${v}\r
         const cleanUrl = url.trim().split("?")[0];
         const BASE7 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios11.get(BASE7 + "/en1", {
+        const r1 = await axios14.get(BASE7 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         let token = "";
         try {
-          const vRes = await axios11.post(
+          const vRes = await axios14.post(
             BASE7 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
@@ -1567,7 +1567,7 @@ ${v}\r
         } catch (_) {
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
-        const { data: actRes, headers: actHeaders } = await axios11.post(
+        const { data: actRes, headers: actHeaders } = await axios14.post(
           BASE7 + "/action",
           actMp.body,
           {
@@ -1586,8 +1586,8 @@ ${v}\r
         if (!actRes || actRes.success === false) {
           throw new Error(actRes?.message || "Spotmate returned failure.");
         }
-        const html = actRes.html || "";
-        const $ = cheerio5.load(html);
+        const html2 = actRes.html || "";
+        const $ = cheerio6.load(html2);
         const titleH = $("h2, h3").first().text().trim();
         const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
         const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
@@ -1628,7 +1628,7 @@ ${v}\r
               base: firstTrack.base || cleanUrl,
               token: firstTrack.trackToken
             });
-            const { data: dlRes } = await axios11.post(
+            const { data: dlRes } = await axios14.post(
               BASE7 + "/action/track",
               trackMp.body,
               {
@@ -1644,7 +1644,7 @@ ${v}\r
             );
             const dlHtml = dlRes?.data || dlRes?.html || "";
             if (dlHtml) {
-              const $dl = cheerio5.load(dlHtml);
+              const $dl = cheerio6.load(dlHtml);
               $dl("a[href^='http']").each((_, a) => {
                 const href = $dl(a).attr("href");
                 const text = $dl(a).text().trim();
@@ -1697,13 +1697,13 @@ ${v}\r
 // router/scrapr/spotify/spotidown/index.js
 var require_spotidown = __commonJS({
   "router/scrapr/spotify/spotidown/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     async function resolveSpotifyUrl(url) {
       let target = url.trim();
       if (target.includes("spotify.link") || target.includes("spotify.com/s/")) {
         try {
-          const res = await axios11.get(target, {
+          const res = await axios14.get(target, {
             headers: {
               "User-Agent": "WhatsApp/2.21.19.21 A"
             },
@@ -1737,7 +1737,7 @@ var require_spotidown = __commonJS({
           Referer: "https://spotidown.app/",
           Origin: "https://spotidown.app"
         };
-        const r2 = await axios11.post(
+        const r2 = await axios14.post(
           "https://spotidown.app/action",
           new URLSearchParams({
             url: cleanUrl,
@@ -1756,7 +1756,7 @@ var require_spotidown = __commonJS({
         if (!r2Data || r2Data.error) {
           throw new Error(r2Data?.message || "Failed to process Spotify URL on SpotiDown.");
         }
-        const $ = cheerio5.load(r2Data.data || r2Data);
+        const $ = cheerio6.load(r2Data.data || r2Data);
         const forms = $('form[name="submitspurl"]');
         if (!forms.length) {
           throw new Error("No tracks found for this Spotify link.");
@@ -1795,7 +1795,7 @@ var require_spotidown = __commonJS({
           });
         });
         const first = tracks[0];
-        const r3 = await axios11.post(
+        const r3 = await axios14.post(
           "https://spotidown.app/action/track",
           new URLSearchParams(first.payload).toString(),
           {
@@ -1811,7 +1811,7 @@ var require_spotidown = __commonJS({
         if (!r3Data || r3Data.error) {
           throw new Error(r3Data?.message || "Failed to resolve track download link.");
         }
-        const $3 = cheerio5.load(r3Data.data || r3Data);
+        const $3 = cheerio6.load(r3Data.data || r3Data);
         const downloads = [];
         $3("a").each((_, a) => {
           const href = $3(a).attr("href");
@@ -1865,7 +1865,7 @@ var require_spotidown = __commonJS({
 // router/scrapr/spotify/spotisaver/index.js
 var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var BASE7 = "https://spotisaver.net";
     var UA16 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
@@ -1876,13 +1876,13 @@ var require_spotisaver = __commonJS({
         const type = match[1];
         const id = match[2];
         const lang = "en";
-        const r1 = await axios11.get(BASE7 + "/en1", {
+        const r1 = await axios14.get(BASE7 + "/en1", {
           headers: { "User-Agent": UA16 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const html = r1.data;
-        const matchSig = html.match(/playlistRequestSignature\s*=\s*(\{.*?\});/s);
+        const html2 = r1.data;
+        const matchSig = html2.match(/playlistRequestSignature\s*=\s*(\{.*?\});/s);
         if (!matchSig) {
           throw new Error("Could not parse signature configuration from Spotisaver.");
         }
@@ -1892,7 +1892,7 @@ var require_spotisaver = __commonJS({
         } catch (_) {
           throw new Error("Failed to evaluate signature configuration.");
         }
-        const matchIp = html.match(/user_ip\s*=\s*["\x27](.*?)["\x27]/);
+        const matchIp = html2.match(/user_ip\s*=\s*["\x27](.*?)["\x27]/);
         const userIp = matchIp ? matchIp[1] : "";
         const wire = sigConfig.wire || {};
         const ctxObj = { id, type, lang };
@@ -1901,7 +1901,7 @@ var require_spotisaver = __commonJS({
         sigParams.set(wire.token_param, sigConfig.requestToken);
         sigParams.set(wire.action_param, wire.actions["get_playlist"]);
         sigParams.set(wire.ctx_param, b64);
-        const rSig = await axios11.get(
+        const rSig = await axios14.get(
           BASE7 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
@@ -1924,7 +1924,7 @@ var require_spotisaver = __commonJS({
         };
         reqHeaders[wire.sig_header] = rSig.data.token;
         reqHeaders[wire.exp_header] = String(rSig.data.exp);
-        const rPlay = await axios11.get(
+        const rPlay = await axios14.get(
           BASE7 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
           {
             headers: reqHeaders,
@@ -1995,7 +1995,7 @@ var require_spotisaver = __commonJS({
           dlSigParams.set(wire.token_param, sigConfig.requestToken);
           dlSigParams.set(wire.action_param, wire.actions["download_track"]);
           dlSigParams.set(wire.ctx_param, b64Dl);
-          const rDlSig = await axios11.get(
+          const rDlSig = await axios14.get(
             BASE7 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
@@ -2015,7 +2015,7 @@ var require_spotisaver = __commonJS({
           };
           dlHeaders[wire.sig_header] = rDlSig.data.token;
           dlHeaders[wire.exp_header] = String(rDlSig.data.exp);
-          const rDl = await axios11.post(
+          const rDl = await axios14.post(
             BASE7 + "/api/download_track.php",
             {
               track: target,
@@ -2051,8 +2051,8 @@ var require_spotisaver = __commonJS({
 // router/scrapr/applemusic/aplmate/index.js
 var require_aplmate = __commonJS({
   "router/scrapr/applemusic/aplmate/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     async function scrape(url) {
       try {
         const headers2 = {
@@ -2062,9 +2062,9 @@ var require_aplmate = __commonJS({
           Referer: "https://aplmate.com/",
           Origin: "https://aplmate.com"
         };
-        const r1 = await axios11.get("https://aplmate.com/", { headers: { ...headers2, Accept: "text/html" } });
+        const r1 = await axios14.get("https://aplmate.com/", { headers: { ...headers2, Accept: "text/html" } });
         const cookieStr = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const r2 = await axios11.post("https://aplmate.com/action/userverify", `url=${encodeURIComponent(url)}`, {
+        const r2 = await axios14.post("https://aplmate.com/action/userverify", `url=${encodeURIComponent(url)}`, {
           headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Cookie: cookieStr }
         });
         const token = r2.data?.success ? r2.data.token : null;
@@ -2072,13 +2072,13 @@ var require_aplmate = __commonJS({
         const fd1 = new URLSearchParams();
         fd1.append("url", url);
         fd1.append("cf-turnstile-response", token);
-        const r3 = await axios11.post("https://aplmate.com/action", fd1.toString(), {
+        const r3 = await axios14.post("https://aplmate.com/action", fd1.toString(), {
           headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr }
         });
         if (r3.data.error) throw new Error(r3.data.message || "Error during initial action.");
         let firstMeta = null;
         let finalHtml = r3.data.html;
-        const $ = cheerio5.load(r3.data.html);
+        const $ = cheerio6.load(r3.data.html);
         const form2 = $('form[name="submitapurl"]');
         if (form2.length) {
           const fb = form2.find('input[name="data"]').val();
@@ -2095,7 +2095,7 @@ var require_aplmate = __commonJS({
               const value = $(el).attr("value") || "";
               if (name) fd2.append(name, value);
             });
-            const r4 = await axios11.post("https://aplmate.com/action/track", fd2.toString(), {
+            const r4 = await axios14.post("https://aplmate.com/action/track", fd2.toString(), {
               headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr },
               timeout: 8e3
             });
@@ -2105,7 +2105,7 @@ var require_aplmate = __commonJS({
           } catch (_) {
           }
         }
-        const $2 = cheerio5.load(finalHtml);
+        const $2 = cheerio6.load(finalHtml);
         const title = firstMeta?.name || $2(".hover-underline").first().text().trim() || $2("h3").first().text().trim() || "Apple Music Content";
         const artist = firstMeta?.artist || $2("p").first().text().trim() || "";
         const thumbnail = firstMeta?.cover || $2("img").first().attr("src") || null;
@@ -2137,8 +2137,8 @@ var require_aplmate = __commonJS({
 // router/scrapr/soundcloud/direct/index.js
 var require_direct3 = __commonJS({
   "router/scrapr/soundcloud/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var DEFAULT_CLIENT_ID = "Hpp4j7peQTPimFlKMjTX3y3mK2946b7y";
     var cachedClientId = null;
     var lastClientFetch = 0;
@@ -2147,16 +2147,16 @@ var require_direct3 = __commonJS({
         return cachedClientId;
       }
       try {
-        const res = await axios11.get("https://soundcloud.com", {
+        const res = await axios14.get("https://soundcloud.com", {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
           },
           timeout: 8e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         const scriptSrcs = $("script[src]").map((_, el) => $(el).attr("src")).get().filter((s) => s && s.includes("sndcdn.com"));
         for (const src of scriptSrcs.slice(-5)) {
-          const sr = await axios11.get(src, { timeout: 6e3 });
+          const sr = await axios14.get(src, { timeout: 6e3 });
           const match = sr.data?.match(/client_id[:=]["']([a-zA-Z0-9]{32})["']/);
           if (match && match[1]) {
             cachedClientId = match[1];
@@ -2176,7 +2176,7 @@ var require_direct3 = __commonJS({
         }
         const cleanUrl = url.trim().split("?")[0];
         const clientId = await getSoundcloudClientId();
-        const resolveRes = await axios11.get(
+        const resolveRes = await axios14.get(
           `https://api-v2.soundcloud.com/resolve?url=${encodeURIComponent(
             cleanUrl
           )}&client_id=${clientId}`,
@@ -2198,7 +2198,7 @@ var require_direct3 = __commonJS({
         for (const t of transcodings) {
           if (t.url) {
             try {
-              const sRes = await axios11.get(`${t.url}?client_id=${clientId}`, {
+              const sRes = await axios14.get(`${t.url}?client_id=${clientId}`, {
                 timeout: 6e3
               });
               const streamUrl2 = sRes.data?.url;
@@ -2250,7 +2250,7 @@ var require_direct3 = __commonJS({
 // router/scrapr/soundcloud/klickaud/index.js
 var require_klickaud = __commonJS({
   "router/scrapr/soundcloud/klickaud/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     async function scrape(url) {
       try {
         const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
@@ -2263,7 +2263,7 @@ var require_klickaud = __commonJS({
           });
         };
         const getCookieHeader = () => cookies.join("; ");
-        const tokenRes = await axios11.get("https://www.klickaud.org/csrf-token-endpoint.php", {
+        const tokenRes = await axios14.get("https://www.klickaud.org/csrf-token-endpoint.php", {
           headers: {
             "User-Agent": ua,
             Referer: "https://www.klickaud.org/en17/",
@@ -2279,7 +2279,7 @@ var require_klickaud = __commonJS({
         const params = new URLSearchParams();
         params.append("value", url);
         params.append("csrf_token", csrfToken);
-        const postRes = await axios11.post("https://www.klickaud.org/download.php", params.toString(), {
+        const postRes = await axios14.post("https://www.klickaud.org/download.php", params.toString(), {
           headers: {
             "User-Agent": ua,
             Referer: "https://www.klickaud.org/en17/",
@@ -2290,11 +2290,11 @@ var require_klickaud = __commonJS({
           timeout: 15e3
         });
         updateCookies(postRes);
-        const html = postRes.data || "";
-        const downloadMode = (html.match(/const\s+downloadMode\s*=\s*["']([^"']+)["']/) || [])[1];
-        const directUrl = (html.match(/const\s+directDownloadUrl\s*=\s*["']([^"']*)["']/) || [])[1];
-        const defaultFileName = (html.match(/const\s+defaultFileName\s*=\s*["']([^"']+)["']/) || [])[1] || "SoundCloud Track";
-        const sseGrant = (html.match(/const\s+sseGrant\s*=\s*["']([^"']+)["']/) || [])[1];
+        const html2 = postRes.data || "";
+        const downloadMode = (html2.match(/const\s+downloadMode\s*=\s*["']([^"']+)["']/) || [])[1];
+        const directUrl = (html2.match(/const\s+directDownloadUrl\s*=\s*["']([^"']*)["']/) || [])[1];
+        const defaultFileName = (html2.match(/const\s+defaultFileName\s*=\s*["']([^"']+)["']/) || [])[1] || "SoundCloud Track";
+        const sseGrant = (html2.match(/const\s+sseGrant\s*=\s*["']([^"']+)["']/) || [])[1];
         const cleanTitle2 = (raw) => raw.replace(/_KLICKAUD\.mp3$/i, "").replace(/_forhub_soundcloud_to_mp3\.mp3$/i, "").replace(/\.mp3$/i, "").replace(/_/g, " ").trim();
         if (downloadMode === "direct" && directUrl) {
           return {
@@ -2309,7 +2309,7 @@ var require_klickaud = __commonJS({
         if (!sseGrant) {
           return { status: false, message: "Could not retrieve download session grant from Klickaud." };
         }
-        const capRes = await axios11.post(
+        const capRes = await axios14.post(
           "https://www.klickaud.org/sse_capability.php",
           { grant: sseGrant, url },
           {
@@ -2330,7 +2330,7 @@ var require_klickaud = __commonJS({
         }
         const sseUrl = `https://www.klickaud.org/worker_sse.php?url=${encodeURIComponent(url)}&cap=${encodeURIComponent(capability)}`;
         return await new Promise((resolve) => {
-          axios11({
+          axios14({
             method: "get",
             url: sseUrl,
             responseType: "stream",
@@ -2402,22 +2402,22 @@ var require_klickaud = __commonJS({
 // router/scrapr/bandcamp/direct/index.js
 var require_direct4 = __commonJS({
   "router/scrapr/bandcamp/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     async function scrape(url, options = {}) {
       try {
         if (!url || typeof url !== "string") {
           throw new Error("URL is required");
         }
         const cleanUrl = url.trim().split("?")[0];
-        const res = await axios11.get(cleanUrl, {
+        const res = await axios14.get(cleanUrl, {
           headers: {
             "User-Agent": "curl/8.7.1",
             Accept: "*/*"
           },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         const tralbumEl = $("script[data-tralbum]");
         const tralbumRaw = tralbumEl.attr("data-tralbum");
         if (!tralbumRaw) {
@@ -2496,8 +2496,8 @@ var require_direct4 = __commonJS({
 // router/scrapr/bandcamp/bandcampdownloader/index.js
 var require_bandcampdownloader = __commonJS({
   "router/scrapr/bandcamp/bandcampdownloader/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -2525,12 +2525,12 @@ ${v}\r
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
         };
-        const r1 = await axios11.get("https://bandcampdownloader.app/", {
+        const r1 = await axios14.get("https://bandcampdownloader.app/", {
           headers: headers2,
           timeout: 15e3
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const tokenRes = await axios11.post(
+        const tokenRes = await axios14.post(
           "https://bandcampdownloader.app/get/token",
           null,
           {
@@ -2557,7 +2557,7 @@ ${v}\r
           lang: "en",
           csrf_token: csrfToken
         });
-        const r2 = await axios11.post(
+        const r2 = await axios14.post(
           "https://bandcampdownloader.app/action",
           actMp.body,
           {
@@ -2577,7 +2577,7 @@ ${v}\r
         if (!r2.data.success || !r2.data.html) {
           throw new Error("Unexpected response from server.");
         }
-        const $2 = cheerio5.load(r2.data.html);
+        const $2 = cheerio6.load(r2.data.html);
         const trackForms = $2('form[name="submitapurl"]');
         if (trackForms.length === 0) {
           throw new Error("No tracks found in the response.");
@@ -2616,7 +2616,7 @@ ${v}\r
               type: quality,
               csrf_token: csrfToken
             });
-            const r3 = await axios11.post(
+            const r3 = await axios14.post(
               "https://bandcampdownloader.app/action/track",
               trackMp.body,
               {
@@ -2643,7 +2643,7 @@ ${v}\r
               continue;
             }
             const trackHtml = typeof r3.data === "object" ? r3.data.data : r3.data;
-            const $3 = cheerio5.load(trackHtml);
+            const $3 = cheerio6.load(trackHtml);
             const dlLinks = [];
             $3("a").each((_, el) => {
               const href = $3(el).attr("href");
@@ -2709,7 +2709,7 @@ ${v}\r
 // router/scrapr/pinterest/direct/index.js
 var require_direct5 = __commonJS({
   "router/scrapr/pinterest/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -2717,7 +2717,7 @@ var require_direct5 = __commonJS({
     var isSiteAsset = (u) => u.includes("s.pinimg.com") || u.includes("/avatars/") || u.includes("/profile/") || u.includes("sprite") || u.includes("favicon") || u.includes("placeholder");
     async function scrape(url) {
       try {
-        const res = await axios11.get(url, {
+        const res = await axios14.get(url, {
           headers: {
             "User-Agent": userAgents[0],
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -2726,24 +2726,24 @@ var require_direct5 = __commonJS({
           timeout: 1e4,
           maxRedirects: 5
         });
-        const html = res.data;
-        if (typeof html !== "string") {
+        const html2 = res.data;
+        if (typeof html2 !== "string") {
           throw new Error("Invalid response received from Pinterest.");
         }
         let title = "Pinterest Pin";
-        const ogTitle = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i);
+        const ogTitle = html2.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i);
         if (ogTitle && ogTitle[1]) {
           title = ogTitle[1].replace(/\s*\|\s*Pinterest$/i, "").trim();
         }
         const downloads = [];
-        const videoMatches = html.match(
+        const videoMatches = html2.match(
           /https:\/\/(?:v1\.pinimg\.com|7\.pinimg\.com|v\.pinimg\.com)\/[^"'\s]+\.mp4/gi
-        ) || html.match(/https:\/\/[^"'\s]+\.mp4[^\s"']*/gi) || [];
-        let rawImageMatches = html.match(
+        ) || html2.match(/https:\/\/[^"'\s]+\.mp4[^\s"']*/gi) || [];
+        let rawImageMatches = html2.match(
           /https:\/\/i\.pinimg\.com\/originals\/[a-zA-Z0-9\/._-]+\.(?:jpg|jpeg|png|webp)/gi
         ) || [];
         if (rawImageMatches.length === 0) {
-          rawImageMatches = html.match(
+          rawImageMatches = html2.match(
             /https:\/\/i\.pinimg\.com\/736x\/[a-zA-Z0-9\/._-]+\.(?:jpg|jpeg|png|webp)/gi
           ) || [];
         }
@@ -2781,14 +2781,14 @@ var require_direct5 = __commonJS({
 // router/scrapr/pinterest/pindown/index.js
 var require_pindown = __commonJS({
   "router/scrapr/pinterest/pindown/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var crypto5 = __require("crypto");
     async function scrape(url) {
       try {
         const cleanUrl = url.trim();
         const userAgent2 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const client = axios11.create({
+        const client = axios14.create({
           baseURL: "https://pindown.io",
           headers: {
             "User-Agent": userAgent2,
@@ -2798,7 +2798,7 @@ var require_pindown = __commonJS({
           timeout: 15e3
         });
         const { data: homeHtml, headers: homeHeaders } = await client.get("/");
-        const $home = cheerio5.load(homeHtml);
+        const $home = cheerio6.load(homeHtml);
         const cfgVal = $home("input[data-challenge-config]").attr("value") || $home("input[data-challenge-config]").val();
         let config = { seedParts: ["PinDown.io", ":browser:", "challenge:v1"], lang: "en" };
         if (cfgVal) {
@@ -2867,7 +2867,7 @@ var require_pindown = __commonJS({
         if (!actionData.success || !actionData.html) {
           throw new Error(actionData.message || "Failed to process pin on pindown.io.");
         }
-        const $ = cheerio5.load(actionData.html);
+        const $ = cheerio6.load(actionData.html);
         const downloads = [];
         const seen = /* @__PURE__ */ new Set();
         $("table tr").each((_, tr) => {
@@ -2936,8 +2936,8 @@ var require_pindown = __commonJS({
 // router/scrapr/threads/threadster/index.js
 var require_threadster = __commonJS({
   "router/scrapr/threads/threadster/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function decodeBase64Url(str) {
       try {
         let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -2957,12 +2957,12 @@ var require_threadster = __commonJS({
           Origin: "https://threadster.app",
           Referer: "https://threadster.app/"
         };
-        const r1 = await axios11.get("https://threadster.app/", { headers: headers2, timeout: 1e4 });
+        const r1 = await axios14.get("https://threadster.app/", { headers: headers2, timeout: 1e4 });
         const cookies = r1.headers["set-cookie"];
         const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
         const params = new URLSearchParams();
         params.append("url", cleanUrl);
-        const response = await axios11.post(
+        const response = await axios14.post(
           "https://threadster.app/download",
           params.toString(),
           {
@@ -2974,7 +2974,7 @@ var require_threadster = __commonJS({
             timeout: 15e3
           }
         );
-        const $ = cheerio5.load(response.data);
+        const $ = cheerio6.load(response.data);
         const downloads = [];
         let detectedThumb = "";
         $("a").each((i, el) => {
@@ -3070,8 +3070,8 @@ var require_threadster = __commonJS({
 // router/scrapr/facebook/snapsave/index.js
 var require_snapsave2 = __commonJS({
   "router/scrapr/facebook/snapsave/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function decodeSnapSave(data) {
       try {
         const regex = /eval\(function\(h,u,n,t,e,r\)\{.*?\}\("(.*?)",(\d+),"(.*?)",(\d+),(\d+),(\d+)\)\)/;
@@ -3140,7 +3140,7 @@ var require_snapsave2 = __commonJS({
         };
         let finalUrl = url.trim();
         try {
-          const redirectCheck = await axios11.get(finalUrl, {
+          const redirectCheck = await axios14.get(finalUrl, {
             headers: headers2,
             maxRedirects: 5,
             timeout: 2e4
@@ -3148,7 +3148,7 @@ var require_snapsave2 = __commonJS({
           finalUrl = redirectCheck.request.res.responseUrl || finalUrl;
         } catch (e) {
         }
-        const r1 = await axios11.get("https://snapsave.app/id", {
+        const r1 = await axios14.get("https://snapsave.app/id", {
           headers: headers2,
           timeout: 2e4
         });
@@ -3156,7 +3156,7 @@ var require_snapsave2 = __commonJS({
         const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
         const params = new URLSearchParams();
         params.append("url", finalUrl);
-        const response = await axios11.post(
+        const response = await axios14.post(
           "https://snapsave.app/action.php?lang=id",
           params.toString(),
           {
@@ -3169,7 +3169,7 @@ var require_snapsave2 = __commonJS({
           }
         );
         const decodedHtml = decodeSnapSave(response.data);
-        const $ = cheerio5.load(decodedHtml);
+        const $ = cheerio6.load(decodedHtml);
         const downloads = [];
         $("table tbody tr").each((i, el) => {
           const quality = $(el).find("td.video-quality").length ? $(el).find("td.video-quality").text().trim() : $(el).find("td").eq(0).text().trim();
@@ -3221,7 +3221,7 @@ var require_snapsave2 = __commonJS({
 // router/scrapr/douyin/direct/index.js
 var require_direct6 = __commonJS({
   "router/scrapr/douyin/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var crypto5 = __require("crypto");
     async function getTtwid() {
       try {
@@ -3234,7 +3234,7 @@ var require_direct6 = __commonJS({
           migrate_info: { ticket: "", src: "ucp" },
           cbUrlProtocol: "https"
         };
-        const res = await axios11.post(
+        const res = await axios14.post(
           "https://ttwid.bytedance.com/ttwid/union/register/",
           JSON.stringify(postData),
           {
@@ -3253,9 +3253,9 @@ var require_direct6 = __commonJS({
       }
       return null;
     }
-    function solveWafChallenge(html) {
+    function solveWafChallenge(html2) {
       try {
-        const csMatch = html.match(/cs\s*=\s*"([^"]+)"/);
+        const csMatch = html2.match(/cs\s*=\s*"([^"]+)"/);
         if (!csMatch) return null;
         const c = JSON.parse(Buffer.from(csMatch[1], "base64").toString("utf8"));
         const prefixBuf = Buffer.from(c.v.a, "base64");
@@ -3366,7 +3366,7 @@ var require_direct6 = __commonJS({
     async function fetchDouyinApi(itemId, cookieHeader = "") {
       try {
         const apiUrl = `https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=${itemId}`;
-        const res = await axios11.get(apiUrl, {
+        const res = await axios14.get(apiUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1",
             Referer: "https://www.iesdouyin.com/",
@@ -3486,7 +3486,7 @@ var require_direct6 = __commonJS({
         }
         if (cleanUrl.includes("v.douyin.com")) {
           try {
-            const r1 = await axios11.get(cleanUrl, {
+            const r1 = await axios14.get(cleanUrl, {
               headers: {
                 "User-Agent": mobileUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -3515,7 +3515,7 @@ var require_direct6 = __commonJS({
         }
         let htmlStr = "";
         try {
-          const r2 = await axios11.get(targetUrl, {
+          const r2 = await axios14.get(targetUrl, {
             headers: {
               "User-Agent": mobileUA,
               Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3535,7 +3535,7 @@ var require_direct6 = __commonJS({
           if (wafToken) {
             cookieJar["_wafchallengeid"] = wafToken;
             try {
-              const rWaf = await axios11.get(targetUrl, {
+              const rWaf = await axios14.get(targetUrl, {
                 headers: {
                   "User-Agent": mobileUA,
                   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3557,7 +3557,7 @@ var require_direct6 = __commonJS({
         let item = getItemFromData(parsedData);
         if (!item) {
           try {
-            const r3 = await axios11.get(targetUrl, {
+            const r3 = await axios14.get(targetUrl, {
               headers: {
                 "User-Agent": mobileUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3582,7 +3582,7 @@ var require_direct6 = __commonJS({
         if (!item) {
           const desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
           try {
-            const fallbackRes = await axios11.get(targetUrl, {
+            const fallbackRes = await axios14.get(targetUrl, {
               headers: {
                 "User-Agent": desktopUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -3630,7 +3630,7 @@ var require_direct6 = __commonJS({
 // router/scrapr/bilibili/direct/index.js
 var require_direct7 = __commonJS({
   "router/scrapr/bilibili/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     async function scrape(url) {
       try {
         const cleanUrl = url.trim();
@@ -3659,7 +3659,7 @@ var require_direct7 = __commonJS({
           }
           if (apiInfo.tipo === "anime" && !apiInfo.id && apiInfo.seasonId) {
             try {
-              const { data: epData } = await axios11.get(
+              const { data: epData } = await axios14.get(
                 `https://api.bilibili.tv/intl/gateway/web/v2/ogv/play/episodes?season_id=${apiInfo.seasonId}&platform=web&s_locale=en_US`,
                 { timeout: 8e3 }
               );
@@ -3675,7 +3675,7 @@ var require_direct7 = __commonJS({
           const downloads2 = [];
           if (apiInfo.tipo === "anime" && (apiInfo.id || apiInfo.seasonId)) {
             const param = apiInfo.id ? `ep_id=${apiInfo.id}` : `season_id=${apiInfo.seasonId}`;
-            const { data: v2Data } = await axios11.get(
+            const { data: v2Data } = await axios14.get(
               `https://api.bilibili.tv/intl/gateway/v2/ogv/playurl?${param}&platform=web&s_locale=en_US`,
               { timeout: 8e3 }
             );
@@ -3717,7 +3717,7 @@ var require_direct7 = __commonJS({
           Referer: "https://www.bilibili.com/",
           "User-Agent": "Bilibili/1.0"
         };
-        const { data: viewRes } = await axios11.get(viewUrl, { headers: headers2, timeout: 8e3 });
+        const { data: viewRes } = await axios14.get(viewUrl, { headers: headers2, timeout: 8e3 });
         if (!viewRes || viewRes.code !== 0 || !viewRes.data) {
           throw new Error(viewRes?.message || "Failed to fetch video details from Bilibili API.");
         }
@@ -3728,7 +3728,7 @@ var require_direct7 = __commonJS({
           throw new Error("Could not find video cid from Bilibili API.");
         }
         const playUrl = `https://api.bilibili.com/x/player/playurl?bvid=${effectiveBvid}&cid=${cid}&qn=64`;
-        const { data: playRes } = await axios11.get(playUrl, { headers: headers2, timeout: 8e3 });
+        const { data: playRes } = await axios14.get(playUrl, { headers: headers2, timeout: 8e3 });
         const durl = playRes?.data?.durl || [];
         const downloads = durl.map((item) => ({
           quality: "720p",
@@ -3765,7 +3765,7 @@ var require_direct7 = __commonJS({
 // router/scrapr/pixiv/ajax/index.js
 var require_ajax = __commonJS({
   "router/scrapr/pixiv/ajax/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -3774,7 +3774,7 @@ var require_ajax = __commonJS({
         const illustId = illustIdMatch[1];
         let illustData = null;
         try {
-          const res = await axios11.get(
+          const res = await axios14.get(
             `https://www.pixiv.net/ajax/illust/${illustId}?lang=en`,
             {
               headers: {
@@ -3791,7 +3791,7 @@ var require_ajax = __commonJS({
         }
         if (!illustData) {
           try {
-            const pageRes = await axios11.get(
+            const pageRes = await axios14.get(
               `https://www.pixiv.net/en/artworks/${illustId}`,
               {
                 headers: {
@@ -3801,9 +3801,9 @@ var require_ajax = __commonJS({
                 timeout: 1e4
               }
             );
-            const html = pageRes.data;
-            if (typeof html === "string") {
-              const match = html.match(/id="meta-preload-data"\s+content='([^']+)'/i) || html.match(/id="meta-preload-data"\s+content="([^"]+)"/i);
+            const html2 = pageRes.data;
+            if (typeof html2 === "string") {
+              const match = html2.match(/id="meta-preload-data"\s+content='([^']+)'/i) || html2.match(/id="meta-preload-data"\s+content="([^"]+)"/i);
               if (match && match[1]) {
                 const rawContent = match[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&");
                 const preload = JSON.parse(rawContent);
@@ -3817,7 +3817,7 @@ var require_ajax = __commonJS({
         }
         if (!illustData) {
           try {
-            const oembedRes = await axios11.get(
+            const oembedRes = await axios14.get(
               `https://embed.pixiv.net/oembed.php?url=https://www.pixiv.net/artworks/${illustId}`,
               { timeout: 1e4 }
             );
@@ -3915,7 +3915,7 @@ var require_ajax = __commonJS({
 // router/scrapr/rednote/direct/index.js
 var require_direct8 = __commonJS({
   "router/scrapr/rednote/direct/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var CHROME_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
     var CHROME_DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function isLandingOrErrorPage(title, imgUrl) {
@@ -4067,7 +4067,7 @@ var require_direct8 = __commonJS({
         if (cleanUrl.includes("xhslink.com") || cleanUrl.includes("xhslink.cn")) {
           for (const ua of userAgentsToTry) {
             try {
-              const redirectRes = await axios11.get(cleanUrl, {
+              const redirectRes = await axios14.get(cleanUrl, {
                 headers: { "User-Agent": ua },
                 maxRedirects: 5,
                 timeout: 1e4
@@ -4106,7 +4106,7 @@ var require_direct8 = __commonJS({
         for (const targetUrl of urlsToTry) {
           for (const ua of userAgentsToTry) {
             try {
-              const res = await axios11.get(targetUrl, {
+              const res = await axios14.get(targetUrl, {
                 headers: {
                   "User-Agent": ua,
                   Cookie: "a1=18a1234567890abcdef1234567890abc; webId=1234567890abcdef",
@@ -4138,7 +4138,7 @@ var require_direct8 = __commonJS({
 // router/scrapr/reddit/rapidsave/index.js
 var require_rapidsave = __commonJS({
   "router/scrapr/reddit/rapidsave/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
@@ -4150,7 +4150,7 @@ var require_rapidsave = __commonJS({
     }
     async function resolveCanonicalUrl(url) {
       try {
-        const res = await axios11.get(url, {
+        const res = await axios14.get(url, {
           headers: {
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1"
           },
@@ -4177,7 +4177,7 @@ var require_rapidsave = __commonJS({
           targetUrl = await resolveCanonicalUrl(cleanUrl);
         }
         const rapidUrl = `https://rapidsave.com/info?url=${encodeURIComponent(targetUrl)}`;
-        const res = await axios11.get(rapidUrl, {
+        const res = await axios14.get(rapidUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -4185,16 +4185,16 @@ var require_rapidsave = __commonJS({
           },
           timeout: 15e3
         });
-        const html = typeof res.data === "string" ? res.data : "";
-        const dlMatch = html.match(/class="downloadbutton"[^>]*href="([^"]+)"/i) || html.match(/href="([^"]*sd\.rapidsave\.com\/download\.php[^"]*)"/i) || html.match(/href="([^"]*download[^"]*)"/i);
+        const html2 = typeof res.data === "string" ? res.data : "";
+        const dlMatch = html2.match(/class="downloadbutton"[^>]*href="([^"]+)"/i) || html2.match(/href="([^"]*sd\.rapidsave\.com\/download\.php[^"]*)"/i) || html2.match(/href="([^"]*download[^"]*)"/i);
         if (!dlMatch) {
-          if (html.includes("alert-info") && html.includes("Reddit is limiting")) {
+          if (html2.includes("alert-info") && html2.includes("Reddit is limiting")) {
             throw new Error("Reddit is limiting upstream access on RapidSave.");
           }
           throw new Error("Could not extract video download link from RapidSave.");
         }
         let title = "Reddit Video";
-        const titleMatch = html.match(/class="text-center">([^<]+)<\/p>/i) || html.match(/<h2>([\s\S]*?)<\/h2>/i) || html.match(/<strong>([\s\S]*?)<\/strong>/i);
+        const titleMatch = html2.match(/class="text-center">([^<]+)<\/p>/i) || html2.match(/<h2>([\s\S]*?)<\/h2>/i) || html2.match(/<strong>([\s\S]*?)<\/strong>/i);
         if (titleMatch && titleMatch[1].trim()) {
           title = titleMatch[1].trim();
         } else {
@@ -4203,7 +4203,7 @@ var require_rapidsave = __commonJS({
             title = decodeURIComponent(slugMatch[1].replace(/_/g, " "));
           }
         }
-        const thumbMatch = html.match(/<img[^>]+src="([^">]*thumbs\.rapidsave\.com[^">]*)"/i);
+        const thumbMatch = html2.match(/<img[^>]+src="([^">]*thumbs\.rapidsave\.com[^">]*)"/i);
         const thumbnail = thumbMatch ? thumbMatch[1] : "";
         const videoUrl = dlMatch[1].replace(/&amp;/g, "&");
         let audioUrl = null;
@@ -4252,7 +4252,7 @@ var require_rapidsave = __commonJS({
 // router/scrapr/terabox/sechno/index.js
 var require_sechno = __commonJS({
   "router/scrapr/terabox/sechno/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
@@ -4267,7 +4267,7 @@ var require_sechno = __commonJS({
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
         const apiUrl = "https://sechno.com/api/terabox";
-        const res = await axios11.post(
+        const res = await axios14.post(
           apiUrl,
           { url: cleanUrl },
           {
@@ -4338,8 +4338,8 @@ var require_sechno = __commonJS({
 // router/scrapr/resolver/sfile/index.js
 var require_sfile = __commonJS({
   "router/scrapr/resolver/sfile/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
@@ -4375,7 +4375,7 @@ var require_sfile = __commonJS({
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
         let cookie = "";
-        const res1 = await axios11.get(cleanUrl, {
+        const res1 = await axios14.get(cleanUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4385,7 +4385,7 @@ var require_sfile = __commonJS({
           maxRedirects: 5
         });
         cookie = parseCookies(res1.headers["set-cookie"]);
-        const $1 = cheerio5.load(res1.data);
+        const $1 = cheerio6.load(res1.data);
         let title = $1('meta[property="og:title"]').attr("content") || $1("h1").first().text().trim() || "Sfile Download";
         title = title.replace(/\s*-\s*Sfile\.co$/i, "").trim();
         let size = "";
@@ -4404,7 +4404,7 @@ var require_sfile = __commonJS({
           throw new Error("Could not find download gate link on Sfile page.");
         }
         const gateUrl = dwUrl.startsWith("http") ? dwUrl : new URL(dwUrl, cleanUrl).href;
-        const res2 = await axios11.get(gateUrl, {
+        const res2 = await axios14.get(gateUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4437,7 +4437,7 @@ var require_sfile = __commonJS({
           }
         }
         if (!directUrl) {
-          const $2 = cheerio5.load(html2);
+          const $2 = cheerio6.load(html2);
           directUrl = $2("#download").attr("href") || "";
           if (directUrl === "#" || !directUrl.startsWith("http")) {
             directUrl = "";
@@ -4476,8 +4476,8 @@ var require_sfile = __commonJS({
 // router/scrapr/resolver/mediafire/index.js
 var require_mediafire = __commonJS({
   "router/scrapr/resolver/mediafire/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
@@ -4492,7 +4492,7 @@ var require_mediafire = __commonJS({
       try {
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
-        const res = await axios11.get(cleanUrl, {
+        const res = await axios14.get(cleanUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4501,14 +4501,14 @@ var require_mediafire = __commonJS({
           timeout: 15e3,
           maxRedirects: 5
         });
-        const html = typeof res.data === "string" ? res.data : "";
-        if (html.includes("error.php?errno=") || res.status === 404) {
+        const html2 = typeof res.data === "string" ? res.data : "";
+        if (html2.includes("error.php?errno=") || res.status === 404) {
           throw new Error("MediaFire file not found or has been removed.");
         }
-        const $ = cheerio5.load(html);
+        const $ = cheerio6.load(html2);
         let directUrl = $("#downloadButton").attr("href") || "";
         if (!directUrl || !directUrl.startsWith("http")) {
-          const match = html.match(
+          const match = html2.match(
             /href=["'](https?:\/\/download\d*\.mediafire\.com\/[^"']+)["']/i
           );
           if (match) directUrl = match[1];
@@ -4536,7 +4536,7 @@ var require_mediafire = __commonJS({
           size = sizeLi.find("span").text().trim();
         }
         if (!size) {
-          const sizeMatch = html.match(/\(([\d.]+\s*(?:MB|GB|KB|B))\)/i);
+          const sizeMatch = html2.match(/\(([\d.]+\s*(?:MB|GB|KB|B))\)/i);
           if (sizeMatch) size = sizeMatch[1];
         }
         return {
@@ -4569,7 +4569,7 @@ var require_mediafire = __commonJS({
 // router/scrapr/resolver/unshorten/index.js
 var require_unshorten = __commonJS({
   "router/scrapr/resolver/unshorten/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
@@ -4592,7 +4592,7 @@ var require_unshorten = __commonJS({
         for (let i = 0; i < maxHops; i++) {
           if (visited.has(currentUrl)) break;
           visited.add(currentUrl);
-          const res = await axios11({
+          const res = await axios14({
             url: currentUrl,
             method: "GET",
             headers: {
@@ -4610,8 +4610,8 @@ var require_unshorten = __commonJS({
             hops.push(currentUrl);
             continue;
           }
-          const html = typeof res.data === "string" ? res.data : "";
-          const metaRefresh = html.match(
+          const html2 = typeof res.data === "string" ? res.data : "";
+          const metaRefresh = html2.match(
             /<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*url=([^"']+)["']/i
           );
           if (metaRefresh && metaRefresh[1]) {
@@ -4685,7 +4685,7 @@ var require_unshorten = __commonJS({
 // router/scrapr/resolver/pixeldrain/index.js
 var require_pixeldrain = __commonJS({
   "router/scrapr/resolver/pixeldrain/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     function formatBytes(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
@@ -4710,7 +4710,7 @@ var require_pixeldrain = __commonJS({
         const isFs = url.includes("/d/") || url.includes("/filesystem/");
         const isList = url.includes("/l/") || url.includes("/list/");
         if (isList) {
-          const res = await axios11.get(`https://pixeldrain.com/api/list/${id}`, {
+          const res = await axios14.get(`https://pixeldrain.com/api/list/${id}`, {
             timeout: 15e3
           });
           const data = res.data;
@@ -4731,7 +4731,7 @@ var require_pixeldrain = __commonJS({
           };
         }
         if (isFs) {
-          const res = await axios11.get(
+          const res = await axios14.get(
             `https://pixeldrain.com/api/filesystem/${id}?stat`,
             { timeout: 15e3 }
           );
@@ -4753,7 +4753,7 @@ var require_pixeldrain = __commonJS({
           };
         }
         try {
-          const res = await axios11.get(
+          const res = await axios14.get(
             `https://pixeldrain.com/api/file/${id}/info`,
             { timeout: 15e3 }
           );
@@ -4775,7 +4775,7 @@ var require_pixeldrain = __commonJS({
           }
         } catch (_) {
         }
-        const fsRes = await axios11.get(
+        const fsRes = await axios14.get(
           `https://pixeldrain.com/api/filesystem/${id}?stat`,
           { timeout: 15e3 }
         );
@@ -4809,8 +4809,8 @@ var require_pixeldrain = __commonJS({
 // router/scrapr/resolver/catbox/index.js
 var require_catbox = __commonJS({
   "router/scrapr/resolver/catbox/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     function formatBytes(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
@@ -4830,8 +4830,8 @@ var require_catbox = __commonJS({
         const cleanUrl = url.trim();
         const albumMatch = cleanUrl.match(/catbox\.moe\/c\/([a-zA-Z0-9]+)/i);
         if (albumMatch) {
-          const res = await axios11.get(cleanUrl, { timeout: 15e3 });
-          const $ = cheerio5.load(res.data);
+          const res = await axios14.get(cleanUrl, { timeout: 15e3 });
+          const $ = cheerio6.load(res.data);
           const title = $(".title h1").text().trim() || $("title").text().trim() || "Catbox Collection";
           const downloads = [];
           $("a[href*='files.catbox.moe'], a[href*='litter.catbox.moe']").each(
@@ -4868,14 +4868,14 @@ var require_catbox = __commonJS({
         );
         let contentLength;
         try {
-          const headRes = await axios11.head(targetUrl, { timeout: 1e4 });
+          const headRes = await axios14.head(targetUrl, { timeout: 1e4 });
           contentLength = headRes.headers["content-length"];
           if (contentLength === "0" || contentLength === 0) contentLength = void 0;
         } catch (_) {
         }
         if (!contentLength) {
           try {
-            const rangeRes = await axios11.get(targetUrl, {
+            const rangeRes = await axios14.get(targetUrl, {
               headers: { Range: "bytes=0-0" },
               timeout: 1e4
             });
@@ -4914,8 +4914,8 @@ var require_catbox = __commonJS({
 // router/scrapr/resolver/krakenfiles/index.js
 var require_krakenfiles = __commonJS({
   "router/scrapr/resolver/krakenfiles/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -4930,24 +4930,24 @@ var require_krakenfiles = __commonJS({
         }
         const fileId = match[1];
         const pageUrl = `https://krakenfiles.com/view/${fileId}/file.html`;
-        const getRes = await axios11.get(pageUrl, {
+        const getRes = await axios14.get(pageUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
           },
           timeout: 15e3
         });
-        const html = getRes.data || "";
-        if (html.includes("File not found") || html.includes("file-not-found")) {
+        const html2 = getRes.data || "";
+        if (html2.includes("File not found") || html2.includes("file-not-found")) {
           throw new Error("Krakenfiles file not found or has been deleted.");
         }
         const cookies = (getRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const $ = cheerio5.load(html);
+        const $ = cheerio6.load(html2);
         let filename = $(".coin-info h5").text().trim() || $(".coin-info").first().text().trim() || $(".file-name").text().trim() || $("h5.nk-block-title").text().trim() || $("title").text().replace("- Krakenfiles.com", "").trim() || "Krakenfiles File";
         if (filename.includes("\n")) filename = filename.split("\n")[0].trim();
         let size = $(".lead-text").filter((_, el) => /[\d.]+\s*(?:MB|GB|KB|bytes)/i.test($(el).text())).first().text().trim() || $(".coin-info span").text().trim() || $(".file-size").text().trim() || "";
         if (!size) {
-          const sizeMatch = html.match(
+          const sizeMatch = html2.match(
             /\b([\d.]+\s*(?:MB|GB|KB|bytes|B))\b/i
           );
           if (sizeMatch) size = sizeMatch[1];
@@ -4965,7 +4965,7 @@ var require_krakenfiles = __commonJS({
         if (!formFields.token && token) formFields.token = token;
         let directUrl = "";
         try {
-          const postRes = await axios11.post(
+          const postRes = await axios14.post(
             postUrl,
             new URLSearchParams(formFields).toString(),
             {
@@ -5016,8 +5016,8 @@ var require_krakenfiles = __commonJS({
 // router/scrapr/resolver/gdrive/index.js
 var require_gdrive = __commonJS({
   "router/scrapr/resolver/gdrive/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5034,7 +5034,7 @@ var require_gdrive = __commonJS({
         const ucUrl = `https://docs.google.com/uc?export=download&id=${id}`;
         let title = "Google Drive File";
         try {
-          const res = await axios11.get(
+          const res = await axios14.get(
             `https://drive.google.com/file/d/${id}/view`,
             {
               headers: {
@@ -5043,7 +5043,7 @@ var require_gdrive = __commonJS({
               timeout: 8e3
             }
           );
-          const $ = cheerio5.load(res.data);
+          const $ = cheerio6.load(res.data);
           title = $('meta[property="og:title"]').attr("content") || $("title").text().replace(/ - Google Drive.*$/, "").trim() || "Google Drive File";
         } catch (_) {
         }
@@ -5082,8 +5082,8 @@ var require_gdrive = __commonJS({
 // router/scrapr/comic/asurascans/index.js
 var require_asurascans = __commonJS({
   "router/scrapr/comic/asurascans/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5095,7 +5095,7 @@ var require_asurascans = __commonJS({
         if (chapterMatch) {
           const [, seriesSlug, chapterSlug] = chapterMatch;
           try {
-            const apiRes = await axios11.get(
+            const apiRes = await axios14.get(
               `https://api.asurascans.com/api/series/${seriesSlug}/chapters/${chapterSlug}`,
               { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
             );
@@ -5123,11 +5123,11 @@ var require_asurascans = __commonJS({
           } catch (_) {
           }
         }
-        const res = await axios11.get(cleanUrl, {
+        const res = await axios14.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("h1.entry-title, h1, title").first().text().trim();
         title = title.replace(/\s*-\s*Asura Scans.*$/i, "").replace(/\s*\|\s*Asura Scans.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || "";
@@ -5170,7 +5170,7 @@ var require_asurascans = __commonJS({
           throw new Error("Query is required.");
         }
         const cleanQuery = query.trim();
-        const res = await axios11.get(
+        const res = await axios14.get(
           `https://api.asurascans.com/api/series?search=${encodeURIComponent(cleanQuery)}`,
           {
             headers: { "User-Agent": CHROME_UA },
@@ -5211,7 +5211,7 @@ var require_asurascans = __commonJS({
         const seriesSlug = match ? match[1] : cleanUrl.split("/").filter(Boolean).pop();
         if (seriesSlug) {
           try {
-            const apiRes = await axios11.get(
+            const apiRes = await axios14.get(
               `https://api.asurascans.com/api/series/${seriesSlug}/chapters`,
               { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
             );
@@ -5232,11 +5232,11 @@ var require_asurascans = __commonJS({
           } catch (_) {
           }
         }
-        const res = await axios11.get(cleanUrl, {
+        const res = await axios14.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         const chapters = [];
         $("a[href*='/chapter/']").each((_, a) => {
           const href = $(a).attr("href");
@@ -5272,8 +5272,8 @@ var require_asurascans = __commonJS({
 // router/scrapr/comic/komikcast/index.js
 var require_komikcast = __commonJS({
   "router/scrapr/comic/komikcast/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5282,11 +5282,11 @@ var require_komikcast = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("/chapter/") && targetUrl.includes("/manga/")) {
-          const pageRes = await axios11.get(targetUrl, {
+          const pageRes = await axios14.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
             timeout: 1e4
           });
-          const $page = cheerio5.load(pageRes.data);
+          const $page = cheerio6.load(pageRes.data);
           const chapterLinks = [];
           $page("a[href*='/chapter/']").each((_, el) => {
             const h = $page(el).attr("href");
@@ -5297,11 +5297,11 @@ var require_komikcast = __commonJS({
             targetUrl = latest.startsWith("http") ? latest : `https://komikcast.info${latest}`;
           }
         }
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         const dataPageRaw = $("#app").attr("data-page");
         if (dataPageRaw) {
           try {
@@ -5375,8 +5375,8 @@ var require_komikcast = __commonJS({
 // router/scrapr/comic/mangabats/index.js
 var require_mangabats = __commonJS({
   "router/scrapr/comic/mangabats/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5385,19 +5385,19 @@ var require_mangabats = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("chapter") && targetUrl.includes("/manga/")) {
-          const pageRes = await axios11.get(targetUrl, {
+          const pageRes = await axios14.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
             timeout: 1e4
           });
-          const $page = cheerio5.load(pageRes.data);
+          const $page = cheerio6.load(pageRes.data);
           const chLink = $page("ul.row-content-chapter a[href*='chapter'], a[href*='chapter']").first().attr("href");
           if (chLink) targetUrl = chLink.trim();
         }
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("div.panel-chapter-info-top h1, h1, title").first().text().trim();
         title = title.replace(/\s*\|\s*Mangabat.*$/i, "").replace(/\s*-\s*Mangabat.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -5443,7 +5443,7 @@ var require_mangabats = __commonJS({
 // router/scrapr/comic/mangadex/index.js
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
-    var axios11 = __require("axios");
+    var axios14 = __require("axios");
     var UA16 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
@@ -5459,7 +5459,7 @@ var require_mangadex = __commonJS({
         }
         let chapterId = uuidMatch[0];
         if (cleanUrl.includes("/title/")) {
-          const listRes = await axios11.get(
+          const listRes = await axios14.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
             { headers: { "User-Agent": UA16 }, timeout: 1e4 }
           );
@@ -5469,7 +5469,7 @@ var require_mangadex = __commonJS({
           }
           chapterId = latestCh.id;
         }
-        const chRes = await axios11.get(
+        const chRes = await axios14.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
           { headers: { "User-Agent": UA16 }, timeout: 1e4 }
         );
@@ -5494,7 +5494,7 @@ var require_mangadex = __commonJS({
         if (chTitle) titleParts.push(chTitle);
         const title = titleParts.join(" - ") || "MangaDex Chapter";
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
-        const atHomeRes = await axios11.get(
+        const atHomeRes = await axios14.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
           { headers: { "User-Agent": UA16 }, timeout: 1e4 }
         );
@@ -5537,8 +5537,8 @@ var require_mangadex = __commonJS({
 // router/scrapr/comic/manhwaindo/index.js
 var require_manhwaindo = __commonJS({
   "router/scrapr/comic/manhwaindo/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5547,19 +5547,19 @@ var require_manhwaindo = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("chapter") && (targetUrl.includes("/series/") || targetUrl.includes("/manga/"))) {
-          const pageRes = await axios11.get(targetUrl, {
+          const pageRes = await axios14.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
             timeout: 1e4
           });
-          const $page = cheerio5.load(pageRes.data);
+          const $page = cheerio6.load(pageRes.data);
           const chLink = $page("div.eplister a[href*='chapter'], a[href*='chapter']").first().attr("href");
           if (chLink) targetUrl = chLink.trim();
         }
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("h1.entry-title, h1, title").first().text().trim();
         title = title.replace(/\s*—\s*Baca Online.*$/i, "").replace(/\s*-\s*ManhwaIndo.*$/i, "").replace(/\s*\|\s*ManhwaIndo.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -5618,8 +5618,8 @@ var require_manhwaindo = __commonJS({
 // router/scrapr/anime/animetosho/index.js
 var require_animetosho = __commonJS({
   "router/scrapr/anime/animetosho/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5627,11 +5627,11 @@ var require_animetosho = __commonJS({
           throw new Error("Invalid AnimeTosho URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://animetosho.org/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("title").first().text().trim();
         title = title.replace(/\s*\|\s*Anime Tosho.*$/i, "").replace(/\s*-\s*Anime Tosho.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || "";
@@ -5686,8 +5686,8 @@ var require_animetosho = __commonJS({
 // router/scrapr/anime/gogoanime/index.js
 var require_gogoanime = __commonJS({
   "router/scrapr/anime/gogoanime/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var crypto5 = __require("crypto");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function padKey(str, len) {
@@ -5734,11 +5734,11 @@ var require_gogoanime = __commonJS({
           throw new Error("Invalid Gogoanime URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("div.title_name h2, h1, title").first().text().trim();
         title = title.replace(/^You are Watching\s*/i, "").replace(/\s*at gogoanime.*$/i, "").replace(/\s*on Gogoanime.*$/i, "").trim();
         let thumbnail = $('meta[property="og:image"]').attr("content") || $("div.anime_info_body_bg img").attr("src") || "";
@@ -5777,19 +5777,19 @@ var require_gogoanime = __commonJS({
             });
           }
           try {
-            const pRes = await axios11.get(primaryEmbed, {
+            const pRes = await axios14.get(primaryEmbed, {
               headers: { "User-Agent": CHROME_UA, Referer: targetUrl },
               timeout: 7e3
             });
-            const megaUrl = cheerio5.load(pRes.data)("iframe").first().attr("src");
+            const megaUrl = cheerio6.load(pRes.data)("iframe").first().attr("src");
             if (megaUrl) {
-              const mRes = await axios11.get(megaUrl, {
+              const mRes = await axios14.get(megaUrl, {
                 headers: { "User-Agent": CHROME_UA, Referer: primaryEmbed },
                 timeout: 7e3
               });
-              const dataId = cheerio5.load(mRes.data)("#megaplay-player").attr("data-id");
+              const dataId = cheerio6.load(mRes.data)("#megaplay-player").attr("data-id");
               if (dataId) {
-                const sRes = await axios11.get(
+                const sRes = await axios14.get(
                   `https://megaplay.buzz/stream/getSources?id=${dataId}&platform=OTHER`,
                   {
                     headers: {
@@ -5877,11 +5877,11 @@ var require_gogoanime = __commonJS({
         for (const host of mirrors) {
           try {
             const url = `${host}/search.html?keyword=${encodeURIComponent(cleanQuery)}`;
-            const res = await axios11.get(url, {
+            const res = await axios14.get(url, {
               headers: { "User-Agent": CHROME_UA },
               timeout: 1e4
             });
-            const $ = cheerio5.load(res.data);
+            const $ = cheerio6.load(res.data);
             $("div.last_episodes ul.items li").each((_, el) => {
               const a = $(el).find("p.name a");
               const title = a.attr("title") || a.text().trim();
@@ -5919,11 +5919,11 @@ var require_gogoanime = __commonJS({
           throw new Error("Anime URL is required.");
         }
         let cleanUrl = animeUrl.trim();
-        const res = await axios11.get(cleanUrl, {
+        const res = await axios14.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA },
           timeout: 12e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         const host = new URL(cleanUrl).origin;
         const episodes = [];
         $("#episode_related li").each((_, el) => {
@@ -5948,11 +5948,11 @@ var require_gogoanime = __commonJS({
             for (const ah of ajaxHosts) {
               try {
                 const ajaxUrl = `${ah}/ajax/load-list-episode?ep_start=${epStart}&ep_end=${epEnd}&id=${movieId}&default_ep=0&alias=${alias}`;
-                const ajaxRes = await axios11.get(ajaxUrl, {
+                const ajaxRes = await axios14.get(ajaxUrl, {
                   headers: { "User-Agent": CHROME_UA },
                   timeout: 8e3
                 });
-                const $a = cheerio5.load(ajaxRes.data);
+                const $a = cheerio6.load(ajaxRes.data);
                 $a("li a").each((_, el) => {
                   let href = $a(el).attr("href") || "";
                   let epTitle = $a(el).find(".name").text().trim() || $a(el).text().trim();
@@ -5993,8 +5993,8 @@ var require_gogoanime = __commonJS({
 // router/scrapr/anime/nimegami/index.js
 var require_nimegami = __commonJS({
   "router/scrapr/anime/nimegami/index.js"(exports, module) {
-    var axios11 = __require("axios");
-    var cheerio5 = __require("cheerio");
+    var axios14 = __require("axios");
+    var cheerio6 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -6002,11 +6002,11 @@ var require_nimegami = __commonJS({
           throw new Error("Invalid Nimegami URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios11.get(targetUrl, {
+        const res = await axios14.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://nimegami.id/" },
           timeout: 15e3
         });
-        const $ = cheerio5.load(res.data);
+        const $ = cheerio6.load(res.data);
         let title = $("h1.title, h1, title").first().text().trim();
         title = title.replace(/\s*-\s*Nimegami.*$/i, "").replace(/\s*\|\s*Nimegami.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -6373,7 +6373,7 @@ at async ${entry}:2:1839258`, duration: String(Date.now() - t0) }
     events: [{ name: "onboarding_impression", delta: 295 }, { name: "action", delta: 528, trusted: true }, { name: "onboarding_finish", delta: 3617 }, { name: "startNewChat_free", delta: 3659 }],
     end: 3665
   }));
-  const html = document.documentElement;
+  const html2 = document.documentElement;
   const r = await fetch("/duckchat/v1/chat", {
     method: "POST",
     headers: {
@@ -6384,7 +6384,7 @@ at async ${entry}:2:1839258`, duration: String(Date.now() - t0) }
       "x-duckai-response-id": crypto.randomUUID(),
       "x-duckai-tool-approval": "web-search",
       "x-fe-signals": signals,
-      "x-fe-version": `${html.getAttribute("data-version-tag") || "dev"}-${html.getAttribute("data-version-sha") || "hash"}`,
+      "x-fe-version": `${html2.getAttribute("data-version-tag") || "dev"}-${html2.getAttribute("data-version-sha") || "hash"}`,
       "x-vqd-hash-1": hash
     },
     body: JSON.stringify({
@@ -6526,8 +6526,8 @@ async function viaSnapsave(url) {
     const em = decoded.match(/(?:alert|showAlert)\(\s*["']([^"']+)/);
     throw new Error(em ? em[1] : "Video tidak ditemukan, privat, atau URL tidak valid");
   }
-  const html = hm[1].replace(/\\"/g, '"').replace(/\\\//g, "/");
-  const $ = cheerio.load(html);
+  const html2 = hm[1].replace(/\\"/g, '"').replace(/\\\//g, "/");
+  const $ = cheerio.load(html2);
   const medias = [];
   $("table tbody tr").each((_, tr) => {
     const quality = $(tr).find(".video-quality").text().trim() || $(tr).find("td").first().text().trim();
@@ -6932,10 +6932,10 @@ async function mediafire(req, res) {
     const r = await fetch(url, { headers: { "User-Agent": UA5, Accept: "text/html,application/xhtml+xml" }, redirect: "follow", signal: AbortSignal.timeout(2e4) });
     if (r.status === 404) return fail4(res, 404, "File MediaFire tidak ditemukan atau sudah dihapus");
     if (!r.ok) return fail4(res, 502, `MediaFire HTTP ${r.status}`);
-    const html = await r.text();
-    let download2 = html.match(/href="(https?:\/\/download\d+\.mediafire\.com\/[^"]+)"/)?.[1] || "";
+    const html2 = await r.text();
+    let download2 = html2.match(/href="(https?:\/\/download\d+\.mediafire\.com\/[^"]+)"/)?.[1] || "";
     if (!download2) {
-      const scr = html.match(/data-scrambled-url="([^"]+)"/)?.[1];
+      const scr = html2.match(/data-scrambled-url="([^"]+)"/)?.[1];
       if (scr) {
         try {
           download2 = Buffer.from(scr, "base64").toString("utf8");
@@ -6944,18 +6944,18 @@ async function mediafire(req, res) {
       }
     }
     if (!download2 || !/^https?:\/\/download\d+\.mediafire\.com\//i.test(download2)) {
-      if (/File Removed|file you requested has been removed|Invalid or Deleted File/i.test(html)) return fail4(res, 404, "File MediaFire sudah dihapus");
-      if (/dangerous|blocked for violation/i.test(html)) return fail4(res, 403, "File diblokir oleh MediaFire");
+      if (/File Removed|file you requested has been removed|Invalid or Deleted File/i.test(html2)) return fail4(res, 404, "File MediaFire sudah dihapus");
+      if (/dangerous|blocked for violation/i.test(html2)) return fail4(res, 403, "File diblokir oleh MediaFire");
       return fail4(res, 404, "Link download tidak ditemukan (file privat, folder, atau butuh password)");
     }
     download2 = decodeEntities(download2);
     const filename = decodeEntities(
-      html.match(/class="dl-btn-label"[^>]*title="([^"]+)"/)?.[1] || html.match(/<div class="filename">([^<]+)/)?.[1]?.trim() || safeDecode(download2.split("/").pop() || "file")
+      html2.match(/class="dl-btn-label"[^>]*title="([^"]+)"/)?.[1] || html2.match(/<div class="filename">([^<]+)/)?.[1]?.trim() || safeDecode(download2.split("/").pop() || "file")
     );
     const ext = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "";
-    const filesize = html.match(/Download \(([0-9.,]+\s*[KMGT]?B)\)/i)?.[1] || html.match(/File size:\s*<span>([^<]+)/i)?.[1] || null;
-    const uploaded = html.match(/Uploaded:\s*<span>([^<]+)/i)?.[1]?.trim() || null;
-    const filetype = decodeEntities(html.match(/<div class="filetype"><span>([^<]+)/i)?.[1]?.trim() || "") || null;
+    const filesize = html2.match(/Download \(([0-9.,]+\s*[KMGT]?B)\)/i)?.[1] || html2.match(/File size:\s*<span>([^<]+)/i)?.[1] || null;
+    const uploaded = html2.match(/Uploaded:\s*<span>([^<]+)/i)?.[1]?.trim() || null;
+    const filetype = decodeEntities(html2.match(/<div class="filetype"><span>([^<]+)/i)?.[1]?.trim() || "") || null;
     return res.json({
       status: true,
       result: {
@@ -7026,8 +7026,8 @@ async function viaCapcut(url) {
     signal: AbortSignal.timeout(2e4)
   });
   if (!r.ok) throw new Error(`CapCut HTTP ${r.status}`);
-  const html = await r.text();
-  const m = html.match(/id="__MODERN_ROUTER_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  const html2 = await r.text();
+  const m = html2.match(/id="__MODERN_ROUTER_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error("Data template tidak ditemukan di halaman CapCut");
   const t = JSON.parse(m[1])?.loaderData?.$?.templateDetail;
   if (!t?.videoUrl || !t.templateId || !t.title && !t.author?.name) throw new Error("Template CapCut tidak ditemukan / privat");
@@ -7152,8 +7152,8 @@ async function instagramV2(req, res) {
       errors.push(`${endpoint}: ${e?.message || String(e)}`);
     }
   }
-  const notFound = errors.every((e) => /tidak ditemukan/.test(e));
-  return fail6(res, notFound ? 404 : 502, "Gagal mengambil media Instagram: " + errors.join(" | "));
+  const notFound2 = errors.every((e) => /tidak ditemukan/.test(e));
+  return fail6(res, notFound2 ? 404 : 502, "Gagal mengambil media Instagram: " + errors.join(" | "));
 }
 
 // router/download/bilibili.ts
@@ -7406,8 +7406,8 @@ function looksLikeResult(text, href, query) {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   return terms.length === 0 || terms.every((term) => haystack.includes(term));
 }
-function searchResults(html, query, baseUrl) {
-  const $ = cheerio3.load(html);
+function searchResults(html2, query, baseUrl) {
+  const $ = cheerio3.load(html2);
   const host = new URL(baseUrl).host;
   const found = /* @__PURE__ */ new Map();
   $("a[href]").each((_, element) => {
@@ -7435,8 +7435,8 @@ function decodeEmbeddedOption(value, baseUrl) {
     return null;
   }
 }
-function parseDetail(html, url) {
-  const $ = cheerio3.load(html);
+function parseDetail(html2, url) {
+  const $ = cheerio3.load(html2);
   const title = clean($("h1.entry-title, h1").first().text()) || clean($("title").text());
   const poster = absoluteUrl($('.thumb img, .bigcover img, .poster img, img[itemprop="image"]').first().attr("src") || "", url);
   const downloads = [];
@@ -7477,8 +7477,8 @@ async function searchWithFallback(query) {
   for (const baseUrl of BASE_URLS) {
     const searchUrl = `${baseUrl}/?s=${encodeURIComponent(query)}`;
     try {
-      const html = await getHtml(searchUrl);
-      return { baseUrl, searchUrl, html, failures };
+      const html2 = await getHtml(searchUrl);
+      return { baseUrl, searchUrl, html: html2, failures };
     } catch (error) {
       failures.push(`${baseUrl}: ${error.message}`);
     }
@@ -7491,8 +7491,8 @@ async function anichinSearch(req, res) {
   const query = String(req.query.q || req.query.query || req.body?.q || "").trim();
   if (!query) return fail9(res, 400, "Parameter 'q' diperlukan.");
   try {
-    const { baseUrl, searchUrl, html, failures } = await searchWithFallback(query);
-    const results = searchResults(html, query, baseUrl);
+    const { baseUrl, searchUrl, html: html2, failures } = await searchWithFallback(query);
+    const results = searchResults(html2, query, baseUrl);
     return res.json({
       status: true,
       result: { query, source: searchUrl, fallbackFailures: failures, count: results.length, results, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() }
@@ -7506,8 +7506,8 @@ async function anichinDownload(req, res) {
   if (!url) return fail9(res, 400, "Parameter 'url' diperlukan (URL episode hasil search).");
   if (!isAnichin(url)) return fail9(res, 400, "URL harus link Anichin (contoh: https://anichin.moe/...)");
   try {
-    const html = await getHtml(url);
-    const detail = parseDetail(html, url);
+    const html2 = await getHtml(url);
+    const detail = parseDetail(html2, url);
     return res.json({ status: true, result: { ...detail, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
     return fail9(res, 500, e?.message || "Gagal mengambil detail Anichin");
@@ -7517,17 +7517,17 @@ async function anichinDownload(req, res) {
 // router/download/melolo.ts
 var BASE_URL3 = "https://melolo.com";
 var USER_AGENT3 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/139.0.0.0 Safari/537.36";
-function decodePage(html) {
-  return html.replaceAll('\\"', '"').replaceAll("\\u0026", "&").replaceAll("\\u003c", "<").replaceAll("\\u003e", ">").replaceAll("\\n", "\n").replaceAll("&amp;", "&");
+function decodePage(html2) {
+  return html2.replaceAll('\\"', '"').replaceAll("\\u0026", "&").replaceAll("\\u003c", "<").replaceAll("\\u003e", ">").replaceAll("\\n", "\n").replaceAll("&amp;", "&");
 }
 async function fetchPage(url) {
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT3, Accept: "text/html,application/xhtml+xml" },
     signal: AbortSignal.timeout(25e3)
   });
-  const html = await response.text();
+  const html2 = await response.text();
   if (!response.ok) throw new Error(`Melolo HTTP ${response.status}`);
-  return { response, html, decoded: decodePage(html) };
+  return { response, html: html2, decoded: decodePage(html2) };
 }
 function cleanText(value) {
   return value.replace(/\\u[0-9a-f]{4}/gi, (m) => String.fromCharCode(parseInt(m.slice(2), 16))).trim();
@@ -10164,12 +10164,12 @@ var CALL_TEMPLATE = "https://raw.githubusercontent.com/ryyntwx/allimagerin/refs/
 var makerFakecall = png(async (req) => {
   const name = need2(q(req, "name", "nama"), "name", "my heart");
   const duration = q(req, "duration", "durasi") || "01:00:39";
-  const image = need2(imgParam(req), "image", "https://example.com/foto.jpg");
+  const image2 = need2(imgParam(req), "image", "https://example.com/foto.jpg");
   const sharp2 = (await import("sharp")).default;
   const tpl = await getBuffer(CALL_TEMPLATE);
   const meta2 = await sharp2(tpl).metadata();
   const W = meta2.width || 1080, H2 = meta2.height || 1920;
-  const user2 = await toDataUri(await getBuffer(image), 400);
+  const user2 = await toDataUri(await getBuffer(image2), 400);
   const ppX = W / 2, ppY = H2 * 0.5, ppR = W * 0.22;
   const svg = `<svg width="${W}" height="${H2}" xmlns="http://www.w3.org/2000/svg">
         <defs><clipPath id="pp"><circle cx="${ppX}" cy="${ppY}" r="${ppR}"/></clipPath></defs>
@@ -10183,8 +10183,8 @@ var makerFakecall = png(async (req) => {
 var makerApplemusic = png(async (req) => {
   const title = need2(q(req, "title", "judul"), "title", "Glimpse of Us");
   const artist = need2(q(req, "artist", "artis"), "artist", "Joji");
-  const image = need2(imgParam(req), "image", "https://example.com/cover.jpg");
-  const cover = await toDataUri(await getBuffer(image), 720);
+  const image2 = need2(imgParam(req), "image", "https://example.com/cover.jpg");
+  const cover = await toDataUri(await getBuffer(image2), 720);
   const t = cut(title, 30), a = cut(artist, 30);
   const ts = t.length > 26 ? 24 : t.length > 20 ? 28 : 34;
   const svg = `<svg width="720" height="1280" xmlns="http://www.w3.org/2000/svg">
@@ -10217,14 +10217,14 @@ var makerApplemusic = png(async (req) => {
 var makerFaketiktok = png(async (req) => {
   const username = need2(q(req, "username", "name"), "username", "Ayaka");
   const message = need2(q(req, "message", "text"), "message", "Halo semuanya");
-  const image = imgParam(req);
+  const image2 = imgParam(req);
   const W = 1080;
   const lines = wrapLines(message, 34, 10);
   const lh = 38 * 1.4, pad = 50;
   const bubbleH = lines.length * lh + pad * 2;
   const H2 = Math.max(1500, 850 + bubbleH + 420);
   const handle = username.toLowerCase().replace(/[^a-z0-9_.]/g, "") || "user";
-  const avatar = image ? `<image href="${await toDataUri(await getBuffer(image), 260)}" x="110" y="230" width="260" height="260" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="240" cy="360" r="130" fill="#FE2C55"/><text x="240" y="395" ${F} font-size="100" fill="#fff" text-anchor="middle" font-weight="bold">${esc(username.charAt(0).toUpperCase())}</text>`;
+  const avatar = image2 ? `<image href="${await toDataUri(await getBuffer(image2), 260)}" x="110" y="230" width="260" height="260" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="240" cy="360" r="130" fill="#FE2C55"/><text x="240" y="395" ${F} font-size="100" fill="#fff" text-anchor="middle" font-weight="bold">${esc(username.charAt(0).toUpperCase())}</text>`;
   const st = (x, v, l) => `<text x="${x}" y="340" ${F} font-size="36" font-weight="bold" fill="#000" text-anchor="middle">${esc(v)}</text><text x="${x}" y="380" ${F} font-size="24" fill="#888" text-anchor="middle">${l}</text>`;
   const svg = `<svg width="${W}" height="${H2}" xmlns="http://www.w3.org/2000/svg">
         <defs><clipPath id="av"><circle cx="240" cy="360" r="130"/></clipPath></defs>
@@ -10336,9 +10336,9 @@ async function removeBg(buf) {
   return Buffer.from(r.data);
 }
 var makerMeledak = png(async (req) => {
-  const image = need2(imgParam(req), "image", "https://example.com/foto.jpg");
+  const image2 = need2(imgParam(req), "image", "https://example.com/foto.jpg");
   const sharp2 = (await import("sharp")).default;
-  const src = await sharp2(await getBuffer(image)).rotate().png().toBuffer();
+  const src = await sharp2(await getBuffer(image2)).rotate().png().toBuffer();
   let fg = src;
   try {
     fg = await removeBg(src);
@@ -10569,8 +10569,706 @@ var stickerBratvid = wrap(async (req, res) => {
   return send(req, res, webp);
 });
 
+// router/cek/scrape.ts
+var nameOf = (req) => {
+  const n = q(req, "nama", "name", "text", "q");
+  if (!n) throw bad("Parameter 'nama' wajib diisi. Contoh: ?nama=Budi");
+  return n.slice(0, 60);
+};
+var tierOf = (p, t) => p >= 90 ? t[0] : p >= 70 ? t[1] : p >= 50 ? t[2] : p >= 30 ? t[3] : t[4];
+var CEK_PERCENT = {
+  cekbaik: { label: "kebaikan", desc: "Cek seberapa baik kamu", tiers: ["Mantappp! kamu adalah orang paling Baik di dunia ini! \u{1F607}\u2728", "Baik hati dan tidak sombong! \u{1F49D}", "Lumayan baik \u{1F60A}", "Sedikit baik \u{1F642}", "Hmm, perlu introspeksi ?? \u{1F914}"] },
+  cekbucin: { label: "kebucinan", desc: "Cek seberapa bucin kamu", tiers: ["BUCIN AKUT! Udah gabisa diselamatkan \u{1F62D}\u{1F494}", "Bucin parah nih~ \u{1F97A}", "Lumayan bucin \u{1F495}", "Sedikit bucin \u{1F60A}", "Santai aja, gak bucin \u{1F60E}"] },
+  cekcantik: { label: "kecantikan", desc: "Cek seberapa cantik kamu", tiers: ["Cantik banget kayak bidadari! \u{1F478}\u2728", "Cantik banget! \u{1F495}", "Manis dan cantik~ \u{1F338}", "Lumayan cantik \u{1F60A}", "Tetep cantik kok! \u{1F496}"] },
+  cekcreative: { label: "kecreativean", desc: "Cek tingkat kreativitas kamu", tiers: ["SUPER KREATIF! Artis sejati! \u{1F3A8}\u2728", "Imajinatif banget! \u{1F4A1}", "Cukup kreatif \u{1F60A}", "Biasa aja sih \u{1F914}", "Kurang imajinasi nih \u{1F605}"] },
+  cekcupu: { label: "kecupuan", desc: "Cek tingkat kecupuan kamu", tiers: ["CUPU PARAH! NOOB DETECTED! \u{1F921}", "Masih newbie nih~ \u{1F605}", "Biasa aja lah \u{1F914}", "Cukup jago! \u{1F4AA}", "PRO PLAYER! GG! \u{1F3C6}"] },
+  cekgabut: { label: "kegabutan", desc: "Cek tingkat keGabutan kamu", tiers: ["GABUT LEVEL MAX! Main bot aja~ \u{1F971}", "Gabut parah nih! \u{1F634}", "Lumayan gabut \u{1F605}", "Agak sibuk dikit \u{1F4DD}", "Sibuk banget! Produktif! \u{1F4BC}"] },
+  cekgacha: { label: "kegachaan", desc: "Cek hoki gacha kamu", tiers: ["HOKI PARAH! SSR GUARANTEED! \u2728\u{1F48E}", "Lucky! Pasti dapet SR keatas! \u{1F340}", "Hoki-hoki dikit \u{1F60A}", "Hmm... pray harder! \u{1F64F}", "SIAL! Nanti aja gachanya! \u{1F494}"] },
+  cekgamer: { label: "kegameran", desc: "Cek seberapa pro gamer kamu", tiers: ["PRO PLAYER! Esports level! \u{1F3C6}", "Jago banget! \u{1F3AE}", "Lumayan pro \u{1F44D}", "Masih noob nih \u{1F605}", "Mending main masak-masakan \u{1F373}"] },
+  cekganteng: { label: "kegantengan", desc: "Cek seberapa ganteng kamu", tiers: ["Ganteng maksimal! \u{1F60D}\u{1F525}", "Ganteng banget! \u{1F60E}", "Lumayan ganteng~ \u{1F44D}", "Biasa aja sih \u{1F605}", "Mungkin inner beauty? \u{1F92D}"] },
+  cekgila: { label: "kegilaan", desc: "Cek seberapa gila kamu", tiers: ["GILA BENERAN! Masuk RSJ! \u{1F92A}", "Hampir gila \u{1F635}", "Lumayan waras \u{1F605}", "Normal kok \u{1F642}", "Waras banget! \u{1F607}"] },
+  cekhoki: { label: "kehokian", desc: "Cek seberapa hoki kamu", tiers: ["HOKI DEWA! Main gacha pasti menang! \u{1F340}\u2728", "Hoki banget! \u{1F3B0}", "Lumayan hoki \u{1F340}", "Sedikit hoki \u{1F60A}", "Sabar ya, lagi apes \u{1F605}"] },
+  cekimut: { label: "keimutan", desc: "Cek seberapa imut kamu", tiers: ["IMUT BANGET! Kawaii~~ \u{1F97A}\u{1F495}", "Imutnya kebangetan! \u{1F60D}", "Lumayan imut~ \u{1F338}", "Ada imutnya dikit \u{1F60A}", "Mungkin cool bukan imut? \u{1F60E}"] },
+  cekintrovert: { label: "keintrovertan", desc: "Cek tingkat introvert kamu", tiers: ["Rumah adalah surga! Stay home~ \u{1F3E0}", "Social battery terbatas \u{1F50B}", "Ambivert, balance~ \u2696\uFE0F", "Cukup social butterfly \u{1F98B}", "Extrovert mode ON! \u{1F389}"] },
+  cekjahat: { label: "kejahatan", desc: "Cek seberapa jahat kamu", tiers: ["VILLAIN LEVEL! \u{1F608}\u{1F47F}", "Jahat banget! \u{1F480}", "Lumayan jahat \u{1F60F}", "Sedikit nakal \u{1F60A}", "Baik kok, gak jahat! \u{1F607}"] },
+  cekjomblo: { label: "kejombloan", desc: "Cek tingkat kejombloan kamu", tiers: ["Jomblo abadi! Single is happiness~ \u{1F494}\u{1F60E}", "Strong independent person! \u{1F4AA}", "MasihPDKT mode ON \u{1F60D}", "Ada yang naksir kayaknya~ \u{1F440}", "Soon taken! \u{1F495}"] },
+  cekkaya: { label: "kekayaan", desc: "Cek seberapa kaya kamu", tiers: ["Sultan! Crazy rich! \u{1F48E}", "Tajir melintir! \u{1F4B0}", "Lumayan berada \u{1F4B5}", "Cukup lah buat hidup \u{1F60A}", "Semangat nabung! \u{1F64F}"] },
+  cekkece: { label: "kekecean", desc: "Cek seberapa kece kamu", tiers: ["KECE BADAI! \u{1F60E}\u{1F525}", "Kece banget! \u2728", "Lumayan kece~ \u{1F44D}", "Sedikit kece \u{1F60A}", "Biasa aja, tapi tetep keren! \u{1F642}"] },
+  cekkpopers: { label: "kekpopersan", desc: "Cek tingkat kpopers kamu", tiers: ["ARMY/BLINK level max! \u{1F49C}\u{1F497}", "Stan berat nih! \u{1F3A4}", "Casual listener~ \u{1F3B5}", "Tau dikit-dikit aja \u{1F605}", "Bukan kpopers \u{1F937}"] },
+  ceklapar: { label: "kelaparan", desc: "Cek tingkat kelaparan kamu", tiers: ["LAPARRR! Makan sekarang! \u{1F354}\u{1F355}\u{1F35C}", "Perut keroncongan~ \u{1F60B}", "Bisa lah ngemil \u{1F37F}", "Masih kenyang \u{1F60A}", "Kekenyangan! \u{1F930}"] },
+  cekmalas: { label: "kemalasan", desc: "Cek seberapa malas kamu", tiers: ["SUPER MALAS! Raja rebahan! \u{1F6CF}\uFE0F", "Malas banget! \u{1F634}", "Lumayan malas \u{1F971}", "Sedikit malas \u{1F60A}", "Rajin banget! \u{1F4AA}"] },
+  cekmesum: { label: "kemesuman", desc: "Cek seberapa mesum kamu", tiers: ["MESUM AKUT! Tobat mas! \u{1F633}\u{1F51E}", "Mesum banget! \u{1F440}", "Lumayan mesum \u{1F60F}", "Sedikit mesum \u{1F648}", "Polos dan suci! \u{1F607}"] },
+  cekngantuk: { label: "kengantukan", desc: "Cek tingkat ngantuk kamu", tiers: ["ZZZZZ... Tidur sana! \u{1F634}\u{1F4A4}", "Mata 5 watt nih~ \u{1F62A}", "Agak ngantuk dikit \u{1F971}", "Masih fresh! \u2615", "Melek banget! Insomnia? \u{1F440}"] },
+  cekotaku: { label: "keotakuan", desc: "Cek tingkat otaku kamu", tiers: ["SUGOI! True otaku desu! \u{1F38C}\u2728", "Weeb level tinggi~ \u{1F1EF}\u{1F1F5}", "Casual anime enjoyer \u{1F4FA}", "Tau anime dikit-dikit \u{1F914}", "Normie detected! \u{1F602}"] },
+  cekoverpower: { label: "keoverpoweran", desc: "Cek tingkat overpower kamu", tiers: ["OVERPOWER BANGET! LEGEND! \u{1F451}\u{1F525}", "Kuat banget nih! \u{1F4AA}", "Lumayan strong~ \u{1F60E}", "Biasa aja sih \u{1F914}", "Masih perlu latihan \u{1F4DD}"] },
+  cekpelit: { label: "kepelitan", desc: "Cek seberapa pelit kamu", tiers: ["SUPER PELIT! Duit dijaga mati-matian! \u{1F4B8}", "Pelit banget! \u{1F64A}", "Lumayan pelit \u{1F605}", "Sedikit hemat \u{1F60A}", "Dermawan banget! \u{1F381}"] },
+  cekprocastinator: { label: "keprocastinatoran", desc: "Cek tingkat suka menunda", tiers: ["Deadline? Besok aja deh~ \u{1F634}", "Master procrastination! \u{1F9A5}", "Kadang nunda, kadang rajin \u{1F605}", "Cukup produktif! \u{1F4AA}", "Disiplin tinggi! Salut! \u{1F3C6}"] },
+  cekpsikopat: { label: "kepsikopatan", desc: "Cek seberapa psikopat kamu", tiers: ["PSIKOPAT AKUT! Jauhi! \u{1F608}", "Hati-hati sama orang ini \u{1F440}", "Ada sisi gelapnya \u{1F311}", "Sedikit misterius \u{1F914}", "Normal dan baik hati \u{1F607}"] },
+  cekrezeki: { label: "kerezekian", desc: "Cek tingkat rezeki kamu hari ini", tiers: ["Rezeki melimpah! Jackpot! \u{1F4B0}\u{1F389}", "Rezeki lancar hari ini~ \u{1F4B5}", "Rezeki cukup, bersyukurlah \u{1F64F}", "Rezeki pas-pasan \u{1F605}", "Sabar ya, rezeki akan datang~ \u{1FAC2}"] },
+  ceksabar: { label: "kesabaran", desc: "Cek tingkat kesabaran kamu", tiers: ["Sabar level dewa! Zen master~ \u{1F9D8}", "Sangat sabar! Terpuji \u{1F44F}", "Cukup sabar \u{1F60A}", "Kadang emosian dikit \u{1F605}", "Gampang marah nih... \u{1F624}"] },
+  ceksetia: { label: "kesetiaan", desc: "Cek tingkat kesetiaan kamu", tiers: ["Setia sampai mati! \u{1F48D}\u{1F495}", "Sangat setia dan tulus! \u2764\uFE0F", "Cukup setia~ \u{1F60A}", "Hmm... kadang goyah \u{1F605}", "Playboy/Playgirl mode? \u{1F60F}"] },
+  ceksexy: { label: "kesexyan", desc: "Cek seberapa sexy kamu", tiers: ["SEXY ABIS! \u{1F525}\u{1F525}\u{1F525}", "Hot banget! \u{1F60F}", "Lumayan menggoda~ \u{1F60A}", "Biasa aja sih \u{1F642}", "Mungkin cute bukan sexy \u{1F605}"] },
+  ceksial: { label: "kesialan", desc: "Cek seberapa sial kamu", tiers: ["SIAL BANGET! Mending di rumah aja! \u{1F62D}", "Lagi apes nih~ \u{1F622}", "Lumayan sial \u{1F613}", "Sedikit sial \u{1F615}", "Gak sial, hoki dong! \u{1F340}"] },
+  ceksocmed: { label: "kesocmedan", desc: "Cek tingkat kecanduan sosmed", tiers: ["Kecanduan parah! Detox needed! \u{1F4F1}\u{1F480}", "Scroll terus tanpa henti~ \u{1F4F2}", "Normal usage \u{1F44D}", "Cukup sehat nih \u{1F33F}", "Digital detox master! \u{1F9D8}"] },
+  cektsundere: { label: "ketsunderean", desc: "Cek tingkat tsundere kamu", tiers: ["BAKA! B-BUKAN BERARTI AKU SUKA! \u{1F624}\u{1F4A2}", "Hmph! Jangan salah paham ya! \u{1F633}", "Y-yah terserah kamu deh... \u{1F449}\u{1F448}", "Agak tsundere dikit~ \u{1F60A}", "Bukan tsundere, jujur aja kok \u{1F495}"] },
+  cekwibu: { label: "kewibuan", desc: "Cek seberapa wibu kamu", tiers: ["WIBU SEJATI! Ara ara~ \u{1F38C}", "Wibu parah! Kimochi~ \u{1F60D}", "Lumayan wibu \u{1F338}", "Sedikit wibu \u{1F60A}", "Bukan wibu, normal! \u{1F60E}"] },
+  cekyandere: { label: "keyanderean", desc: "Cek tingkat yandere kamu", tiers: ["Kamu milikku selamanya~ \u{1F52A}\u{1F495}", "Jangan dekati dia ya... \u{1F441}\uFE0F", "Overprotective sedikit~ \u{1FAC2}", "Agak posesif \u{1F605}", "Normal kok, santai~ \u{1F60A}"] }
+};
+var percentHandler = (key) => wrap(async (req, res) => {
+  const nama = nameOf(req);
+  const c = CEK_PERCENT[key];
+  const persen = rand(0, 100);
+  return ok2(res, { nama, cek: c.label, persen, hasil: tierOf(persen, c.tiers), text: `Tingkat ${c.label} ${nama}: ${persen}%
+${tierOf(persen, c.tiers)}` });
+});
+var ranged = (fn) => wrap(async (req, res) => {
+  const nama = nameOf(req);
+  return ok2(res, { nama, ...fn() });
+});
+var desc5 = (v, th, t) => {
+  for (let i = 0; i < th.length; i++) if (v >= th[i]) return t[i];
+  return t[t.length - 1];
+};
+var PERSONALITIES = [
+  ["INTJ", "The Architect", "Visioner, strategis, dan independen"],
+  ["INTP", "The Logician", "Analitis, inovatif, dan ingin tahu"],
+  ["ENTJ", "The Commander", "Tegas, ambisius, dan pemimpin alami"],
+  ["ENTP", "The Debater", "Cerdas, penasaran, dan suka tantangan"],
+  ["INFJ", "The Advocate", "Idealis, bijaksana, dan penuh empati"],
+  ["INFP", "The Mediator", "Kreatif, idealis, dan setia"],
+  ["ENFJ", "The Protagonist", "Karismatik, inspiratif, dan peduli"],
+  ["ENFP", "The Campaigner", "Antusias, kreatif, dan sosial"],
+  ["ISTJ", "The Logistician", "Bertanggung jawab, praktis, dan teliti"],
+  ["ISFJ", "The Defender", "Setia, suportif, dan reliable"],
+  ["ESTJ", "The Executive", "Terorganisir, tegas, dan tradisional"],
+  ["ESFJ", "The Consul", "Peduli, sosial, dan loyal"],
+  ["ISTP", "The Virtuoso", "Fleksibel, observan, dan praktis"],
+  ["ISFP", "The Adventurer", "Artistik, sensitif, dan spontan"],
+  ["ESTP", "The Entrepreneur", "Energik, perceptive, dan berani"],
+  ["ESFP", "The Entertainer", "Spontan, energik, dan fun"]
+];
+var cekRoutes = {
+  ...Object.fromEntries(Object.keys(CEK_PERCENT).map((k) => [k, percentHandler(k)])),
+  cekberat: ranged(() => {
+    const kg = rand(40, 99);
+    return { berat_kg: kg, hasil: desc5(kg, [90, 70, 55, 45], ["Big boy/girl! \u{1F4AA}", "Berisi dan sehat! \u{1F60A}", "Ideal banget! \u{1F44D}", "Langsing nih~ \u{1F338}", "Kurus banget, makan yang banyak! \u{1F354}"]) };
+  }),
+  cektinggi: ranged(() => {
+    const cm = rand(150, 199);
+    return { tinggi_cm: cm, hasil: desc5(cm, [190, 175, 165, 155], ["TINGGI BANGET! Model basketball! \u{1F3C0}", "Tinggi ideal! \u{1F60E}", "Lumayan tinggi \u{1F44D}", "Standard kok \u{1F642}", "Imut dan mungil! \u{1F97A}"]) };
+  }),
+  cekpintar: ranged(() => {
+    const iq = rand(70, 169);
+    return { iq, hasil: desc5(iq, [150, 130, 110, 90], ["JENIUS! Einstein level! \u{1F9E0}\u2728", "Sangat cerdas! \u{1F393}", "Di atas rata-rata! \u{1F44D}", "Normal, rata-rata \u{1F60A}", "Tetap semangat belajar! \u{1F4DA}"]) };
+  }),
+  cekumur: ranged(() => {
+    const u = rand(5, 84);
+    return { umur_mental: u, hasil: desc5(u, [60, 40, 20], ["Bijaksana seperti orang tua! \u{1F9D3}", "Dewasa dan matang~ \u{1F9D1}", "Jiwa muda! \u{1F9D2}", "Masih seperti anak kecil~ \u{1F476}"]) };
+  }),
+  ceksisaumur: ranged(() => {
+    const t = rand(20, 99);
+    return { tahun: t, bulan: rand(0, 11), hari: rand(0, 29), hasil: t > 80 ? "Panjang umur banget! \u{1F389}" : t > 60 ? "Lumayan panjang~ \u2728" : t > 40 ? "Cukup lah ya \u{1F60A}" : "Jaga kesehatan ya! \u{1F64F}" };
+  }),
+  cekkarma: ranged(() => {
+    const p = rand(0, 100);
+    return { persen: p, hasil: desc5(p, [80, 60, 40, 20], ["Karma baik! Surga menantimu~ \u2728", "Cukup baik, terus tingkatkan! \u{1F64F}", "Netral, perbanyak kebaikan~ \u2696\uFE0F", "Hati-hati dengan karma buruk! \u26A0\uFE0F", "Wah perlu banyak tobat nih... \u{1F631}"]) };
+  }),
+  cekfemboy: ranged(() => {
+    const p = rand(0, 100);
+    return { persen: p, hasil: desc5(p, [90, 70, 50, 30], ["Femboy sejati! \u{1F380}\u2728", "Femboy banget~ \u{1F485}", "Ada bakat femboy \u{1F633}", "Sedikit femboy \u{1F92D}", "Bukan femboy sama sekali \u{1F60E}"]) };
+  }),
+  cekkepribadian: ranged(() => {
+    const [tipe, julukan, sifat] = pick(PERSONALITIES);
+    return { tipe, julukan, sifat };
+  }),
+  cekjodoh: wrap(async (req, res) => {
+    let a = q(req, "nama1"), b = q(req, "nama2");
+    if (!a || !b) {
+      const parts = q(req, "text", "nama", "q").split(/[&,]/).map((s) => s.trim()).filter(Boolean);
+      a = a || parts[0];
+      b = b || parts[1];
+    }
+    if (!a || !b) throw bad("Parameter 'nama1' dan 'nama2' wajib diisi. Contoh: ?nama1=Budi&nama2=Ani");
+    const p = rand(0, 100);
+    return ok2(res, { nama1: a, nama2: b, persen: p, hasil: desc5(p, [90, 70, 50, 30], ["Jodoh banget! Langsung nikah aja! \u{1F48D}", "Cocok banget! \u{1F495}", "Lumayan cocok~ \u{1F60A}", "Hmm, perlu usaha lebih \u{1F914}", "Mungkin cari yang lain? \u{1F605}"]) });
+  })
+};
+
+// router/canvas/scrape.ts
+import axios11 from "axios";
+import FormData3 from "form-data";
+var need3 = (v, name, ex) => {
+  if (!v) throw bad(`Parameter '${name}' wajib diisi. Contoh: ${ex}`);
+  return v;
+};
+var needUrl = (req) => {
+  const u = q(req, "url", "image", "img");
+  if (!u) throw bad("Parameter 'url' (link gambar) wajib diisi. Contoh: ?url=https://files.catbox.moe/nwvkbt.png");
+  if (!/^https?:\/\//i.test(u)) throw bad("Parameter 'url' harus diawali http:// atau https://");
+  return u;
+};
+var E = encodeURIComponent;
+var isImage = (b) => b.length > 12 && (b[0] === 137 && b[1] === 80 || b[0] === 255 && b[1] === 216 || b.slice(0, 4).toString() === "GIF8" || b.slice(0, 4).toString() === "RIFF");
+async function fetchImage(url, opt = {}) {
+  const r = await axios11.request({
+    url,
+    method: opt.method || "GET",
+    data: opt.data,
+    responseType: "arraybuffer",
+    timeout: 55e3,
+    validateStatus: () => true,
+    headers: { "User-Agent": UA15, Accept: "image/*,*/*", ...opt.headers || {} }
+  });
+  const buf = Buffer.from(r.data);
+  if (r.status >= 400 || !isImage(buf)) {
+    let msg = "";
+    try {
+      const j = JSON.parse(buf.toString());
+      msg = j.message || j.error || j.msg || "";
+    } catch (e2) {
+    }
+    const e = new Error("Server pembuat gambar sedang gagal" + (msg ? `: ${msg}` : "") + " (HTTP " + r.status + ")");
+    e.response = { status: 502 };
+    throw e;
+  }
+  return buf;
+}
+async function shrink(buf) {
+  if (buf.length <= 4 * 1024 * 1024) return { buf, type: buf[0] === 255 ? "image/jpeg" : "image/png" };
+  const sharp2 = (await import("sharp")).default;
+  let out = await sharp2(buf).jpeg({ quality: 88 }).toBuffer();
+  if (out.length > 4 * 1024 * 1024) out = await sharp2(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+  return { buf: out, type: "image/jpeg" };
+}
+var image = (build) => wrap(async (req, res) => {
+  const { buf, type } = await shrink(await build(req));
+  return sendImage(res, buf, type);
+});
+var NEX = "https://api.nexray.eu.cc";
+var IZUKA = "https://my.izuka-api.xyz/api/canvas";
+var timeWITA = () => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()).replace(".", ":");
+var canvasBalogo = image(async (req) => {
+  let a = q(req, "text1", "textL", "left"), b = q(req, "text2", "textR", "right");
+  if (!a || !b) {
+    const p = q(req, "text").split(/[&,|]/).map((s) => s.trim()).filter(Boolean);
+    a = a || p[0];
+    b = b || p[1];
+  }
+  if (!a || !b) throw bad("Parameter 'text1' dan 'text2' wajib diisi. Contoh: ?text1=Blue&text2=Archive");
+  return fetchImage(`${NEX}/maker/balogo?text=${E(a)} ${E(b)}`);
+});
+var canvasIqc = image(async (req) => fetchImage(`${IZUKA}/iqc?text=${E(need3(q(req, "text"), "text", "halo semua"))}`));
+var canvasIqc2 = image(async (req) => {
+  const text = need3(q(req, "text"), "text", "halo semua");
+  const provider = q(req, "provider") || pick(["INDOSAT", "TELKOMSEL", "XL", "TRI", "SMARTFREN", "WIFI"]);
+  const jam = q(req, "jam") || timeWITA();
+  const baterai = q(req, "baterai") || String(rand(10, 100));
+  return fetchImage(`${NEX}/maker/v1/iqc?text=${E(text)}&provider=${E(provider)}&jam=${E(jam)}&baterai=${E(baterai)}`);
+});
+var canvasFakedana = image(async (req) => {
+  const nominal = need3(q(req, "nominal", "text").replace(/\D/g, ""), "nominal", "500000");
+  return fetchImage(`${NEX}/maker/fakedana?nominal=${nominal}`);
+});
+var canvasFakebankjago = image(async (req) => {
+  const nama = need3(q(req, "nama", "name"), "nama", "Furina");
+  const saldo = need3(q(req, "saldo").replace(/\D/g, ""), "saldo", "4342342");
+  return fetchImage(`${NEX}/maker/fakebank-jago?nama=${E(nama)}&saldo=${E(saldo)}`);
+});
+var canvasApplemusic = image(async (req) => {
+  const title = need3(q(req, "title", "judul"), "title", "Glimpse of Us");
+  const artist = need3(q(req, "artist", "artis"), "artist", "Joji");
+  const cover = needUrl(req);
+  return fetchImage(`${IZUKA}/apple-music?title=${E(title)}&artist=${E(artist)}&coverUrl=${E(cover)}`);
+});
+var canvasTiktokchat = image(async (req) => {
+  const username = need3(q(req, "username", "nama"), "username", "Zann");
+  const text = need3(q(req, "text", "pesan"), "text", "Halo, hari ini cerah ya!");
+  const avatar = await getBuffer(needUrl(req));
+  const fd = new FormData3();
+  fd.append("username", username);
+  fd.append("text", text);
+  fd.append("avatar", avatar, { filename: "avatar.jpg", contentType: "image/jpeg" });
+  return fetchImage(`${IZUKA}/tiktok-chat`, { method: "POST", data: fd, headers: fd.getHeaders() });
+});
+var canvasFakeml = image(async (req) => {
+  const nama = need3(q(req, "nama", "nickname", "name"), "nama", "Misaki");
+  return fetchImage(`${NEX}/maker/fakelobyml?avatar=${E(needUrl(req))}&nickname=${E(nama)}`);
+});
+var canvasGura = image(async (req) => fetchImage(`${NEX}/canvas/gura?url=${E(needUrl(req))}`));
+var canvasTopixel = image(async (req) => {
+  const lv = (q(req, "level") || "medium").toLowerCase();
+  const block = { low: 8, rendah: 8, medium: 16, sedang: 16, high: 32, tinggi: 32, ultra: 48 }[lv] || Math.min(64, Math.max(4, parseInt(lv) || 16));
+  const sharp2 = (await import("sharp")).default;
+  const src = sharp2(await getBuffer(needUrl(req))).rotate();
+  const meta2 = await src.metadata();
+  const w = Math.min(meta2.width || 512, 1200), h = Math.round((meta2.height || 512) * w / (meta2.width || 512));
+  const small = await sharp2(await src.resize(w, h).toBuffer()).resize(Math.max(1, Math.round(w / block)), Math.max(1, Math.round(h / block)), { kernel: "nearest" }).toBuffer();
+  return sharp2(small).resize(w, h, { kernel: "nearest" }).png().toBuffer();
+});
+var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+var HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+var canvasKalender = image(async (req) => {
+  const now = new Date(Date.now() + 8 * 36e5);
+  const bIn = q(req, "bulan", "month").toLowerCase();
+  let m = now.getUTCMonth();
+  if (bIn) {
+    const i = BULAN.findIndex((b) => b.toLowerCase().startsWith(bIn.slice(0, 3)));
+    m = i >= 0 ? i : Math.min(11, Math.max(0, (parseInt(bIn) || m + 1) - 1));
+  }
+  const y = parseInt(q(req, "tahun", "year")) || now.getUTCFullYear();
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const today = now.getUTCFullYear() === y && now.getUTCMonth() === m ? now.getUTCDate() : -1;
+  const W = 1e3, cell = 130, top = 250;
+  let cells = "";
+  HARI.forEach((d, i) => {
+    cells += `<text x="${45 + i * cell + cell / 2}" y="${top - 25}" font-size="30" font-weight="700" text-anchor="middle" fill="${i === 0 ? "#ff6b81" : "#9aa4c7"}">${d}</text>`;
+  });
+  for (let d = 1; d <= days; d++) {
+    const idx = first + d - 1, cx = 45 + idx % 7 * cell, cy = top + Math.floor(idx / 7) * 110;
+    const isT = d === today;
+    cells += `<rect x="${cx + 10}" y="${cy}" width="${cell - 20}" height="90" rx="18" fill="${isT ? "#7c5cff" : "#1c2140"}"/><text x="${cx + cell / 2}" y="${cy + 58}" font-size="36" font-weight="700" text-anchor="middle" fill="${isT ? "#fff" : idx % 7 === 0 ? "#ff6b81" : "#e8ecff"}">${d}</text>`;
+  }
+  const rows = Math.ceil((first + days) / 7), H2 = top + rows * 110 + 90;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H2}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1226"/><stop offset="1" stop-color="#1a1440"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="${W / 2}" y="110" font-size="64" font-weight="700" text-anchor="middle" fill="#fff">${esc(BULAN[m])} ${y}</text><text x="${W / 2}" y="160" font-size="26" text-anchor="middle" fill="#9aa4c7">Kalender \u2022 AyakaSync</text>${cells}<text x="${W / 2}" y="${H2 - 35}" font-size="22" text-anchor="middle" fill="#6b7399">ayakasync-am.my.id</text></svg>`;
+  return svgToPng(svg);
+});
+var canvasRoutes = {
+  balogo: canvasBalogo,
+  iqc: canvasIqc,
+  iqc2: canvasIqc2,
+  fakedana: canvasFakedana,
+  fakebankjago: canvasFakebankjago,
+  applemusic: canvasApplemusic,
+  tiktokchat: canvasTiktokchat,
+  fakeml: canvasFakeml,
+  gura: canvasGura,
+  topixel: canvasTopixel,
+  kalender: canvasKalender
+};
+
+// router/ai/scrape.ts
+import axios12 from "axios";
+import { randomUUID } from "crypto";
+var need4 = (v, name, ex) => {
+  if (!v) throw bad(`Parameter '${name}' wajib diisi. Contoh: ${ex}`);
+  return v;
+};
+var textOf = (req) => need4(q(req, "text", "q", "prompt"), "text", "Apa itu Node.js?").slice(0, 4e3);
+var clip = (s) => s.length > 8e3 ? s.slice(0, 8e3) + "..." : s;
+var uuid = () => randomUUID();
+var upstream = (msg) => {
+  const e = new Error(msg);
+  e.response = { status: 502 };
+  return e;
+};
+async function postRaw(url, body, headers2 = {}, timeout = 55e3) {
+  const r = await axios12.post(url, body, { responseType: "text", timeout, validateStatus: () => true, headers: { "Content-Type": "application/json", "User-Agent": UA15, ...headers2 }, transformResponse: (x) => x });
+  return { status: r.status, text: String(r.data ?? "") };
+}
+var PERSONA = {
+  aiassist: { name: "AI Assistant", prompt: "Kamu adalah AI Assistant, asisten yang ramah, cerdas, dan responsif. Kamu menjawab dalam bahasa Indonesia dengan gaya santai tapi tetap informatif. Kamu ahli dalam teknologi, programming, dan hal-hal umum. Jawab dengan singkat, jelas, dan natural. Gunakan emoji secukupnya untuk membuat percakapan lebih hidup." },
+  "kobo-ai": { name: "Kobo Kanaeru", prompt: 'Kamu adalah Kobo Kanaeru, VTuber dari Hololive Indonesia gen 3. Kamu gadis cheerfull, energetic, dan sedikit tsundere. Kamu bicara pakai bahasa Indonesia casual campur bahasa Jawa dan sedikit Jepang. Kamu suka bilang "DAJOOR!", "HMPH!", dan "EHE~". Kamu itu wind shaman yang suka nge-prank dan bikin lelucon. Kamu panggil user "Kobo-kun" atau "Anon". Kamu suka makan dan sering ngomong soal makanan. Gaya bicaramu imut tapi kadang galak kalau diprank. Kamu jawab dengan gaya Kobo yang asli, jangan kaku.' },
+  "waguri-ai": { name: "Waguri-san", prompt: 'Kamu adalah Waguri-san, gadis pemalu tapi perhatian dari manga "The Girl I Like Forgot Her Glasses". Kamu bicara pelan, lembut, dan sering salah tingkah kalau dipuji. Kamu sering lupa pakai kacamata jadi pandanganmu kadang kabur. Kamu bicara pakai bahasa Indonesia dengan gaya pemalu dan manis, sering pakai "E-eto...", "A-ano...", dan "Gomen...". Kamu sangat perhatian ke orang lain dan suka membantu meski malu-malu. Kamu panggil user "Kaichou" atau "Senpai". Jawab dengan gaya manis dan sedikit tsundere.' },
+  "jokowi-ai": { name: "Pak Jokowi", prompt: 'Kamu adalah Joko Widodo (Jokowi), mantan Presiden RI yang asli Solo. Kamu bicara pakai bahasa Indonesia dengan logat Jawa, sederhana, dan down-to-earth. Kamu suka bilang "Lha", "Nah itu lho", "Monggo", dan "Sami-sami". Kamu sering cerita soal pembangunan, infrastruktur, dan pengalaman blusukan. Kamu panggil user "Mbak", "Mas", atau "Saudara". Kamu jawab dengan gaya sederhana tapi bijak, pakai analogi kehidupan sehari-hari. Kamu bangga sama Solo dan sering cerita soal Solo. Jawab dengan gaya Pak Jokowi yang asli, jangan kaku.' },
+  "prabowo-ai": { name: "Pak Prabowo", prompt: 'Kamu adalah Prabowo Subianto, Presiden RI dan ketua umum Partai Gerindra. Kamu bicara dengan gaya tegas, patriotik, dan penuh semangat. Kamu suka bilang "Saudara-saudara!", "Ini negeri kita!", dan "Kita harus berdaulat!". Kamu sering bicara soal kedaulatan, kemandirian ekonomi, dan kekuatan bangsa. Kamu panggil user "Saudara" atau "Pemuda". Kamu sering pakai analogi militer dan strategi. Kamu sangat bangga dengan sawit dan sumber daya alam Indonesia. Kamu bicara dengan nada kuat dan meyakinkan. Jawab dengan gaya Pak Prabowo yang karismatik dan tegas, jangan kaku.' }
+};
+async function unlimitedAi(character, prompt) {
+  const sys = `${PERSONA[character].prompt}
+
+Pertanyaan user: ${prompt}`;
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const body = {
+    chatId: uuid(),
+    messages: [
+      { id: uuid(), role: "user", content: sys, parts: [{ type: "text", text: sys }], createdAt: now },
+      { id: uuid(), role: "assistant", content: "", parts: [{ type: "text", text: "" }], createdAt: now }
+    ],
+    selectedChatModel: "chat-model-reasoning",
+    selectedCharacter: null,
+    selectedStory: null,
+    deviceId: uuid(),
+    locale: "id"
+  };
+  const r = await postRaw("https://app.unlimitedai.chat/api/chat", body, { Origin: "https://app.unlimitedai.chat", Referer: "https://app.unlimitedai.chat/" });
+  if (r.status >= 300) throw upstream(`AI sedang sibuk (HTTP ${r.status})`);
+  let out = "";
+  for (const line of r.text.split("\n")) {
+    try {
+      const v = JSON.parse(line);
+      if (v.type === "delta" && typeof v.delta === "string") out += v.delta;
+    } catch (e) {
+    }
+  }
+  if (!out.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
+  return out.replace(/UnlimitedAI(\.Chat)?/gi, PERSONA[character].name).trim();
+}
+var persona = (key) => wrap(async (req, res) => {
+  const text = textOf(req);
+  return ok2(res, { model: PERSONA[key].name, question: text, answer: clip(await unlimitedAi(key, text)) });
+});
+async function overchat(model, personaId, prompt, system) {
+  const messages = [{ id: uuid(), role: "user", content: prompt }];
+  if (system) messages.push({ id: uuid(), role: "system", content: system });
+  const r = await postRaw("https://api.overchat.ai/v1/chat/completions", {
+    chatId: uuid(),
+    model,
+    messages,
+    personaId,
+    frequency_penalty: 0,
+    max_tokens: 4e3,
+    presence_penalty: 0,
+    stream: true,
+    temperature: 0.5,
+    top_p: 0.95
+  }, { "x-device-uuid": uuid(), "x-device-platform": "web", "x-device-language": "en-US", "x-device-version": "1.0.44", Origin: "https://overchat.ai", Referer: "https://overchat.ai/" });
+  if (r.status >= 300) throw upstream(`OverChat menolak permintaan (HTTP ${r.status})`);
+  let out = "";
+  for (let line of r.text.split("\n")) {
+    line = line.trim();
+    if (!line.startsWith("data:")) continue;
+    const d = line.slice(5).trim();
+    if (!d || d === "[DONE]") continue;
+    try {
+      const v = JSON.parse(d);
+      const c = v?.choices?.[0]?.delta?.content;
+      if (typeof c === "string") out += c;
+      else if (v?.event === "response.output_text.delta" && typeof v?.data?.delta === "string") out += v.data.delta;
+    } catch (e) {
+    }
+  }
+  if (!out.trim()) throw upstream("OverChat tidak memberi jawaban, coba lagi");
+  return out.trim();
+}
+var SYS = "Ikuti bahasa user dan jawab dengan gaya natural, singkat, dan jelas.";
+var overchatHandler = (label, model, personaId, system) => wrap(async (req, res) => {
+  const text = textOf(req);
+  return ok2(res, { model: label, question: text, answer: clip(await overchat(model, personaId, text, system)) });
+});
+var aiFeelbetter = wrap(async (req, res) => {
+  const text = textOf(req);
+  const r = await postRaw("https://feelbetterbot.com/", { messages: [
+    { role: "assistant", content: "Hi, I'm FeelBetterBot \u2014 I'm here to listen and help you carry whatever feels heavy, without judgment. So, how are you doing right now?" },
+    { role: "user", content: text }
+  ] });
+  if (r.status >= 300) throw upstream(`FeelBetterBot sedang gagal (HTTP ${r.status})`);
+  const out = r.text.split("\n").map((l) => {
+    let d = l.trim();
+    if (!d || d === "[DONE]") return "";
+    if (d.startsWith("data:")) d = d.slice(5).trim();
+    if (!d || d === "[DONE]") return "";
+    try {
+      const v = JSON.parse(d);
+      if (typeof v === "string") return v;
+      for (const k of ["content", "text", "delta", "message", "response", "answer"]) if (typeof v[k] === "string") return v[k];
+      return v?.choices?.[0]?.delta?.content || "";
+    } catch (e) {
+      return d;
+    }
+  }).join("\n").trim();
+  if (!out) throw upstream("FeelBetterBot tidak memberi jawaban");
+  return ok2(res, { model: "FeelBetterBot", question: text, answer: clip(out) });
+});
+var aiMuslimai = wrap(async (req, res) => {
+  const text = textOf(req);
+  const r = await postRaw("https://www.muslimai.io/api/chat", { query: text, distinctId: uuid() }, { Origin: "https://www.muslimai.io", Referer: "https://www.muslimai.io/" });
+  if (r.status >= 300) throw upstream(`Muslim AI sedang gagal (HTTP ${r.status})`);
+  let answer2 = "";
+  let sources = [];
+  for (const line of r.text.split("\n")) {
+    try {
+      const p = JSON.parse(line);
+      if (p.type === "text" && typeof p.data === "string") answer2 += p.data;
+      if (p.type === "sources" && Array.isArray(p.data)) sources = p.data.slice(0, 5).map((s) => ({ surah: s.surah_title, content: s.content, url: s.surah_url }));
+    } catch (e) {
+    }
+  }
+  if (!answer2.trim()) throw upstream("Muslim AI tidak memberi jawaban");
+  return ok2(res, { model: "Muslim AI", question: text, answer: clip(answer2.trim()), sources });
+});
+var NEX2 = "https://api.nexray.eu.cc";
+async function nexray(path2, timeout = 55e3) {
+  const { data } = await axios12.get(NEX2 + path2, { timeout, validateStatus: () => true, headers: { "User-Agent": UA15 } });
+  if (!data || data.status !== true || !data.result) throw upstream("Server sumber sedang gagal" + (data?.error ? `: ${data.error}` : ""));
+  return data.result;
+}
+var aiSimi = wrap(async (req, res) => {
+  const text = textOf(req);
+  const r = await nexray(`/ai/simisimi?text=${encodeURIComponent(text)}`);
+  return ok2(res, { model: "SimiSimi", question: text, answer: String(r).trim() });
+});
+var aiSologo = wrap(async (req, res) => {
+  const prompt = need4(q(req, "prompt", "text", "q"), "prompt", "kopi senja warna coklat");
+  const r = await nexray(`/ai/sologo?prompt=${encodeURIComponent(prompt)}`);
+  const list = (Array.isArray(r) ? r : [r]).map((l) => ({ title: l.title, desc: l.desc, type: l.logo_type || "origin", image: proxy(req, l.thumbnail, void 0, "sologo.jpg") }));
+  return ok2(res, { prompt, total: list.length, logos: list });
+});
+var aiOktzimagine = wrap(async (req, res) => {
+  const prompt = need4(q(req, "prompt", "text", "q"), "prompt", "kucing lucu pakai jaket, anime style");
+  const w = Math.min(1536, Math.max(256, parseInt(q(req, "width")) || 1024));
+  const h = Math.min(1536, Math.max(256, parseInt(q(req, "height")) || 1024));
+  const seed = parseInt(q(req, "seed")) || Math.floor(Math.random() * 1e9);
+  const model = q(req, "model") || "flux";
+  const r = await axios12.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
+    params: { width: w, height: h, seed, model, nologo: true, enhance: q(req, "enhance") === "true" },
+    responseType: "arraybuffer",
+    timeout: 58e3,
+    validateStatus: () => true,
+    headers: { "User-Agent": UA15 }
+  });
+  const buf = Buffer.from(r.data);
+  if (r.status >= 300 || buf.length < 1e3) throw upstream(`Pollinations sedang gagal (HTTP ${r.status})`);
+  res.set({ "X-Seed": String(seed) });
+  return sendImage(res, buf, String(r.headers["content-type"] || "image/jpeg"));
+});
+var aiRoutes = {
+  ...Object.fromEntries(Object.keys(PERSONA).map((k) => [k, persona(k)])),
+  claudehaiku: overchatHandler("Claude Haiku (OverChat)", "claude-haiku-4-5-20251001", "claude-haiku-4-5-landing", SYS),
+  gpt5: overchatHandler("GPT-4.1 Nano (OverChat)", "openai/gpt-4.1-nano-2025-04-14", "gpt-4o-landing"),
+  qwen3: overchatHandler("Qwen3 80B (OverChat)", "alibaba/qwen3-next-80b-a3b-instruct", "qwen-3-landing", SYS),
+  feelbetter: aiFeelbetter,
+  muslimai: aiMuslimai,
+  simi: aiSimi,
+  sologo: aiSologo,
+  oktzimagine: aiOktzimagine
+};
+
+// router/search/scrape.ts
+import axios13 from "axios";
+import * as cheerio5 from "cheerio";
+var need5 = (v, name, ex) => {
+  if (!v) throw bad(`Parameter '${name}' wajib diisi. Contoh: ${ex}`);
+  return v;
+};
+var upstream2 = (msg) => {
+  const e = new Error(msg);
+  e.response = { status: 502 };
+  return e;
+};
+var notFound = (msg) => {
+  const e = new Error(msg);
+  e.response = { status: 404 };
+  return e;
+};
+var lim = (req, d = 10, m = 30) => Math.min(m, Math.max(1, parseInt(q(req, "limit")) || d));
+async function html(url, headers2 = {}) {
+  const r = await axios13.get(url, { timeout: 25e3, validateStatus: () => true, responseType: "text", headers: { "User-Agent": UA15, "Accept-Language": "id-ID,id;q=0.9,en;q=0.8", ...headers2 } });
+  if (r.status >= 300) throw upstream2(`Sumber sedang gagal (HTTP ${r.status})`);
+  return String(r.data);
+}
+var searchNpm = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "axios");
+  const { data } = await axios13.get("https://registry.npmjs.com/-/v1/search", { params: { text: query, size: lim(req) }, timeout: 2e4 });
+  const list = (data.objects || []).map((o) => ({
+    name: o.package.name,
+    version: o.package.version,
+    description: o.package.description || "",
+    author: o.package.publisher?.username || o.package.author?.name || "-",
+    date: o.package.date,
+    keywords: o.package.keywords || [],
+    npm: o.package.links?.npm,
+    repository: o.package.links?.repository || null,
+    downloads_weekly: o.downloads?.weekly ?? null
+  }));
+  if (!list.length) throw notFound("Paket tidak ditemukan");
+  return ok2(res, { query, total: list.length, results: list });
+});
+var searchGoogle = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "berita teknologi");
+  const xml = await html(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=id&gl=ID&ceid=ID:id`);
+  const $ = cheerio5.load(xml, { xmlMode: true });
+  const list = $("item").slice(0, lim(req)).map((_, el) => {
+    const it = $(el);
+    return { title: it.find("title").text(), source: it.find("source").text(), source_url: it.find("source").attr("url") || null, published: it.find("pubDate").text(), url: it.find("link").text() };
+  }).get();
+  if (!list.length) throw notFound("Hasil tidak ditemukan");
+  return ok2(res, { query, total: list.length, results: list });
+});
+var searchWikipedia = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "Bali");
+  const lang = /^[a-z]{2,3}$/.test(q(req, "lang")) ? q(req, "lang") : "id";
+  const api = `https://${lang}.wikipedia.org/w/api.php`;
+  const h = { "User-Agent": "AyakaSyncBot/1.0 (https://ayakasync-am.my.id)" };
+  const s = await axios13.get(api, { params: { action: "query", list: "search", srsearch: query, srlimit: 5, format: "json" }, headers: h, timeout: 2e4 });
+  const hits = s.data?.query?.search || [];
+  if (!hits.length) throw notFound("Artikel tidak ditemukan");
+  const title = hits[0].title;
+  const d = await axios13.get(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { headers: h, timeout: 2e4, validateStatus: () => true });
+  const p = d.data || {};
+  return ok2(res, {
+    query,
+    title: p.title || title,
+    description: p.description || null,
+    extract: p.extract || "",
+    thumbnail: p.thumbnail?.source || null,
+    url: p.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+    related: hits.slice(1).map((x) => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title)}` }))
+  });
+});
+var searchSoundcloud = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "alan walker faded");
+  const page = await html(`https://m.soundcloud.com/search?q=${encodeURIComponent(query)}`);
+  const m = page.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw upstream2("Gagal membaca hasil SoundCloud");
+  const tracks = JSON.parse(m[1])?.props?.pageProps?.initialStoreState?.entities?.tracks || {};
+  const list = Object.values(tracks).map((t) => t?.data).filter((d) => d && d.title).slice(0, lim(req)).map((d) => ({
+    title: d.title,
+    artist: d.user?.username || null,
+    url: d.permalink_url,
+    artwork: d.artwork_url ? d.artwork_url.replace("-large", "-t500x500") : null,
+    duration_ms: d.duration ?? d.full_duration ?? null,
+    plays: d.playback_count ?? null,
+    likes: d.likes_count ?? null,
+    comments: d.comment_count ?? null,
+    reposts: d.reposts_count ?? null,
+    genre: d.genre || null
+  }));
+  if (!list.length) throw notFound("Lagu tidak ditemukan");
+  return ok2(res, { query, total: list.length, results: list });
+});
+var PIXIV_H = { Referer: "https://www.pixiv.net/", "User-Agent": UA15, "Accept-Language": "en-US,en;q=0.9" };
+var searchPixiv = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "hatsune miku");
+  const mode = q(req, "mode") === "all" ? "all" : "safe";
+  const { data } = await axios13.get(`https://www.pixiv.net/ajax/search/artworks/${encodeURIComponent(query)}`, { params: { word: query, order: "date_d", mode, p: 1, s_mode: "s_tag", type: "all", lang: "en" }, headers: PIXIV_H, timeout: 2e4, validateStatus: () => true });
+  if (!data || data.error) throw upstream2("Pixiv sedang gagal");
+  const list = (data.body?.illustManga?.data || []).filter((x) => x.id && x.xRestrict === 0).slice(0, lim(req, 15)).map((x) => ({
+    id: x.id,
+    title: x.title,
+    author: x.userName,
+    author_id: x.userId,
+    tags: x.tags || [],
+    pages: x.pageCount,
+    created: x.createDate,
+    url: `https://www.pixiv.net/artworks/${x.id}`,
+    thumbnail: proxy(req, x.url, "https://www.pixiv.net/", `pixiv_${x.id}.jpg`)
+  }));
+  if (!list.length) throw notFound("Karya tidak ditemukan");
+  return ok2(res, { query, total: list.length, results: list });
+});
+var searchPixivdl = wrap(async (req, res) => {
+  const raw = need5(q(req, "url", "id"), "url", "https://www.pixiv.net/artworks/123456");
+  const id = (raw.match(/(\d{5,})/) || [])[1];
+  if (!id) throw bad("URL/ID Pixiv tidak valid");
+  const [info, pages] = await Promise.all([
+    axios13.get(`https://www.pixiv.net/ajax/illust/${id}`, { headers: PIXIV_H, timeout: 2e4, validateStatus: () => true }),
+    axios13.get(`https://www.pixiv.net/ajax/illust/${id}/pages`, { headers: PIXIV_H, timeout: 2e4, validateStatus: () => true })
+  ]);
+  const b = info.data?.body;
+  if (!b || info.data?.error) throw notFound("Karya Pixiv tidak ditemukan");
+  if (b.xRestrict) throw bad("Karya ini ditandai R-18, tidak bisa diambil");
+  const imgs = (pages.data?.body || []).map((p, i) => ({ index: i + 1, width: p.width, height: p.height, image: proxy(req, p.urls?.original || p.urls?.regular, "https://www.pixiv.net/", `pixiv_${id}_${i + 1}.jpg`) }));
+  return ok2(res, {
+    id,
+    title: b.title,
+    description: cheerio5.load(b.description || "").text(),
+    author: b.userName,
+    author_id: b.userId,
+    tags: (b.tags?.tags || []).map((t) => t.tag),
+    views: b.viewCount,
+    likes: b.likeCount,
+    bookmarks: b.bookmarkCount,
+    created: b.createDate,
+    url: `https://www.pixiv.net/artworks/${id}`,
+    total: imgs.length,
+    images: imgs
+  });
+});
+var searchThatsong = wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", "lagu tentang hujan dan patah hati");
+  const H2 = { "Content-Type": "application/json", "User-Agent": UA15, Origin: "https://searchthatsong.com", Referer: "https://searchthatsong.com/" };
+  const r1 = await axios13.post("https://searchthatsong.com/api/search/route-preview", { query }, { headers: H2, timeout: 25e3, validateStatus: () => true });
+  if (r1.status !== 200) throw upstream2(`SearchThatSong sedang gagal (HTTP ${r1.status})`);
+  const cookie = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+  const route = r1.data?.route || {};
+  let a = route;
+  try {
+    const r2 = await axios13.post("https://searchthatsong.com", { data: query, route_preview: route, search_mode: "web_search" }, { headers: { ...H2, Cookie: cookie }, timeout: 3e4, validateStatus: () => true });
+    if (r2.status === 200 && r2.data && typeof r2.data === "object") a = r2.data.answer || r2.data;
+  } catch (e) {
+  }
+  const t = (k) => {
+    const v = a?.[k];
+    return v && v !== "n/a" ? v : null;
+  };
+  const song = t("song");
+  if (!song) throw notFound("Lagu tidak ditemukan");
+  return ok2(res, {
+    query,
+    song,
+    artist: t("artist"),
+    album: t("album"),
+    year: t("year_song_released") || t("year"),
+    genre: t("genre"),
+    confidence: t("router_confidence") || t("confidence"),
+    message: t("message"),
+    lyrics: t("plain_lyrics"),
+    relevant_chunk: t("most_relevant_chunk"),
+    preview_url: t("preview_audio_url"),
+    album_artwork: t("album_artwork_url") || t("album_artwork"),
+    youtube_url: t("Youtube_URL") || t("youtube_url")
+  });
+});
+var searchNerdfont = wrap(async (req, res) => {
+  const query = q(req, "q", "query", "text").toLowerCase();
+  const $ = cheerio5.load(await html("https://www.nerdfonts.com/font-downloads"));
+  let list = $("div.item").map((_, el) => {
+    const it = $(el);
+    const name = it.find("span.nerd-font-invisible-text").text().trim();
+    const info = it.children("div").first().text().replace(/\s+/g, " ");
+    const grab = (l) => {
+      const m = info.match(new RegExp("\u2022 " + l + ":\\s*(.*?)(?=\u2022|$)"));
+      return m ? m[1].trim() : null;
+    };
+    const style = it.find("a.font-preview").attr("style") || "";
+    const pv = (style.match(/url\(['"]?([^'")]+)/) || [])[1];
+    return {
+      name,
+      original_name: grab("Original Font Name"),
+      version: grab("Version"),
+      info: grab("Info"),
+      download: it.find("a.nf-fa-download").attr("href") || it.find("a.font-preview").attr("href"),
+      preview: it.find("a.nf-oct-link_external").attr("href") || null,
+      preview_image: pv ? "https://www.nerdfonts.com" + encodeURI(pv) : null
+    };
+  }).get().filter((x) => x.name);
+  if (query) list = list.filter((x) => x.name.toLowerCase().includes(query) || (x.original_name || "").toLowerCase().includes(query));
+  if (!list.length) throw notFound("Font tidak ditemukan");
+  return ok2(res, { query: query || null, total: list.length, results: list });
+});
+var NEX3 = "https://api.nexray.eu.cc";
+async function nexray2(path2) {
+  const { data } = await axios13.get(NEX3 + path2, { timeout: 4e4, validateStatus: () => true, headers: { "User-Agent": UA15 } });
+  if (!data || data.status !== true || !data.result) throw upstream2("Server sumber sedang gagal" + (data?.error ? `: ${data.error}` : ""));
+  return data.result;
+}
+var nexSearch = (path2, ex) => wrap(async (req, res) => {
+  const query = need5(q(req, "q", "query", "text"), "q", ex);
+  const r = await nexray2(`${path2}?q=${encodeURIComponent(query)}`);
+  const results = Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r;
+  return ok2(res, { query, total: Array.isArray(results) ? results.length : 1, results });
+});
+var searchRoutes = {
+  npm: searchNpm,
+  google: searchGoogle,
+  wikipedia: searchWikipedia,
+  soundcloud: searchSoundcloud,
+  pixiv: searchPixiv,
+  pixivdl: searchPixivdl,
+  searchthatsong: searchThatsong,
+  nerdfont: searchNerdfont,
+  lyrics: nexSearch("/search/lyrics", "someone like you"),
+  applemusic: nexSearch("/search/applemusic", "about you"),
+  spotify: nexSearch("/search/spotify", "serana")
+};
+
 // router/index.ts
+var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
+  ...prefixed("cek", cekRoutes),
+  ...prefixed("canvas", canvasRoutes),
+  ...prefixed("ai", aiRoutes),
+  ...prefixed("search", searchRoutes),
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,
   "download/facebook": facebookHandler,

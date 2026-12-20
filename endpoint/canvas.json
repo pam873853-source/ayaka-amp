@@ -1,0 +1,327 @@
+[
+    {
+        "name": "Blue Archive Logo",
+        "endpoint": "/api/v1/canvas/balogo",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text1",
+                "required": true,
+                "description": "Teks kiri",
+                "example": "Blue"
+            },
+            {
+                "name": "text2",
+                "required": true,
+                "description": "Teks kanan",
+                "example": "Archive"
+            }
+        ],
+        "response": "image",
+        "description": "Buat logo gaya Blue Archive",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "iPhone Quote Chat",
+        "endpoint": "/api/v1/canvas/iqc",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Isi chat",
+                "example": "halo semua"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar chat iPhone",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "iPhone Quote Chat v2",
+        "endpoint": "/api/v1/canvas/iqc2",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Isi chat",
+                "example": "halo semua"
+            },
+            {
+                "name": "provider",
+                "required": false,
+                "description": "Nama provider",
+                "example": "TELKOMSEL"
+            },
+            {
+                "name": "jam",
+                "required": false,
+                "description": "Jam status bar",
+                "example": "19:00"
+            },
+            {
+                "name": "baterai",
+                "required": false,
+                "description": "Persen baterai",
+                "example": "80"
+            }
+        ],
+        "response": "image",
+        "description": "Chat iPhone dengan status bar kustom",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake DANA",
+        "endpoint": "/api/v1/canvas/fakedana",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nominal",
+                "required": true,
+                "description": "Nominal saldo",
+                "example": "500000"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar saldo DANA palsu (hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake Bank Jago",
+        "endpoint": "/api/v1/canvas/fakebankjago",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nama pemilik",
+                "example": "Furina"
+            },
+            {
+                "name": "saldo",
+                "required": true,
+                "description": "Saldo",
+                "example": "4342342"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar saldo Bank Jago palsu (hiburan)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Apple Music Card",
+        "endpoint": "/api/v1/canvas/applemusic",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "title",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "Glimpse of Us"
+            },
+            {
+                "name": "artist",
+                "required": true,
+                "description": "Nama artis",
+                "example": "Joji"
+            },
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL gambar cover",
+                "example": "https://files.catbox.moe/nwvkbt.png"
+            }
+        ],
+        "response": "image",
+        "description": "Buat kartu lagu gaya Apple Music",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "TikTok Chat",
+        "endpoint": "/api/v1/canvas/tiktokchat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username",
+                "example": "Zann"
+            },
+            {
+                "name": "text",
+                "required": true,
+                "description": "Isi chat",
+                "example": "Halo, hari ini cerah ya!"
+            },
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL foto avatar",
+                "example": "https://files.catbox.moe/nwvkbt.png"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar chat TikTok",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake Lobby ML",
+        "endpoint": "/api/v1/canvas/fakeml",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nama",
+                "required": true,
+                "description": "Nickname",
+                "example": "Misaki"
+            },
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL foto avatar",
+                "example": "https://files.catbox.moe/nwvkbt.png"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar lobby Mobile Legends",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Gura Frame",
+        "endpoint": "/api/v1/canvas/gura",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL gambar",
+                "example": "https://files.catbox.moe/nwvkbt.png"
+            }
+        ],
+        "response": "image",
+        "description": "Pasang foto ke frame Gawr Gura",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "To Pixel",
+        "endpoint": "/api/v1/canvas/topixel",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL gambar",
+                "example": "https://files.catbox.moe/nwvkbt.png"
+            },
+            {
+                "name": "level",
+                "required": false,
+                "description": "low / medium / high / ultra atau angka 4-64",
+                "example": "medium"
+            }
+        ],
+        "response": "image",
+        "description": "Ubah gambar jadi pixel art",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Kalender",
+        "endpoint": "/api/v1/canvas/kalender",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "bulan",
+                "required": false,
+                "description": "Nama/angka bulan",
+                "example": "Desember"
+            },
+            {
+                "name": "tahun",
+                "required": false,
+                "description": "Tahun",
+                "example": "2026"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar kalender bulan tertentu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    }
+]

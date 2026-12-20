@@ -1,43 +1,432 @@
 [
-  {
-    "name": "Ayaka Chat",
-    "endpoint": "/api/v1/ai/ayaka",
-    "filename": "ayaka",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Question",
-        "example": "Halo Ayaka, apa kabar?"
-      },
-      {
-        "name": "session",
-        "required": false,
-        "description": "Session ID"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Duck AI (DuckDuckGo)",
-    "endpoint": "/api/v1/ai/duckai",
-    "filename": "duckai",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Pertanyaan",
-        "example": "scraper itu apa sih"
-      },
-      {
-        "name": "model",
-        "required": false,
-        "description": "gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603",
-        "example": "gpt-6-luna"
-      }
-    ],
-    "response": "json"
-  }
+    {
+        "name": "Ayaka Chat",
+        "endpoint": "/api/v1/ai/ayaka",
+        "filename": "ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Question",
+                "example": "Halo Ayaka, apa kabar?"
+            },
+            {
+                "name": "session",
+                "required": false,
+                "description": "Session ID"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Duck AI (DuckDuckGo)",
+        "endpoint": "/api/v1/ai/duckai",
+        "filename": "duckai",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Pertanyaan",
+                "example": "scraper itu apa sih"
+            },
+            {
+                "name": "model",
+                "required": false,
+                "description": "gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603",
+                "example": "gpt-6-luna"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "AI Assistant",
+        "endpoint": "/api/v1/ai/aiassist",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Asisten AI ramah berbahasa Indonesia",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "AI Assistant",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Halo! Aku AI Assistant 👋\n\nBali itu provinsi di Indonesia yang terkenal jadi destinasi wisata dunia — pulau dengan budaya unik (pura, tari, upacara adat), pa..."
+            }
+        }
+    },
+    {
+        "name": "Kobo AI",
+        "endpoint": "/api/v1/ai/kobo-ai",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan persona Kobo Kanaeru",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Kobo Kanaeru",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "EHE~ Kobo-kun nanya Bali? DAJOOR! Bali itu pulau di Indonesia, terkenal sama pantainya yang indieeeh, culture-nya, sama... makanan bikul yang endol! Pokoknya..."
+            }
+        }
+    },
+    {
+        "name": "Waguri AI",
+        "endpoint": "/api/v1/ai/waguri-ai",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan persona Waguri-san",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Waguri-san",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "E-eto... Bali itu... pulau di Indonesia, Kaichou. Katanya terkenal dengan pantainya yang indah dan upacara adatnya... A-ano, aku cuma tahu sedikit, gomen... ..."
+            }
+        }
+    },
+    {
+        "name": "Jokowi AI",
+        "endpoint": "/api/v1/ai/jokowi-ai",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan persona Pak Jokowi (parodi)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Pak Jokowi",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Halo, Mas. Saya Jokowi. Bali?\n\nNah itu lho, Bali itu pulau kecil tapi terkenal ke mana-mana. Lha wong orang luar negeri banyak yang lebih hafal Bali daripada..."
+            }
+        }
+    },
+    {
+        "name": "Prabowo AI",
+        "endpoint": "/api/v1/ai/prabowo-ai",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan persona Pak Prabowo (parodi)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Pak Prabowo",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Saudara! Bali itu bukan sekadar pulau, bukan sekadar tempat liburan! Bali adalah benteng budaya bangsa kita, etalase Indonesia di mata dunia — tapi ingat, ja..."
+            }
+        }
+    },
+    {
+        "name": "Claude Haiku",
+        "endpoint": "/api/v1/ai/claudehaiku",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan Claude Haiku 4.5",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Claude Haiku (OverChat)",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya Hindu yang kental, dan destinasi wisatanya. Ibu kotanya adalah Denpasar."
+            }
+        }
+    },
+    {
+        "name": "GPT Nano",
+        "endpoint": "/api/v1/ai/gpt5",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan GPT-4.1 Nano",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "GPT-4.1 Nano (OverChat)",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Bali adalah pulau dan provinsi di Indonesia yang terkenal dengan budaya, alam, dan pariwisatanya."
+            }
+        }
+    },
+    {
+        "name": "Qwen3",
+        "endpoint": "/api/v1/ai/qwen3",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Chat dengan Qwen3 80B",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Qwen3 80B (OverChat)",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Halo! Bali adalah sebuah pulau dan provinsi di Indonesia, terkenal dengan pantai, budaya, dan pariwisatanya."
+            }
+        }
+    },
+    {
+        "name": "FeelBetter",
+        "endpoint": "/api/v1/ai/feelbetter",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "AI teman curhat (bahasa Inggris lebih baik)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "FeelBetterBot",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Bali itu pulau di Indonesia, terkenal dengan pantainya, sawah terasering, dan budayanya. Tapi boleh kok kalau mau cerita hal lain — lagi ada yang berat dipik..."
+            }
+        }
+    },
+    {
+        "name": "Muslim AI",
+        "endpoint": "/api/v1/ai/muslimai",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Tanya jawab islami beserta rujukan ayat",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "Muslim AI",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "Bali, dalam konteks ajaran Islam, dapat dipahami sebagai tempat yang memiliki keindahan alam dan budaya yang kaya. Namun, dari perspektif spiritual, penting ...",
+                "sources": [
+                    {
+                        "surah": "11. Hud",
+                        "content": " A. L. R. (This is) a Book, with verses basic or fundamental (of established meaning), further explained in detail,- from One Who is Wise and Well-acquainted...",
+                        "url": "http://www.wright-house.com/religions/islam/Quran/11-hud.php"
+                    },
+                    {
+                        "surah": "27. The Ant, The Ants",
+                        "content": "Or, Who listens to the (soul) distressed when it calls on Him, and Who relieves its suffering, and makes you (mankind) inheritors of the earth? (Can there be...",
+                        "url": "http://www.wright-house.com/religions/islam/Quran/27-ant.php"
+                    },
+                    {
+                        "surah": "27. The Ant, The Ants",
+                        "content": "(Who) is better?- Allah or the false gods they associate (with Him)? Or, Who has created the heavens and the earth, and Who sends you down rain from the sky?...",
+                        "url": "http://www.wright-house.com/religions/islam/Quran/27-ant.php"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "SimSimi",
+        "endpoint": "/api/v1/ai/simi",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Pertanyaan / pesan",
+                "example": "Apa itu Node.js?"
+            }
+        ],
+        "response": "json",
+        "description": "Ngobrol santai dengan SimSimi",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "model": "SimiSimi",
+                "question": "halo, apa itu bali? jawab singkat",
+                "answer": "_______"
+            }
+        }
+    },
+    {
+        "name": "Sologo",
+        "endpoint": "/api/v1/ai/sologo",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "prompt",
+                "required": true,
+                "description": "Deskripsi logo",
+                "example": "kopi senja warna coklat"
+            }
+        ],
+        "response": "json",
+        "description": "Buat beberapa desain logo dari prompt",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "prompt": "kopi senja",
+                "total": 20,
+                "logos": [
+                    {
+                        "title": "JPG/PNG/PDF/SVG",
+                        "desc": "HD vector printable file format",
+                        "type": "origin",
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby81NDkzZjYxNS0zMzZlLTQ4NzgtODAzZi00MDRkYjVkMmJkMDQuan..."
+                    },
+                    {
+                        "title": "LOGO with transparent background",
+                        "desc": "background transparent format",
+                        "type": "origin",
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby9kZmUyYTc1Zi02YTUyLTRkNGUtYTYyYi1iMWM0OTU1ZGMwYTguan..."
+                    },
+                    {
+                        "title": "Dark background LOGO",
+                        "desc": "Suitable for use on dark backgrounds",
+                        "type": "whiten",
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uc29sb2dvLmFpL3RlbXAyNGgvbG9nby8zYzhmMzhiYi1jZjI1LTRkODEtYTRmMS05NWQwNjRmOWI3YzEuan..."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Imagine",
+        "endpoint": "/api/v1/ai/oktzimagine",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "prompt",
+                "required": true,
+                "description": "Deskripsi gambar",
+                "example": "kucing lucu pakai jaket, anime style"
+            },
+            {
+                "name": "width",
+                "required": false,
+                "description": "Lebar 256-1536",
+                "example": "1024"
+            },
+            {
+                "name": "height",
+                "required": false,
+                "description": "Tinggi 256-1536",
+                "example": "1024"
+            },
+            {
+                "name": "seed",
+                "required": false,
+                "description": "Seed",
+                "example": "12345"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar dari teks (Pollinations)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    }
 ]

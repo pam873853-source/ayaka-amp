@@ -1,176 +1,787 @@
 [
-  {
-    "name": "Youtube Search",
-    "endpoint": "/api/v1/search/yts",
-    "filename": "yts",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Query",
-        "example": "alight motion preset"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Pinterest Search",
-    "endpoint": "/api/v1/search/pinterest",
-    "filename": "pinterest",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Query",
-        "example": "alight motion preset"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "YouTube Music Search",
-    "endpoint": "/api/v1/search/ytmusic",
-    "filename": "ytmusic",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Judul lagu / artis, atau link YouTube",
-        "example": "tulus hati-hati di jalan"
-      },
-      {
-        "name": "type",
-        "required": false,
-        "description": "all, songs, playlists, atau artists (default all)",
-        "example": "all"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "YouTube Music Album / Playlist",
-    "endpoint": "/api/v1/search/ytmusic/album",
-    "filename": "ytmusic",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID album (MPRE...) atau playlist (VL... / PL...) dari hasil search",
-        "example": "MPREb_7FNmIeIV9kf"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "YouTube Music Artist",
-    "endpoint": "/api/v1/search/ytmusic/artist",
-    "filename": "ytmusic",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID artis (UC...) dari hasil search",
-        "example": "UC_DHlXllTSMB8pTC38_leFg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "YouTube Music Lyrics",
-    "endpoint": "/api/v1/search/ytmusic/lyrics",
-    "filename": "ytmusic",
-    "method": "GET",
-    "params": [
-      {
-        "name": "title",
-        "required": true,
-        "description": "Judul lagu",
-        "example": "Hati-Hati di Jalan"
-      },
-      {
-        "name": "artist",
-        "required": false,
-        "description": "Nama artis",
-        "example": "Tulus"
-      },
-      {
-        "name": "translate",
-        "required": false,
-        "description": "Kode bahasa terjemahan (kosongkan jika tidak perlu)",
-        "example": "en"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CapCut Search Template",
-    "endpoint": "/api/v1/search/capcut",
-    "filename": "capcut",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Kata kunci template",
-        "example": "jedag jedug"
-      },
-      {
-        "name": "type",
-        "required": false,
-        "description": "video | image | all (default video)",
-        "example": "video"
-      },
-      {
-        "name": "size",
-        "required": false,
-        "description": "Jumlah hasil, 1-30 (default 10)",
-        "example": "10"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Kode negara (default US)",
-        "example": "US"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "TikTok Search Video",
-    "endpoint": "/api/v1/search/tiktok",
-    "filename": "tiktok",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Kata kunci video TikTok",
-        "example": "supra mk4"
-      },
-      {
-        "name": "count",
-        "required": false,
-        "description": "Jumlah hasil, 1-30 (default 10)",
-        "example": "10"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Kode negara (default ID)",
-        "example": "ID"
-      }
-    ],
-    "response": "json"
-  }
+    {
+        "name": "Youtube Search",
+        "endpoint": "/api/v1/search/yts",
+        "filename": "yts",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Query",
+                "example": "alight motion preset"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Pinterest Search",
+        "endpoint": "/api/v1/search/pinterest",
+        "filename": "pinterest",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Query",
+                "example": "alight motion preset"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "YouTube Music Search",
+        "endpoint": "/api/v1/search/ytmusic",
+        "filename": "ytmusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul lagu / artis, atau link YouTube",
+                "example": "tulus hati-hati di jalan"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "all, songs, playlists, atau artists (default all)",
+                "example": "all"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "YouTube Music Album / Playlist",
+        "endpoint": "/api/v1/search/ytmusic/album",
+        "filename": "ytmusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID album (MPRE...) atau playlist (VL... / PL...) dari hasil search",
+                "example": "MPREb_7FNmIeIV9kf"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "YouTube Music Artist",
+        "endpoint": "/api/v1/search/ytmusic/artist",
+        "filename": "ytmusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID artis (UC...) dari hasil search",
+                "example": "UC_DHlXllTSMB8pTC38_leFg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "YouTube Music Lyrics",
+        "endpoint": "/api/v1/search/ytmusic/lyrics",
+        "filename": "ytmusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "title",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "Hati-Hati di Jalan"
+            },
+            {
+                "name": "artist",
+                "required": false,
+                "description": "Nama artis",
+                "example": "Tulus"
+            },
+            {
+                "name": "translate",
+                "required": false,
+                "description": "Kode bahasa terjemahan (kosongkan jika tidak perlu)",
+                "example": "en"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CapCut Search Template",
+        "endpoint": "/api/v1/search/capcut",
+        "filename": "capcut",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci template",
+                "example": "jedag jedug"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "video | image | all (default video)",
+                "example": "video"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Jumlah hasil, 1-30 (default 10)",
+                "example": "10"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Kode negara (default US)",
+                "example": "US"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "TikTok Search Video",
+        "endpoint": "/api/v1/search/tiktok",
+        "filename": "tiktok",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci video TikTok",
+                "example": "supra mk4"
+            },
+            {
+                "name": "count",
+                "required": false,
+                "description": "Jumlah hasil, 1-30 (default 10)",
+                "example": "10"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Kode negara (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "NPM Search",
+        "endpoint": "/api/v1/search/npm",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "axios"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari paket di registry npm",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "axios",
+                "total": 10,
+                "results": [
+                    {
+                        "name": "axios",
+                        "version": "1.22.0",
+                        "description": "Promise based HTTP client for the browser and node.js",
+                        "author": "GitHub Actions",
+                        "date": "2026-12-02T19:09:08.591Z",
+                        "keywords": [
+                            "xhr",
+                            "http",
+                            "ajax"
+                        ],
+                        "npm": "https://www.npmjs.com/package/axios",
+                        "repository": "git+https://github.com/axios/axios.git",
+                        "downloads_weekly": 155776997
+                    },
+                    {
+                        "name": "@nestjs/axios",
+                        "version": "12.0.2",
+                        "description": "Axios for NestJS: an injectable HttpService that wraps Axios and returns responses as RxJS observables.",
+                        "author": "nestjscore",
+                        "date": "2026-11-13T13:12:13.793Z",
+                        "keywords": [
+                            "nestjs",
+                            "nest",
+                            "axios"
+                        ],
+                        "npm": "https://www.npmjs.com/package/@nestjs/axios",
+                        "repository": "git+https://github.com/nestjs/axios.git",
+                        "downloads_weekly": 7487714
+                    },
+                    {
+                        "name": "retry-axios",
+                        "version": "4.0.4",
+                        "description": "Retry HTTP requests with Axios.",
+                        "author": "GitHub Actions",
+                        "date": "2026-11-27T20:48:49.156Z",
+                        "keywords": [
+                            "axios",
+                            "retry"
+                        ],
+                        "npm": "https://www.npmjs.com/package/retry-axios",
+                        "repository": "git+https://github.com/JustinBeckwith/retry-axios.git",
+                        "downloads_weekly": 3207388
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Google News",
+        "endpoint": "/api/v1/search/google",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "teknologi"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari berita di Google News",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "teknologi",
+                "total": 10,
+                "results": [
+                    {
+                        "title": "Bhabinkamtibmas Desa Blongko Pelajari Teknologi Screen House, Dorong Pertanian Cabai Lebih Sehat dan Produktif - Polri",
+                        "source": "Polri",
+                        "source_url": "https://tribratanews.resnganjuk.jatim.polri.go.id",
+                        "published": "Sun, 20 Dec 2026 06:10:36 GMT",
+                        "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQYi1jY2dPd05OS25mcnduZmRvbVVmUHYtREhtTG1HQVhFSTZ0ZnVsMzlXR1JkLTZLSlRVWmZFLWRnOEl1RmJfdFplc0w5c1paTFpVcWtH..."
+                    },
+                    {
+                        "title": "Pemprov Sulawesi Tengah tingkatkan kualitas SDM bidang teknologi informasi - ANTARA News Sulteng",
+                        "source": "ANTARA News Sulteng",
+                        "source_url": "https://sulteng.antaranews.com",
+                        "published": "Sun, 20 Dec 2026 07:09:04 GMT",
+                        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNdzJXTy1sZzBjWGx5VEdTMC12eVRjNmRxQ2tuZmxKeVdzZWRvbl9lWHlUYjVkRTNmZ25nbURxbWhFekszZlQ1d25UVGVsc09UaExtT3VX..."
+                    },
+                    {
+                        "title": "Kecerdasan Buatan Tak Selalu Cerdas - Kompas.id",
+                        "source": "Kompas.id",
+                        "source_url": "https://www.kompas.id",
+                        "published": "Sun, 20 Dec 2026 01:12:45 GMT",
+                        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQYVcya2RQV1lfWkI3bjhMU3V0SlNvRjZxdkxYMzZ2ZnNRWEFJa1VCcU5fRWFpRmpkTnVsZi1rUDhibVlncWcwTFRrRVhTQldlbTZicU9p..."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Wikipedia",
+        "endpoint": "/api/v1/search/wikipedia",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "Bali"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Kode bahasa",
+                "example": "id"
+            }
+        ],
+        "response": "json",
+        "description": "Cari ringkasan artikel Wikipedia",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "Bali",
+                "title": "Bali",
+                "description": "provinsi di Kepulauan Nusa Tenggara, Indonesia",
+                "extract": "Bali adalah sebuah provinsi di Indonesia yang terletak pada bagian barat Kepulauan Nusa Tenggara yang dahulu dikenal sebagai Kepulauan Sunda Kecil. Provinsi ...",
+                "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Pura_Ulun_Danu_Bratan%2C_2022.jpg/330px-Pura_Ulun_Danu_Bratan%2C_2022.jpg?utm_source=id.wikipedia.or...",
+                "url": "https://id.wikipedia.org/wiki/Bali",
+                "related": [
+                    {
+                        "title": "Suku Bali",
+                        "url": "https://id.wikipedia.org/wiki/Suku%20Bali"
+                    },
+                    {
+                        "title": "Bahasa Bali",
+                        "url": "https://id.wikipedia.org/wiki/Bahasa%20Bali"
+                    },
+                    {
+                        "title": "Aksara Bali",
+                        "url": "https://id.wikipedia.org/wiki/Aksara%20Bali"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "SoundCloud Search",
+        "endpoint": "/api/v1/search/soundcloud",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "alan walker"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari lagu di SoundCloud",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "alan walker",
+                "total": 9,
+                "results": [
+                    {
+                        "title": "Faded",
+                        "artist": null,
+                        "url": "https://soundcloud.com/alanwalker/faded-1",
+                        "artwork": "https://i1.sndcdn.com/artworks-hlSZpf49mSb6-0-t500x500.jpg",
+                        "duration_ms": 212673,
+                        "plays": 15100062,
+                        "likes": 260414,
+                        "comments": 8619,
+                        "reposts": 6430,
+                        "genre": "Dance/House/Techno"
+                    },
+                    {
+                        "title": "Alok & Alan Walker - Headlights (feat. KIDDO)",
+                        "artist": null,
+                        "url": "https://soundcloud.com/spinninrecords/alok-alan-walker-headlights-feat-kiddo-listen-link",
+                        "artwork": "https://i1.sndcdn.com/artworks-o1ySVNteRW1IDshO-gPuSgw-t500x500.jpg",
+                        "duration_ms": 158446,
+                        "plays": 12668754,
+                        "likes": 178847,
+                        "comments": 3790,
+                        "reposts": 2425,
+                        "genre": "Dance & EDM"
+                    },
+                    {
+                        "title": "Spectre",
+                        "artist": null,
+                        "url": "https://soundcloud.com/alanwalker/alan-walker-spectre",
+                        "artwork": "https://i1.sndcdn.com/artworks-000102464816-26g2sw-t500x500.jpg",
+                        "duration_ms": 230733,
+                        "plays": 11296035,
+                        "likes": 161093,
+                        "comments": 4814,
+                        "reposts": 6494,
+                        "genre": "Electro House"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Pixiv Search",
+        "endpoint": "/api/v1/search/pixiv",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "hatsune miku"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari ilustrasi di Pixiv (aman)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "miku",
+                "total": 15,
+                "results": [
+                    {
+                        "id": "153482097",
+                        "title": "「おはよっ」",
+                        "author": "ずきみかん🍊水曜東7M16a",
+                        "author_id": "38914398",
+                        "tags": [
+                            "VOCALOID",
+                            "初音ミク",
+                            "HatsuneMiku"
+                        ],
+                        "pages": 1,
+                        "created": "2026-12-20T21:25:04+09:00",
+                        "url": "https://www.pixiv.net/artworks/153482097",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8yNS8wNC8xNT..."
+                    },
+                    {
+                        "id": "153481619",
+                        "title": "ボカロ紅白歌合戦2026ミク",
+                        "author": "鈴月@Riru",
+                        "author_id": "85335950",
+                        "tags": [
+                            "イラスト",
+                            "VOCALOID",
+                            "ボカロ"
+                        ],
+                        "pages": 1,
+                        "created": "2026-12-20T21:14:56+09:00",
+                        "url": "https://www.pixiv.net/artworks/153481619",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8xNC81Ni8xNT..."
+                    },
+                    {
+                        "id": "153481616",
+                        "title": "ミクミク",
+                        "author": "M0Nell",
+                        "author_id": "19082531",
+                        "tags": [
+                            "VOCALOID",
+                            "初音ミク",
+                            "ミク"
+                        ],
+                        "pages": 3,
+                        "created": "2026-12-20T21:14:55+09:00",
+                        "url": "https://www.pixiv.net/artworks/153481616",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9jLzI1MHgyNTBfODBfYTIvaW1nLW1hc3Rlci9pbWcvMjAyNi8xMi8yMC8yMS8xNC81NS8xNT..."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Pixiv Download",
+        "endpoint": "/api/v1/search/pixivdl",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL atau ID karya",
+                "example": "https://www.pixiv.net/artworks/153482097"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil semua gambar dari karya Pixiv",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "id": "153482097",
+                "title": "「おはよっ」",
+                "description": "C109で頒布する新刊用に描いたイラストです！2日目【東7M16a】でお待ちしてます！！(お品書きはまた後日…！)",
+                "author": "ずきみかん🍊水曜東7M16a",
+                "author_id": "38914398",
+                "tags": [
+                    "VOCALOID",
+                    "初音ミク",
+                    "HatsuneMiku"
+                ],
+                "views": 27,
+                "likes": 5,
+                "bookmarks": 7,
+                "created": "2026-12-20T12:25:00+00:00",
+                "url": "https://www.pixiv.net/artworks/153482097",
+                "total": 1,
+                "images": [
+                    {
+                        "index": 1,
+                        "width": 939,
+                        "height": 1621,
+                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLnB4aW1nLm5ldC9pbWctb3JpZ2luYWwvaW1nLzIwMjYvMTIvMjAvMjEvMjUvMDQvMTUzNDgyMDk3X3AwLmpwZy..."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Search That Song",
+        "endpoint": "/api/v1/search/searchthatsong",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Deskripsi atau potongan lirik",
+                "example": "lagu tentang hujan dan patah hati"
+            }
+        ],
+        "response": "json",
+        "description": "Cari judul lagu dari deskripsi/lirik",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "lagu tentang hujan dan patah hati",
+                "song": "Hujan Bulan Juni",
+                "artist": "Dee Lestari & Gardika Gigih",
+                "album": null,
+                "year": null,
+                "genre": null,
+                "confidence": null,
+                "message": "Kalau maksudmu lagu Indonesia dengan nuansa hujan, rindu, dan hati yang terluka, kemungkinan besar **“Hujan Bulan Juni.”** Lagu ini memang kuat pada tema per...",
+                "lyrics": null,
+                "relevant_chunk": null,
+                "preview_url": "https://cdnt-preview.dzcdn.net/api/1/1/a/d/7/0/ad785fff6d7f0856782caf33262371ba.mp3?hdnea=exp=1797771492~acl=/api/1/1/a/d/7/0/ad785fff6d7f0856782caf33262371b...",
+                "album_artwork": "https://cdn-images.dzcdn.net/images/cover/22c7fd67d5524e948c1c3928f90e7da6/1000x1000-000000-80-0-0.jpg",
+                "youtube_url": "https://www.youtube.com/watch?v=jhS-t4s9mkM"
+            }
+        }
+    },
+    {
+        "name": "Nerd Fonts",
+        "endpoint": "/api/v1/search/nerdfont",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": false,
+                "description": "Nama font (opsional)",
+                "example": "fira"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar & cari Nerd Fonts",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "fira",
+                "total": 2,
+                "results": [
+                    {
+                        "name": "FiraCode",
+                        "original_name": null,
+                        "version": "6.2",
+                        "info": "Programming ligatures, extension of Fira Mono font, enlarged operators",
+                        "download": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/FiraCode.zip",
+                        "preview": "https://www.programmingfonts.org/#firacode",
+                        "preview_image": "https://www.nerdfonts.com/assets/img/previews/FiraCode%20Nerd%20Font.svg"
+                    },
+                    {
+                        "name": "FiraMono",
+                        "original_name": "Fira",
+                        "version": "3.206",
+                        "info": "Mozilla typeface, dotted zero",
+                        "download": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/FiraMono.zip",
+                        "preview": "https://www.programmingfonts.org/#fira",
+                        "preview_image": "https://www.nerdfonts.com/assets/img/previews/FiraMono%20Nerd%20Font.svg"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Lyrics",
+        "endpoint": "/api/v1/search/lyrics",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "someone like you"
+            }
+        ],
+        "response": "json",
+        "description": "Cari lirik lagu",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "someone like you",
+                "total": 1,
+                "results": {
+                    "title": "Someone Like You",
+                    "artist": "Adele",
+                    "thumbnail": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+                    "url": "-",
+                    "lyrics": {
+                        "id": 15850,
+                        "name": "Someone Like You",
+                        "track_name": "Someone Like You",
+                        "artist_name": "Adele",
+                        "album_name": "21",
+                        "duration": 285,
+                        "instrumental": "-",
+                        "plain_lyrics": "I heard that you're settled down\nThat you found a girl and you're married now\nI heard that your dreams came true\nGuess she gave you things I didn't give to y...",
+                        "synced_lyrics": "[00:14.08] I heard that you're settled down\n[00:21.05] That you found a girl and you're married now\n[00:29.53] I heard that your dreams came true\n[00:35.57] ..."
+                    }
+                }
+            }
+        }
+    },
+    {
+        "name": "Apple Music Search",
+        "endpoint": "/api/v1/search/applemusic",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "about you"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari lagu di Apple Music",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "about you",
+                "total": 6,
+                "results": [
+                    {
+                        "title": "About You",
+                        "subtitle": "Song · The 1975",
+                        "link": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038",
+                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1f/c7/98/1fc7988e-0a39-5724-1390-e45246250e24/198704825934_Cover.jpg/110x110bb-60.jpg"
+                    },
+                    {
+                        "title": "The 1975",
+                        "subtitle": "Artist",
+                        "link": "https://music.apple.com/id/artist/the-1975/542640016",
+                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Features126/v4/14/ba/24/14ba24a3-d042-5b63-7db1-8897db1041ae/mza_2338388919779827451.png/110x110bb-60.jpg"
+                    },
+                    {
+                        "title": "Being Funny In A Foreign Language",
+                        "subtitle": "Album · The 1975",
+                        "link": "https://music.apple.com/id/album/being-funny-in-a-foreign-language/1850018862",
+                        "image": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1f/c7/98/1fc7988e-0a39-5724-1390-e45246250e24/198704825934_Cover.jpg/110x110bb-60.jpg"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Spotify Search",
+        "endpoint": "/api/v1/search/spotify",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "serana"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari lagu di Spotify",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "result": {
+                "query": "serana",
+                "total": 20,
+                "results": [
+                    {
+                        "title": "For Revenge - Serana",
+                        "artist": "For Revenge",
+                        "duration": "4:11",
+                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b27366de8f7224e459d2cc0f9a1f",
+                        "popularity": 72,
+                        "album": "Serana",
+                        "release_date": "2020-01-30",
+                        "url": "https://open.spotify.com/track/09eWF5r8kasfOEp8RFRQLv"
+                    },
+                    {
+                        "title": "Whiskey Myers - Broken Window Serenade",
+                        "artist": "Whiskey Myers",
+                        "duration": "5:46",
+                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b2732a56fbcf4c26d35d6e0bd9f1",
+                        "popularity": 87,
+                        "album": "Firewater",
+                        "release_date": "2011-04-26",
+                        "url": "https://open.spotify.com/track/1VOSSXuWRcBj2rpfxNdX9v"
+                    },
+                    {
+                        "title": "For Revenge - Serana",
+                        "artist": "For Revenge",
+                        "duration": "4:10",
+                        "thumbnail": "https://i.scdn.co/image/ab67616d0000b273322ce4ba8eb959ebee609fd8",
+                        "popularity": 81,
+                        "album": "Perayaan Patah Hati - Babak 1",
+                        "release_date": "2022-09-06",
+                        "url": "https://open.spotify.com/track/0PtJbtW50jcvvswNPn3QGd"
+                    }
+                ]
+            }
+        }
+    }
 ]

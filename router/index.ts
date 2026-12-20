@@ -44,8 +44,19 @@ import { infoWaktu, infoTanggal } from './info/scrape';
 import { makerBratfoto, makerFakegithub, makerFakenotif, makerFakecall, makerApplemusic, makerFaketiktok, makerIgprofile, makerIqc, makerMeledak } from './maker/scrape';
 import { stalkerGithub, stalkerTiktok } from './stalker/scrape';
 import { stickerStiker, stickerWm, stickerBrat, stickerBratvid } from './sticker/scrape';
+// AyakaSync — pindahan dari scraping.zip (ai, canvas, cek, search)
+import { cekRoutes } from './cek/scrape';
+import { canvasRoutes } from './canvas/scrape';
+import { aiRoutes } from './ai/scrape';
+import { searchRoutes } from './search/scrape';
+
+const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 
 export const routers: Record<string, (req: any, res: any) => any> = {
+    ...prefixed('cek', cekRoutes),
+    ...prefixed('canvas', canvasRoutes),
+    ...prefixed('ai', aiRoutes),
+    ...prefixed('search', searchRoutes),
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
     'download/facebook': facebook,

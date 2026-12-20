@@ -289,7 +289,9 @@ const REST_FOLDERS = [
     // scrapr (github.com/coflyn/scrapr, MIT)
     ['resolver', 'Resolver'], ['comic', 'Komik'], ['anime', 'Anime'],
     // AyakaSync (github.com/pam873853-source/Scrape)
-    ['fun', 'Fun'], ['game', 'Game'], ['islamic', 'Islamic'], ['info', 'Info'], ['stalker', 'Stalker'], ['sticker', 'Sticker']
+    ['fun', 'Fun'], ['game', 'Game'], ['islamic', 'Islamic'], ['info', 'Info'], ['stalker', 'Stalker'], ['sticker', 'Sticker'],
+    // AyakaSync (scraping.zip)
+    ['cek', 'Cek'], ['canvas', 'Canvas']
 ];
 const REST_DESC = {
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
@@ -724,7 +726,7 @@ function setKey(k, reveal) {
 
 // ---------- Gerbang Plan ----------
 // Free: bill 3 hari untuk API key + endpoint Free. Pro & Enterprise: semua endpoint.
-const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder'];
+const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
 function hasKeyAccess(u) {
     if (hasProAccess(u)) return true;
     return !!(u && u.isLoggedIn && u.plan === 'free' && u.freeTrialEndsAt && serverNow() < u.freeTrialEndsAt);
