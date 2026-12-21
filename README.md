@@ -86,7 +86,7 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 ## 🎨 Fitur
 
 - ✅ Magic Link activation flow (kirim + verifikasi)
-- ✅ Plan / Limit system (Free 10 permanen, Pro 500 / 1 bulan, Enterprise 1000 / 1 tahun)
+- ✅ Plan / Limit system (Free 10 permanen, Pro 100 / 1 bulan, Enterprise 200 / 1 tahun)
 - ✅ Sistem bill bulanan + hitung mundur masa aktif (otomatis turun ke Free saat habis)
 - ✅ Sesi login real-time di server (cookie HttpOnly, heartbeat 5 dtk, daftar & keluarkan perangkat)
 - ✅ Bulk Account Generator (Pro & Enterprise only)
@@ -102,8 +102,8 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 
 | Kode | Plan |
 |------|------|
-| `AYAKAPRO500` atau `PRO-*` | Plan Pro (500 limit) |
-| `AYAKAENT1000` atau `ENT-*` | Plan Enterprise (1000 limit) |
+| `AYAKAPRO500` atau `PRO-*` | Plan Pro (100 limit) |
+| `AYAKAENT1000` atau `ENT-*` | Plan Enterprise (200 limit) |
 
 ## 📝 Notes
 
@@ -134,8 +134,8 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 | Plan | Limit | Durasi | Bill |
 |------|-------|--------|------|
 | Free | 10 | Permanen | - |
-| Pro | 500 | 1 bulan | 1 bill |
-| Enterprise | 1000 | 1 tahun | 12 bill bulanan |
+| Pro | 100 | 1 bulan | 1 bill |
+| Enterprise | 200 | 1 tahun | 12 bill bulanan |
 
 - Bill dibuat otomatis saat pesanan QRIS lunas atau voucher di-redeem (tabel `bills`).
 - Masa aktif dicek server di setiap heartbeat sesi. Lewat `plan_expires_at` → plan jadi **Free** dan sisa limit **0**.

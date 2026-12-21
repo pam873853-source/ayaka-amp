@@ -6,7 +6,7 @@
 // - Plan, sisa limit & masa aktif selalu dibaca dari DB (bukan localStorage).
 // - Plan Pro = 1 bulan, Plan Enterprise = 1 tahun (12 bill bulanan).
 //   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
-// - Pro 500 / hari, Enterprise 1000 / hari, reset otomatis tiap 00.00 WIB.
+// - Pro 100 / hari, Enterprise 200 / hari, reset otomatis tiap 00.00 WIB.
 // - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
 //   Selama aktif membuka fitur Custom Order ID di Profil.
 // - Plan Free TIDAK langsung aktif saat login. User wajib klaim "Starter" di Profil:
@@ -21,7 +21,7 @@ export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbea
 const WITA_OFFSET_MS = 8 * 3600 * 1000;
 const WIB_OFFSET_MS = 7 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
-export const DAILY_LIMITS = { pro: 500, enterprise: 1000 }; // limit harian, reset 00.00 WIB
+export const DAILY_LIMITS = { pro: 100, enterprise: 200 }; // limit harian, reset 00.00 WIB
 export const dailyLimitOf = (plan) => DAILY_LIMITS[plan] || 0;
 export const ADDON_LIMIT = 50;           // Tambah Limit
 export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
@@ -188,7 +188,7 @@ export async function enforceExpiry(sql, user) {
     return res;
 }
 
-// Reset harian Pro/Enterprise (00.00 WIB → 500 / 1000 limit) + hanguskan Tambah Limit yang lewat 24 jam
+// Reset harian Pro/Enterprise (00.00 WIB → 100 / 200 limit) + hanguskan Tambah Limit yang lewat 24 jam
 async function refreshDaily(sql, user) {
     if (!user) return user;
     const now = Date.now();
@@ -520,7 +520,7 @@ export async function applyPlan(sql, user, planKey, { orderId = null, amountNum 
     const renewing = user.plan === planKey && user.plan_expires_at && Number(user.plan_expires_at) > now;
     const start = renewing ? Number(user.plan_expires_at) : now;
     const end = addMonths(start, def.months);
-    // 500 (Pro) / 1000 (Enterprise) limit per hari. Perpanjang: sisa hari ini tetap, masa aktif disambung.
+    // 100 (Pro) / 200 (Enterprise) limit per hari. Perpanjang: sisa hari ini tetap, masa aktif disambung.
     const D = dailyLimitOf(planKey);
     const remaining = renewing ? Math.max(Number(user.remaining_limit || 0), 0) : D;
     const maxL = renewing ? Math.max(Number(user.max_limit || 0), D) : D;
