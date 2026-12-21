@@ -4,7 +4,7 @@ import { neonDb } from './neon-client.js';
 // Durasi: Pro = 1 bulan, Enterprise = 1 tahun (12 bill bulanan). Free tanpa masa aktif.
 export const PLAN_CONFIG = {
     none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false, months: 0, durationLabel: '-' },
-    free: { name: 'FREE', maxLimit: 10, canBulk: false, months: 0, days: 3, durationLabel: '3 Hari (API key)' },
+    free: { name: 'FREE', maxLimit: 10, canBulk: false, months: 0, days: 3, durationLabel: 'Starter 3 Hari' },
     pro: { name: 'PRO', maxLimit: 500, daily: true, canBulk: true, months: 1, durationLabel: '1 Bulan' },
     enterprise: { name: 'ENTERPRISE', maxLimit: 1000, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
     addon: { name: 'TAMBAH LIMIT', maxLimit: 50, canBulk: false, months: 0, durationLabel: '24 Jam' }
@@ -28,6 +28,10 @@ export let userAccountState = {
     planExpiresAt: null,
     freeTrialStartedAt: null,
     freeTrialEndsAt: null,
+    starterClaimedAt: null,
+    starterExpiresAt: null,
+    starterNextClaimAt: null,
+    starterCanClaim: false,
     sessionId: '',
     loginTimestamp: 0,
     lastSyncAt: 0,
@@ -46,7 +50,8 @@ function resetToGuest() {
         isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
         remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
         freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0,
-        baseLimit: 0, addonLimit: 0, addonTotal: 0, addonExpiresAt: null, dailyLimit: null, nextResetAt: null, customOrderId: null, customOrderIdAllowed: false
+        baseLimit: 0, addonLimit: 0, addonTotal: 0, addonExpiresAt: null, dailyLimit: null, nextResetAt: null, customOrderId: null, customOrderIdAllowed: false,
+        starterClaimedAt: null, starterExpiresAt: null, starterNextClaimAt: null, starterCanClaim: false
     });
 }
 
@@ -65,7 +70,11 @@ export function applyServerAccount(p) {
         avatarVer: u.avatarVer || 0,
         baseLimit: u.baseLimit ?? u.remainingLimit, addonLimit: u.addonLimit || 0, addonTotal: u.addonTotal || 0,
         addonExpiresAt: u.addonExpiresAt || null, dailyLimit: u.dailyLimit || null, nextResetAt: u.nextResetAt || null,
-        customOrderId: u.customOrderId || null, customOrderIdAllowed: !!u.customOrderIdAllowed
+        customOrderId: u.customOrderId || null, customOrderIdAllowed: !!u.customOrderIdAllowed,
+        ...(u.starterCanClaim !== undefined ? {
+            starterClaimedAt: u.starterClaimedAt || null, starterExpiresAt: u.starterExpiresAt || null,
+            starterNextClaimAt: u.starterNextClaimAt || null, starterCanClaim: !!u.starterCanClaim
+        } : {})
     });
     if (p.session) {
         userAccountState.sessionId = p.session.sessionId;
@@ -193,8 +202,14 @@ export function ensureUserLoggedInForActivation() {
         window.setActiveTab('plan');
         return false;
     }
+    if (userAccountState.remainingLimit <= 0 && userAccountState.plan === 'free' && starterClaimable()) {
+        showToast("Plan Free belum aktif. Klaim Starter 3 hari dulu di Profil.", 'warn');
+        appendTerminalLog("Plan Free belum aktif. Klaim Starter (3 hari, seminggu sekali) di menu Profil.", "warn");
+        window.setActiveTab('profil');
+        return false;
+    }
     if (userAccountState.remainingLimit <= 0) {
-        showToast("Sisa limit Anda sudah HABIS (0)! Beli Plan Pro atau Enterprise untuk melanjutkan aktivasi.");
+        showToast("Sisa limit Anda sudah HABIS (0)! Klaim Starter lagi minggu depan di Profil, atau beli Plan Pro / Enterprise.");
         appendTerminalLog("Limit habis (0). Upgrade ke Plan Pro atau Enterprise diperlukan.", "error");
         window.setActiveTab('plan');
         return false;
@@ -241,7 +256,7 @@ export function refreshPlanAndProfileUI() {
     if (dashLimitBox) dashLimitBox.textContent = rem;
     if (dashUserLabel) dashUserLabel.textContent = userAccountState.isLoggedIn
         ? `${userAccountState.username.toUpperCase()} • ${userAccountState.syncState === 'offline' ? 'OFFLINE' : 'SESI LIVE'}`
-        : `LOGIN DULU UNTUK DAPAT PLAN FREE`;
+        : `LOGIN LALU KLAIM STARTER DI PROFIL`;
 
     const sidePlanBadge = $('sidebar-plan-badge');
     if (sidePlanBadge) {
@@ -304,7 +319,7 @@ export function refreshPlanAndProfileUI() {
         ? `${userAccountState.devicesOnline} online / ${userAccountState.devicesTotal} sesi` : '--';
     if ($('profile-plan-expiry')) $('profile-plan-expiry').textContent = !userAccountState.isLoggedIn ? '--'
         : (planInfo.months && userAccountState.planExpiresAt ? fmtDate(userAccountState.planExpiresAt, true)
-            : userAccountState.plan === 'free' ? (userAccountState.freeTrialEndsAt ? `${fmtDate(userAccountState.freeTrialEndsAt, true)} (bill Free 3 hari)` : 'Bill Free sudah habis') : '-');
+            : userAccountState.plan === 'free' ? (userAccountState.freeTrialEndsAt ? `${fmtDate(userAccountState.freeTrialEndsAt, true)} (Starter 3 hari)` : 'Starter belum diklaim') : '-');
 
     const profAuthStatus = $('profile-auth-status');
     if (profAuthStatus) {
@@ -320,7 +335,74 @@ export function refreshPlanAndProfileUI() {
         btnLogout.classList.toggle('flex', userAccountState.isLoggedIn);
     }
     renderBillingSummary();
+    renderStarterCard();
 }
+
+// ---------------- Klaim Starter (Plan Free 3 hari, seminggu sekali) ----------------
+const isPaidNow = () => !!(PLAN_CONFIG[userAccountState.plan]?.months && Number(userAccountState.planExpiresAt) > serverNow());
+function starterClaimable() {
+    if (!userAccountState.isLoggedIn || isPaidNow()) return false;
+    const next = Number(userAccountState.starterNextClaimAt || 0);
+    return userAccountState.starterCanClaim || (!!next && serverNow() >= next);
+}
+function renderStarterCard() {
+    const box = $('starter-claim-box');
+    if (!box) return;
+    box.classList.toggle('hidden', !userAccountState.isLoggedIn);
+    if (!userAccountState.isLoggedIn) return;
+    const now = serverNow();
+    const btn = $('btn-claim-starter'), badge = $('starter-badge'), st = $('starter-status'), bar = $('starter-bar');
+    const exp = Number(userAccountState.starterExpiresAt || 0);
+    const claimedAt = Number(userAccountState.starterClaimedAt || 0);
+    const next = Number(userAccountState.starterNextClaimAt || 0);
+    const active = exp > now;
+    const can = starterClaimable();
+    let badgeText = 'Belum Diklaim', badgeCls = 'bg-yellow-300', status = '', pct = 0;
+    if (isPaidNow()) {
+        badgeText = 'Plan Berbayar'; badgeCls = 'bg-zinc-200';
+        status = `Kamu sedang memakai Plan ${PLAN_CONFIG[userAccountState.plan].name}. Starter khusus Plan Free.`;
+    } else if (active) {
+        badgeText = 'Aktif'; badgeCls = 'bg-emerald-300';
+        status = `Starter aktif, sisa ${fmtCountdown(exp - now)} (berakhir ${fmtDate(exp, true)}). Klaim berikutnya ${fmtDate(next, true)}.`;
+        pct = Math.max(0, Math.min(100, ((exp - now) / (exp - claimedAt || 1)) * 100));
+    } else if (can) {
+        badgeText = claimedAt ? 'Bisa Diklaim' : 'Belum Diklaim'; badgeCls = 'bg-yellow-300';
+        status = claimedAt ? 'Starter minggu ini sudah bisa diklaim lagi.' : 'Plan Free belum aktif. Klaim Starter untuk mulai memakai 10 limit & API key selama 3 hari.';
+    } else if (next) {
+        badgeText = 'Menunggu'; badgeCls = 'bg-red-300';
+        status = `Starter sudah berakhir. Klaim lagi dalam ${fmtCountdown(next - now)} (${fmtDate(next, true)}).`;
+        pct = Math.max(0, Math.min(100, 100 - ((next - now) / (7 * 86400000)) * 100));
+    }
+    if (badge) { badge.textContent = badgeText; badge.className = `text-[9px] font-black uppercase border border-black px-1.5 py-0.5 rounded ${badgeCls}`; }
+    if (st) st.textContent = status;
+    if (bar) { bar.style.width = `${pct}%`; bar.className = `h-full transition-all duration-500 ${active ? 'bg-emerald-400' : 'bg-yellow-400'}`; }
+    if (btn && !btn.dataset.busy) {
+        btn.disabled = !can;
+        const html = can ? '<i class="fa-solid fa-gift"></i> Klaim Starter 3 Hari'
+            : active ? '<i class="fa-solid fa-circle-check"></i> Starter Sedang Aktif'
+            : '<i class="fa-solid fa-clock"></i> Klaim Lagi Minggu Depan';
+        if (btn.dataset.html !== html) { btn.innerHTML = html; btn.dataset.html = html; }
+    }
+}
+window.claimStarterPlan = async function() {
+    const btn = $('btn-claim-starter');
+    if (!userAccountState.isLoggedIn) { window.openAuthModal?.('login'); return; }
+    if (!btn || btn.dataset.busy) return;
+    btn.dataset.busy = '1'; btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengklaim...'; btn.dataset.html = '';
+    try {
+        const r = await neonDb.claimStarter();
+        applyServerUser(r.user);
+        showToast(`Starter aktif! 10 limit & API key Plan Free berlaku sampai ${fmtDate(r.periodEnd, true)}.`, 'success', { title: 'Klaim berhasil', duration: 5000 });
+        appendTerminalLog(`Starter Plan Free diklaim. Aktif sampai ${fmtDate(r.periodEnd, true)}. Bill ${r.invoiceId}.`, 'success');
+    } catch (e) {
+        if (e.data?.user) applyServerUser(e.data.user);
+        showToast(e.message || 'Gagal klaim Starter', 'error');
+    } finally {
+        delete btn.dataset.busy;
+        renderStarterCard();
+    }
+};
 
 // Kartu "Masa Aktif & Billing" di halaman Plan (diperbarui tiap detik oleh tickLive)
 function renderBillingSummary() {
@@ -340,9 +422,11 @@ function renderBillingSummary() {
     $('billing-free-note').classList.toggle('hidden', !!paid);
     $('billing-free-note').textContent = !userAccountState.isLoggedIn
         ? 'Login dulu untuk melihat masa aktif & bill.'
-        : trialOver
-            ? 'Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Pro (1 bulan) atau Enterprise (1 tahun).'
-            : 'Plan Free: bill 3 hari untuk akses API key & endpoint Free (bisa ganti API key sendiri). Endpoint PRO khusus Pro & Enterprise.';
+        : !trial
+            ? 'Plan Free belum aktif. Klaim Starter 3 hari di menu Profil (bisa diklaim seminggu sekali).'
+            : trialOver
+            ? 'Starter Plan Free 3 hari sudah habis. Klaim lagi di Profil seminggu sekali, atau upgrade ke Pro (1 bulan) / Enterprise (1 tahun).'
+            : 'Plan Free (Starter): 10 limit & akses API key + endpoint Free selama 3 hari. Endpoint PRO khusus Pro & Enterprise.';
     tickLive();
 }
 
@@ -367,8 +451,10 @@ function tickLive() {
         if ($('billing-time-bar')) $('billing-time-bar').style.width = `${total > 0 ? Math.max(0, Math.min(100, (left / total) * 100)) : 0}%`;
         if ($('billing-days-left')) $('billing-days-left').textContent = `${Math.max(0, Math.ceil(left / 86400000))} hari lagi`;
         if (cfg?.months && left <= 0 && !tickLive.expiring) { tickLive.expiring = true; refreshSessionNow().finally(() => { tickLive.expiring = false; }); }
-        if (isTrial && left <= 0 && !tickLive.trialDone) { tickLive.trialDone = true; renderBillingSummary(); listeners.forEach(fn => { try { fn(userAccountState); } catch (e) {} }); }
+        if (isTrial && left <= 0 && !tickLive.trialDone) { tickLive.trialDone = true; renderBillingSummary(); refreshSessionNow(); listeners.forEach(fn => { try { fn(userAccountState); } catch (e) {} }); }
+        if (isTrial && left > 0) tickLive.trialDone = false;
     }
+    renderStarterCard();
 }
 setInterval(tickLive, 1000);
 

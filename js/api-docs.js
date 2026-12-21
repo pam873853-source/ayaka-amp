@@ -756,7 +756,8 @@ function applyGate(u = userAccountState) {
     document.getElementById('api-key-pricing')?.classList.toggle('hidden', ok);
     const lockTxt = document.getElementById('api-key-lock-text');
     if (lockTxt) lockTxt.textContent = !u?.isLoggedIn ? 'Login dulu untuk membuat API key.'
-        : 'Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Plan Pro / Enterprise.';
+        : !u.freeTrialEndsAt ? 'Plan Free belum aktif. Klaim Starter 3 hari di menu Profil untuk membuat API key.'
+        : 'Starter Plan Free 3 hari sudah habis. Klaim lagi di Profil (seminggu sekali) atau upgrade ke Plan Pro / Enterprise.';
     const info = document.getElementById('api-key-plan');
     if (info) {
         let t = '';

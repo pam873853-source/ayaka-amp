@@ -1046,9 +1046,24 @@
                     <p id="profile-display-email" class="text-xs font-bold text-gray-500 truncate">Belum login email</p>
                     <div class="flex items-center gap-1.5 pt-1">
                         <span id="profile-plan-tag" class="text-[10px] font-black uppercase bg-zinc-900 text-yellow-400 px-2 py-0.5 rounded">PLAN FREE</span>
-                        <span id="profile-limit-tag" class="text-[10px] font-black font-mono bg-emerald-200 border border-black px-2 py-0.5 rounded">10 / 10 Limit</span>
+                        <span id="profile-limit-tag" class="text-[10px] font-black font-mono bg-emerald-200 border border-black px-2 py-0.5 rounded">0 / 10 Limit</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- KLAIM STARTER: Plan Free 3 hari, klaim ulang seminggu sekali -->
+            <div id="starter-claim-box" class="space-y-2 p-3 border-2 border-black rounded-xl bg-emerald-50 hidden">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-wider block">Claim Starter</span>
+                        <span class="text-xs font-black">Plan Free 3 Hari &middot; 10 Limit</span>
+                    </div>
+                    <span id="starter-badge" class="text-[9px] font-black uppercase bg-yellow-300 border border-black px-1.5 py-0.5 rounded">Belum Diklaim</span>
+                </div>
+                <div class="w-full h-2 bg-zinc-200 rounded-full overflow-hidden border border-black"><div id="starter-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width:0%"></div></div>
+                <p id="starter-status" class="text-[11px] font-semibold text-gray-700">Plan Free belum aktif. Klaim Starter untuk mulai.</p>
+                <button type="button" id="btn-claim-starter" onclick="claimStarterPlan()" class="w-full neo-btn-yellow py-2.5 text-xs flex items-center justify-center gap-2" disabled><i class="fa-solid fa-gift"></i> Klaim Starter 3 Hari</button>
+                <p class="text-[10px] font-semibold text-gray-500">Plan Free tidak langsung aktif saat login. Klaim Starter untuk dapat 10 limit aktivasi + akses API key selama 3 hari. Starter bisa diklaim seminggu sekali (7 hari sejak klaim terakhir).</p>
             </div>
 
             <!-- EDIT PROFIL (tersimpan di server, sinkron real-time ke semua perangkat) -->

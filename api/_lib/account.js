@@ -9,6 +9,9 @@
 // - Pro 500 / hari, Enterprise 1000 / hari, reset otomatis tiap 00.00 WIB.
 // - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
 //   Selama aktif membuka fitur Custom Order ID di Profil.
+// - Plan Free TIDAK langsung aktif saat login. User wajib klaim "Starter" di Profil:
+//   1x klaim = 10 limit + akses API key selama 3 hari. Klaim bisa diulang seminggu sekali
+//   (7 hari sejak klaim terakhir). Lewat 3 hari → sisa limit Free hangus (0).
 // =====================================================================
 import crypto from 'node:crypto';
 
@@ -25,6 +28,9 @@ export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
 // Tanggal kalender WIB (YYYY-MM-DD) & jam 00.00 WIB berikutnya
 export const wibDay = (ts = Date.now()) => new Date(ts + WIB_OFFSET_MS).toISOString().slice(0, 10);
 export const nextWibMidnight = (ts = Date.now()) => (Math.floor((ts + WIB_OFFSET_MS) / DAY_MS) + 1) * DAY_MS - WIB_OFFSET_MS;
+export const STARTER_DAYS = 3;                              // Starter aktif 3 hari
+export const STARTER_MS = STARTER_DAYS * DAY_MS;
+export const STARTER_COOLDOWN_MS = 7 * DAY_MS;              // klaim ulang seminggu sekali
 export const ORDER_PREFIX_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 
 export const PLAN_DEF = {
@@ -95,6 +101,8 @@ export async function ensureAccountTables(sql) {
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_expires_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_order_id TEXT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS starter_claimed_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS starter_expires_at BIGINT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL`;
@@ -130,6 +138,22 @@ const addonActive = (u, now = Date.now()) => !!u && Number(u.addon_expires_at ||
 export const canCustomOrderId = (u, now = Date.now()) => isPaidActive(u, now) || (!!u && Number(u.addon_expires_at || 0) > now);
 export const orderPrefixOf = (u) => (u && canCustomOrderId(u) && u.custom_order_id && ORDER_PREFIX_RE.test(u.custom_order_id)) ? u.custom_order_id : null;
 
+// Status klaim Starter (Plan Free 3 hari, klaim ulang tiap 7 hari)
+export function starterInfo(u, now = Date.now()) {
+    const claimedAt = u?.starter_claimed_at == null ? null : Number(u.starter_claimed_at);
+    const expiresAt = u?.starter_expires_at == null ? null : Number(u.starter_expires_at);
+    const nextClaimAt = claimedAt ? claimedAt + STARTER_COOLDOWN_MS : null;
+    const paid = isPaidActive(u, now);
+    return {
+        starterClaimedAt: claimedAt,
+        starterExpiresAt: expiresAt,
+        starterActive: !!expiresAt && expiresAt > now,
+        starterNextClaimAt: nextClaimAt,
+        starterCanClaim: !!u && !paid && (!nextClaimAt || now >= nextClaimAt),
+        starterDays: STARTER_DAYS, starterCooldownDays: 7
+    };
+}
+
 export function publicUser(u) {
     if (!u) return null;
     const now = Date.now();
@@ -147,6 +171,7 @@ export function publicUser(u) {
         dailyLimit: paid ? dailyLimitOf(u.plan) : null, nextResetAt: paid ? nextWibMidnight(now) : null,
         customOrderId: u.custom_order_id || null, customOrderIdAllowed: canCustomOrderId(u, now),
         hasClaimedFree: Boolean(u.has_claimed_free),
+        ...starterInfo(u, now),
         // Foto tidak dikirim di setiap heartbeat; cukup versinya. Klien ambil via getAvatar bila berubah.
         avatarVer: u.avatar_updated_at == null ? 0 : Number(u.avatar_updated_at),
         planStartedAt: u.plan_started_at == null ? null : Number(u.plan_started_at),
@@ -167,6 +192,12 @@ export async function enforceExpiry(sql, user) {
 async function refreshDaily(sql, user) {
     if (!user) return user;
     const now = Date.now();
+    // Starter (Plan Free 3 hari) habis → sisa limit Free hangus
+    if (user.plan === 'free' && user.starter_expires_at != null && Number(user.starter_expires_at) <= now && Number(user.remaining_limit || 0) > 0) {
+        const r = await sql`UPDATE users SET remaining_limit = 0, updated_at = ${now}
+            WHERE user_id = ${user.user_id} AND plan = 'free' AND starter_expires_at <= ${now} RETURNING *`;
+        if (r[0]) user = r[0];
+    }
     if (Number(user.addon_limit || 0) > 0 || user.addon_expires_at != null) {
         if (Number(user.addon_expires_at || 0) <= now) {
             const D = dailyLimitOf(user.plan);
@@ -217,32 +248,55 @@ export async function sweepExpired(sql) {
         WHERE plan IN ('pro', 'enterprise') AND plan_expires_at IS NOT NULL AND plan_expires_at <= ${now}`;
     await sql`UPDATE users SET addon_limit = 0, addon_total = 0, addon_expires_at = NULL, updated_at = ${now}
         WHERE addon_expires_at IS NOT NULL AND addon_expires_at <= ${now}`;
+    await sql`UPDATE users SET remaining_limit = 0, updated_at = ${now}
+        WHERE plan = 'free' AND starter_expires_at IS NOT NULL AND starter_expires_at <= ${now} AND remaining_limit > 0`;
     await sql`UPDATE bills SET status = 'expired' WHERE status = 'paid' AND period_end <= ${now}`;
 }
 
-// ---------------- Bill Plan Free 3 hari (akses API key) ----------------
-// Plan Free dapat 1 bill gratis berdurasi 3 hari, dimulai saat pertama kali dicek
-// (login / buat API key / request API). Selama bill aktif: boleh buat & ganti API key
-// dan akses endpoint Free. Setelah habis → API key tidak bisa dipakai lagi sampai upgrade.
-export const FREE_TRIAL_MS = PLAN_DEF.free.days * 24 * 3600 * 1000;
-export async function ensureFreeTrial(sql, email, userId = null) {
+// ---------------- Starter: Plan Free 3 hari (klaim di Profil) ----------------
+// Plan Free TIDAK otomatis aktif. Bill Free 3 hari hanya dibuat saat user klaim Starter
+// di Profil, dan bisa diklaim ulang seminggu sekali. Selama bill aktif: 10 limit aktivasi,
+// boleh buat & ganti API key dan akses endpoint Free.
+export const FREE_TRIAL_MS = STARTER_MS;
+// Bill Free terakhir (tidak membuat bill baru)
+export async function ensureFreeTrial(sql, email) {
     const e = String(email || '').trim().toLowerCase();
-    if (!e) return { start: 0, end: 0, created: false };
+    if (!e) return { start: 0, end: 0 };
     const rows = await sql`SELECT period_start, period_end FROM bills WHERE lower(user_email) = ${e} AND plan_key = 'free'
-        ORDER BY period_start ASC LIMIT 1`;
-    if (rows.length) return { start: Number(rows[0].period_start), end: Number(rows[0].period_end), created: false };
-    // Pernah langganan berbayar → tidak dapat bill Free lagi
-    const paid = await sql`SELECT 1 FROM bills WHERE lower(user_email) = ${e} AND plan_key IN ('pro', 'enterprise') LIMIT 1`;
-    if (paid.length) return { start: 0, end: 0, created: false, noTrial: true };
+        ORDER BY period_start DESC LIMIT 1`;
+    if (!rows.length) return { start: 0, end: 0, unclaimed: true };
+    return { start: Number(rows[0].period_start), end: Number(rows[0].period_end) };
+}
+
+// Klaim Starter dari Profil: +10 limit & akses API key 3 hari. Seminggu sekali.
+export async function claimStarter(sql, req) {
+    await ensureAccountTables(sql);
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' } };
+    let { user } = await enforceExpiry(sql, s.user);
     const now = Date.now();
+    if (isPaidActive(user, now)) return { status: 400, body: { success: false, error: `Kamu sedang memakai ${PLAN_DEF[user.plan].label}. Starter khusus Plan Free.`, user: publicUser(user) } };
+    const info = starterInfo(user, now);
+    if (!info.starterCanClaim) {
+        return { status: 429, body: { success: false, error: 'Starter sudah diklaim minggu ini. Klaim lagi setelah 7 hari.', nextClaimAt: info.starterNextClaimAt, user: publicUser(user) } };
+    }
+    const end = now + STARTER_MS;
+    const cooldownFrom = now - STARTER_COOLDOWN_MS;
+    // Atomik: hanya lolos bila belum pernah klaim / klaim terakhir sudah >= 7 hari
+    const r = await sql`UPDATE users SET plan = 'free', remaining_limit = ${PLAN_DEF.free.limit}, max_limit = ${PLAN_DEF.free.limit},
+            has_claimed_free = TRUE, starter_claimed_at = ${now}, starter_expires_at = ${end}, updated_at = ${now}
+        WHERE user_id = ${user.user_id}
+          AND (starter_claimed_at IS NULL OR starter_claimed_at <= ${cooldownFrom})
+          AND NOT (plan IN ('pro', 'enterprise') AND COALESCE(plan_expires_at, 0) > ${now})
+        RETURNING *`;
+    if (!r.length) return { status: 429, body: { success: false, error: 'Starter sudah diklaim minggu ini. Klaim lagi setelah 7 hari.', user: publicUser(user) } };
+    user = r[0];
     const d = new Date(now + WITA_OFFSET_MS);
     const invoiceId = `FREE.${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${rand(5)}`;
-    const end = now + FREE_TRIAL_MS;
     await sql`INSERT INTO bills (bill_id, invoice_id, user_id, user_email, plan_key, plan_label, cycle_index, cycle_total, period_label, period_start, period_end, amount_num, plan_limit, order_id, source, status, created_at)
-        VALUES (${invoiceId + '-01'}, ${invoiceId}, ${userId}, ${e}, 'free', ${PLAN_DEF.free.label}, 1, 1, '3 Hari Akses API Key', ${now}, ${end}, 0, ${PLAN_DEF.free.limit}, NULL, 'free-trial', 'paid', ${now})
+        VALUES (${invoiceId + '-01'}, ${invoiceId}, ${user.user_id}, ${String(user.email).toLowerCase()}, 'free', ${PLAN_DEF.free.label + ' (Starter)'}, 1, 1, 'Starter 3 Hari', ${now}, ${end}, 0, ${PLAN_DEF.free.limit}, NULL, 'starter-claim', 'paid', ${now})
         ON CONFLICT (bill_id) DO NOTHING`;
-    const again = await sql`SELECT period_start, period_end FROM bills WHERE lower(user_email) = ${e} AND plan_key = 'free' ORDER BY period_start ASC LIMIT 1`;
-    return { start: Number(again[0]?.period_start || now), end: Number(again[0]?.period_end || end), created: true };
+    return { status: 200, body: { success: true, invoiceId, periodStart: now, periodEnd: end, user: { ...publicUser(user), freeTrialStartedAt: now, freeTrialEndsAt: end } } };
 }
 
 // Hak akses REST API untuk pemilik API key (berdasarkan email)
@@ -258,8 +312,8 @@ export async function apiAccess(sql, email) {
     if (user && PAID.includes(user.plan) && Number(user.plan_expires_at || 0) > now) {
         return { ok: true, plan: user.plan, pro: true, until: Number(user.plan_expires_at), user };
     }
-    const t = await ensureFreeTrial(sql, e, user?.user_id || null);
-    return { ok: t.end > now, plan: 'free', pro: false, start: t.start, until: t.end, noTrial: !!t.noTrial, user };
+    const t = await ensureFreeTrial(sql, e);
+    return { ok: t.end > now, plan: 'free', pro: false, start: t.start, until: t.end, unclaimed: !!t.unclaimed, user };
 }
 
 // ---------------- Sesi ----------------
@@ -296,16 +350,16 @@ export async function login(sql, req, res, data) {
     let user = rows[0];
     let isNew = false;
     if (!user) {
-        // Akun baru → otomatis Plan Free 10 limit
+        // Akun baru → Plan Free BELUM aktif (0 limit). User klaim Starter dulu di Profil.
         const r = await sql`INSERT INTO users (user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at)
-            VALUES (${crypto.randomUUID()}, ${username}, ${email}, 'free', ${PLAN_DEF.free.limit}, ${PLAN_DEF.free.limit}, TRUE, ${now}, ${now})
+            VALUES (${crypto.randomUUID()}, ${username}, ${email}, 'free', 0, ${PLAN_DEF.free.limit}, FALSE, ${now}, ${now})
             RETURNING *`;
         user = r[0]; isNew = true;
     } else {
         const r = await sql`UPDATE users SET username = ${username}, email = ${email},
                 plan = CASE WHEN plan IS NULL OR plan = 'none' THEN 'free' ELSE plan END,
                 max_limit = CASE WHEN plan IS NULL OR plan = 'none' THEN ${PLAN_DEF.free.limit} ELSE max_limit END,
-                has_claimed_free = TRUE, updated_at = ${now}
+                updated_at = ${now}
             WHERE user_id = ${user.user_id} RETURNING *`;
         user = r[0] || user;
     }
@@ -368,7 +422,7 @@ export async function authWithPassword(sql, req, res, data) {
 async function trialInfo(sql, user) {
     if (!user || PAID.includes(user.plan)) return { freeTrialStartedAt: null, freeTrialEndsAt: null };
     try {
-        const t = await ensureFreeTrial(sql, user.email, user.user_id);
+        const t = await ensureFreeTrial(sql, user.email);
         return { freeTrialStartedAt: t.start || null, freeTrialEndsAt: t.end || 0 };
     } catch (e) { return { freeTrialStartedAt: null, freeTrialEndsAt: null }; }
 }

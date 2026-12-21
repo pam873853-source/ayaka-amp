@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
-import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar } from './_lib/account.js';
+import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -263,6 +263,7 @@ export default async function handler(req, res) {
             case 'consumeLimit':  { const r = await consumeLimit(sql, req, data); return res.status(r.status).json(r.body); }
             case 'updateProfile': { const r = await updateProfile(sql, req, data); return res.status(r.status).json(r.body); }
             case 'getAvatar':     { res.setHeader('Cache-Control', 'no-store'); const r = await getAvatar(sql, req); return res.status(r.status).json(r.body); }
+            case 'claimStarter':  { const r = await claimStarter(sql, req); return res.status(r.status).json(r.body); }
             case 'myBills':       { res.setHeader('Cache-Control', 'no-store'); const r = await myBills(sql, req); return res.status(r.status).json(r.body); }
 
             case 'getUsers': {

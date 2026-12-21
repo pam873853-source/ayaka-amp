@@ -114,9 +114,9 @@ async function authenticate(req, res) {
 const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const fmtWita = (ts) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', dateStyle: 'long', timeStyle: 'short' }).format(new Date(ts)) + ' WITA';
 function blocked(res, acc, email) {
-    const msg = acc.noTrial || !acc.until
-        ? `Plan akun ${email} sudah berakhir. API key tidak bisa dipakai lagi. Upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`
-        : `Bill Plan Free 3 hari untuk ${email} sudah habis (${fmtWita(acc.until)}). API key tidak bisa dipakai, dibuat, atau diganti lagi. Upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`;
+    const msg = acc.unclaimed || !acc.until
+        ? `Plan Free untuk ${email} belum aktif. Login lalu klaim Starter (3 hari) di menu Profil https://ayakasync-am.my.id, atau upgrade ke Plan Pro / Enterprise.`
+        : `Starter Plan Free 3 hari untuk ${email} sudah habis (${fmtWita(acc.until)}). Klaim Starter lagi di menu Profil (seminggu sekali) atau upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`;
     return fail(res, 403, msg, { result: { plan: acc.plan, expired_at: acc.until ? new Date(acc.until).toISOString() : null, upgrade: 'https://ayakasync-am.my.id' } });
 }
 

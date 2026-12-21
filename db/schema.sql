@@ -28,6 +28,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT;
 -- Foto profil (data URL WebP/JPEG 256px, maks 300 KB) + versinya untuk sinkron real-time
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_updated_at BIGINT;
+-- Claim Starter (Plan Free 3 hari, klaim ulang seminggu sekali dari Profil)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS starter_claimed_at BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS starter_expires_at BIGINT;
 
 -- ============================================================
 -- 2. SESSIONS — Sesi Login Real-time (riwayat login/logout)

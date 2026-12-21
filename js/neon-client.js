@@ -44,6 +44,7 @@ export class NeonClient {
     async consumeLimit(amount = 1) { return orderCall('consumeLimit', { amount }); }
     async updateProfile(d) { return orderCall('updateProfile', d); }
     async getAvatar() { return orderCall('getAvatar'); }
+    async claimStarter() { return orderCall('claimStarter'); }
     async myBills() { return (await orderCall('myBills')).rows || []; }
     async adminListOrders(cred) { return (await orderCall('adminListOrders', cred)).rows || []; }
     async adminSetOrderStatus(cred, orderId, status) { return (await orderCall('adminSetOrderStatus', { ...cred, orderId, status })).order; }
