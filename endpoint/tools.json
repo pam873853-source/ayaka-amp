@@ -495,5 +495,680 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Image Grayscale",
+    "endpoint": "/api/v1/tools/image/grayscale",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Invert",
+    "endpoint": "/api/v1/tools/image/invert",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Sepia",
+    "endpoint": "/api/v1/tools/image/sepia",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Adjust",
+    "endpoint": "/api/v1/tools/image/adjust",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "brightness",
+        "required": false,
+        "description": "-255 sampai 255",
+        "example": "20"
+      },
+      {
+        "name": "contrast",
+        "required": false,
+        "description": "-254 sampai 254",
+        "example": "40"
+      },
+      {
+        "name": "saturation",
+        "required": false,
+        "description": "-100 sampai 300",
+        "example": "60"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Threshold",
+    "endpoint": "/api/v1/tools/image/threshold",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "level",
+        "required": false,
+        "description": "0-255 (default 128)",
+        "example": "128"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Blur",
+    "endpoint": "/api/v1/tools/image/blur",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "radius",
+        "required": false,
+        "description": "1-10 (default 2)",
+        "example": "4"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Pixelate",
+    "endpoint": "/api/v1/tools/image/pixelate",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "description": "Ukuran kotak piksel 2-200 (default 8)",
+        "example": "16"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Circle Crop",
+    "endpoint": "/api/v1/tools/image/circle",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Border",
+    "endpoint": "/api/v1/tools/image/border",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "description": "Tebal border 1-500 px (default 10)",
+        "example": "20"
+      },
+      {
+        "name": "color",
+        "required": false,
+        "description": "Warna hex (default #000000)",
+        "example": "#ff3366"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Compress PNG",
+    "endpoint": "/api/v1/tools/image/compress",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Resize",
+    "endpoint": "/api/v1/tools/image/resize",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "width",
+        "required": false,
+        "description": "Lebar px (isi width atau height)",
+        "example": "500"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "description": "Tinggi px"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Crop",
+    "endpoint": "/api/v1/tools/image/crop",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "x",
+        "required": false,
+        "description": "Posisi X",
+        "example": "100"
+      },
+      {
+        "name": "y",
+        "required": false,
+        "description": "Posisi Y",
+        "example": "50"
+      },
+      {
+        "name": "width",
+        "required": false,
+        "description": "Lebar",
+        "example": "400"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "description": "Tinggi",
+        "example": "300"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Flip",
+    "endpoint": "/api/v1/tools/image/flip",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "direction",
+        "required": false,
+        "description": "horizontal (default) atau vertical",
+        "example": "vertical"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Rotate",
+    "endpoint": "/api/v1/tools/image/rotate",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "direction",
+        "required": false,
+        "description": "cw (kanan, default), ccw (kiri), atau 180",
+        "example": "cw"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = hasil berupa JSON base64, bukan gambar"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image to BMP",
+    "endpoint": "/api/v1/tools/image/to-bmp",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      }
+    ],
+    "response": "file"
+  },
+  {
+    "name": "Image to PPM",
+    "endpoint": "/api/v1/tools/image/to-ppm",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      }
+    ],
+    "response": "file"
+  },
+  {
+    "name": "Image to Base64",
+    "endpoint": "/api/v1/tools/image/to-base64",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image Average Color",
+    "endpoint": "/api/v1/tools/image/average-color",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image Color Palette",
+    "endpoint": "/api/v1/tools/image/palette",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah warna 1-32 (default 8)",
+        "example": "6"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image Histogram",
+    "endpoint": "/api/v1/tools/image/histogram",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image to ASCII Art",
+    "endpoint": "/api/v1/tools/image/ascii",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "width",
+        "required": false,
+        "description": "Lebar karakter 10-200 (default 60)",
+        "example": "60"
+      },
+      {
+        "name": "text",
+        "required": false,
+        "description": "true = respon teks polos"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "HEX ke RGB",
+    "endpoint": "/api/v1/tools/image/hex2rgb",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "hex",
+        "required": true,
+        "description": "Kode warna hex",
+        "example": "#ff8800"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "RGB ke HEX",
+    "endpoint": "/api/v1/tools/image/rgb2hex",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "r",
+        "required": true,
+        "description": "0-255",
+        "example": "255"
+      },
+      {
+        "name": "g",
+        "required": true,
+        "description": "0-255",
+        "example": "136"
+      },
+      {
+        "name": "b",
+        "required": true,
+        "description": "0-255",
+        "example": "0"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cek Kontras Warna (WCAG)",
+    "endpoint": "/api/v1/tools/image/contrast",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "color1",
+        "required": true,
+        "description": "Warna teks",
+        "example": "#777777"
+      },
+      {
+        "name": "color2",
+        "required": true,
+        "description": "Warna latar",
+        "example": "#ffffff"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Gradient Generator",
+    "endpoint": "/api/v1/tools/image/gradient",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "width",
+        "required": false,
+        "description": "1-4000 (default 800)",
+        "example": "800"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "description": "1-4000 (default 600)",
+        "example": "400"
+      },
+      {
+        "name": "from",
+        "required": false,
+        "description": "Warna awal",
+        "example": "#0ea5e9"
+      },
+      {
+        "name": "to",
+        "required": false,
+        "description": "Warna akhir",
+        "example": "#a855f7"
+      },
+      {
+        "name": "format",
+        "required": false,
+        "description": "png (default) atau svg"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Placeholder Image",
+    "endpoint": "/api/v1/tools/image/placeholder",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "width",
+        "required": false,
+        "description": "1-4000 (default 600)",
+        "example": "600"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "description": "1-4000 (default 400)",
+        "example": "400"
+      },
+      {
+        "name": "text",
+        "required": false,
+        "description": "Teks di tengah",
+        "example": "Ayaka Sync"
+      },
+      {
+        "name": "format",
+        "required": false,
+        "description": "png (default) atau svg"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Tools Catalog",
+    "endpoint": "/api/v1/tools/image/catalog",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "category",
+        "required": false,
+        "description": "popular, convert, edit, layout, effects, pdf, social, bulk, color, dev, generators",
+        "example": "color"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image Tools Search",
+    "endpoint": "/api/v1/tools/image/search",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "background"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Image Tools Info",
+    "endpoint": "/api/v1/tools/image/info",
+    "filename": "imagetools",
+    "method": "GET",
+    "params": [
+      {
+        "name": "slug",
+        "required": true,
+        "description": "Slug tool dari catalog",
+        "example": "png-to-jpg"
+      }
+    ],
+    "response": "json"
   }
 ]
