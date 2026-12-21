@@ -381,7 +381,7 @@ export default async function handler(req, res) {
                 // Harga dihitung di server; kode diskon divalidasi & dikunci ke pesanan ini
                 const basePrice = Number(PLAN_DEF[data.planKey].price) || Number(data.amountNum) || 0;
                 let amountNum = basePrice, dCode = null, dAmount = null;
-                if (data.discountCode) {
+                if (data.discountCode && data.planKey !== 'addon') {
                     const code = normDiscount(data.discountCode);
                     const email = String(sess.user.email || '').toLowerCase();
                     const d = code ? await findUsableDiscount(code, email) : null;
@@ -530,7 +530,8 @@ export default async function handler(req, res) {
                 if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan belum lunas atau sudah diklaim' });
                 const o = orderRow(r[0]);
                 const applied = await applyPlan(sql, sess.user, o.planKey, { orderId: o.orderId, amountNum: o.amountNum, limit: o.limit, source: 'qris' });
-                return res.status(200).json({ success: true, order: { ...o, limit: applied.user.remaining_limit }, user: publicUser(applied.user),
+                const pu = publicUser(applied.user);
+                return res.status(200).json({ success: true, order: { ...o, limit: pu.remainingLimit }, user: pu, addon: !!applied.addon,
                     invoiceId: applied.invoiceId, renewing: applied.renewing, periodStart: applied.periodStart, periodEnd: applied.periodEnd });
             }
             case 'adminListOrders': {
@@ -559,7 +560,8 @@ export default async function handler(req, res) {
                 const voucher = v[0];
                 if (!PLAN_DEF[voucher.plan_key] || voucher.plan_key === 'free') return res.status(400).json({ success: false, error: 'Plan voucher tidak valid' });
                 const applied = await applyPlan(sql, sess.user, voucher.plan_key, { limit: Number(voucher.max_limit), source: `voucher:${code}` });
-                return res.status(200).json({ success: true, planKey: voucher.plan_key, maxLimit: Number(applied.user.max_limit), user: publicUser(applied.user),
+                const pv = publicUser(applied.user);
+                return res.status(200).json({ success: true, planKey: voucher.plan_key, addon: !!applied.addon, maxLimit: pv.maxLimit, user: pv,
                     invoiceId: applied.invoiceId, periodEnd: applied.periodEnd });
             }
             case 'createVoucher': {

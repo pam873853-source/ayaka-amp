@@ -6,6 +6,9 @@
 // - Plan, sisa limit & masa aktif selalu dibaca dari DB (bukan localStorage).
 // - Plan Pro = 1 bulan, Plan Enterprise = 1 tahun (12 bill bulanan).
 //   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
+// - Pro & Enterprise: limit 100 / hari, reset otomatis tiap 00.00 WIB.
+// - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
+//   Selama aktif membuka fitur Custom Order ID di Profil.
 // =====================================================================
 import crypto from 'node:crypto';
 
@@ -13,11 +16,21 @@ export const SESSION_COOKIE = 'ayk_sess';
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;   // sesi berlaku 30 hari sejak terakhir aktif
 export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbeat < 30 dtk
 const WITA_OFFSET_MS = 8 * 3600 * 1000;
+const WIB_OFFSET_MS = 7 * 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+export const DAILY_LIMIT = 100;          // limit harian Pro & Enterprise
+export const ADDON_LIMIT = 50;           // Tambah Limit
+export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
+// Tanggal kalender WIB (YYYY-MM-DD) & jam 00.00 WIB berikutnya
+export const wibDay = (ts = Date.now()) => new Date(ts + WIB_OFFSET_MS).toISOString().slice(0, 10);
+export const nextWibMidnight = (ts = Date.now()) => (Math.floor((ts + WIB_OFFSET_MS) / DAY_MS) + 1) * DAY_MS - WIB_OFFSET_MS;
+export const ORDER_PREFIX_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 
 export const PLAN_DEF = {
     free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0, days: 3 },
-    pro:        { key: 'pro',        label: 'Plan Pro',        limit: 500,  months: 1,  price: 10000 },
-    enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: 1000, months: 12, price: 15000 }
+    pro:        { key: 'pro',        label: 'Plan Pro',        limit: DAILY_LIMIT, daily: true, months: 1,  price: 10000 },
+    enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: DAILY_LIMIT, daily: true, months: 12, price: 15000 },
+    addon:      { key: 'addon',      label: 'Tambah Limit',    limit: ADDON_LIMIT, months: 0, hours: 24, price: 1000 }
 };
 const PAID = ['pro', 'enterprise'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -75,6 +88,11 @@ export async function ensureAccountTables(sql) {
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_updated_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_reset_day TEXT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_limit INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_total INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_expires_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_order_id TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL`;
@@ -104,11 +122,28 @@ export async function ensureAccountTables(sql) {
 }
 
 // ---------------- User helpers ----------------
+const isPaidActive = (u, now = Date.now()) => !!u && PAID.includes(u.plan) && Number(u.plan_expires_at || 0) > now;
+const addonActive = (u, now = Date.now()) => !!u && Number(u.addon_expires_at || 0) > now && Number(u.addon_limit || 0) > 0;
+// Custom Order ID terbuka saat Tambah Limit aktif (atau Plan Pro / Enterprise aktif)
+export const canCustomOrderId = (u, now = Date.now()) => isPaidActive(u, now) || (!!u && Number(u.addon_expires_at || 0) > now);
+export const orderPrefixOf = (u) => (u && canCustomOrderId(u) && u.custom_order_id && ORDER_PREFIX_RE.test(u.custom_order_id)) ? u.custom_order_id : null;
+
 export function publicUser(u) {
     if (!u) return null;
+    const now = Date.now();
+    const base = Number(u.remaining_limit || 0), baseMax = Number(u.max_limit || 0);
+    const on = addonActive(u, now);
+    const addon = on ? Number(u.addon_limit || 0) : 0;
+    const addonTotal = on ? Math.max(addon, Number(u.addon_total || 0)) : 0;
+    const paid = isPaidActive(u, now);
     return {
         userId: u.user_id, username: u.username, email: u.email, plan: u.plan,
-        remainingLimit: Number(u.remaining_limit || 0), maxLimit: Number(u.max_limit || 0),
+        // Total yang bisa dipakai = limit utama + Tambah Limit aktif
+        remainingLimit: base + addon, maxLimit: baseMax + addonTotal,
+        baseLimit: base, baseMaxLimit: baseMax,
+        addonLimit: addon, addonTotal, addonExpiresAt: on ? Number(u.addon_expires_at) : null,
+        dailyLimit: paid ? DAILY_LIMIT : null, nextResetAt: paid ? nextWibMidnight(now) : null,
+        customOrderId: u.custom_order_id || null, customOrderIdAllowed: canCustomOrderId(u, now),
         hasClaimedFree: Boolean(u.has_claimed_free),
         // Foto tidak dikirim di setiap heartbeat; cukup versinya. Klien ambil via getAvatar bila berubah.
         avatarVer: u.avatar_updated_at == null ? 0 : Number(u.avatar_updated_at),
@@ -120,7 +155,40 @@ export function publicUser(u) {
 // Turunkan plan yang sudah lewat masa aktif → Free, limit hangus.
 // Juga memberi masa aktif ke data lama (plan berbayar tanpa tanggal kedaluwarsa).
 export async function enforceExpiry(sql, user) {
-    if (!user || !PAID.includes(user.plan)) return { user, expired: false };
+    if (!user) return { user, expired: false };
+    const res = PAID.includes(user.plan) ? await planExpiry(sql, user) : { user, expired: false };
+    res.user = await refreshDaily(sql, res.user);
+    return res;
+}
+
+// Reset harian Pro/Enterprise (00.00 WIB → 100 limit) + hanguskan Tambah Limit yang lewat 24 jam
+async function refreshDaily(sql, user) {
+    if (!user) return user;
+    const now = Date.now();
+    if (Number(user.addon_limit || 0) > 0 || user.addon_expires_at != null) {
+        if (Number(user.addon_expires_at || 0) <= now) {
+            const r = await sql`UPDATE users SET addon_limit = 0, addon_total = 0, addon_expires_at = NULL, updated_at = ${now}
+                WHERE user_id = ${user.user_id} AND (addon_expires_at IS NULL OR addon_expires_at <= ${now}) RETURNING *`;
+            if (r[0]) user = r[0];
+        }
+    }
+    if (isPaidActive(user, now)) {
+        const today = wibDay(now);
+        if (user.daily_reset_day !== today) {
+            // Data lama (belum pernah reset): sisa hari ini tidak dikurangi bila masih di atas 100
+            const r = await sql`UPDATE users SET
+                    remaining_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${DAILY_LIMIT}) ELSE ${DAILY_LIMIT} END,
+                    max_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${DAILY_LIMIT}) ELSE ${DAILY_LIMIT} END,
+                    daily_reset_day = ${today}, updated_at = ${now}
+                WHERE user_id = ${user.user_id} AND daily_reset_day IS DISTINCT FROM ${today} RETURNING *`;
+            if (r[0]) user = r[0];
+            else { const again = await sql`SELECT * FROM users WHERE user_id = ${user.user_id} LIMIT 1`; if (again[0]) user = again[0]; }
+        }
+    }
+    return user;
+}
+
+async function planExpiry(sql, user) {
     const now = Date.now();
     if (user.plan_expires_at == null) {
         const def = PLAN_DEF[user.plan];
@@ -143,6 +211,8 @@ export async function sweepExpired(sql) {
     await sql`UPDATE users SET plan = 'free', max_limit = ${PLAN_DEF.free.limit}, remaining_limit = 0,
             plan_started_at = NULL, plan_expires_at = NULL, updated_at = ${now}
         WHERE plan IN ('pro', 'enterprise') AND plan_expires_at IS NOT NULL AND plan_expires_at <= ${now}`;
+    await sql`UPDATE users SET addon_limit = 0, addon_total = 0, addon_expires_at = NULL, updated_at = ${now}
+        WHERE addon_expires_at IS NOT NULL AND addon_expires_at <= ${now}`;
     await sql`UPDATE bills SET status = 'expired' WHERE status = 'paid' AND period_end <= ${now}`;
 }
 
@@ -320,8 +390,15 @@ export async function consumeLimit(sql, req, data) {
     if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' } };
     const n = Math.max(1, Math.min(1000, Math.floor(Number(data.amount) || 1)));
     const exp = await enforceExpiry(sql, s.user);
-    const r = await sql`UPDATE users SET remaining_limit = remaining_limit - ${n}, updated_at = ${Date.now()}
-        WHERE user_id = ${exp.user.user_id} AND remaining_limit >= ${n} RETURNING *`;
+    const now = Date.now();
+    // Limit utama dipakai dulu, sisanya diambil dari Tambah Limit yang masih aktif
+    const r = await sql`UPDATE users SET
+            remaining_limit = GREATEST(remaining_limit - ${n}, 0),
+            addon_limit = addon_limit - GREATEST(${n} - remaining_limit, 0),
+            updated_at = ${now}
+        WHERE user_id = ${exp.user.user_id}
+          AND remaining_limit + CASE WHEN addon_expires_at > ${now} THEN addon_limit ELSE 0 END >= ${n}
+        RETURNING *`;
     if (!r.length) return { status: 409, body: { success: false, error: 'Sisa limit tidak cukup', user: publicUser(exp.user) } };
     return { status: 200, body: { success: true, user: publicUser(r[0]) } };
 }
@@ -331,6 +408,7 @@ export async function consumeLimit(sql, req, data) {
 // Perpanjang plan yang sama saat masih aktif → masa aktif disambung & limit ditambah.
 export async function applyPlan(sql, user, planKey, { orderId = null, amountNum = null, limit = null, source = 'order' } = {}) {
     const def = PLAN_DEF[planKey];
+    if (planKey === 'addon') return applyAddon(sql, user, { orderId, amountNum, source });
     if (!def || !PAID.includes(planKey)) throw new Error('Plan tidak valid');
     const now = Date.now();
     ({ user } = await enforceExpiry(sql, user));
@@ -338,11 +416,14 @@ export async function applyPlan(sql, user, planKey, { orderId = null, amountNum 
     const renewing = user.plan === planKey && user.plan_expires_at && Number(user.plan_expires_at) > now;
     const start = renewing ? Number(user.plan_expires_at) : now;
     const end = addMonths(start, def.months);
-    const remaining = renewing ? Number(user.remaining_limit || 0) + planLimit : planLimit;
+    // 100 limit / hari. Perpanjang: sisa hari ini tetap, masa aktif disambung.
+    const remaining = renewing ? Math.max(Number(user.remaining_limit || 0), 0) : DAILY_LIMIT;
+    const maxL = renewing ? Math.max(Number(user.max_limit || 0), DAILY_LIMIT) : DAILY_LIMIT;
     const planStarted = renewing ? Number(user.plan_started_at || now) : now;
 
-    const r = await sql`UPDATE users SET plan = ${planKey}, max_limit = ${remaining}, remaining_limit = ${remaining},
-            plan_started_at = ${planStarted}, plan_expires_at = ${end}, has_claimed_free = TRUE, updated_at = ${now}
+    const r = await sql`UPDATE users SET plan = ${planKey}, max_limit = ${maxL}, remaining_limit = ${remaining},
+            plan_started_at = ${planStarted}, plan_expires_at = ${end}, has_claimed_free = TRUE,
+            daily_reset_day = ${wibDay(now)}, updated_at = ${now}
         WHERE user_id = ${user.user_id} RETURNING *`;
 
     // Bill bulanan: Pro = 1 bill, Enterprise = 12 bill (satu per bulan)
@@ -357,6 +438,26 @@ export async function applyPlan(sql, user, planKey, { orderId = null, amountNum 
                 ${i === 0 ? total : 0}, ${i === 0 ? planLimit : 0}, ${orderId}, ${source}, 'paid', ${now})`;
     }
     return { user: r[0], invoiceId, renewing, periodStart: start, periodEnd: end };
+}
+
+// Tambah Limit: +50 limit selama 24 jam. Beli lagi saat masih aktif → limit ditambah & 24 jam dihitung ulang.
+export async function applyAddon(sql, user, { orderId = null, amountNum = null, source = 'order' } = {}) {
+    const def = PLAN_DEF.addon;
+    const now = Date.now();
+    ({ user } = await enforceExpiry(sql, user));
+    const renewing = addonActive(user, now);
+    const end = now + ADDON_MS;
+    const r = await sql`UPDATE users SET
+            addon_limit = CASE WHEN addon_expires_at > ${now} THEN addon_limit ELSE 0 END + ${def.limit},
+            addon_total = CASE WHEN addon_expires_at > ${now} THEN addon_total ELSE 0 END + ${def.limit},
+            addon_expires_at = ${end}, updated_at = ${now}
+        WHERE user_id = ${user.user_id} RETURNING *`;
+    const d = new Date(now + WITA_OFFSET_MS);
+    const invoiceId = `ADD.${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}${rand(5)}`;
+    await sql`INSERT INTO bills (bill_id, invoice_id, user_id, user_email, plan_key, plan_label, cycle_index, cycle_total, period_label, period_start, period_end, amount_num, plan_limit, order_id, source, status, created_at)
+        VALUES (${invoiceId + '-01'}, ${invoiceId}, ${user.user_id}, ${user.email}, 'addon', ${def.label + ' +' + def.limit}, 1, 1, '24 Jam', ${now}, ${end},
+            ${Number(amountNum) || 0}, ${def.limit}, ${orderId}, ${source}, 'paid', ${now})`;
+    return { user: r[0], invoiceId, renewing, periodStart: now, periodEnd: end, addon: true };
 }
 
 function billRow(b, now) {
@@ -396,6 +497,13 @@ export async function updateProfile(sql, req, data) {
         if (username.length < 2) return { status: 400, body: { success: false, error: 'Nama pengguna minimal 2 karakter' } };
         const r = await sql`UPDATE users SET username = ${username}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
         await sql`UPDATE sessions SET username = ${username} WHERE user_id = ${user.user_id} AND is_active = TRUE`;
+        user = r[0] || user;
+    }
+    if (data.customOrderId !== undefined) {
+        const v = String(data.customOrderId || '').trim();
+        if (v && !canCustomOrderId(user)) return { status: 403, body: { success: false, error: 'Custom Order ID hanya untuk pengguna Tambah Limit / Plan Pro / Enterprise yang aktif' } };
+        if (v && !ORDER_PREFIX_RE.test(v)) return { status: 400, body: { success: false, error: 'Order ID 2-24 karakter: huruf, angka, titik, strip, atau garis bawah' } };
+        const r = await sql`UPDATE users SET custom_order_id = ${v ? v.toUpperCase() : null}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
         user = r[0] || user;
     }
     if (data.avatar !== undefined) {

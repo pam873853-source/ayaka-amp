@@ -177,5 +177,59 @@ window.saveProfileName = async function(e) {
     }
 };
 
-document.addEventListener('input', e => { if (e.target?.id === 'profile-name-input') e.target.dataset.dirty = '1'; });
+// ---------- Custom Order ID ----------
+const DEFAULT_ORDER_PREFIX = 'GPA';
+const COID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
+export function renderCoid() {
+    const box = $('coid-box'); if (!box) return;
+    const logged = userAccountState.isLoggedIn;
+    box.classList.toggle('hidden', !logged);
+    if (!logged) return;
+    const allowed = !!userAccountState.customOrderIdAllowed;
+    const input = $('coid-input'), btn = $('btn-save-coid');
+    if (input) {
+        input.disabled = !allowed;
+        if (document.activeElement !== input && !input.dataset.dirty) input.value = userAccountState.customOrderId || '';
+    }
+    if (btn) btn.disabled = !allowed;
+    const badge = $('coid-badge');
+    if (badge) {
+        badge.textContent = allowed ? 'Aktif' : 'Terkunci';
+        badge.className = 'text-[9px] font-black uppercase border border-black px-1.5 py-0.5 rounded ' + (allowed ? 'bg-emerald-300' : 'bg-zinc-200');
+    }
+    const prefix = (allowed && userAccountState.customOrderId) ? userAccountState.customOrderId : DEFAULT_ORDER_PREFIX;
+    if ($('coid-preview')) $('coid-preview').textContent = `${prefix}-12345`;
+    const note = $('coid-note');
+    if (note) note.textContent = allowed
+        ? 'Order ID ini dipakai saat aktivasi premium (website & REST API). Kosongkan lalu simpan untuk kembali ke default.'
+        : 'Beli Tambah Limit (Rp 1.000) atau Plan Pro / Enterprise di menu Pricing untuk membuka fitur ini.';
+}
+window.__ayakaRenderCoid = renderCoid;
+
+window.saveCustomOrderId = async function(e) {
+    e?.preventDefault();
+    if (!userAccountState.customOrderIdAllowed) { showToast('Custom Order ID terbuka setelah membeli Tambah Limit.', 'warn'); return; }
+    const input = $('coid-input');
+    const v = (input?.value || '').trim().toUpperCase();
+    if (v && !COID_RE.test(v)) { showToast('Order ID 2-24 karakter: huruf, angka, titik, strip, atau garis bawah.', 'warn'); return; }
+    const btn = $('btn-save-coid'); const old = btn?.innerHTML;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i>'; }
+    try {
+        const r = await neonDb.updateProfile({ customOrderId: v });
+        if (input) delete input.dataset.dirty;
+        applyServerUser(r.user);
+        showToast(v ? `Custom Order ID disimpan: ${r.user.customOrderId}-12345` : 'Order ID kembali ke default.', 'success');
+    } catch (err) {
+        showToast('Gagal menyimpan Order ID: ' + err.message, 'error');
+    } finally {
+        if (btn) { btn.disabled = !userAccountState.customOrderIdAllowed; btn.innerHTML = old; }
+        renderCoid();
+    }
+};
+
+document.addEventListener('input', e => {
+    if (e.target?.id === 'profile-name-input') e.target.dataset.dirty = '1';
+    if (e.target?.id === 'coid-input') { e.target.dataset.dirty = '1'; const v = e.target.value.trim().toUpperCase(); const p = $('coid-preview'); if (p) p.textContent = `${v || DEFAULT_ORDER_PREFIX}-12345`; }
+});
+renderCoid();
 renderAvatar();

@@ -5,7 +5,7 @@ import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_
 
 const ADMIN_WA = '6282339430604';
 let targetUpgradePlan = 'pro';
-let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 500 };
+let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 100 };
 // Pesanan yang sedang dibuka di modal
 let qrisState = { orderId: '', amount: 0, payload: '', expiresAt: 0, timer: null };
 let currentOrder = null;
@@ -176,8 +176,13 @@ async function applyPaidOrder(o) {
     // Kode diskon sudah terpakai di pesanan lunas ini: lepas dari form
     if (o.discountCode && window.resetDiscountCode) window.resetDiscountCode();
     const until = fmtDate(r.periodEnd, true);
-    appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif sampai ${until} (${userAccountState.remainingLimit} limit). Bill ${r.invoiceId}.`, 'success');
-    showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · ${userAccountState.remainingLimit} limit.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
+    if (r.addon || claimed.planKey === 'addon') {
+        appendTerminalLog(`Pembayaran ${o.orderId} lunas. Tambah Limit +50 aktif sampai ${until} (total ${userAccountState.remainingLimit} limit). Bill ${r.invoiceId}.`, 'success');
+        showToast(`+50 limit aktif sampai ${until} · total ${userAccountState.remainingLimit} limit. Custom Order ID terbuka di Profil.`, 'success', { title: 'Tambah Limit aktif', duration: 5000 });
+    } else {
+        appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif sampai ${until} (${userAccountState.remainingLimit} limit, reset 00.00 WIB ke 100). Bill ${r.invoiceId}.`, 'success');
+        showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · 100 limit/hari, reset otomatis 00.00 WIB.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
+    }
     window.loadMyBills();
     return true;
 }
@@ -195,7 +200,9 @@ function renderStatus(o) {
         pending:   ['fa-hourglass-half', '', 'Pembayaran belum terkonfirmasi', 'Sudah scan & bayar QR? Kirim bukti ke WA admin supaya pesanan cepat diverifikasi.'],
         expired:   ['fa-clock', '', 'QR sudah kedaluwarsa', 'Kalau kamu sudah bayar sebelum QR habis, kirim bukti ke WA admin. Kalau belum, buat QR baru.'],
         waiting:   ['fa-paper-plane', '', 'Bukti terkirim ke admin', 'Admin sedang mencocokkan pembayaran. Plan aktif otomatis begitu admin menandai lunas.'],
-        paid:      ['fa-circle-check', 'ok', 'Pembayaran lunas', `${o.planLabel} sudah aktif di akun kamu${userAccountState.planExpiresAt ? ` sampai ${fmtDate(userAccountState.planExpiresAt, true)}` : ''}. Lihat bill di halaman Plan.`],
+        paid:      ['fa-circle-check', 'ok', 'Pembayaran lunas', o.planKey === 'addon'
+            ? `Tambah Limit +50 sudah aktif${userAccountState.addonExpiresAt ? ` sampai ${fmtDate(userAccountState.addonExpiresAt, true)}` : ''}. Custom Order ID terbuka di Profil.`
+            : `${o.planLabel} sudah aktif di akun kamu${userAccountState.planExpiresAt ? ` sampai ${fmtDate(userAccountState.planExpiresAt, true)}` : ''}. Lihat bill di halaman Pricing.`],
         rejected:  ['fa-circle-xmark', 'danger', 'Pembayaran ditolak', 'Admin tidak menemukan pembayaran untuk Order ID ini. Hubungi admin bila ini keliru.'],
         cancelled: ['fa-ban', 'danger', 'Pesanan dibatalkan', 'Pesanan ini sudah dibatalkan. Buat pesanan baru kalau ingin upgrade.']
     }[st] || ['fa-circle-info', '', st, ''];
@@ -203,7 +210,7 @@ function renderStatus(o) {
     $('pay-status-title').textContent = meta[2];
     $('pay-status-desc').textContent = meta[3];
     $('pay-sum-order').textContent = o.orderId;
-    $('pay-sum-plan').textContent = `${o.planLabel}${o.limit ? ` · ${o.limit} limit` : ''}`;
+    $('pay-sum-plan').textContent = o.planKey === 'addon' ? `${o.planLabel} · +50 limit · 24 jam` : `${o.planLabel} · 100 limit/hari`;
     $('pay-sum-amount').textContent = o.amountNum ? formatRupiah(o.amountNum) : o.amount;
     const chip = $('pay-sum-status'); chip.textContent = STATUS_TEXT[st] || st; chip.className = `order-chip st-${st}`;
 
@@ -438,9 +445,11 @@ window.openRedeemModal = function(planType) {
     const input = document.getElementById('redeem-code-input');
 
     if (title) {
-        title.textContent = planType === 'enterprise'
-            ? 'Upgrade ke Plan Enterprise (1000 Limit · 1 Tahun)'
-            : 'Upgrade ke Plan Pro (500 Limit · 1 Bulan)';
+        title.textContent = planType === 'addon'
+            ? 'Tambah Limit (+50 Limit · 24 Jam)'
+            : planType === 'enterprise'
+            ? 'Upgrade ke Plan Enterprise (100 Limit/Hari · 1 Tahun)'
+            : 'Upgrade ke Plan Pro (100 Limit/Hari · 1 Bulan)';
     }
     if (input) input.value = '';
 
@@ -501,7 +510,7 @@ window.handleRedeemPlanCode = async function() {
                 `Voucher ${code} berhasil di-redeem. Plan: ${res.planKey.toUpperCase()} (${res.maxLimit} limit) sampai ${fmtDate(res.periodEnd, true)}.`,
                 "success"
             );
-            showToast(`Selamat! Plan ${res.planKey.toUpperCase()} aktif sampai ${fmtDate(res.periodEnd)} (${res.maxLimit} limit)!`);
+            showToast(res.addon ? `Tambah Limit +50 aktif sampai ${fmtDate(res.periodEnd, true)}.` : `Plan ${res.planKey.toUpperCase()} aktif sampai ${fmtDate(res.periodEnd)} (100 limit/hari, reset 00.00 WIB).`);
         } else {
             appendTerminalLog(`Voucher ${code} gagal: ${res?.error || 'Tidak valid'}`, "error");
             showToast(res?.error || "Kode voucher tidak valid atau sudah dipakai!");

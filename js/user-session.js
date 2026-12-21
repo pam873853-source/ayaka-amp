@@ -5,8 +5,9 @@ import { neonDb } from './neon-client.js';
 export const PLAN_CONFIG = {
     none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false, months: 0, durationLabel: '-' },
     free: { name: 'FREE', maxLimit: 20, canBulk: false, months: 0, days: 3, durationLabel: '3 Hari (API key)' },
-    pro: { name: 'PRO', maxLimit: 500, canBulk: true, months: 1, durationLabel: '1 Bulan' },
-    enterprise: { name: 'ENTERPRISE', maxLimit: 1000, canBulk: true, months: 12, durationLabel: '1 Tahun' }
+    pro: { name: 'PRO', maxLimit: 100, daily: true, canBulk: true, months: 1, durationLabel: '1 Bulan' },
+    enterprise: { name: 'ENTERPRISE', maxLimit: 100, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
+    addon: { name: 'TAMBAH LIMIT', maxLimit: 50, canBulk: false, months: 0, durationLabel: '24 Jam' }
 };
 
 const CACHE_KEY = 'ayaka_user_account_v3';
@@ -44,7 +45,8 @@ function resetToGuest() {
     Object.assign(userAccountState, {
         isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
         remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
-        freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0
+        freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0,
+        baseLimit: 0, addonLimit: 0, addonTotal: 0, addonExpiresAt: null, dailyLimit: null, nextResetAt: null, customOrderId: null, customOrderIdAllowed: false
     });
 }
 
@@ -60,7 +62,10 @@ export function applyServerAccount(p) {
         plan: u.plan || 'free', remainingLimit: u.remainingLimit, maxLimit: u.maxLimit,
         hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt,
         ...(u.freeTrialEndsAt !== undefined ? { freeTrialStartedAt: u.freeTrialStartedAt, freeTrialEndsAt: u.freeTrialEndsAt } : {}),
-        avatarVer: u.avatarVer || 0
+        avatarVer: u.avatarVer || 0,
+        baseLimit: u.baseLimit ?? u.remainingLimit, addonLimit: u.addonLimit || 0, addonTotal: u.addonTotal || 0,
+        addonExpiresAt: u.addonExpiresAt || null, dailyLimit: u.dailyLimit || null, nextResetAt: u.nextResetAt || null,
+        customOrderId: u.customOrderId || null, customOrderIdAllowed: !!u.customOrderIdAllowed
     });
     if (p.session) {
         userAccountState.sessionId = p.session.sessionId;
@@ -249,6 +254,18 @@ export function refreshPlanAndProfileUI() {
     if ($('plan-current-name')) $('plan-current-name').textContent = planInfo.name;
     if ($('plan-current-remaining')) $('plan-current-remaining').textContent = rem;
     if ($('plan-current-max')) $('plan-current-max').textContent = max;
+    const extra = $('plan-limit-extra');
+    if (extra) {
+        const parts = [];
+        const addonOn = userAccountState.isLoggedIn && userAccountState.addonLimit > 0 && Number(userAccountState.addonExpiresAt) > serverNow();
+        if (userAccountState.isLoggedIn && userAccountState.dailyLimit) parts.push(`Limit utama ${userAccountState.baseLimit ?? rem}/${userAccountState.dailyLimit} · reset otomatis 00.00 WIB`);
+        if (addonOn) parts.push(`Tambah Limit +${userAccountState.addonLimit} aktif sampai ${new Date(Number(userAccountState.addonExpiresAt)).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`);
+        extra.textContent = parts.join(' · ');
+        extra.classList.toggle('hidden', !parts.length);
+        const note = $('addon-active-note');
+        if (note) { note.textContent = addonOn ? `Aktif: +${userAccountState.addonLimit} limit tersisa. Beli lagi untuk menambah 50 & memperpanjang 24 jam.` : ''; note.classList.toggle('hidden', !addonOn); }
+    }
+    window.__ayakaRenderCoid?.();
     if ($('plan-progress-bar')) {
         const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((rem / max) * 100))) : 0;
         $('plan-progress-bar').style.width = `${pct}%`;

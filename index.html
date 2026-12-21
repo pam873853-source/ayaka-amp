@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=plan2">
+    <link rel="stylesheet" href="/css/style.css?v=plan3">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -86,7 +86,7 @@
                     <span class="text-[9px] font-black bg-emerald-300 border border-black px-1.5 py-0.5 rounded inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse"></span>LIVE</span>
                 </button>
                 <button type="button" id="side-nav-plan" onclick="setActiveTab('plan'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
-                    <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-base w-5 text-center text-yellow-500"></i><span>Plan & Limit</span></div>
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-base w-5 text-center text-yellow-500"></i><span>Pricing</span></div>
                     <span id="sidebar-plan-badge" class="text-[9px] font-black bg-zinc-200 border border-black px-1.5 py-0.5 rounded uppercase">FREE</span>
                 </button>
                 <button type="button" id="side-nav-profil" onclick="setActiveTab('profil'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
@@ -318,11 +318,12 @@
             </div>
             <div class="dash-plans">
                 <div class="dash-plan"><b>FREE</b><strong>Rp 0</strong><small>20 limit · permanen</small><p>Untuk mencoba layanan. Limit tidak reset.</p></div>
-                <div class="dash-plan is-hot"><b>PRO</b><strong>Rp 10.000</strong><small>500 limit · 1 bulan</small><p>1 bill. Buka fitur Bulk Akun.</p></div>
-                <div class="dash-plan"><b>ENTERPRISE</b><strong>Rp 15.000</strong><small>1000 limit · 1 tahun</small><p>12 bill bulanan. Paling hemat.</p></div>
+                <div class="dash-plan is-hot"><b>PRO</b><strong>Rp 10.000</strong><small>100 limit/hari · 1 bulan</small><p>Reset otomatis tiap 00.00 WIB ke 100 limit.</p></div>
+                <div class="dash-plan"><b>ENTERPRISE</b><strong>Rp 15.000</strong><small>100 limit/hari · 1 tahun</small><p>Reset otomatis tiap 00.00 WIB ke 100 limit.</p></div>
+                <div class="dash-plan"><b>TAMBAH LIMIT</b><strong>Rp 1.000</strong><small>+50 limit · 24 jam</small><p>Terpakai setelah limit gratis habis.</p></div>
             </div>
-            <p class="dash-note">Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Perpanjang sebelum habis agar masa aktif disambung dan limit ditambah.</p>
-            <button type="button" onclick="setActiveTab('plan')" class="w-full neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-crown text-yellow-400"></i> Lihat &amp; upgrade plan</button>
+            <p class="dash-note">Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Pro &amp; Enterprise reset otomatis tiap 00.00 WIB ke 100 limit. Perpanjang sebelum habis agar masa aktif disambung.</p>
+            <button type="button" onclick="setActiveTab('plan')" class="w-full neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-crown text-yellow-400"></i> Lihat Pricing</button>
         </section>
 
         <section class="neo-card p-4 space-y-3 dash-info">
@@ -525,23 +526,24 @@
         </section>
 
         <section id="doc-plan" class="neo-card p-5 space-y-3 scroll-mt-48">
-            <span class="mono-label">03 — Plan & Limit</span>
+            <span class="mono-label">03 — Pricing</span>
             <h3 class="text-base font-black">Pilihan plan</h3>
             <div class="doc-table">
                 <div class="doc-tr doc-th"><span>Plan</span><span>Limit</span><span>Harga</span></div>
                 <div class="doc-tr"><span>Free</span><span>20 (permanen)</span><span>Rp 0</span></div>
-                <div class="doc-tr"><span>Pro</span><span>500 / 1 bulan</span><span>Rp 10.000</span></div>
-                <div class="doc-tr"><span>Enterprise</span><span>1000 / 1 tahun</span><span>Rp 15.000</span></div>
+                <div class="doc-tr"><span>Pro</span><span>100/hari · 1 bulan</span><span>Rp 10.000</span></div>
+                <div class="doc-tr"><span>Enterprise</span><span>100/hari · 1 tahun</span><span>Rp 15.000</span></div>
+                <div class="doc-tr"><span>Tambah Limit</span><span>+50 · 24 jam</span><span>Rp 1.000</span></div>
             </div>
-            <p class="text-[11px] font-semibold text-gray-500">Plan berbayar memakai <b>sistem bill</b>: Pro aktif 1 bulan (1 bill), Enterprise aktif 1 tahun (12 bill bulanan). Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Perpanjang plan yang sama sebelum habis → masa aktif disambung & limit ditambah.</p>
-            <p class="text-[11px] font-semibold text-gray-500">Plan Pro & Enterprise membuka fitur <b>Bulk Akun Generator</b>. Punya kode diskon (format <span class="font-mono">AYK-XXXX</span>)? Masukkan di halaman Plan sebelum bayar.</p>
+            <p class="text-[11px] font-semibold text-gray-500">Plan berbayar memakai <b>sistem bill</b>: Pro aktif 1 bulan (1 bill), Enterprise aktif 1 tahun (12 bill bulanan). Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Limit Pro &amp; Enterprise reset otomatis tiap 00.00 WIB ke 100 limit. Perpanjang plan yang sama sebelum habis → masa aktif disambung. <b>Tambah Limit</b> (Rp 1.000) memberi +50 limit selama 24 jam, terpakai setelah limit utama habis, dan membuka fitur Custom Order ID di Profil.</p>
+            <p class="text-[11px] font-semibold text-gray-500">Plan Pro & Enterprise membuka fitur <b>Bulk Akun Generator</b>. Punya kode diskon (format <span class="font-mono">AYK-XXXX</span>)? Masukkan di halaman Pricing sebelum bayar.</p>
         </section>
 
         <section id="doc-bayar" class="neo-card p-5 space-y-3 scroll-mt-48">
             <span class="mono-label">04 — Pembayaran</span>
             <h3 class="text-base font-black">Bayar pakai QRIS dinamis</h3>
             <ol class="doc-steps">
-                <li>Di halaman <b>Plan & Limit</b>, tekan <b>Bayar QR</b> pada plan yang dipilih.</li>
+                <li>Di halaman <b>Pricing</b>, tekan <b>Bayar QR</b> pada plan yang dipilih.</li>
                 <li>Sistem membuat <b>QRIS dinamis</b> khusus pesananmu, lengkap dengan nominal dan Order ID. Merchant: <b>OLPI STORE</b>.</li>
                 <li>Scan pakai DANA, GoPay, OVO, ShopeePay, m-banking, atau aplikasi berlogo QRIS lainnya. Nominal sudah terisi otomatis.</li>
                 <li>QR <b>berlaku 2 menit</b>. Kalau waktu habis, tekan <b>Buat QR Baru</b>.</li>
@@ -567,7 +569,7 @@
             <h3 class="text-base font-black pb-1">Pertanyaan umum</h3>
             <details class="doc-faq"><summary>Magic link tidak masuk ke email?</summary><p>Cek folder Spam/Promosi. Pastikan email sama dengan akun Alight Motion, lalu kirim ulang setelah beberapa detik.</p></details>
             <details class="doc-faq"><summary>Sudah bayar tapi QR keburu kedaluwarsa?</summary><p>Kalau pembayaran sudah berhasil, hubungi owner lewat menu Bantuan dengan menyertakan Order ID.</p></details>
-            <details class="doc-faq"><summary>Apakah limit bisa reset?</summary><p>Tidak. Limit dipakai sampai habis. Upgrade plan untuk menambah limit.</p></details>
+            <details class="doc-faq"><summary>Apakah limit bisa reset?</summary><p>Plan Free tidak reset. Plan Pro &amp; Enterprise reset otomatis tiap 00.00 WIB ke 100 limit selama plan aktif. Butuh tambahan cepat? Beli Tambah Limit +50 (Rp 1.000, berlaku 24 jam).</p></details>
             <details class="doc-faq"><summary>Premium tidak muncul di aplikasi?</summary><p>Logout lalu login ulang di Alight Motion, atau tutup paksa aplikasinya. Kalau masih gagal, laporkan di menu Bantuan.</p></details>
             <details class="doc-faq"><summary>Riwayat aktivasi ada di mana?</summary><p>Buka sidebar (tombol MENU) lalu pilih Riwayat.</p></details>
         </section>
@@ -721,7 +723,7 @@
             <div class="w-12 h-12 mx-auto rounded-full bg-white border-2 border-black flex items-center justify-center text-xl shadow-[2px_2px_0px_#000]"><i class="fa-solid fa-lock text-lg"></i></div>
             <h2 class="text-base font-black">Akses Khusus Plan Pro & Enterprise</h2>
             <p class="text-xs font-bold text-black/80 leading-relaxed">
-                Akun kamu saat ini berada di <b>Plan Free</b> (Limit 20, tidak bisa akses Bulk Akun). Upgrade ke <b>Plan Pro</b> (Limit 500) atau <b>Plan Enterprise</b> (Limit 1000) untuk membuka fitur ini!
+                Akun kamu saat ini berada di <b>Plan Free</b> (Limit 20, tidak bisa akses Bulk Akun). Upgrade ke <b>Plan Pro</b> atau <b>Plan Enterprise</b> (100 limit/hari, reset 00.00 WIB) untuk membuka fitur ini.
             </p>
             <button type="button" onclick="setActiveTab('plan')" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
                 <i class="fa-solid fa-crown text-yellow-400"></i> Lihat Paket Plan Pro & Enterprise
@@ -730,7 +732,7 @@
         <section id="bulk-unlocked-box" class="neo-card p-5 space-y-4 bg-white hidden">
             <div class="flex items-center justify-between border-b-2 border-black pb-2">
                 <span class="text-[10px] font-black uppercase text-gray-500">API ENDPOINT BULK CUSTOM</span>
-                <span class="text-[10px] font-black text-emerald-600 font-mono" id="bulk-limit-info">Sisa Limit: 500</span>
+                <span class="text-[10px] font-black text-emerald-600 font-mono" id="bulk-limit-info">Sisa Limit: 100</span>
             </div>
             <div>
                 <label class="block text-xs font-black uppercase mb-1">Order ID Google Play (GPA)</label>
@@ -749,11 +751,11 @@
         </section>
     </main>
 
-    <!-- ============ PLAN & LIMIT VIEW ============ -->
+    <!-- ============ PRICING VIEW ============ -->
     <main id="view-plan" class="space-y-4 flex-1 hidden transition-all pt-2">
         <section class="neo-card p-4 space-y-1 bg-white">
             <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 px-2 py-0.5 border border-black rounded">MEMBERSHIP & QUOTA</span>
-            <h1 class="text-xl font-black mt-1">Pilih Plan Ayaka Sync</h1>
+            <h1 class="text-xl font-black mt-1">Pricing Ayaka Sync</h1>
             <p class="text-xs font-semibold text-gray-600">Tingkatkan kapasitas limit aktivasi Anda dan buka fitur eksklusif Bulk Akun.</p>
         </section>
 
@@ -767,11 +769,12 @@
                 <span class="text-2xl font-black font-mono" id="plan-current-remaining">0</span>
                 <span class="text-xs font-bold text-gray-300">dari total <b id="plan-current-max">0</b> limit</span>
             </div>
+            <p id="plan-limit-extra" class="hidden text-[10px] font-bold text-sky-300"></p>
             <div class="w-full h-3 bg-zinc-700 rounded-full overflow-hidden border border-white/20">
                 <div id="plan-progress-bar" class="h-full bg-yellow-400 transition-all duration-300" style="width: 0%;"></div>
             </div>
             <p class="text-[10px] text-amber-300 font-semibold pt-1">
-                ⚠️ Wajib login akun terlebih dahulu untuk mendapatkan Plan Free (20 limit permanen, tanpa reset jika habis). Plan Pro berlaku 1 bulan, Enterprise 1 tahun. Lewat masa aktif, limit otomatis hangus & akun kembali ke Free.
+                ⚠️ Wajib login akun terlebih dahulu untuk mendapatkan Plan Free (20 limit permanen, tanpa reset jika habis). Plan Pro (1 bulan) &amp; Enterprise (1 tahun) dapat 100 limit/hari, reset otomatis tiap 00.00 WIB. Lewat masa aktif, limit otomatis hangus & akun kembali ke Free.
             </p>
         </section>
 
@@ -830,7 +833,7 @@
             <div class="plan-slider-head">
                 <div>
                     <span class="mono-label">Paket</span>
-                    <h3 class="text-base font-black">Pilih Plan Kamu</h3>
+                    <h3 class="text-base font-black">Pricing</h3>
                 </div>
                 <div class="plan-slider-nav">
                     <button type="button" class="plan-nav-btn" data-plan-prev aria-label="Plan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
@@ -875,11 +878,12 @@
                             <span class="text-lg font-black">Rp 10.000</span>
                         </div>
                         <span class="text-[10px] font-black block">/ 1 Bulan</span>
-                        <span class="text-[10px] font-bold text-black/70 block">Total 500 Limit</span>
+                        <span class="text-[10px] font-bold text-black/70 block">100 Limit / Hari</span>
                     </div>
                 </div>
                 <ul class="text-xs font-bold space-y-1 text-black">
-                    <li>✓ Total Limit: <b>500 Aktivasi</b> selama <b>1 bulan</b></li>
+                    <li>✓ Limit: <b>100 Aktivasi / hari</b> selama <b>1 bulan</b></li>
+                    <li>✓ <b>Reset otomatis tiap 00.00 WIB ke 100 limit</b></li>
                     <li>✓ Sistem <b>bill bulanan</b>, bisa diperpanjang (masa aktif disambung)</li>
                     <li>✓ Bebas Akses Fitur <b>Bulk Akun Generator</b></li>
                     <li>✓ Prioritas Server & Kecepatan Tinggi</li>
@@ -890,7 +894,7 @@
                 </ul>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <!-- Memanggil handlePlanPayment agar harga otomatis terpotong -->
-                    <button type="button" onclick="handlePlanPayment('pro', 'Plan Pro', 500, 10000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="handlePlanPayment('pro', 'Plan Pro', 100, 10000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-qrcode text-yellow-400"></i> Bayar QR
                     </button>
                     <button type="button" onclick="openRedeemModal('pro')" class="neo-btn bg-white py-2.5 text-[11px] flex items-center justify-center gap-1.5">
@@ -912,11 +916,12 @@
                             <span class="text-lg font-black">Rp 15.000</span>
                         </div>
                         <span class="text-[10px] font-black block">/ 1 Tahun</span>
-                        <span class="text-[10px] font-bold text-gray-500 block">Total 1000 Limit</span>
+                        <span class="text-[10px] font-bold text-gray-500 block">100 Limit / Hari</span>
                     </div>
                 </div>
                 <ul class="text-xs font-semibold space-y-1 text-gray-800">
-                    <li>✓ Total Limit: <b>1000 Aktivasi</b> selama <b>1 tahun</b></li>
+                    <li>✓ Limit: <b>100 Aktivasi / hari</b> selama <b>1 tahun</b></li>
+                    <li>✓ <b>Reset otomatis tiap 00.00 WIB ke 100 limit</b></li>
                     <li>✓ <b>12 bill bulanan</b> (Januari–Desember) dalam satu invoice</li>
                     <li>✓ Bebas Akses Fitur <b>Bulk Akun Generator</b></li>
                     <li>✓ Semua Benefit Plan Pro + Jalur VIP</li>
@@ -928,10 +933,40 @@
                 </ul>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <!-- Memanggil handlePlanPayment agar harga otomatis terpotong -->
-                    <button type="button" onclick="handlePlanPayment('enterprise', 'Plan Enterprise', 1000, 15000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="handlePlanPayment('enterprise', 'Plan Enterprise', 100, 15000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-qrcode text-yellow-400"></i> Bayar QR
                     </button>
                     <button type="button" onclick="openRedeemModal('enterprise')" class="neo-btn-yellow py-2.5 text-[11px] flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-key"></i> Aktivasi Kode
+                    </button>
+                </div>
+            </div>
+            <!-- TAMBAH LIMIT (add-on 24 jam) -->
+            <div class="plan-slide neo-card p-4 bg-white space-y-2.5 plan-addon" data-plan-name="Tambah Limit">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-black uppercase bg-sky-300 px-2 py-0.5 border border-black rounded">ADD-ON</span>
+                        <h3 class="text-lg font-black mt-0.5">Tambah Limit</h3>
+                    </div>
+                    <div class="text-right">
+                        <div id="price-plan-addon"><span class="text-lg font-black">Rp 1.000</span></div>
+                        <span class="text-[10px] font-black block">/ 24 Jam</span>
+                        <span class="text-[10px] font-bold text-gray-500 block">+50 Limit</span>
+                    </div>
+                </div>
+                <p class="text-xs font-black bg-sky-100 border-2 border-black rounded-lg px-2.5 py-1.5">Tambah 50 limit · berlaku 24 jam</p>
+                <ul class="text-xs font-semibold space-y-1 text-gray-800">
+                    <li>✓ Aktif otomatis setelah bayar</li>
+                    <li>✓ Buka fitur <b>Custom Order ID</b> di Profil</li>
+                    <li>✓ Terpakai setelah limit gratis habis</li>
+                    <li>✓ Hanya 1 hari, setelah itu kembali ke limit gratis</li>
+                </ul>
+                <p id="addon-active-note" class="hidden text-[10px] font-bold text-emerald-700"></p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="handlePlanPayment('addon', 'Tambah Limit', 50, 1000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-qrcode text-yellow-400"></i> Bayar QR
+                    </button>
+                    <button type="button" onclick="openRedeemModal('addon')" class="neo-btn bg-white py-2.5 text-[11px] flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-key"></i> Aktivasi Kode
                     </button>
                 </div>
@@ -1026,6 +1061,20 @@
                 </div>
                 <p class="text-[10px] font-semibold text-gray-500">JPG/PNG/WebP maks 10 MB, otomatis dipotong persegi &amp; dikompres. Perubahan langsung terlihat di perangkat lain yang login dengan akun ini.</p>
                 <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" onchange="handleAvatarFile(this)">
+            </div>
+
+            <!-- CUSTOM ORDER ID (terbuka saat Tambah Limit / Pro / Enterprise aktif) -->
+            <div id="coid-box" class="space-y-2 p-3 border-2 border-black rounded-xl bg-sky-50 hidden">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-black uppercase tracking-wider">Custom Order ID</span>
+                    <span id="coid-badge" class="text-[9px] font-black uppercase bg-zinc-200 border border-black px-1.5 py-0.5 rounded">Terkunci</span>
+                </div>
+                <form onsubmit="saveCustomOrderId(event)" class="flex items-center gap-2">
+                    <input type="text" id="coid-input" maxlength="24" placeholder="Contoh: AYAKA" class="flex-1 min-w-0 neo-input px-3 py-2 text-xs uppercase font-mono" autocomplete="off">
+                    <button type="submit" id="btn-save-coid" class="neo-btn-dark px-3 py-2 text-[11px] flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                </form>
+                <p class="text-[10px] font-semibold text-gray-600">Order ID aktivasi: <span id="coid-preview" class="font-mono font-black">GPA-12345</span></p>
+                <p id="coid-note" class="text-[10px] font-semibold text-gray-500">Beli Tambah Limit (Rp 1.000) di menu Pricing untuk membuka fitur ini.</p>
             </div>
 
             <div class="p-3 bg-zinc-100 border-2 border-black rounded-xl space-y-1.5 text-[11px] font-mono">
@@ -1451,7 +1500,7 @@
                 <i class="fa-solid fa-bolt text-sm"></i><span>Aktivasi</span>
             </button>
             <button id="nav-plan" onclick="setActiveTab('plan')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
-                <i class="fa-solid fa-crown text-sm"></i><span>Plan</span>
+                <i class="fa-solid fa-crown text-sm"></i><span>Pricing</span>
             </button>
             <button id="nav-endpoint" onclick="setActiveTab('endpoint')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-code text-sm"></i><span>Endpoint</span>
@@ -1528,8 +1577,9 @@
             <h2>Pilih plan sesuai kebutuhan.</h2>
             <div class="ld-price">
                 <div class="ld-card"><span class="ld-tag">Starter</span><h3>Free</h3><div class="ld-amt">Rp 0</div><ul><li>20 aktivasi</li><li>Aktivasi magic link</li><li>Ayaka AI</li></ul><button type="button" onclick="enterApp('profil')" class="ld-btn w-full">Login gratis</button></div>
-                <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000<small> / 1 bulan</small></div><ul><li>500 aktivasi selama 1 bulan</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS dinamis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
-                <div class="ld-card"><span class="ld-tag">Unlimited power</span><h3>Enterprise</h3><div class="ld-amt">Rp 15.000<small> / 1 tahun</small></div><ul><li>1000 aktivasi selama 1 tahun</li><li>Semua benefit Pro</li><li>Cocok untuk reseller</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Pilih Enterprise</button></div>
+                <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000<small> / 1 bulan</small></div><ul><li>100 aktivasi/hari selama 1 bulan</li><li>Reset 00.00 WIB ke 100 limit</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS dinamis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
+                <div class="ld-card"><span class="ld-tag">Unlimited power</span><h3>Enterprise</h3><div class="ld-amt">Rp 15.000<small> / 1 tahun</small></div><ul><li>100 aktivasi/hari selama 1 tahun</li><li>Reset 00.00 WIB ke 100 limit</li><li>Semua benefit Pro</li><li>Cocok untuk reseller</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Pilih Enterprise</button></div>
+                <div class="ld-card"><span class="ld-tag">Add-on</span><h3>Tambah Limit</h3><div class="ld-amt">Rp 1.000<small> / 24 jam</small></div><ul><li>Tambah 50 limit · berlaku 24 jam</li><li>Aktif otomatis setelah bayar</li><li>Buka Custom Order ID</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Tambah Limit</button></div>
             </div>
             <div class="ld-qris"><i class="fa-solid fa-qrcode"></i><div><b>Pembayaran QRIS · OLPI STORE</b><span>DANA, GoPay, OVO, ShopeePay, LinkAja & semua m-banking.</span></div></div>
         </section>
@@ -1621,7 +1671,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
     <script src="/js/scroll-anim.js"></script>
     <script src="/js/flow-anim.js"></script>
-    <script src="/js/plan-slider.js?v=1"></script>
+    <script src="/js/plan-slider.js?v=2"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>
@@ -1801,10 +1851,11 @@
         };
 
         // --- PAKAI KODE DISKON (validasi ke server) ---
-        const PLAN_PRICES = { pro: 10000, enterprise: 15000 };
+        const PLAN_PRICES = { pro: 10000, enterprise: 15000, addon: 1000 };
         let activeDiscount = null; // { code, amount }
         function paintPrices() {
             Object.keys(PLAN_PRICES).forEach(k => {
+                if (k === 'addon') return; // diskon tidak berlaku untuk Tambah Limit
                 const el = document.getElementById('price-plan-' + k);
                 if (!el) return;
                 const base = PLAN_PRICES[k];
@@ -1916,8 +1967,9 @@
         // --- TOMBOL "BAYAR QR": harga terpotong + kode dikirim ke server ---
         window.handlePlanPayment = function(planKey, label, limit, originalPrice) {
             const base = PLAN_PRICES[planKey] || originalPrice;
-            const finalPrice = activeDiscount ? Math.max(1000, base - activeDiscount.amount) : base;
-            window.openPlanPaymentModal(planKey, label, rupiah(finalPrice), limit, activeDiscount ? activeDiscount.code : null);
+            const disc = planKey === 'addon' ? null : activeDiscount;
+            const finalPrice = disc ? Math.max(1000, base - activeDiscount.amount) : base;
+            window.openPlanPaymentModal(planKey, label, rupiah(finalPrice), limit, disc ? disc.code : null);
         };
     </script>
 <script>

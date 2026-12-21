@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
-import { apiAccess } from './_lib/account.js';
+import { apiAccess, orderPrefixOf } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
 import { routers as REST_ROUTERS } from './_lib/routers.js';
 
@@ -362,7 +362,9 @@ export default async function handler(req, res) {
                 if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
                 if (!link) return fail(res, 400, 'Field "link" (magic link / oobCode) wajib diisi');
                 if (!productId) return fail(res, 400, 'Field "package" harus "1y" atau "1m"');
-                const r = await verifyAndApply(email.trim(), link, productId);
+                let prefix = null;
+                try { const ou = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; prefix = orderPrefixOf(ou[0]); } catch (e) {}
+                const r = await verifyAndApply(email.trim(), link, productId, prefix);
                 try {
                     const now = Date.now();
                     // Dicatat terpisah: aktivasi via REST API tidak ikut total aktivasi website

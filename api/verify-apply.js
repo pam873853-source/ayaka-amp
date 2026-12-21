@@ -1,3 +1,5 @@
+import { neon } from '@neondatabase/serverless';
+import { getSession, orderPrefixOf } from './_lib/account.js';
 import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
 const HEADERS = {
     "Content-Type": "application/json",
@@ -43,6 +45,15 @@ export default async function handler(req, res) {
         const signinData = await signinRes.json();
         if (!signinRes.ok || !signinData.idToken) throw new Error("Verifikasi Token Gagal");
 
+        // Custom Order ID (Tambah Limit / Pro / Enterprise aktif) dari Profil
+        let prefix = ORDER_ID;
+        try {
+            if (process.env.NEON_DATABASE_URL) {
+                const sess = await getSession(neon(process.env.NEON_DATABASE_URL), req);
+                const p = sess && !sess.ended ? orderPrefixOf(sess.user) : null;
+                if (p) prefix = p;
+            }
+        } catch (e) { /* pakai default */ }
         const codeorder = Math.floor(10000 + Math.random() * 90000).toString();
         const purchaseRes = await fetch('https://us-central1-alight-creative.cloudfunctions.net/verifyPurchase', {
             method: 'POST',
@@ -56,12 +67,12 @@ export default async function handler(req, res) {
                     productId: productId,
                     token: TOKEN,
                     skuType: SKU_TYPE,
-                    orderId: ORDER_ID + "-" + codeorder
+                    orderId: prefix + "-" + codeorder
                 }
             })
         });
         if (!purchaseRes.ok) throw new Error("Gagal menerapkan pembelian premium");
-        return res.status(200).json({ success: true });
+        return res.status(200).json({ success: true, orderId: prefix + "-" + codeorder });
     } catch (e) {
         console.error('verifyAndApply error:', e);
         return res.status(500).json({ success: false, error: e.message });

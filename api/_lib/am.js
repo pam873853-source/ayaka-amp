@@ -48,11 +48,11 @@ export async function sendMagicLink(email) {
     return true;
 }
 
-export async function verifyAndApply(email, link, productId) {
+export async function verifyAndApply(email, link, productId, orderPrefix = null) {
     const API_KEY = process.env.AM_API_KEY;
     const TOKEN = process.env.AM_TOKEN;
     const FIID = process.env.AM_FIREBASE_INSTANCE_ID_TOKEN;
-    const ORDER_ID = process.env.AM_ORDER_ID || 'GPA';
+    const ORDER_ID = orderPrefix || process.env.AM_ORDER_ID || 'GPA';
     const SKU_TYPE = process.env.AM_SKU_TYPE || 'subs';
     if (!API_KEY || !TOKEN) throw Object.assign(new Error('AM config missing'), { code: 503 });
 
