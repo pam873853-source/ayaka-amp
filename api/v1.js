@@ -111,6 +111,16 @@ async function authenticate(req, res) {
     return { ...row, requests_today: upd[0].requests_today, access: acc };
 }
 
+// Normalisasi isian package: "1 y", "1Y", "1 tahun", "yearly", "1 bulan", "monthly" → 1y / 1m
+function pkgKey(v) {
+    const raw = String(v || '').trim();
+    if (PRODUCTS[raw]) return raw;
+    const s = raw.toLowerCase().replace(/[\s_+.-]+/g, '');
+    if (/^(1?y|1?yr|1?year|1?tahun|12m|12bulan|annual|yearly|tahunan)$/.test(s)) return '1y';
+    if (/^(1?m|1?mo|1?month|1?bulan|monthly|bulanan)$/.test(s)) return '1m';
+    return s;
+}
+
 const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const fmtWita = (ts) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', dateStyle: 'long', timeStyle: 'short' }).format(new Date(ts)) + ' WITA';
 function blocked(res, acc, email) {
@@ -387,10 +397,10 @@ export default async function handler(req, res) {
                 if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return fail(res, 405, 'Gunakan method GET dengan query ?email=&link=&package='); }
                 const b = { ...(req.query || {}) };
                 const email = b.email; const link = b.link || b.oobCode;
-                const productId = PRODUCTS[String(b.package || b.productId || '1y')];
+                const productId = PRODUCTS[pkgKey(b.package || b.productId || '1y')];
                 if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
                 if (!link) return fail(res, 400, 'Field "link" (magic link / oobCode) wajib diisi');
-                if (!productId) return fail(res, 400, 'Field "package" harus "1y" atau "1m"');
+                if (!productId) return fail(res, 400, `Field "package" harus "1y" (1 tahun) atau "1m" (1 bulan), diterima: "${String(b.package || '')}"`);
                 let prefix = null;
                 try { const ou = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; prefix = orderPrefixOf(ou[0]); } catch (e) {}
                 const r = await verifyAndApply(email.trim(), link, productId, prefix);

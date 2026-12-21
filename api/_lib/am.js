@@ -17,7 +17,8 @@ export function extractOobCode(fullUrl) {
     if (!fullUrl) return null;
     try {
         let cleanUrl = String(fullUrl).replace(/&amp;/g, '&');
-        try { cleanUrl = decodeURIComponent(cleanUrl); } catch (e) {}
+        // link bisa ter-encode berlapis (mis. %2526oobCode%253D) → decode sampai oobCode terlihat
+        for (let i = 0; i < 4 && !/[?&]oobCode=/i.test(cleanUrl); i++) { try { const d = decodeURIComponent(cleanUrl); if (d === cleanUrl) break; cleanUrl = d; } catch (e) { break; } }
         const match = cleanUrl.match(/[?&]oobCode=([a-zA-Z0-9_-]+)/i) || cleanUrl.match(/oobCode=([a-zA-Z0-9_-]+)/i);
         if (match && match[1]) return match[1];
         return cleanUrl.trim();
