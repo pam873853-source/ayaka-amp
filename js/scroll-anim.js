@@ -57,8 +57,10 @@
                 duration: opts.duration ?? 0.6, delay: opts.delay ?? 0, ease: 'power2.out',
                 scrollTrigger: {
                     trigger: el, scroller,
-                    start: 'top 92%', end: 'bottom 6%',
-                    toggleActions: 'play reverse play reverse'
+                    start: 'top 92%',
+                    // Hanya sembunyi lagi saat di-scroll balik ke atas melewati titik awal.
+                    // Tidak menghilang saat di-scroll ke bawah (section panjang seperti daftar bill tetap terlihat).
+                    toggleActions: 'play none play reverse'
                 }
             });
     }
@@ -102,7 +104,7 @@
         items.forEach((el, i) => reveal(el, { delay: Math.min(i, 3) * 0.05 }));
         // grid di dalam section: stagger anak-anaknya
         view.querySelectorAll(':scope > section.grid').forEach(g => {
-            gsap.fromTo(g.children, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 92%', end: 'bottom 6%', toggleActions: 'play reverse play reverse' } });
+            gsap.fromTo(g.children, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 92%', toggleActions: 'play none play reverse' } });
         });
     }
 
@@ -137,4 +139,12 @@
         if (now !== prevLanding) { prevLanding = now; setTimeout(refreshSoon, 350); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('themechange', () => ScrollTrigger.refresh());
+    // Konten yang dimuat belakangan (bill, pesanan, endpoint) / <details> dibuka-tutup mengubah tinggi halaman:
+    // hitung ulang posisi trigger supaya animasi tidak memakai posisi lama.
+    if ('ResizeObserver' in window) {
+        let rt = 0;
+        const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); });
+        document.querySelectorAll('main[id^="view-"]').forEach(v => ro.observe(v));
+    }
+    document.addEventListener('toggle', e => { if (e.target && e.target.tagName === 'DETAILS') setTimeout(() => ScrollTrigger.refresh(), 50); }, true);
 })();
