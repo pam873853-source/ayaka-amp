@@ -377,9 +377,9 @@ export default async function handler(req, res) {
             case 'am/verif':
             case 'activate':
             case 'verify': {
-                // GET dengan query (?email=&link=&package=). POST tetap diterima untuk klien lama.
-                if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'Gunakan method GET');
-                const b = getBody(req);
+                // Hanya GET dengan query (?email=&link=&package=). POST ditolak (405).
+                if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return fail(res, 405, 'Gunakan method GET dengan query ?email=&link=&package='); }
+                const b = { ...(req.query || {}) };
                 const email = b.email; const link = b.link || b.oobCode;
                 const productId = PRODUCTS[String(b.package || b.productId || '1y')];
                 if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
