@@ -136,6 +136,7 @@ async function ensureTables() {
     )`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_code TEXT`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_amount INTEGER`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS user_hidden BOOLEAN NOT NULL DEFAULT FALSE`;
     // Kode AYK-E3ZN8P: berlaku 2 hari (sampai Minggu 20 Des 2026 22:22 WITA)
     await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at)
         VALUES ('AYK-E3ZN8P', 5000, 1797603720000, 1797776520000)
@@ -482,7 +483,7 @@ export default async function handler(req, res) {
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
             case 'getMyOrders': {
-                const r = await sql`SELECT * FROM payments WHERE lower(user_email) = ${String(data.email || '').toLowerCase()} AND order_id IS NOT NULL ORDER BY timestamp DESC LIMIT 20`;
+                const r = await sql`SELECT * FROM payments WHERE lower(user_email) = ${String(data.email || '').toLowerCase()} AND order_id IS NOT NULL AND user_hidden = FALSE ORDER BY timestamp DESC LIMIT 20`;
                 return res.status(200).json({ success: true, rows: r.map(orderRow) });
             }
             case 'markOrderWaiting': {
@@ -498,6 +499,25 @@ export default async function handler(req, res) {
                     RETURNING *`;
                 if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan sudah diproses, tidak bisa dibatalkan' });
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
+            }
+            case 'deleteMyOrders': {
+                // Hapus transaksi dari daftar "Pesanan Saya" (soft delete: riwayat tetap ada untuk admin & invoice)
+                // Yang boleh dihapus: dibatalkan, ditolak, QR kedaluwarsa, atau lunas yang plan-nya sudah aktif.
+                const sess = await getSession(sql, req);
+                if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                const email = String(sess.user.email || '').toLowerCase();
+                const all = data.all === true;
+                const id = String(data.orderId || '').toUpperCase();
+                if (!all && !ORDER_RE.test(id)) return res.status(400).json({ success: false, error: 'Order ID tidak valid' });
+                const r = await sql`UPDATE payments SET user_hidden = TRUE, updated_at = ${now}
+                    WHERE lower(user_email) = ${email} AND order_id IS NOT NULL AND user_hidden = FALSE
+                      AND (${all} OR order_id = ${id})
+                      AND (status IN ('cancelled', 'rejected', 'expired')
+                           OR (status = 'paid' AND applied = TRUE)
+                           OR (status = 'pending' AND expires_at IS NOT NULL AND expires_at < ${now}))
+                    RETURNING order_id`;
+                if (!all && !r.length) return res.status(409).json({ success: false, error: 'Transaksi ini masih diproses (menunggu bayar / verifikasi / belum diklaim), jadi belum bisa dihapus.' });
+                return res.status(200).json({ success: true, deleted: r.map(x => x.order_id), count: r.length });
             }
             case 'claimOrder': {
                 // Plan hanya boleh diterapkan sekali setelah admin menandai lunas, ke akun sesi yang login

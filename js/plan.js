@@ -322,11 +322,15 @@ window.openOrderStatus = async function(orderId) {
 
 // ---------------- Pesanan Saya ----------------
 function esc(v) { return String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+// Transaksi yang boleh dihapus dari daftar: dibatalkan, ditolak, kedaluwarsa, atau lunas & plan sudah aktif
+function canDeleteOrder(o, st) { return ['cancelled', 'rejected', 'expired'].includes(st) || (st === 'paid' && o.applied); }
+let myOrdersCache = [];
 window.loadMyOrders = async function() {
     const list = $('my-orders-list'); if (!list) return;
     if (!userAccountState.isLoggedIn) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat pesanan kamu.</p>'; return; }
     try {
         const rows = await neonDb.getMyOrders(userAccountState.email);
+        myOrdersCache = rows;
         if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada pesanan.</p>'; return; }
         list.innerHTML = rows.map(o => {
             const st = o.status === 'pending' && o.expiresAt && Date.now() > o.expiresAt ? 'expired' : o.status;
@@ -338,11 +342,35 @@ window.loadMyOrders = async function() {
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span class="order-chip st-${st}">${STATUS_TEXT[st] || esc(st)}</span>
                     <button type="button" class="neo-btn px-2.5 py-1.5 text-[10px]" onclick="openOrderStatus('${esc(o.orderId)}')">Cek</button>
+                    ${canDeleteOrder(o, st) ? `<button type="button" class="neo-btn btn-del-orders px-2.5 py-1.5 text-[10px]" title="Hapus transaksi" aria-label="Hapus transaksi ${esc(o.orderId)}" onclick="deleteMyOrders('${esc(o.orderId)}')"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                 </div></div>`;
         }).join('');
     } catch (e) {
         list.innerHTML = `<p class="text-[11px] font-semibold text-gray-500">Gagal memuat pesanan: ${esc(e.message)}</p>`;
     }
+};
+
+// Hapus transaksi pembelian Plan (satu pesanan, atau semua yang sudah selesai bila orderId kosong)
+window.deleteMyOrders = async function(orderId) {
+    if (!userAccountState.isLoggedIn) return showToast('Login dulu untuk menghapus transaksi.', 'warn');
+    if (!orderId) {
+        const n = myOrdersCache.filter(o => canDeleteOrder(o, o.status === 'pending' && o.expiresAt && Date.now() > o.expiresAt ? 'expired' : o.status)).length;
+        if (!n) return showToast('Tidak ada transaksi yang bisa dihapus. Pesanan yang masih menunggu bayar / verifikasi tidak bisa dihapus.', 'info');
+        const ok = await window.showConfirm(`${n} transaksi yang sudah selesai (lunas, dibatalkan, ditolak, kedaluwarsa) akan dihapus dari daftar. Pesanan yang masih diproses tidak ikut terhapus. Plan yang sudah aktif tidak terpengaruh.`,
+            { title: 'Hapus transaksi?', okText: 'Hapus', cancelText: 'Kembali', danger: true });
+        if (!ok) return;
+    } else {
+        const ok = await window.showConfirm(`Transaksi ${orderId} akan dihapus dari daftar Pesanan Saya. Plan yang sudah aktif tidak terpengaruh.`,
+            { title: 'Hapus transaksi?', okText: 'Hapus', cancelText: 'Kembali', danger: true });
+        if (!ok) return;
+    }
+    const btn = $('btn-delete-orders'); if (btn) btn.disabled = true;
+    try {
+        const r = await neonDb.deleteMyOrders(orderId);
+        showToast(r.count ? `${r.count} transaksi dihapus.` : 'Tidak ada transaksi yang dihapus.', r.count ? 'success' : 'info');
+        await window.loadMyOrders();
+    } catch (e) { showToast('Gagal menghapus: ' + e.message, 'error'); }
+    finally { if (btn) btn.disabled = false; }
 };
 
 // ---------------- Admin: verifikasi pesanan ----------------

@@ -32,6 +32,7 @@ export class NeonClient {
     async getMyOrders(email) { return (await orderCall('getMyOrders', { email })).rows || []; }
     async markOrderWaiting(orderId, email) { return (await orderCall('markOrderWaiting', { orderId, email })).order; }
     async cancelOrder(orderId, email) { return (await orderCall('cancelOrder', { orderId, email })).order; }
+    async deleteMyOrders(orderId) { return orderCall('deleteMyOrders', orderId ? { orderId } : { all: true }); }
     async claimOrder(orderId, email) { return orderCall('claimOrder', { orderId, email }); }
 
     // Auth / sesi real-time (cookie HttpOnly ayk_sess)

@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=plan1">
+    <link rel="stylesheet" href="/css/style.css?v=plan2">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -947,7 +947,10 @@
                     <span class="mono-label">Pesanan</span>
                     <h3 class="text-base font-black">Pesanan Saya</h3>
                 </div>
-                <button type="button" onclick="loadMyOrders()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="loadMyOrders()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+                    <button type="button" id="btn-delete-orders" onclick="deleteMyOrders()" class="neo-btn btn-del-orders px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+                </div>
             </div>
             <div id="my-orders-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Belum ada pesanan.</p></div>
         </section>

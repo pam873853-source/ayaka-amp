@@ -1042,3 +1042,8 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 @media (min-width: 900px) { .plan-slide { flex-basis: 46%; } }
 @media (prefers-reduced-motion: reduce) { .plan-slide, .plan-dot, .plan-nav-btn { transition: none; } }
 .plan-slide .text-right .text-lg { white-space: nowrap; }
+
+/* Tombol hapus transaksi (Pesanan Saya) */
+.btn-del-orders { color: var(--bad); }
+.btn-del-orders:hover:not(:disabled) { background: var(--bad) !important; color: #fff !important; border-color: var(--bad) !important; }
+.btn-del-orders:disabled { opacity: .5; cursor: default; }
