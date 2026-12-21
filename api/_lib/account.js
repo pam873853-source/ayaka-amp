@@ -4,9 +4,9 @@
 // - Sesi login disimpan di tabel `sessions` + cookie HttpOnly `ayk_sess`.
 //   Token acak 32 byte, yang disimpan di DB hanya hash SHA-256-nya.
 // - Plan, sisa limit & masa aktif selalu dibaca dari DB (bukan localStorage).
-// - Plan Pro = 1 bulan, Plan Enterprise = 1 tahun (12 bill bulanan).
+// - Plan Pro & Max = 1 bulan, Plan Enterprise & Ultimate = 1 tahun (12 bill bulanan).
 //   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
-// - Pro 100 / hari, Enterprise 200 / hari, reset otomatis tiap 00.00 WIB.
+// - Pro 100 / hari, Enterprise 200 / hari, Max & Ultimate 1000 / hari, reset otomatis tiap 00.00 WIB.
 // - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
 //   Selama aktif membuka fitur Custom Order ID di Profil.
 // - Plan Free TIDAK langsung aktif saat login. User wajib klaim "Starter" di Profil:
@@ -21,7 +21,7 @@ export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbea
 const WITA_OFFSET_MS = 8 * 3600 * 1000;
 const WIB_OFFSET_MS = 7 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
-export const DAILY_LIMITS = { pro: 100, enterprise: 200 }; // limit harian, reset 00.00 WIB
+export const DAILY_LIMITS = { pro: 100, enterprise: 200, max: 1000, ultimate: 1000 }; // limit harian, reset 00.00 WIB
 export const dailyLimitOf = (plan) => DAILY_LIMITS[plan] || 0;
 export const ADDON_LIMIT = 50;           // Tambah Limit
 export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
@@ -37,9 +37,11 @@ export const PLAN_DEF = {
     free:       { key: 'free',       label: 'Plan Free',       limit: 10,   months: 0,  price: 0, days: 3 },
     pro:        { key: 'pro',        label: 'Plan Pro',        limit: DAILY_LIMITS.pro, daily: true, months: 1,  price: 10000 },
     enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: DAILY_LIMITS.enterprise, daily: true, months: 12, price: 15000 },
+    max:        { key: 'max',        label: 'Plan Max',        limit: DAILY_LIMITS.max, daily: true, months: 1,  price: 25000 },
+    ultimate:   { key: 'ultimate',   label: 'Plan Ultimate',   limit: DAILY_LIMITS.ultimate, daily: true, months: 12, price: 30000 },
     addon:      { key: 'addon',      label: 'Tambah Limit',    limit: ADDON_LIMIT, months: 0, hours: 24, price: 1000 }
 };
-const PAID = ['pro', 'enterprise'];
+const PAID = ['pro', 'enterprise', 'max', 'ultimate'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 // Tambah n bulan kalender (zona WITA). 31 Jan + 1 bulan → 28/29 Feb.
@@ -235,7 +237,7 @@ async function planExpiry(sql, user) {
     if (Number(user.plan_expires_at) > now) return { user, expired: false };
     const r = await sql`UPDATE users SET plan = 'free', max_limit = ${PLAN_DEF.free.limit}, remaining_limit = 0,
             plan_started_at = NULL, plan_expires_at = NULL, has_claimed_free = TRUE, updated_at = ${now}
-        WHERE user_id = ${user.user_id} AND plan IN ('pro', 'enterprise') AND plan_expires_at <= ${now} RETURNING *`;
+        WHERE user_id = ${user.user_id} AND plan IN ('pro', 'enterprise', 'max', 'ultimate') AND plan_expires_at <= ${now} RETURNING *`;
     await sql`UPDATE bills SET status = 'expired' WHERE user_email = ${user.email} AND status = 'paid' AND period_end <= ${now}`;
     return { user: r[0] || user, expired: Boolean(r.length), expiredPlan: user.plan };
 }
@@ -245,7 +247,7 @@ export async function sweepExpired(sql) {
     const now = Date.now();
     await sql`UPDATE users SET plan = 'free', max_limit = ${PLAN_DEF.free.limit}, remaining_limit = 0,
             plan_started_at = NULL, plan_expires_at = NULL, updated_at = ${now}
-        WHERE plan IN ('pro', 'enterprise') AND plan_expires_at IS NOT NULL AND plan_expires_at <= ${now}`;
+        WHERE plan IN ('pro', 'enterprise', 'max', 'ultimate') AND plan_expires_at IS NOT NULL AND plan_expires_at <= ${now}`;
     await sql`UPDATE users SET addon_limit = 0, addon_total = 0, addon_expires_at = NULL, updated_at = ${now}
         WHERE addon_expires_at IS NOT NULL AND addon_expires_at <= ${now}`;
     await sql`UPDATE users SET remaining_limit = 0, updated_at = ${now}
@@ -288,7 +290,7 @@ export async function claimStarter(sql, req) {
             has_claimed_free = TRUE, starter_claimed_at = ${now}, starter_expires_at = ${end}, updated_at = ${now}
         WHERE user_id = ${user.user_id}
           AND (starter_claimed_at IS NULL OR starter_claimed_at <= ${cooldownFrom})
-          AND NOT (plan IN ('pro', 'enterprise') AND COALESCE(plan_expires_at, 0) > ${now})
+          AND NOT (plan IN ('pro', 'enterprise', 'max', 'ultimate') AND COALESCE(plan_expires_at, 0) > ${now})
         RETURNING *`;
     if (!r.length) return { status: 429, body: { success: false, error: 'Starter sudah diklaim minggu ini. Klaim lagi setelah 7 hari.', user: publicUser(user) } };
     user = r[0];
@@ -307,7 +309,7 @@ export async function apiAccess(sql, email) {
     const now = Date.now();
     let rows = [];
     try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${e}
-        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`; } catch (er) { rows = []; }
+        ORDER BY CASE plan WHEN 'ultimate' THEN 0 WHEN 'max' THEN 1 WHEN 'enterprise' THEN 2 WHEN 'pro' THEN 3 ELSE 4 END, updated_at DESC LIMIT 1`; } catch (er) { rows = []; }
     let user = rows[0] || null;
     if (user) user = (await enforceExpiry(sql, user)).user;
     if (user && PAID.includes(user.plan) && Number(user.plan_expires_at || 0) > now) {
@@ -347,7 +349,7 @@ export async function login(sql, req, res, data) {
 
     // Satu email = satu akun. Ambil akun lama (plan tertinggi / terbaru) bila ada.
     let rows = await sql`SELECT * FROM users WHERE lower(email) = ${email}
-        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`;
+        ORDER BY CASE plan WHEN 'ultimate' THEN 0 WHEN 'max' THEN 1 WHEN 'enterprise' THEN 2 WHEN 'pro' THEN 3 ELSE 4 END, updated_at DESC LIMIT 1`;
     let user = rows[0];
     let isNew = false;
     if (!user) {
@@ -400,7 +402,7 @@ export async function authWithPassword(sql, req, res, data) {
     if (password.length > 128) return { status: 400, body: { success: false, error: 'Sandi terlalu panjang' } };
 
     const rows = await sql`SELECT * FROM users WHERE lower(email) = ${email}
-        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`;
+        ORDER BY CASE plan WHEN 'ultimate' THEN 0 WHEN 'max' THEN 1 WHEN 'enterprise' THEN 2 WHEN 'pro' THEN 3 ELSE 4 END, updated_at DESC LIMIT 1`;
     const user = rows[0];
 
     if (mode === 'register') {

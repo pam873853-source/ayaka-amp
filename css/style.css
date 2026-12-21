@@ -1029,7 +1029,7 @@ html.side-over-landing #sidebar-drawer { z-index: 91; }
 .plan-nav-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line2); background: var(--paper); color: var(--ink); display: grid; place-items: center; font-size: 12px; box-shadow: var(--shs); transition: transform .25s var(--E), background-color .2s, opacity .2s; }
 .plan-nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--on-ink); transform: translateY(-1px); }
 .plan-nav-btn:disabled { opacity: .35; cursor: default; }
-.plan-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4%; padding: 6px 10% 14px; margin: 0 -4%; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; outline: none; }
+.plan-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4%; padding: 22px 10% 14px; margin: 0 -4%; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; outline: none; }
 .plan-slider::-webkit-scrollbar { display: none; }
 .plan-slide { flex: 0 0 80%; max-width: 420px; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; transition: transform .45s var(--E), opacity .45s var(--E), box-shadow .45s var(--E); transform: scale(.94); opacity: .55; }
 .plan-slide.is-active { transform: scale(1); opacity: 1; box-shadow: var(--sh); }
@@ -1041,6 +1041,16 @@ html.side-over-landing #sidebar-drawer { z-index: 91; }
 @media (min-width: 900px) { .plan-slide { flex-basis: 46%; } }
 @media (prefers-reduced-motion: reduce) { .plan-slide, .plan-dot, .plan-nav-btn { transition: none; } }
 .plan-slide .text-right .text-lg { white-space: nowrap; }
+/* Label periode plan (HARIAN / BULANAN / TAHUNAN) */
+.plan-slide { position: relative; overflow: visible; }
+.plan-period { position: absolute; top: -13px; left: 14px; z-index: 2; margin: 0 !important; transform: rotate(-4deg); background: #2f5be7; color: #fff; border: 2px solid #111a3a; border-radius: 8px; padding: 4px 12px; font-size: 11px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; box-shadow: 2px 2px 0 #111a3a; pointer-events: none; }
+.plan-slide > .plan-period + * { margin-top: 10px !important; }
+/* Plan Max & Ultimate */
+.plan-big { border-top: 6px solid #ff8a1f !important; }
+.plan-big-amt { display: flex; flex-direction: column; line-height: 1; }
+.plan-big-amt small { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #111a3a; }
+.plan-big-amt strong { font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: -.02em; color: #111a3a; margin: 4px 0 6px; }
+.plan-big-amt span { font-size: 12px; font-weight: 700; color: #4b5563; }
 
 /* Tombol hapus transaksi (Pesanan Saya) */
 .btn-del-orders { color: var(--bad); }

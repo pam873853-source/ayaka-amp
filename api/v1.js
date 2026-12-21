@@ -129,7 +129,7 @@ export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.i
 function requirePro(key, res) {
     if (key.access?.pro) return true;
     fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync-am.my.id',
-        { result: { plan: key.access?.plan || 'free', required: ['pro', 'enterprise'], upgrade: 'https://ayakasync-am.my.id' } });
+        { result: { plan: key.access?.plan || 'free', required: ['pro', 'enterprise', 'max', 'ultimate'], upgrade: 'https://ayakasync-am.my.id' } });
     return false;
 }
 

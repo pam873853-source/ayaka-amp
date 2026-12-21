@@ -5,7 +5,8 @@ import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_
 
 const ADMIN_WA = '6282339430604';
 let targetUpgradePlan = 'pro';
-let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 500 };
+const DAILY_LIMIT = { pro: 100, enterprise: 200, max: 1000, ultimate: 1000 };
+let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 100 };
 // Pesanan yang sedang dibuka di modal
 let qrisState = { orderId: '', amount: 0, payload: '', expiresAt: 0, timer: null };
 let currentOrder = null;
@@ -181,7 +182,7 @@ async function applyPaidOrder(o) {
         showToast(`+50 limit aktif sampai ${until} · total ${userAccountState.remainingLimit} limit. Custom Order ID terbuka di Profil.`, 'success', { title: 'Tambah Limit aktif', duration: 5000 });
     } else {
         appendTerminalLog(`Pembayaran ${o.orderId} lunas. ${claimed.planLabel} aktif sampai ${until} (${userAccountState.remainingLimit} limit, reset 00.00 WIB ke ${userAccountState.dailyLimit || ''}). Bill ${r.invoiceId}.`, 'success');
-        showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · ${claimed.planKey === 'enterprise' ? 1000 : 500} limit/hari, reset otomatis 00.00 WIB.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
+        showToast(`${claimed.planLabel} ${r.renewing ? 'diperpanjang' : 'aktif'} sampai ${until} · ${(DAILY_LIMIT[claimed.planKey] || 0).toLocaleString('id-ID')} limit/hari, reset otomatis 00.00 WIB.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
     }
     window.loadMyBills();
     return true;
@@ -210,7 +211,7 @@ function renderStatus(o) {
     $('pay-status-title').textContent = meta[2];
     $('pay-status-desc').textContent = meta[3];
     $('pay-sum-order').textContent = o.orderId;
-    $('pay-sum-plan').textContent = o.planKey === 'addon' ? `${o.planLabel} · +50 limit · 24 jam` : `${o.planLabel} · ${o.planKey === 'enterprise' ? 1000 : 500} limit/hari`;
+    $('pay-sum-plan').textContent = o.planKey === 'addon' ? `${o.planLabel} · +50 limit · 24 jam` : `${o.planLabel} · ${(DAILY_LIMIT[o.planKey] || 0).toLocaleString('id-ID')} limit/hari`;
     $('pay-sum-amount').textContent = o.amountNum ? formatRupiah(o.amountNum) : o.amount;
     const chip = $('pay-sum-status'); chip.textContent = STATUS_TEXT[st] || st; chip.className = `order-chip st-${st}`;
 
@@ -442,9 +443,10 @@ window.openRedeemModal = function(planType) {
     if (label && planType) {
         label.textContent = planType === 'addon'
             ? 'Tambah Limit (+50 Limit · 24 Jam) — masukkan kode dari admin.'
-            : planType === 'enterprise'
-            ? 'Upgrade ke Plan Enterprise (1000 Limit/Hari · 1 Tahun) — masukkan kode dari admin.'
-            : 'Upgrade ke Plan Pro (500 Limit/Hari · 1 Bulan) — masukkan kode dari admin.';
+            : ({ enterprise: 'Upgrade ke Plan Enterprise (200 Limit/Hari · 1 Tahun) — masukkan kode dari admin.',
+                 max: 'Upgrade ke Plan Max (1.000 Limit/Hari · 1 Bulan) — masukkan kode dari admin.',
+                 ultimate: 'Upgrade ke Plan Ultimate (1.000 Limit/Hari · 1 Tahun) — masukkan kode dari admin.' }[planType]
+               || 'Upgrade ke Plan Pro (100 Limit/Hari · 1 Bulan) — masukkan kode dari admin.');
     }
     window.setActiveTab('plan');
     setTimeout(() => {
@@ -496,7 +498,7 @@ window.handleRedeemPlanCode = async function() {
                 `Voucher ${code} berhasil di-redeem. Plan: ${res.planKey.toUpperCase()} (${res.maxLimit} limit) sampai ${fmtDate(res.periodEnd, true)}.`,
                 "success"
             );
-            showToast(res.addon ? `Tambah Limit +50 aktif sampai ${fmtDate(res.periodEnd, true)}.` : `Plan ${res.planKey.toUpperCase()} aktif sampai ${fmtDate(res.periodEnd)} (${res.planKey === 'enterprise' ? 1000 : 500} limit/hari, reset 00.00 WIB).`);
+            showToast(res.addon ? `Tambah Limit +50 aktif sampai ${fmtDate(res.periodEnd, true)}.` : `Plan ${res.planKey.toUpperCase()} aktif sampai ${fmtDate(res.periodEnd)} (${(DAILY_LIMIT[res.planKey] || 0).toLocaleString('id-ID')} limit/hari, reset 00.00 WIB).`);
         } else {
             appendTerminalLog(`Voucher ${code} gagal: ${res?.error || 'Tidak valid'}`, "error");
             showToast(res?.error || "Kode voucher tidak valid atau sudah dipakai!");
