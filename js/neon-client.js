@@ -36,7 +36,7 @@ export class NeonClient {
     async claimOrder(orderId, email) { return orderCall('claimOrder', { orderId, email }); }
 
     // Auth / sesi real-time (cookie HttpOnly ayk_sess)
-    async login(username, email) { return orderCall('login', { username, email }); }
+    async login(data) { return orderCall('login', data); }
     async me() { return orderCall('me'); }
     async logout(all = false) { return orderCall('logout', { all }); }
     async mySessions() { return orderCall('mySessions'); }

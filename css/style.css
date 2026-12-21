@@ -1054,21 +1054,64 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .api-copy-live { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; z-index: 1; }
 .api-copy-live:active { transform: scale(.94); }
 
-/* ---------- Sesi login real-time di landing (bawah Mulai Aktivasi) ---------- */
-.ld-login { margin-top: 18px; max-width: 490px; border: 1px solid var(--line); border-radius: 20px; padding: 18px; background: var(--paper); display: grid; gap: 14px; }
-.ld-login.hidden { display: none; }
-.ld-login-head { display: flex; gap: 12px; align-items: flex-start; }
-.ld-login-head b { display: block; font-size: 15px; font-weight: 800; }
-.ld-login-head small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--t2); }
-.ld-login-dot { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--t3); }
-.ld-login-dot.on { background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); animation: ldPulse 1.6s ease-in-out infinite; }
-.ld-login-form { display: grid; gap: 10px; }
-.ld-login-form input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft2, transparent); color: var(--ink); font-size: 14px; font-weight: 600; outline: none; }
-.ld-login-form input:focus { border-color: var(--ink); }
-.ld-login-form .ld-btn, .ld-login-oauth .ld-btn { width: 100%; }
-.ld-login-or { display: flex; align-items: center; gap: 10px; font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--t3); }
-.ld-login-or::before, .ld-login-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.ld-login-oauth { display: grid; gap: 10px; }
-@media (min-width: 520px) { .ld-login-oauth { grid-template-columns: 1fr 1fr; } }
-.ld-oauth { height: 48px; font-size: 13.5px; }
-.ld-oauth.is-off { opacity: .55; }
+/* ---------- Tombol Login / Daftar di landing (bawah Mulai Aktivasi) ---------- */
+.ld-auth-row { margin-top: 10px; display: flex; }
+.ld-auth-row .hidden { display: none !important; }
+.ld-auth-btn, .ld-auth-live { flex: 1 1 auto; max-width: 490px; width: 100%; }
+.ld-auth-btn { border-style: dashed; border-width: 1.5px; }
+.ld-auth-btn:hover { border-style: solid; }
+.ld-auth-live { justify-content: flex-start; gap: 10px; font-weight: 600; font-size: 13px; overflow: hidden; }
+.ld-auth-live-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-auth-plan { margin-left: auto; font: 700 10.5px 'JetBrains Mono', monospace; letter-spacing: .08em; padding: 4px 8px; border-radius: 8px; background: var(--ink); color: var(--on-ink); }
+.ld-live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); animation: ldPulse 1.6s ease-in-out infinite; }
+
+/* ---------- Pop-up Login / Daftar ---------- */
+.auth-modal { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; padding: 0; visibility: hidden; pointer-events: none; }
+.auth-modal.open { visibility: visible; pointer-events: auto; }
+.auth-backdrop { position: absolute; inset: 0; background: rgba(8,8,10,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s ease; }
+.auth-modal.open .auth-backdrop { opacity: 1; }
+.auth-card { position: relative; width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 26px 26px 0 0; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,.25); transform: translateY(100%); transition: transform .38s cubic-bezier(.16,1,.3,1); }
+.auth-modal.open .auth-card { transform: none; }
+@media (min-width: 560px) {
+    .auth-modal { align-items: center; padding: 20px; }
+    .auth-card { border-radius: 26px; transform: translateY(24px) scale(.97); opacity: 0; transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .25s; }
+    .auth-modal.open .auth-card { transform: none; opacity: 1; }
+}
+.auth-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; }
+.auth-x:hover { border-color: var(--ink); }
+.auth-brand { display: flex; align-items: center; gap: 12px; padding-right: 44px; }
+.auth-brand img { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); }
+.auth-brand h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.auth-brand p { margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--t2); }
+.auth-tabs { position: relative; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--soft2); border: 1px solid var(--line); }
+.auth-tabs button { position: relative; z-index: 1; height: 38px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--t2); transition: color .2s; }
+.auth-tabs button.on { color: var(--ink); }
+.auth-tab-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.auth-tabs[data-mode="register"] .auth-tab-ind { transform: translateX(100%); }
+.auth-form { margin-top: 14px; display: grid; gap: 10px; }
+.auth-field { position: relative; display: flex; align-items: center; height: 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s, box-shadow .2s; }
+.auth-field:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring, rgba(0,0,0,.08)); }
+.auth-field > i { width: 44px; flex: none; text-align: center; color: var(--t3); font-size: 14px; }
+.auth-field input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; color: var(--ink); font-size: 14px; font-weight: 600; padding-right: 14px; }
+.auth-field input::placeholder { color: var(--t3); font-weight: 500; }
+.auth-eye { width: 44px; height: 100%; flex: none; color: var(--t3); }
+.auth-eye:hover { color: var(--ink); }
+.auth-card[data-mode="login"] .auth-only-reg { display: none; }
+.auth-ts-wrap { display: grid; justify-items: center; gap: 4px; padding-top: 2px; }
+.auth-ts { min-height: 65px; display: flex; justify-content: center; width: 100%; }
+.auth-ts-status { font-size: 11px; font-weight: 600; color: var(--t3); text-align: center; }
+.auth-ts-status.bad { color: #dc2626; }
+.auth-ts-status.ok { color: #059669; }
+.auth-submit { height: 52px; border-radius: 14px; background: var(--ink); color: var(--on-ink); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .12s, opacity .2s; }
+.auth-submit:active { transform: scale(.98); }
+.auth-submit:disabled { opacity: .45; cursor: not-allowed; }
+.auth-or { margin: 16px 0 12px; display: flex; align-items: center; gap: 10px; font: 600 10.5px 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--t3); }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.auth-oauth { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-oauth-btn { height: 48px; border-radius: 14px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13.5px; color: var(--ink); background: var(--paper); transition: border-color .2s, transform .12s; }
+.auth-oauth-btn i { font-size: 18px; }
+.auth-oauth-btn:hover { border-color: var(--ink); }
+.auth-oauth-btn:active { transform: scale(.97); }
+.auth-oauth-btn.is-off { opacity: .5; }
+.auth-foot { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--t3); }
+html.auth-open { overflow: hidden; }

@@ -164,7 +164,7 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 
 ## Login dengan Google & GitHub
 
-Kartu **Sesi Login Real-Time** di Beranda (di bawah tombol Mulai Aktivasi) mendukung login nama + email, Google, dan GitHub. Agar tombol Google / GitHub aktif, isi env di Vercel:
+Tombol **Login / Daftar** di Beranda (di bawah Mulai Aktivasi) dan di Profil membuka pop-up login: email + sandi (dengan verifikasi Cloudflare Turnstile), Google, dan GitHub. Sesi tersinkron real-time. Agar tombol Google / GitHub aktif, isi env di Vercel:
 
 | Env | Keterangan |
 |-----|------------|

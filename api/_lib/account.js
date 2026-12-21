@@ -94,6 +94,7 @@ export async function ensureAccountTables(sql) {
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_total INTEGER NOT NULL DEFAULT 0`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_expires_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_order_id TEXT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS token_hash TEXT`;
     await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS end_reason TEXT`;
     await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash) WHERE token_hash IS NOT NULL`;
@@ -317,6 +318,51 @@ export async function login(sql, req, res, data) {
         VALUES (${sessionId}, ${user.user_id}, ${email}, ${username}, ${now}, ${now}, TRUE, ${clientIp(req)}, ${String(req.headers?.['user-agent'] || '').slice(0, 300)}, ${hashToken(token)})`;
     setSessionCookie(res, token);
     return { status: 200, body: { success: true, isNew, expired: exp.expired, ...(await sessionPayload(sql, { sessionId, loginAt: now, lastSeen: now }, user)) } };
+}
+
+// ---------------- Login / Daftar dengan sandi ----------------
+// Sandi disimpan sebagai scrypt (salt acak 16 byte). Tidak pernah dikirim balik ke browser.
+function hashPassword(pw) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const h = crypto.scryptSync(String(pw), salt, 64).toString('hex');
+    return `scrypt$${salt}$${h}`;
+}
+function checkPassword(pw, stored) {
+    const [alg, salt, h] = String(stored || '').split('$');
+    if (alg !== 'scrypt' || !salt || !h) return false;
+    const a = Buffer.from(h, 'hex');
+    const b = crypto.scryptSync(String(pw), salt, a.length);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export async function authWithPassword(sql, req, res, data) {
+    await ensureAccountTables(sql);
+    const mode = data.mode === 'register' ? 'register' : 'login';
+    const email = String(data.email || '').trim().toLowerCase();
+    const password = String(data.password || '');
+    if (!EMAIL_RE.test(email)) return { status: 400, body: { success: false, error: 'Format email tidak valid' } };
+    if (password.length < 6) return { status: 400, body: { success: false, error: 'Sandi minimal 6 karakter' } };
+    if (password.length > 128) return { status: 400, body: { success: false, error: 'Sandi terlalu panjang' } };
+
+    const rows = await sql`SELECT * FROM users WHERE lower(email) = ${email}
+        ORDER BY CASE plan WHEN 'enterprise' THEN 0 WHEN 'pro' THEN 1 ELSE 2 END, updated_at DESC LIMIT 1`;
+    const user = rows[0];
+
+    if (mode === 'register') {
+        const username = String(data.username || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (username.length < 2) return { status: 400, body: { success: false, error: 'Nama pengguna minimal 2 karakter' } };
+        if (user && user.password_hash) return { status: 409, body: { success: false, error: 'Email sudah terdaftar. Silakan pilih Masuk.' } };
+        const r = await login(sql, req, res, { email, username });
+        if (r.status === 200) {
+            await sql`UPDATE users SET password_hash = ${hashPassword(password)}, updated_at = ${Date.now()} WHERE lower(email) = ${email}`;
+        }
+        return r;
+    }
+
+    if (!user) return { status: 404, body: { success: false, error: 'Email belum terdaftar. Silakan pilih Daftar.' } };
+    if (!user.password_hash) return { status: 400, body: { success: false, error: 'Akun ini belum punya sandi. Pilih Daftar untuk membuat sandi, atau login dengan Google / GitHub.' } };
+    if (!checkPassword(password, user.password_hash)) return { status: 401, body: { success: false, error: 'Email atau sandi salah' } };
+    return login(sql, req, res, { email, username: user.username || email.split('@')[0] });
 }
 
 async function trialInfo(sql, user) {

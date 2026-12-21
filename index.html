@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=login1">
+    <link rel="stylesheet" href="/css/style.css?v=login2">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -511,7 +511,7 @@
             <h3 class="text-base font-black">Login & dapat Plan Free</h3>
             <ol class="doc-steps">
                 <li><b>Buka menu Profil & Sesi</b> dari sidebar.</li>
-                <li>Isi nama pengguna dan email, lalu tekan <b>Mulai Sesi Login Real-Time</b>.</li>
+                <li>Tekan <b>Login / Daftar</b>, lalu daftar dengan nama pengguna, email &amp; sandi (atau Google / GitHub) dan selesaikan verifikasi Cloudflare.</li>
                 <li>Akun baru otomatis dapat <b>Plan Free (10 limit)</b>. Sesi login dibuat di server dan tersinkron real-time di semua perangkat. Limit Free tidak reset, jadi pakai seperlunya.</li>
             </ol>
         </section>
@@ -1114,20 +1114,13 @@
                 </div>
             </div>
 
-            <form id="profile-login-form" onsubmit="handleRealTimeLogin(event)" class="space-y-3 pt-1 border-t-2 border-dashed border-black/20">
-                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">MASUK / SINKRONISASI AKUN REAL-TIME</span>
-                <div>
-                    <label class="block text-xs font-black uppercase mb-1">Nama Pengguna</label>
-                    <input type="text" id="login-username-input" placeholder="Masukkan nama kamu..." class="w-full neo-input px-3.5 py-2.5 text-xs" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-black uppercase mb-1">Email Akun</label>
-                    <input type="email" id="login-email-input" placeholder="contoh@gmail.com" class="w-full neo-input px-3.5 py-2.5 text-xs" required>
-                </div>
-                <button type="submit" class="w-full neo-btn-yellow py-3 text-xs flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> Mulai Sesi Login Real-Time
+            <div id="profile-login-form" class="space-y-2 pt-1 border-t-2 border-dashed border-black/20">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">MASUK / DAFTAR AKUN</span>
+                <p class="text-[11px] font-semibold text-gray-500">Login dengan email &amp; sandi, Google, atau GitHub. Sesi tersinkron real-time di semua perangkat.</p>
+                <button type="button" onclick="openAuthModal('login')" class="w-full neo-btn-yellow py-3 text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Login / Daftar
                 </button>
-            </form>
+            </div>
 
             <div id="profile-session-tools" class="space-y-2 pt-1 border-t-2 border-dashed border-black/20 hidden">
                 <div class="flex items-center justify-between">
@@ -1403,6 +1396,52 @@
         </div>
     </div>
 
+    <!-- ============ MODAL LOGIN / DAFTAR (real-time + Cloudflare) ============ -->
+    <div id="auth-modal" class="auth-modal" aria-hidden="true">
+        <div class="auth-backdrop" onclick="closeAuthModal()"></div>
+        <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title" data-lenis-prevent>
+            <button type="button" class="auth-x" onclick="closeAuthModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            <div class="auth-brand">
+                <img src="/images/ayaka-logo.webp" alt="" width="44" height="44">
+                <div>
+                    <h3 id="auth-title">Masuk ke Ayaka</h3>
+                    <p id="auth-sub">Lanjutkan sesi kamu, tersinkron real-time di semua perangkat.</p>
+                </div>
+            </div>
+            <div class="auth-tabs" role="tablist">
+                <button type="button" data-auth-tab="login" class="on">Masuk</button>
+                <button type="button" data-auth-tab="register">Daftar</button>
+                <span class="auth-tab-ind"></span>
+            </div>
+            <form id="auth-form" class="auth-form" onsubmit="handleAuthSubmit(event)" novalidate>
+                <label class="auth-field auth-only-reg">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="auth-username" placeholder="Nama pengguna" autocomplete="nickname" maxlength="40">
+                </label>
+                <label class="auth-field">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="email" id="auth-email" placeholder="Email" autocomplete="email" inputmode="email">
+                </label>
+                <label class="auth-field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="auth-password" placeholder="Sandi (min. 6 karakter)" autocomplete="current-password" maxlength="128">
+                    <button type="button" class="auth-eye" onclick="toggleAuthPassword()" aria-label="Lihat sandi"><i class="fa-regular fa-eye-slash" id="auth-eye-icon"></i></button>
+                </label>
+                <div class="auth-ts-wrap">
+                    <div id="auth-turnstile" class="auth-ts"></div>
+                    <p id="auth-ts-status" class="auth-ts-status">Memuat verifikasi Cloudflare...</p>
+                </div>
+                <button type="submit" id="auth-submit" class="auth-submit"><span>Masuk</span><i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+            <div class="auth-or"><span>atau lanjut dengan</span></div>
+            <div class="auth-oauth">
+                <a href="/api/auth/google" class="auth-oauth-btn" data-oauth="google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Google</span></a>
+                <a href="/api/auth/github" class="auth-oauth-btn" data-oauth="github"><i class="fa-brands fa-github"></i><span>GitHub</span></a>
+            </div>
+            <p class="auth-foot"><span class="ld-live-dot"></span> Sesi login real-time · dicek server tiap 5 detik</p>
+        </div>
+    </div>
+
     <!-- ============ MODAL LOGIN ADMIN ============ -->
     <div id="rating-modal" class="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
         <div id="rating-modal-content" class="neo-card rt-card w-full max-w-sm relative transform scale-95 transition-transform duration-200">
@@ -1527,38 +1566,14 @@
                 <button type="button" onclick="enterApp('aktivasi')" class="ld-btn ld-btn-p">Mulai Aktivasi <span class="ld-arr">→</span></button>
                 <button type="button" onclick="enterApp('docs')" class="ld-btn">Baca Docs</button>
             </div>
-            <!-- SESI LOGIN REAL-TIME (di bawah tombol Mulai Aktivasi) -->
-            <div class="ld-login" id="ld-login">
-                <div class="ld-login-head">
-                    <span class="ld-login-dot"></span>
-                    <div>
-                        <b>Sesi Login Real-Time</b>
-                        <small>Login sekali, tersinkron di semua perangkat. Akun baru langsung dapat Plan Free.</small>
-                    </div>
-                </div>
-                <form id="ld-login-form" class="ld-login-form" onsubmit="handleRealTimeLogin(event)">
-                    <input type="text" name="username" placeholder="Nama pengguna" autocomplete="name" required>
-                    <input type="email" name="email" placeholder="contoh@gmail.com" autocomplete="email" required>
-                    <button type="submit" class="ld-btn ld-btn-p"><i class="fa-solid fa-right-to-bracket"></i> Mulai Sesi Login Real-Time</button>
-                </form>
-                <div class="ld-login-or"><span>atau</span></div>
-                <div class="ld-login-oauth">
-                    <a href="/api/auth/google" class="ld-btn ld-oauth" data-oauth="google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Login dengan Google</a>
-                    <a href="/api/auth/github" class="ld-btn ld-oauth" data-oauth="github"><i class="fa-brands fa-github text-base"></i> Login dengan GitHub</a>
-                </div>
-            </div>
-            <div class="ld-login ld-login-done hidden" id="ld-login-done">
-                <div class="ld-login-head">
-                    <span class="ld-login-dot on"></span>
-                    <div>
-                        <b>Sesi aktif: <span id="ld-login-user">-</span></b>
-                        <small id="ld-login-plan">Plan FREE</small>
-                    </div>
-                </div>
-                <div class="ld-login-oauth">
-                    <button type="button" onclick="enterApp('aktivasi')" class="ld-btn ld-btn-p">Lanjut Aktivasi <span class="ld-arr">→</span></button>
-                    <button type="button" onclick="handleRealTimeLogout()" class="ld-btn">Logout</button>
-                </div>
+            <!-- TOMBOL LOGIN / DAFTAR (di bawah tombol Mulai Aktivasi) -->
+            <div class="ld-auth-row">
+                <button type="button" id="ld-auth-btn" onclick="openAuthModal('login')" class="ld-btn ld-auth-btn">
+                    <i class="fa-solid fa-user-plus"></i><span>Login / Daftar</span>
+                </button>
+                <button type="button" id="ld-auth-live" onclick="enterApp('profil')" class="ld-btn ld-auth-live hidden">
+                    <span class="ld-live-dot"></span><span class="ld-auth-live-t">Sesi aktif · <b id="ld-auth-user">-</b></span><span id="ld-auth-plan" class="ld-auth-plan">FREE</span>
+                </button>
             </div>
             <div class="ld-stats">
                 <div><b id="ld-stat-online">0</b><span>Total pengunjung</span></div>

@@ -182,9 +182,9 @@ export async function consumeActivationLimit(amount = 1) {
 
 export function ensureUserLoggedInForActivation() {
     if (!userAccountState.isLoggedIn) {
-        showToast("Silakan login terlebih dahulu di menu Profil & Sesi untuk mendapatkan Plan Free & melakukan aktivasi!");
+        showToast("Silakan Login / Daftar terlebih dahulu untuk mendapatkan Plan Free & melakukan aktivasi!");
         appendTerminalLog("Akses ditolak: Anda belum login. Silakan login dulu untuk mendapatkan Plan Free.", "warn");
-        window.setActiveTab('profil');
+        window.openAuthModal?.('login');
         return false;
     }
     if (PLAN_CONFIG[userAccountState.plan]?.months && userAccountState.planExpiresAt && serverNow() >= userAccountState.planExpiresAt) {
@@ -373,35 +373,117 @@ function tickLive() {
 setInterval(tickLive, 1000);
 
 // ---------------- Login / Logout ----------------
-window.handleRealTimeLogin = async function(e) {
-    if (e) e.preventDefault();
-    // Dipakai oleh form di Profil & form Sesi Login Real-Time di Beranda
-    const form = (e && e.target && e.target.closest) ? e.target.closest('form') : $('profile-login-form');
-    const nameEl = form?.querySelector('input[type="text"]') || $('login-username-input');
-    const emailEl = form?.querySelector('input[type="email"]') || $('login-email-input');
-    const nameVal = nameEl.value.trim();
-    const emailVal = emailEl.value.trim();
-    if (!nameVal || !emailVal) return;
-    const btn = form?.querySelector('button[type="submit"]');
-    const old = btn?.innerHTML;
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat sesi di server...'; }
+// Pop-up Login / Daftar: email + sandi, verifikasi Cloudflare Turnstile, sesi real-time
+const authUi = { mode: 'login', tsEnabled: null, siteKey: '', widget: null, token: '' };
+function tsMsg(text, cls = '') { const el = $('auth-ts-status'); if (el) { el.textContent = text; el.className = 'auth-ts-status ' + cls; } }
+function syncSubmit() {
+    const btn = $('auth-submit'); if (!btn) return;
+    btn.disabled = authUi.tsEnabled === true && !authUi.token;
+}
+function loadTs() {
+    return new Promise((resolve, reject) => {
+        if (window.turnstile) return resolve(window.turnstile);
+        let sc = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+        if (!sc) { sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; document.head.appendChild(sc); }
+        const t0 = Date.now();
+        (function wait() { if (window.turnstile) return resolve(window.turnstile); if (Date.now() - t0 > 15000) return reject(new Error('timeout')); setTimeout(wait, 150); })();
+    });
+}
+async function setupAuthTurnstile() {
+    authUi.token = ''; syncSubmit();
     try {
-        const p = await neonDb.login(nameVal, emailVal);
+        if (authUi.tsEnabled === null) {
+            const j = await (await fetch('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' })).json();
+            authUi.tsEnabled = Boolean(j.enabled && j.siteKey); authUi.siteKey = j.siteKey || '';
+        }
+    } catch (e) { authUi.tsEnabled = null; tsMsg('Gagal memuat verifikasi Cloudflare. Tutup lalu buka lagi.', 'bad'); return; }
+    if (!authUi.tsEnabled) { $('auth-turnstile')?.classList.add('hidden'); tsMsg(''); syncSubmit(); return; }
+    try {
+        const ts = await loadTs();
+        const slot = $('auth-turnstile');
+        if (authUi.widget !== null) { try { ts.reset(authUi.widget); } catch (e) { authUi.widget = null; } }
+        if (authUi.widget === null) {
+            slot.innerHTML = '';
+            authUi.widget = ts.render(slot, {
+                sitekey: authUi.siteKey, action: 'user-login',
+                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+                callback: (tok) => { authUi.token = tok; tsMsg('Terverifikasi Cloudflare', 'ok'); syncSubmit(); },
+                'expired-callback': () => { authUi.token = ''; tsMsg('Verifikasi kedaluwarsa, centang lagi.', 'bad'); syncSubmit(); },
+                'error-callback': () => { authUi.token = ''; tsMsg('Verifikasi gagal, coba lagi.', 'bad'); syncSubmit(); }
+            });
+        }
+        tsMsg('Centang verifikasi Cloudflare untuk melanjutkan.');
+    } catch (e) { tsMsg('Gagal memuat Cloudflare Turnstile. Periksa koneksi / matikan adblock.', 'bad'); }
+}
+window.setAuthMode = function(mode) {
+    authUi.mode = mode === 'register' ? 'register' : 'login';
+    const reg = authUi.mode === 'register';
+    document.querySelector('.auth-card')?.setAttribute('data-mode', authUi.mode);
+    document.querySelector('.auth-tabs')?.setAttribute('data-mode', authUi.mode);
+    document.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('on', b.dataset.authTab === authUi.mode));
+    if ($('auth-title')) $('auth-title').textContent = reg ? 'Buat akun Ayaka' : 'Masuk ke Ayaka';
+    if ($('auth-sub')) $('auth-sub').textContent = reg ? 'Akun baru langsung dapat Plan Free. Sesi tersinkron real-time.' : 'Lanjutkan sesi kamu, tersinkron real-time di semua perangkat.';
+    const sb = $('auth-submit')?.querySelector('span'); if (sb) sb.textContent = reg ? 'Daftar & Masuk' : 'Masuk';
+    const pw = $('auth-password'); if (pw) pw.autocomplete = reg ? 'new-password' : 'current-password';
+};
+window.openAuthModal = function(mode = 'login') {
+    if (userAccountState.isLoggedIn) { showToast(`Kamu sudah login sebagai ${userAccountState.username}.`, 'success'); return; }
+    const m = $('auth-modal'); if (!m) return;
+    window.setAuthMode(mode);
+    m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('auth-open');
+    setupAuthTurnstile();
+    setTimeout(() => (authUi.mode === 'register' ? $('auth-username') : $('auth-email'))?.focus({ preventScroll: true }), 380);
+};
+window.closeAuthModal = function() {
+    const m = $('auth-modal'); if (!m) return;
+    m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('auth-open');
+};
+window.toggleAuthPassword = function() {
+    const pw = $('auth-password'), ic = $('auth-eye-icon'); if (!pw) return;
+    const show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+    if (ic) ic.className = show ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+};
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-auth-tab]'); if (t) window.setAuthMode(t.dataset.authTab); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('auth-modal')?.classList.contains('open')) window.closeAuthModal(); });
+
+window.handleAuthSubmit = async function(e) {
+    if (e) e.preventDefault();
+    const reg = authUi.mode === 'register';
+    const username = ($('auth-username')?.value || '').trim();
+    const email = ($('auth-email')?.value || '').trim();
+    const password = $('auth-password')?.value || '';
+    if (reg && username.length < 2) return showToast('Nama pengguna minimal 2 karakter', 'warn');
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return showToast('Format email tidak valid', 'warn');
+    if (password.length < 6) return showToast('Sandi minimal 6 karakter', 'warn');
+    if (authUi.tsEnabled && !authUi.token) return showToast('Selesaikan verifikasi Cloudflare dulu', 'warn');
+    const btn = $('auth-submit'); const old = btn?.innerHTML;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat sesi real-time...'; }
+    try {
+        const p = await neonDb.login({ mode: authUi.mode, username, email, password, turnstileToken: authUi.token });
         applyServerAccount(p);
-        nameEl.value = ''; emailEl.value = '';
+        $('auth-form')?.reset();
+        window.closeAuthModal();
         const lim = `${userAccountState.remainingLimit} limit`;
         appendTerminalLog(`Sesi login ${userAccountState.sessionId} aktif untuk ${userAccountState.username} (${userAccountState.email}). Plan: ${userAccountState.plan.toUpperCase()} | Sisa: ${lim}.`, "success");
-        showToast(p.isNew
-            ? `Akun baru dibuat. Plan FREE aktif (${lim}).`
-            : `Login berhasil. Plan ${userAccountState.plan.toUpperCase()} aktif (${lim}).`, 'success', { title: 'Sesi live' });
+        showToast(p.isNew ? `Akun baru dibuat. Plan FREE aktif (${lim}).` : `Login berhasil. Plan ${userAccountState.plan.toUpperCase()} aktif (${lim}).`, 'success', { title: 'Sesi live' });
         if (p.expired) showToast('Masa aktif plan berbayar kamu sudah habis, akun kembali ke Plan Free.', 'warn');
         window.loadMyOrders?.(); window.loadMyBills?.(); window.loadMySessions?.();
     } catch (err) {
-        showToast('Login gagal: ' + err.message, 'error');
+        showToast(err.message, 'error', { title: reg ? 'Daftar gagal' : 'Login gagal' });
+        if (/terdaftar\. Silakan pilih Masuk/.test(err.message)) window.setAuthMode('login');
+        else if (/belum terdaftar|belum punya sandi/.test(err.message)) window.setAuthMode('register');
     } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = old; }
+        if (btn) { btn.innerHTML = old; }
+        // Token Turnstile hanya sekali pakai → minta centang ulang
+        authUi.token = '';
+        if (authUi.tsEnabled && authUi.widget !== null && window.turnstile) { try { window.turnstile.reset(authUi.widget); tsMsg('Centang verifikasi Cloudflare untuk melanjutkan.'); } catch (er) {} }
+        syncSubmit();
     }
 };
+// Kompatibilitas pemanggilan lama
+window.handleRealTimeLogin = function(e) { if (e) e.preventDefault(); window.openAuthModal('login'); };
 
 window.handleRealTimeLogout = async function(all = false) {
     if (all) {
@@ -456,15 +538,15 @@ setInterval(() => {
     if (userAccountState.isLoggedIn && v && !v.classList.contains('hidden') && document.visibilityState === 'visible') window.loadMySessions();
 }, 10000);
 
-// ---------------- Kartu Sesi Login Real-Time di Beranda ----------------
+// ---------------- Tombol Login / Daftar di Beranda (status sesi real-time) ----------------
 function renderLandingLogin(st = userAccountState) {
-    const card = $('ld-login'), done = $('ld-login-done');
-    if (!card || !done) return;
-    card.classList.toggle('hidden', !!st.isLoggedIn);
-    done.classList.toggle('hidden', !st.isLoggedIn);
+    const btn = $('ld-auth-btn'), live = $('ld-auth-live');
+    if (!btn || !live) return;
+    btn.classList.toggle('hidden', !!st.isLoggedIn);
+    live.classList.toggle('hidden', !st.isLoggedIn);
     if (st.isLoggedIn) {
-        if ($('ld-login-user')) $('ld-login-user').textContent = `${st.username} (${st.email})`;
-        if ($('ld-login-plan')) $('ld-login-plan').textContent = `Plan ${String(st.plan || 'free').toUpperCase()} · sisa ${st.remainingLimit ?? 0} limit · tersinkron real-time`;
+        if ($('ld-auth-user')) $('ld-auth-user').textContent = st.username || st.email;
+        if ($('ld-auth-plan')) $('ld-auth-plan').textContent = `${String(st.plan || 'free').toUpperCase()} · ${st.remainingLimit ?? 0}`;
     }
 }
 onAccountChange(renderLandingLogin);

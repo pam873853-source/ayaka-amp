@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
-import { ensureAccountTables, login, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar } from './_lib/account.js';
+import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -244,7 +244,18 @@ export default async function handler(req, res) {
             }
 
             // ---------- AUTH / SESI REAL-TIME ----------
-            case 'login':         { const r = await login(sql, req, res, data); return res.status(r.status).json(r.body); }
+            case 'login': {
+                // Login / Daftar: wajib lolos Cloudflare Turnstile + sandi
+                if (await turnstileEnabled()) {
+                    const token = String(data.turnstileToken || '');
+                    if (!token) return res.status(403).json({ success: false, human: false, error: 'Selesaikan verifikasi Cloudflare dulu' });
+                    const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+                    const v = await verifyTurnstileToken(token, ip).catch(() => ({ success: false }));
+                    if (!v.success) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare gagal, coba lagi' });
+                }
+                const r = await authWithPassword(sql, req, res, data);
+                return res.status(r.status).json(r.body);
+            }
             case 'me':            { res.setHeader('Cache-Control', 'no-store'); const r = await me(sql, req, res); return res.status(r.status).json(r.body); }
             case 'logout':        { const r = await logout(sql, req, res, data); return res.status(r.status).json(r.body); }
             case 'mySessions':    { res.setHeader('Cache-Control', 'no-store'); const r = await mySessions(sql, req); return res.status(r.status).json(r.body); }
@@ -263,7 +274,9 @@ export default async function handler(req, res) {
             }
             case 'getUserByEmail': {
                 const rows = await sql`SELECT * FROM users WHERE email = ${data.email} LIMIT 1`;
-                return res.status(200).json({ user: rows?.[0] || null });
+                const u = rows?.[0] ? { ...rows[0] } : null;
+                if (u) delete u.password_hash; // hash sandi tidak pernah dikirim ke browser
+                return res.status(200).json({ user: u });
             }
 
             // ---------- SESSIONS ----------
