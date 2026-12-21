@@ -1,6 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { getSession, orderPrefixOf } from './_lib/account.js';
-import { blockIfMaintenance, blockIfNotHuman } from './_lib/guard.js';
+import { blockIfMaintenance, blockIfNotHuman, bumpStat } from './_lib/guard.js';
 const HEADERS = {
     "Content-Type": "application/json",
     "X-Android-Package": "com.alightcreative.motion",
@@ -72,9 +72,11 @@ export default async function handler(req, res) {
             })
         });
         if (!purchaseRes.ok) throw new Error("Gagal menerapkan pembelian premium");
+        await bumpStat('act_success');
         return res.status(200).json({ success: true, orderId: prefix + "-" + codeorder });
     } catch (e) {
         console.error('verifyAndApply error:', e);
+        await bumpStat('act_failed');
         return res.status(500).json({ success: false, error: e.message });
     }
 }

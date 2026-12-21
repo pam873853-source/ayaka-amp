@@ -316,6 +316,26 @@
             <p class="text-xs font-semibold text-gray-600 leading-relaxed">Semua data akun, limit, bill, dan sesi login disimpan di server dan tersinkron real-time di semua perangkat kamu.</p>
         </section>
 
+        <!-- ===== DISTRIBUSI STATUS AKTIVASI ===== -->
+        <section class="dist-card" id="dist-card" aria-label="Distribusi status aktivasi">
+            <div class="dist-head">
+                <span class="dist-ic"><i class="fa-solid fa-chart-pie"></i></span>
+                <h3>Distribusi Status</h3>
+            </div>
+            <p class="dist-sub">Rasio aktivasi berhasil vs gagal.</p>
+            <div class="dist-donut" id="dist-donut" style="--p:0">
+                <div class="dist-center"><strong id="dist-pct">0%</strong><span>Berhasil</span></div>
+            </div>
+            <div class="dist-row dist-ok">
+                <div><strong id="dist-ok">0</strong><span><i class="fa-solid fa-circle-check"></i> Success</span></div>
+                <i class="fa-solid fa-check dist-badge"></i>
+            </div>
+            <div class="dist-row dist-fail">
+                <div><strong id="dist-fail">0</strong><span><i class="fa-solid fa-circle-xmark"></i> Failed</span></div>
+                <i class="fa-solid fa-xmark dist-badge"></i>
+            </div>
+        </section>
+
         <section class="neo-card p-4 space-y-3 dash-info">
             <div>
                 <span class="mono-label block">Panduan Singkat</span>
@@ -1808,6 +1828,7 @@
     <script src="/js/flow-anim.js"></script>
     <script src="/js/plan-slider.js?v=2"></script>
     <script src="/js/activation-feed.js?v=1"></script>
+    <script src="/js/dist-status.js?v=1"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>

@@ -22,6 +22,23 @@ export async function ensureSiteTables() {
     settingsReady = true;
 }
 
+// ---------- Statistik aktivasi (berhasil / gagal) ----------
+export async function bumpStat(key, n = 1) {
+    if (!sql) return;
+    try {
+        await ensureSiteTables();
+        const now = Date.now();
+        await sql`INSERT INTO site_stats (key, value, updated_at) VALUES (${key}, ${n}, ${now})
+            ON CONFLICT (key) DO UPDATE SET value = site_stats.value + ${n}, updated_at = ${now}`;
+    } catch (e) { /* statistik tidak boleh menggagalkan request */ }
+}
+export async function getStat(key) {
+    if (!sql) return 0;
+    await ensureSiteTables();
+    const r = await sql`SELECT value FROM site_stats WHERE key = ${key}`;
+    return r.length ? Number(r[0].value) || 0 : 0;
+}
+
 // ---------- Maintenance ----------
 export async function getMaintenance() {
     if (!sql) return { enabled: false, message: '', updatedAt: 0 };

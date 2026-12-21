@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
+import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, getStat, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
 import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter } from './_lib/account.js';
 
@@ -331,6 +331,16 @@ export default async function handler(req, res) {
                 await sql`INSERT INTO activations (user_email, package_type, timestamp, date_string, sender_id, session_id, user_id, status, notes)
                     VALUES (${data.user}, ${data.type}, ${data.timestamp}, ${data.dateString}, ${data.sender_id || 'anon'}, ${data.session_id || null}, ${data.user_id || null}, ${data.status || 'success'}, ${data.notes || null})`;
                 return res.status(200).json({ success: true });
+            }
+            case 'getActivationDistribution': {
+                // Distribusi status aktivasi: berhasil (riwayat aktivasi) vs gagal (dicatat server)
+                res.setHeader('Cache-Control', 'no-store');
+                const [c, failed] = await Promise.all([
+                    sql`SELECT COUNT(*)::int AS n FROM activations WHERE COALESCE(status, 'success') = 'success'`,
+                    getStat('act_failed')
+                ]);
+                const success = Number(c[0].n) || 0;
+                return res.status(200).json({ success: true, ok: success, failed, total: success + failed });
             }
             case 'getActivationFeed': {
                 // Feed publik "baru aktivasi Premium": nama & email disensor di server
