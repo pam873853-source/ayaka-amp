@@ -59,7 +59,7 @@ window.closeQrModal = function() {
 window.setActiveTab = function(tab) {
     if (activeTabName === tab) return;
     activeTabName = tab;
-    ['dashboard', 'aktivasi', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik'].forEach(t => {
+    ['dashboard', 'aktivasi', 'cdn', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         const sideBtn = document.getElementById(`side-nav-${t}`);
@@ -95,6 +95,7 @@ window.setActiveTab = function(tab) {
     if (tab === 'profil' && window.loadMySessions) window.loadMySessions();
     if (tab === 'statistik') { window.startStats && window.startStats(); setTimeout(() => window.refreshStats && window.refreshStats(), 80); }
     else if (window.stopStats) window.stopStats();
+    if (tab === 'cdn' && window.cdnRefresh) window.cdnRefresh();
     if (tab === 'riwayat') {
         renderHistory();
         setTimeout(initActivationChart, 50);

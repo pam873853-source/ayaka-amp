@@ -1170,5 +1170,103 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "CDN Upload",
+    "endpoint": "/api/v1/tools/cdn",
+    "filename": "cdn",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link file publik (maks 50 MB). Bisa juga POST JSON { file: base64, filename } (maks 4 MB)",
+        "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+      },
+      {
+        "name": "filename",
+        "required": false,
+        "description": "Nama file di CDN, contoh logo.png (otomatis dari url)"
+      },
+      {
+        "name": "retention_days",
+        "required": false,
+        "description": "Lama simpan file: 1, 3, atau 7 hari (default 7)",
+        "example": "7"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "CDN Publish HTML",
+    "endpoint": "/api/v1/tools/cdn/page",
+    "filename": "cdn",
+    "method": "GET",
+    "params": [
+      {
+        "name": "html",
+        "required": true,
+        "description": "Kode HTML yang dipublish jadi halaman web publik (POST JSON untuk HTML panjang)",
+        "example": "<h1>Halo dari Ayaka</h1>"
+      },
+      {
+        "name": "retention_days",
+        "required": false,
+        "description": "Lama simpan halaman dalam hari (default 7)"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "CDN File Info",
+    "endpoint": "/api/v1/tools/cdn/info",
+    "filename": "cdn",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID file dari hasil CDN Upload"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "CDN File List",
+    "endpoint": "/api/v1/tools/cdn/list",
+    "filename": "cdn",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah file per halaman (1-100, default 20)"
+      },
+      {
+        "name": "cursor",
+        "required": false,
+        "description": "next_cursor dari respon sebelumnya (jangan digabung dengan page)"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Nomor halaman (mode offset, jangan digabung dengan cursor)"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "CDN Delete File",
+    "endpoint": "/api/v1/tools/cdn/delete",
+    "filename": "cdn",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID file yang dihapus permanen"
+      }
+    ],
+    "response": "json"
   }
 ]

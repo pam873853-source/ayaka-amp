@@ -119,6 +119,9 @@
                     <div class="flex items-center gap-3"><i class="fa-solid fa-star text-base w-5 text-center text-amber-500"></i><span>Rating & Ulasan</span></div>
                     <span id="sidebar-rating-badge" class="rt-badge">BARU</span>
                 </button>
+                <button type="button" id="side-nav-docs" onclick="setActiveTab('docs'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
+                    <i class="fa-solid fa-book text-base w-5 text-center"></i><span>Docs</span>
+                </button>
                 <button type="button" id="side-nav-riwayat" onclick="setActiveTab('riwayat'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left">
                     <i class="fa-solid fa-clock-rotate-left text-base w-5 text-center"></i><span>Riwayat</span>
                 </button>
@@ -520,6 +523,64 @@
             <div class="relative w-full h-36"><canvas id="activation-chart"></canvas></div>
         </section>
         <section class="space-y-3" id="history-feed-container"></section>
+    </main>
+
+    <!-- ============ CDN VIEW ============ -->
+    <main id="view-cdn" class="space-y-4 flex-1 hidden transition-all pt-2">
+        <section class="neo-card p-5 space-y-1.5">
+            <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">CDN</span>
+            <h2 class="text-xl font-black pt-1">Upload ke CDN</h2>
+            <p class="text-[11px] font-semibold text-gray-500">Upload file lewat server Ayaka, langsung dapat link CDN publik (Cloudflare edge). Pakai API key kamu, file tersimpan 1, 3, atau 7 hari.</p>
+            <div class="flex flex-wrap gap-1.5 pt-2">
+                <button type="button" onclick="setActiveTab('endpoint')" class="doc-chip">Endpoint /tools/cdn</button>
+                <button type="button" onclick="setActiveTab('profil')" class="doc-chip">API Key (Profil)</button>
+            </div>
+        </section>
+
+        <section class="neo-card p-5 space-y-3">
+            <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="cdn-mode-file" onclick="cdnSetMode('file')" class="neo-btn-yellow py-2 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-file-arrow-up"></i> File</button>
+                <button type="button" id="cdn-mode-url" onclick="cdnSetMode('url')" class="neo-btn py-2 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-link"></i> Link URL</button>
+            </div>
+            <div id="cdn-file-box">
+                <label for="cdn-file" id="cdn-drop" class="block neo-input p-5 text-center cursor-pointer">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                    <span id="cdn-file-name" class="block text-xs font-black pt-1.5">Pilih atau tarik file ke sini</span>
+                    <span class="block text-[10px] font-semibold text-gray-500 pt-0.5">Maks 3 MB. File lebih besar? Pakai mode Link URL (maks 50 MB)</span>
+                </label>
+                <input type="file" id="cdn-file" class="hidden">
+            </div>
+            <div id="cdn-url-box" class="hidden">
+                <span class="mono-label">Link file publik</span>
+                <input type="url" id="cdn-url" placeholder="https://contoh.com/gambar.png" class="w-full neo-input px-3.5 py-3 text-xs mt-1">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <span class="mono-label">Nama file (opsional)</span>
+                    <input type="text" id="cdn-filename" placeholder="otomatis" class="w-full neo-input px-3.5 py-3 text-xs mt-1">
+                </div>
+                <div>
+                    <span class="mono-label">Simpan selama</span>
+                    <select id="cdn-retention" class="w-full neo-input px-3.5 py-3 text-xs font-black mt-1">
+                        <option value="1">1 hari</option>
+                        <option value="3">3 hari</option>
+                        <option value="7" selected>7 hari</option>
+                    </select>
+                </div>
+            </div>
+            <button type="button" id="cdn-upload-btn" onclick="cdnUpload()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-rocket"></i> Upload ke CDN</button>
+            <p id="cdn-key-note" class="hidden text-[10px] font-bold text-red-600">API key belum ada. Buat dulu di menu Endpoint / Profil.</p>
+        </section>
+
+        <section id="cdn-result" class="neo-card p-5 space-y-2 hidden"></section>
+
+        <section class="neo-card p-5 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="mono-label">Riwayat upload (browser ini)</span>
+                <button type="button" onclick="cdnClearHistory()" class="text-[10px] font-black underline">Bersihkan</button>
+            </div>
+            <div id="cdn-history" class="space-y-2"></div>
+        </section>
     </main>
 
     <!-- ============ DOCS VIEW ============ -->
@@ -1644,14 +1705,14 @@
             <button id="nav-aktivasi" onclick="setActiveTab('aktivasi')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-bolt text-sm"></i><span>Aktivasi</span>
             </button>
+            <button id="nav-cdn" onclick="setActiveTab('cdn')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
+                <i class="fa-solid fa-cloud-arrow-up text-sm"></i><span>CDN</span>
+            </button>
             <button id="nav-plan" onclick="setActiveTab('plan')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-crown text-sm"></i><span>Pricing</span>
             </button>
             <button id="nav-endpoint" onclick="setActiveTab('endpoint')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-code text-sm"></i><span>Endpoint</span>
-            </button>
-            <button id="nav-docs" onclick="setActiveTab('docs')" class="neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
-                <i class="fa-solid fa-book text-sm"></i><span>Docs</span>
             </button>
         </div>
     </nav>
@@ -1817,7 +1878,8 @@
 
     <!-- ============ JAVASCRIPT APP ============ -->
     <script type="module" src="/js/app.js"></script>
-    <script type="module" src="/js/api-docs.js?v=4"></script>
+    <script type="module" src="/js/api-docs.js?v=5"></script>
+    <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>

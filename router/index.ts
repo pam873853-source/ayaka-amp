@@ -63,6 +63,7 @@ import { islamicExtraRoutes } from './islamic/extra';
 import { searchExtraRoutes } from './search/extra';
 import { stalkerExtraRoutes } from './stalker/extra';
 import { convertRoutes } from './tools/freeconvert';
+import { cdnRoutes } from './tools/cdn';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
 //@@IMPORTS@@
@@ -83,6 +84,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('emoji', emojiRoutes),
     ...prefixed('tools', toolsExtraRoutes),
     ...prefixed('tools', convertRoutes),
+    ...prefixed('tools', cdnRoutes),
     ...prefixed('tools', imageRoutes),
     ...prefixed('image', ezRoutes),
     ...prefixed('islamic', islamicExtraRoutes),
