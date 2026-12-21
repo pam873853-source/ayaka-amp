@@ -456,7 +456,10 @@ function epBody(ep) {
             <button type="button" class="neo-btn-dark api-run" data-run="${ep.id}">Submit</button>
             <button type="button" class="neo-btn api-reset" data-reset="${ep.id}">Reset</button>
         </div>
-        <pre class="api-live hidden" data-lenis-prevent><code></code></pre>
+        <div class="api-live-box hidden">
+            <pre class="api-live" data-lenis-prevent><code></code></pre>
+            <button type="button" class="api-copy-live" title="Salin response"><i class="fa-regular fa-copy"></i></button>
+        </div>
         <details class="api-res">
             <summary>Contoh response</summary>
             ${liteCode(`res-${ep.id}`, RES_LANGS, 'json', resCode, ep)}
@@ -582,6 +585,12 @@ function bind() {
             refreshCodes();
             return;
         }
+        const cpl = e.target.closest('.api-copy-live');
+        if (cpl) {
+            const code = cpl.closest('.api-live-box').querySelector('code').textContent;
+            try { await navigator.clipboard.writeText(code); cpl.innerHTML = '<i class="fa-solid fa-check"></i>'; toast('Response disalin'); setTimeout(() => cpl.innerHTML = '<i class="fa-regular fa-copy"></i>', 1200); } catch (er) { toast('Gagal menyalin'); }
+            return;
+        }
         const cp = e.target.closest('.api-copy');
         if (cp) {
             const code = cp.closest('.api-code').querySelector('code').textContent;
@@ -593,7 +602,7 @@ function bind() {
             const wrap = rs.closest('.api-ep-body');
             delete vals[rs.dataset.reset];
             wrap.querySelectorAll('.api-in').forEach(i => { i.value = ''; });
-            const out = wrap.querySelector('.api-live'); out.classList.add('hidden'); out.querySelector('code').textContent = ''; wrap.querySelector('.api-live-img')?.remove();
+            const out = wrap.querySelector('.api-live'); out.parentElement.classList.add('hidden'); out.querySelector('code').textContent = ''; wrap.querySelector('.api-live-img')?.remove();
             refreshCodes();
             return;
         }
@@ -622,7 +631,7 @@ function bind() {
             run.disabled = true; const old = run.innerHTML; run.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengirim...';
             try {
                 const r = await apiFetch(ep, body);
-                out.classList.remove('hidden');
+                out.parentElement.classList.remove('hidden');
                 out.querySelector('code').textContent = `// HTTP ${r.http}\n` + (typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 2));
                 wrap.querySelector('.api-live-img')?.remove();
                 if (r.image) {
@@ -630,12 +639,12 @@ function bind() {
                     img.src = r.image; img.className = 'api-live-img';
                     if (r.video) { img.controls = true; img.playsInline = true; } else img.alt = ep.title;
                     img.style.cssText = 'display:block;max-width:100%;max-height:320px;margin-top:8px;border:2px solid #000;border-radius:10px;';
-                    out.after(img);
+                    out.parentElement.after(img);
                 }
                 if (ep.id === 'keys' && r.data?.result?.api_key) setKey(r.data.result.api_key, true);
                 if (ep.id === 'revoke' && r.data?.status) setKey('', false);
             } catch (er) {
-                out.classList.remove('hidden');
+                out.parentElement.classList.remove('hidden');
                 out.querySelector('code').textContent = '// Error\n' + er.message;
             } finally { run.disabled = false; run.innerHTML = old; }
         }

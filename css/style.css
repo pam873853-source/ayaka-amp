@@ -1047,3 +1047,9 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .btn-del-orders { color: var(--bad); }
 .btn-del-orders:hover:not(:disabled) { background: var(--bad) !important; color: #fff !important; border-color: var(--bad) !important; }
 .btn-del-orders:disabled { opacity: .5; cursor: default; }
+
+/* Tombol salin pada hasil response endpoint */
+.api-live-box { position: relative; }
+.api-live-box .api-live { padding-right: 54px; }
+.api-copy-live { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; z-index: 1; }
+.api-copy-live:active { transform: scale(.94); }
