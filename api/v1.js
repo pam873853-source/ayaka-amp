@@ -258,7 +258,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'GET /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -371,13 +371,14 @@ export default async function handler(req, res) {
                 await sendMagicLink(email.trim());
                 return send(res, 200, {
                     message: 'Magic link berhasil dikirim. Cek inbox / spam Gmail lalu salin link-nya.',
-                    result: { email: email.trim(), next: 'POST /api/v1/am/verif', time_ms: Date.now() - t0 }
+                    result: { email: email.trim(), next: 'GET /api/v1/am/verif', time_ms: Date.now() - t0 }
                 });
             }
             case 'am/verif':
             case 'activate':
             case 'verify': {
-                if (req.method !== 'POST') return fail(res, 405, 'Gunakan method POST');
+                // GET dengan query (?email=&link=&package=). POST tetap diterima untuk klien lama.
+                if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'Gunakan method GET');
                 const b = getBody(req);
                 const email = b.email; const link = b.link || b.oobCode;
                 const productId = PRODUCTS[String(b.package || b.productId || '1y')];

@@ -47,9 +47,9 @@
         },
         restapi: {
             title: 'trace · REST API v1',
-            eps: ['POST /api/v1/keys', 'GET /api/v1/me', 'POST /api/v1/am/verif', 'POST /api/v1/am/bulk'],
+            eps: ['POST /api/v1/keys', 'GET /api/v1/me', 'GET /api/v1/am/verif', 'POST /api/v1/am/bulk'],
             steps: [
-                ['fe', 'REQ', 'POST /api/v1/am/verif · X-API-Key: amk_xxx'],
+                ['fe', 'REQ', 'GET /api/v1/am/verif · X-API-Key: amk_xxx'],
                 ['be', 'BE', 'cek maintenance → hash API key'],
                 ['db', 'DB', 'SELECT * FROM api_keys WHERE key_hash = ...'],
                 ['be', 'BE', 'verifyAndApply(email, link, productId)'],

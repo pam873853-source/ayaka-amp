@@ -53,11 +53,11 @@ const ENDPOINTS = [
         sample: {
             status: true, code: 200, creator: CREATOR, channel: CHANNEL,
             message: 'Magic link berhasil dikirim. Cek inbox / spam Gmail lalu salin link-nya.',
-            result: { email: 'kamu@gmail.com', next: 'POST /api/v1/am/verif', time_ms: 812 }
+            result: { email: 'kamu@gmail.com', next: 'GET /api/v1/am/verif', time_ms: 812 }
         }
     },
     {
-        id: 'activate', group: 'am', plan: 'PRO', method: 'POST', path: '/am/verif', auth: true,
+        id: 'activate', group: 'am', plan: 'PRO', method: 'GET', path: '/am/verif', auth: true,
         title: 'Verifikasi & aktivasi premium', desc: 'Langkah 2: tempel magic link dari email untuk mengaktifkan Alight Motion Premium.',
         params: [['email', 'string', 'wajib', 'Gmail yang sama dengan langkah 1'], ['link', 'string', 'wajib', 'Magic link lengkap / oobCode'], ['package', 'string', 'opsional', '"1y" (1 tahun, default) atau "1m" (1 bulan)']],
         body: { email: 'kamu@gmail.com', link: 'https://alightcreative.com/?oobCode=XXXX', package: '1y' },
