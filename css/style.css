@@ -1130,3 +1130,15 @@ html.auth-open { overflow: hidden; }
     .auth-brand img { width: 38px; height: 38px; }
     .auth-brand h3 { font-size: 17px; }
 }
+
+/* ---------- Notif "baru aktivasi Premium" (menu Aktivasi) ---------- */
+#act-feed-box { position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); width: min(92vw, 340px); z-index: 45; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.act-feed-toast { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #fff; color: #111a3a; border: 2px solid #111a3a; border-radius: 12px; box-shadow: 3px 3px 0 #111a3a; font-size: 12px; font-weight: 700; line-height: 1.25; opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .3s ease, transform .35s cubic-bezier(.2,.9,.3,1.2); }
+.act-feed-toast.is-in { opacity: 1; transform: none; }
+.act-feed-toast.is-out { opacity: 0; transform: translateY(8px) scale(.97); }
+.act-feed-ic { flex: 0 0 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #ffd43b; border: 2px solid #111a3a; font-size: 13px; }
+.act-feed-txt { min-width: 0; }
+.act-feed-txt b { font-weight: 900; }
+.act-feed-txt small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: #4b5563; font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1024px) { #act-feed-box { left: auto; right: 24px; bottom: 24px; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .act-feed-toast { transition: none; } }

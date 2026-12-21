@@ -150,6 +150,22 @@ async function ensureTables() {
 // ---------- Pesanan / Order ----------
 const ADMIN_USER = (process.env.ADMIN_USER || 'OLPI STORE').toUpperCase();
 const ADMIN_PASS = process.env.ADMIN_PASS || 'AYAKA12';
+// Sensor nama & email untuk feed publik aktivasi
+function maskPart(t, keep = 2) {
+    const c = [...String(t || '')];
+    if (c.length <= 1) return c.join('') + '***';
+    if (c.length <= keep + 1) return c[0] + '*'.repeat(Math.max(2, c.length - 1));
+    return c.slice(0, keep).join('') + '*'.repeat(Math.min(5, c.length - keep - 1)) + c[c.length - 1];
+}
+function maskName(n) {
+    const w = String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    return w.length ? w.map(x => maskPart(x, 2)).join(' ') : 'Pengguna';
+}
+function maskEmail(e) {
+    const [u, d = ''] = String(e || '').trim().toLowerCase().split('@');
+    if (!u) return '***';
+    return maskPart(u, 2) + (d ? '@' + d : '');
+}
 function isAdmin(data) {
     return String(data.adminUser || '').trim().toUpperCase() === ADMIN_USER && String(data.adminPass || '') === ADMIN_PASS;
 }
@@ -315,6 +331,27 @@ export default async function handler(req, res) {
                 await sql`INSERT INTO activations (user_email, package_type, timestamp, date_string, sender_id, session_id, user_id, status, notes)
                     VALUES (${data.user}, ${data.type}, ${data.timestamp}, ${data.dateString}, ${data.sender_id || 'anon'}, ${data.session_id || null}, ${data.user_id || null}, ${data.status || 'success'}, ${data.notes || null})`;
                 return res.status(200).json({ success: true });
+            }
+            case 'getActivationFeed': {
+                // Feed publik "baru aktivasi Premium": nama & email disensor di server
+                res.setHeader('Cache-Control', 'no-store');
+                const since = Number(data.sinceId);
+                if (!Number.isFinite(since) || since < 0) {
+                    const t = await sql`SELECT COALESCE(MAX(id), 0) AS id FROM activations`;
+                    return res.status(200).json({ success: true, lastId: Number(t[0].id), items: [] });
+                }
+                const rows = await sql`SELECT a.id, a.user_email, a.package_type, a.timestamp,
+                        COALESCE(NULLIF(u.username, ''), NULLIF(s.username, '')) AS name
+                    FROM activations a
+                    LEFT JOIN sessions s ON s.session_id = a.sender_id
+                    LEFT JOIN users u ON u.user_id = s.user_id
+                    WHERE a.id > ${since} AND COALESCE(a.status, 'success') = 'success'
+                    ORDER BY a.id ASC LIMIT 5`;
+                const lastId = rows.length ? Number(rows[rows.length - 1].id) : since;
+                return res.status(200).json({ success: true, lastId, items: rows.map(r => ({
+                    id: Number(r.id), name: maskName(r.name), account: maskEmail(r.user_email),
+                    type: r.package_type, timestamp: Number(r.timestamp)
+                })) });
             }
             case 'getActivations': {
                 const rows = await sql`SELECT user_email AS "user", package_type AS "type", timestamp, date_string AS "dateString", sender_id, session_id, status
