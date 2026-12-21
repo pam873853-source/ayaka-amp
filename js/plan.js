@@ -429,7 +429,7 @@ document.addEventListener('click', e => {
 });
 
 // =======================================================
-// REDEEM CODE (menu sidebar) — tombol "Aktivasi Kode" di Pricing diarahkan ke sini
+// KODE VOUCHER / LISENSI (menu Pricing) — tombol "Aktivasi Kode" fokus ke kolom voucher
 // =======================================================
 window.openRedeemModal = function(planType) {
     if (!userAccountState.isLoggedIn) {
@@ -446,14 +446,14 @@ window.openRedeemModal = function(planType) {
             ? 'Upgrade ke Plan Enterprise (1000 Limit/Hari · 1 Tahun) — masukkan kode dari admin.'
             : 'Upgrade ke Plan Pro (500 Limit/Hari · 1 Bulan) — masukkan kode dari admin.';
     }
-    window.setActiveTab('redeem');
+    window.setActiveTab('plan');
     setTimeout(() => {
         const input = document.getElementById('redeem-code-input');
         if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus({ preventScroll: true }); }
     }, 350);
 };
 
-// Modal sudah dipindah ke menu Redeem Code; dipertahankan agar pemanggilan lama tidak error
+// Modal sudah diganti kolom voucher di Pricing; dipertahankan agar pemanggilan lama tidak error
 window.closeRedeemModal = function() {};
 
 // =======================================================

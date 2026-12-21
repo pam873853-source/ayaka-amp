@@ -763,34 +763,21 @@
             <p class="text-xs font-semibold text-gray-600">Tingkatkan kapasitas limit aktivasi Anda dan buka fitur eksklusif Bulk Akun.</p>
         </section>
 
-        <!-- FORM KODE DISKON -->
-        <section class="neo-card-yellow p-4 space-y-2">
+        <!-- FORM REDEEM CODE -->
+        <section class="neo-card-yellow p-4 space-y-3" id="redeem-code-section">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-ticket text-xl"></i>
+                <i class="fa-solid fa-key text-xl"></i>
                 <div>
-                    <h3 class="text-sm font-black uppercase">Punya Kode Diskon?</h3>
-                    <p class="text-[10px] font-bold text-black/70">Masukkan kode AYK dari admin untuk potongan harga.</p>
+                    <h3 class="text-sm font-black uppercase">Kode Voucher / Lisensi</h3>
+                    <p id="redeem-target-label" class="text-[10px] font-bold text-black/70">Masukkan kode dari admin untuk mengaktifkan Plan Pro, Enterprise, atau Tambah Limit.</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-7KQ2MX" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
-                <button type="button" onclick="applyDiscountCode()" id="btn-apply-discount" class="neo-btn-dark px-4 py-2 text-xs flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-check"></i> Pakai
-                </button>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-                <p id="discount-status-msg" class="text-[10px] font-black text-emerald-600 hidden">Kode berhasil dipakai!</p>
-                <button type="button" id="btn-reset-discount" onclick="resetDiscountCode()" class="hidden text-[10px] font-black underline">Hapus kode</button>
-            </div>
-            <div id="discount-expiry-box" class="hidden flex items-center gap-2 bg-white border-2 border-black px-3 py-2 shadow-[2px_2px_0px_#000]">
-                <i class="fa-solid fa-hourglass-half text-sm"></i>
-                <div class="min-w-0">
-                    <p class="text-[10px] font-black uppercase">Berlaku sampai <span id="discount-expiry-date" class="font-mono"></span></p>
-                    <p class="text-[10px] font-bold text-black/70">Sisa waktu: <span id="discount-expiry-left" class="font-mono font-black text-red-600"></span></p>
-                </div>
-            </div>
+            <input type="text" id="redeem-code-input" placeholder="Masukkan kode voucher..." onkeydown="if(event.key==='Enter'){handleRedeemPlanCode()}" class="w-full neo-input px-3.5 py-3 text-xs uppercase font-mono tracking-widest">
+            <button type="button" id="btn-redeem-code" onclick="handleRedeemPlanCode()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle text-yellow-400"></i> Konfirmasi &amp; Aktifkan Plan
+            </button>
+            <p class="text-[10px] font-semibold text-black/70">Jenis plan &amp; masa aktif mengikuti kode voucher. Belum punya kode? Beli plan lewat tombol Bayar QR di kartu plan.</p>
         </section>
-
         <!-- KARTU PAKET PLAN (slide horizontal) -->
         <section class="plan-slider-wrap" aria-label="Pilihan paket plan">
             <div class="plan-slider-head">
@@ -972,7 +959,7 @@
         <section class="neo-card p-4 space-y-1 bg-white">
             <span class="text-[10px] font-black uppercase tracking-wider bg-pink-300 px-2 py-0.5 border border-black rounded">REDEEM CODE</span>
             <h1 class="text-xl font-black mt-1">Redeem Code</h1>
-            <p class="text-xs font-semibold text-gray-600">Cek plan aktif, masa aktif &amp; billing, lalu aktifkan plan memakai kode voucher / lisensi dari admin.</p>
+            <p class="text-xs font-semibold text-gray-600">Cek plan aktif, masa aktif &amp; billing, lalu pakai kode diskon AYK dari admin untuk potongan harga plan.</p>
         </section>
 
         <!-- STATUS LIMIT SAAT INI -->
@@ -1016,21 +1003,34 @@
             <p id="billing-free-note" class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat masa aktif &amp; bill.</p>
         </section>
 
-        <!-- FORM REDEEM CODE -->
-        <section class="neo-card-yellow p-4 space-y-3" id="redeem-code-section">
+        <!-- FORM KODE DISKON -->
+        <section class="neo-card-yellow p-4 space-y-2">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-key text-xl"></i>
+                <i class="fa-solid fa-ticket text-xl"></i>
                 <div>
-                    <h3 class="text-sm font-black uppercase">Kode Voucher / Lisensi</h3>
-                    <p id="redeem-target-label" class="text-[10px] font-bold text-black/70">Masukkan kode dari admin untuk mengaktifkan Plan Pro, Enterprise, atau Tambah Limit.</p>
+                    <h3 class="text-sm font-black uppercase">Punya Kode Diskon?</h3>
+                    <p class="text-[10px] font-bold text-black/70">Masukkan kode AYK dari admin untuk potongan harga.</p>
                 </div>
             </div>
-            <input type="text" id="redeem-code-input" placeholder="Masukkan kode voucher..." onkeydown="if(event.key==='Enter'){handleRedeemPlanCode()}" class="w-full neo-input px-3.5 py-3 text-xs uppercase font-mono tracking-widest">
-            <button type="button" id="btn-redeem-code" onclick="handleRedeemPlanCode()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check-circle text-yellow-400"></i> Konfirmasi &amp; Aktifkan Plan
-            </button>
-            <p class="text-[10px] font-semibold text-black/70">Jenis plan &amp; masa aktif mengikuti kode voucher. Belum punya kode? Beli plan di menu <button type="button" onclick="setActiveTab('plan')" class="underline font-black">Pricing</button>.</p>
+            <div class="flex items-center gap-2 pt-1">
+                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-7KQ2MX" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
+                <button type="button" onclick="applyDiscountCode()" id="btn-apply-discount" class="neo-btn-dark px-4 py-2 text-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> Pakai
+                </button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <p id="discount-status-msg" class="text-[10px] font-black text-emerald-600 hidden">Kode berhasil dipakai!</p>
+                <button type="button" id="btn-reset-discount" onclick="resetDiscountCode()" class="hidden text-[10px] font-black underline">Hapus kode</button>
+            </div>
+            <div id="discount-expiry-box" class="hidden flex items-center gap-2 bg-white border-2 border-black px-3 py-2 shadow-[2px_2px_0px_#000]">
+                <i class="fa-solid fa-hourglass-half text-sm"></i>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-black uppercase">Berlaku sampai <span id="discount-expiry-date" class="font-mono"></span></p>
+                    <p class="text-[10px] font-bold text-black/70">Sisa waktu: <span id="discount-expiry-left" class="font-mono font-black text-red-600"></span></p>
+                </div>
+            </div>
         </section>
+
     </main>
 
     <!-- ============ PROFIL & SESI VIEW ============ -->
