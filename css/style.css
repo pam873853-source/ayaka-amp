@@ -1046,7 +1046,6 @@ html.side-over-landing #sidebar-drawer { z-index: 91; }
 .plan-period { position: absolute; top: -13px; left: 14px; z-index: 2; margin: 0 !important; transform: rotate(-4deg); background: #2f5be7; color: #fff; border: 2px solid #111a3a; border-radius: 8px; padding: 4px 12px; font-size: 11px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; box-shadow: 2px 2px 0 #111a3a; pointer-events: none; }
 .plan-slide > .plan-period + * { margin-top: 10px !important; }
 /* Plan Max & Ultimate */
-.plan-big { border-top: 6px solid #ff8a1f !important; }
 .plan-big-amt { display: flex; flex-direction: column; line-height: 1; }
 .plan-big-amt small { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #111a3a; }
 .plan-big-amt strong { font-size: 44px; font-weight: 900; font-style: italic; letter-spacing: -.02em; color: #111a3a; margin: 4px 0 6px; }
