@@ -198,11 +198,11 @@ export function renderCoid() {
         badge.className = 'text-[9px] font-black uppercase border border-black px-1.5 py-0.5 rounded ' + (allowed ? 'bg-emerald-300' : 'bg-zinc-200');
     }
     const prefix = (allowed && userAccountState.customOrderId) ? userAccountState.customOrderId : DEFAULT_ORDER_PREFIX;
-    if ($('coid-preview')) $('coid-preview').textContent = `${prefix}-12345`;
+    if ($('coid-preview')) $('coid-preview').textContent = `${prefix}-48213`;
     const note = $('coid-note');
     if (note) note.textContent = allowed
-        ? 'Order ID ini dipakai saat aktivasi premium (website & REST API). Kosongkan lalu simpan untuk kembali ke default.'
-        : 'Beli Tambah Limit (Rp 1.000) atau Plan Pro / Enterprise di menu Pricing untuk membuka fitur ini.';
+        ? 'Fitur aktif. Awalan ini dipakai saat aktivasi premium lewat website maupun REST API.'
+        : 'Fitur ini khusus akun yang sudah membeli akses atau limit (Tambah Limit, Plan Pro, atau Plan Enterprise). Akun member biasa memakai Order ID default.';
 }
 window.__ayakaRenderCoid = renderCoid;
 
@@ -218,7 +218,7 @@ window.saveCustomOrderId = async function(e) {
         const r = await neonDb.updateProfile({ customOrderId: v });
         if (input) delete input.dataset.dirty;
         applyServerUser(r.user);
-        showToast(v ? `Custom Order ID disimpan: ${r.user.customOrderId}-12345` : 'Order ID kembali ke default.', 'success');
+        showToast(v ? `Custom Order ID disimpan: ${r.user.customOrderId}-48213` : 'Order ID kembali ke default.', 'success');
     } catch (err) {
         showToast('Gagal menyimpan Order ID: ' + err.message, 'error');
     } finally {
@@ -229,7 +229,7 @@ window.saveCustomOrderId = async function(e) {
 
 document.addEventListener('input', e => {
     if (e.target?.id === 'profile-name-input') e.target.dataset.dirty = '1';
-    if (e.target?.id === 'coid-input') { e.target.dataset.dirty = '1'; const v = e.target.value.trim().toUpperCase(); const p = $('coid-preview'); if (p) p.textContent = `${v || DEFAULT_ORDER_PREFIX}-12345`; }
+    if (e.target?.id === 'coid-input') { e.target.dataset.dirty = '1'; const v = e.target.value.trim().toUpperCase(); const p = $('coid-preview'); if (p) p.textContent = `${v || DEFAULT_ORDER_PREFIX}-48213`; }
 });
 renderCoid();
 renderAvatar();
