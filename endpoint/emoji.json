@@ -1,0 +1,128 @@
+[
+  {
+    "name": "Emoji Apple",
+    "endpoint": "/api/v1/emoji/apple",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Google",
+    "endpoint": "/api/v1/emoji/google",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Twitter (Twemoji)",
+    "endpoint": "/api/v1/emoji/twitter",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Facebook",
+    "endpoint": "/api/v1/emoji/facebook",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Noto",
+    "endpoint": "/api/v1/emoji/noto",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Noto Animasi (GIF)",
+    "endpoint": "/api/v1/emoji/noto-animated",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Microsoft Fluent 3D",
+    "endpoint": "/api/v1/emoji/microsoft",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji",
+        "required": true,
+        "description": "Emoji",
+        "example": "😀"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Emoji Mix (Emoji Kitchen)",
+    "endpoint": "/api/v1/emoji/emojimix",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "emoji1",
+        "required": true,
+        "description": "Emoji pertama",
+        "example": "😀"
+      },
+      {
+        "name": "emoji2",
+        "required": true,
+        "description": "Emoji kedua",
+        "example": "😍"
+      }
+    ],
+    "response": "image"
+  }
+]

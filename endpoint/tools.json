@@ -102,5 +102,235 @@
       }
     ],
     "response": "file"
+  },
+  {
+    "name": "Kode 2FA (TOTP)",
+    "endpoint": "/api/v1/tools/2fa",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "secret",
+        "required": true,
+        "description": "Secret base32",
+        "example": "JBSWY3DPEHPK3PXP"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cek Redirect URL",
+    "endpoint": "/api/v1/tools/cekredirect",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL",
+        "example": "https://bit.ly/3x"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Countdown Tanggal",
+    "endpoint": "/api/v1/tools/countdown",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal target (YYYY-MM-DD)",
+        "example": "2027-01-01"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Buat Email Sementara",
+    "endpoint": "/api/v1/tools/create-temp-mail",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Cek Pesan Email Sementara",
+    "endpoint": "/api/v1/tools/cek-msg-tmp-mail",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "token",
+        "required": true,
+        "description": "Token dari create-temp-mail",
+        "example": ""
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cuaca",
+    "endpoint": "/api/v1/tools/cuaca",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "kota",
+        "required": true,
+        "description": "Nama kota",
+        "example": "Denpasar"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Konversi Mata Uang",
+    "endpoint": "/api/v1/tools/cvuang",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "from",
+        "required": true,
+        "description": "Mata uang asal",
+        "example": "USD"
+      },
+      {
+        "name": "to",
+        "required": true,
+        "description": "Mata uang tujuan",
+        "example": "IDR"
+      },
+      {
+        "name": "amount",
+        "required": false,
+        "description": "Jumlah",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Decode QR Code",
+    "endpoint": "/api/v1/tools/decode-qr",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL gambar QR",
+        "example": "https://api.qrserver.com/v1/create-qr-code/?data=ayaka"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cek Email",
+    "endpoint": "/api/v1/tools/email-check",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "email",
+        "required": true,
+        "description": "Alamat email",
+        "example": "test@gmail.com"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Alamat Acak",
+    "endpoint": "/api/v1/tools/random-address",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "negara",
+        "required": false,
+        "description": "Kode negara (us, gb, au, ...)",
+        "example": "us"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Style Text",
+    "endpoint": "/api/v1/tools/styletext",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "text",
+        "required": true,
+        "description": "Teks",
+        "example": "Ayaka"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "TinyURL",
+    "endpoint": "/api/v1/tools/tinyurl",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL",
+        "example": "https://google.com"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "WebP ke PNG",
+    "endpoint": "/api/v1/tools/webp2png",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL gambar webp",
+        "example": "https://www.gstatic.com/webp/gallery/1.webp"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Whois Domain",
+    "endpoint": "/api/v1/tools/whois",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "domain",
+        "required": true,
+        "description": "Domain",
+        "example": "google.com"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Subdomain Finder",
+    "endpoint": "/api/v1/tools/subdomain-finder",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "domain",
+        "required": true,
+        "description": "Domain",
+        "example": "github.com"
+      }
+    ],
+    "response": "json"
   }
 ]

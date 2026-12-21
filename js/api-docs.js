@@ -291,7 +291,9 @@ const REST_FOLDERS = [
     // AyakaSync (github.com/pam873853-source/Scrape)
     ['fun', 'Fun'], ['game', 'Game'], ['islamic', 'Islamic'], ['info', 'Info'], ['stalker', 'Stalker'], ['sticker', 'Sticker'],
     // AyakaSync (scraping.zip)
-    ['cek', 'Cek'], ['canvas', 'Canvas']
+    ['cek', 'Cek'], ['canvas', 'Canvas'],
+    // AyakaSync (padanan endpoint BetaBotz-MD2, diproses server sendiri)
+    ['news', 'News'], ['primbon', 'Primbon'], ['emoji', 'Emoji']
 ];
 const REST_DESC = {
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',

@@ -1,0 +1,608 @@
+[
+  {
+    "name": "Primbon Arah Rejeki",
+    "endpoint": "/api/v1/primbon/arahrejeki",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Arti Kartu Tarot",
+    "endpoint": "/api/v1/primbon/artitarot",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cek Potensi Penyakit",
+    "endpoint": "/api/v1/primbon/cekpenyakit",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Primbon Hari Naas",
+    "endpoint": "/api/v1/primbon/harinaas",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Hari Sangar / Taliwangke",
+    "endpoint": "/api/v1/primbon/harisangar",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Rahasia Naga Hari",
+    "endpoint": "/api/v1/primbon/nagahari",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Pekerjaan Sesuai Weton",
+    "endpoint": "/api/v1/primbon/pekerjaanwetonlahir",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Rejeki Hoki Weton",
+    "endpoint": "/api/v1/primbon/rejekiweton",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Makna Tanggal Jadian / Pernikahan",
+    "endpoint": "/api/v1/primbon/tanggaljadianpernikahan",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Cek Weton Jawa",
+    "endpoint": "/api/v1/primbon/wetonjawa",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Tafsir Mimpi",
+    "endpoint": "/api/v1/primbon/artimimpi",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "mimpi",
+        "required": true,
+        "description": "Kata kunci mimpi",
+        "example": "ular"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Arti Nama",
+    "endpoint": "/api/v1/primbon/artinama",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama",
+        "required": true,
+        "description": "Nama",
+        "example": "Ayaka"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Kecocokan Nama & Tanggal Lahir",
+    "endpoint": "/api/v1/primbon/kecocokannama",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama",
+        "required": true,
+        "description": "Nama",
+        "example": "Ayaka"
+      },
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Kecocokan Nama Pasangan",
+    "endpoint": "/api/v1/primbon/kecocokanpasangan",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "cowo",
+        "required": true,
+        "description": "Nama cowok",
+        "example": "Budi"
+      },
+      {
+        "name": "cewe",
+        "required": true,
+        "description": "Nama cewek",
+        "example": "Ani"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Nomor HP Hoki (Bagua Shuzi)",
+    "endpoint": "/api/v1/primbon/nomerhoki",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nomer",
+        "required": true,
+        "description": "Nomor HP",
+        "example": "081234567891"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Potensi Keberuntungan",
+    "endpoint": "/api/v1/primbon/potensikeberuntungan",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama",
+        "required": true,
+        "description": "Nama",
+        "example": "Ayaka"
+      },
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Sifat Karakter Tanggal Lahir",
+    "endpoint": "/api/v1/primbon/sifatkarakter",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama",
+        "required": true,
+        "description": "Nama",
+        "example": "Ayaka"
+      },
+      {
+        "name": "tanggal",
+        "required": true,
+        "description": "Tanggal lahir (1-31)",
+        "example": "12"
+      },
+      {
+        "name": "bulan",
+        "required": true,
+        "description": "Bulan lahir (1-12)",
+        "example": "5"
+      },
+      {
+        "name": "tahun",
+        "required": true,
+        "description": "Tahun lahir",
+        "example": "2000"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Ramalan Cinta",
+    "endpoint": "/api/v1/primbon/ramalancinta",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama1",
+        "required": true,
+        "description": "Nama orang pertama",
+        "example": "Budi"
+      },
+      {
+        "name": "tanggal1",
+        "required": true,
+        "description": "Tanggal lahir 1",
+        "example": "1"
+      },
+      {
+        "name": "bulan1",
+        "required": true,
+        "description": "Bulan lahir 1",
+        "example": "2"
+      },
+      {
+        "name": "tahun1",
+        "required": true,
+        "description": "Tahun lahir 1",
+        "example": "2000"
+      },
+      {
+        "name": "nama2",
+        "required": true,
+        "description": "Nama orang kedua",
+        "example": "Ani"
+      },
+      {
+        "name": "tanggal2",
+        "required": true,
+        "description": "Tanggal lahir 2",
+        "example": "3"
+      },
+      {
+        "name": "bulan2",
+        "required": true,
+        "description": "Bulan lahir 2",
+        "example": "4"
+      },
+      {
+        "name": "tahun2",
+        "required": true,
+        "description": "Tahun lahir 2",
+        "example": "2001"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Ramalan Jodoh",
+    "endpoint": "/api/v1/primbon/ramalanjodoh",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama1",
+        "required": true,
+        "description": "Nama orang pertama",
+        "example": "Budi"
+      },
+      {
+        "name": "tanggal1",
+        "required": true,
+        "description": "Tanggal lahir 1",
+        "example": "1"
+      },
+      {
+        "name": "bulan1",
+        "required": true,
+        "description": "Bulan lahir 1",
+        "example": "2"
+      },
+      {
+        "name": "tahun1",
+        "required": true,
+        "description": "Tahun lahir 1",
+        "example": "2000"
+      },
+      {
+        "name": "nama2",
+        "required": true,
+        "description": "Nama orang kedua",
+        "example": "Ani"
+      },
+      {
+        "name": "tanggal2",
+        "required": true,
+        "description": "Tanggal lahir 2",
+        "example": "3"
+      },
+      {
+        "name": "bulan2",
+        "required": true,
+        "description": "Bulan lahir 2",
+        "example": "4"
+      },
+      {
+        "name": "tahun2",
+        "required": true,
+        "description": "Tahun lahir 2",
+        "example": "2001"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Ramalan Suami Istri",
+    "endpoint": "/api/v1/primbon/suamiistri",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nama1",
+        "required": true,
+        "description": "Nama orang pertama",
+        "example": "Budi"
+      },
+      {
+        "name": "tanggal1",
+        "required": true,
+        "description": "Tanggal lahir 1",
+        "example": "1"
+      },
+      {
+        "name": "bulan1",
+        "required": true,
+        "description": "Bulan lahir 1",
+        "example": "2"
+      },
+      {
+        "name": "tahun1",
+        "required": true,
+        "description": "Tahun lahir 1",
+        "example": "2000"
+      },
+      {
+        "name": "nama2",
+        "required": true,
+        "description": "Nama orang kedua",
+        "example": "Ani"
+      },
+      {
+        "name": "tanggal2",
+        "required": true,
+        "description": "Tanggal lahir 2",
+        "example": "3"
+      },
+      {
+        "name": "bulan2",
+        "required": true,
+        "description": "Bulan lahir 2",
+        "example": "4"
+      },
+      {
+        "name": "tahun2",
+        "required": true,
+        "description": "Tahun lahir 2",
+        "example": "2001"
+      }
+    ],
+    "response": "json"
+  }
+]

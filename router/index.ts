@@ -52,6 +52,18 @@ import { searchRoutes } from './search/scrape';
 // AyakaSync — pindahan dari Random.zip (folder random)
 import { randomRoutes } from './random/scrape';
 
+// AyakaSync — padanan endpoint plugin BetaBotz-MD2 (semua diproses server Ayaka sendiri)
+import { gameExtraRoutes } from './game/extra';
+import { newsRoutes } from './news/scrape';
+import { randomKataRoutes, wallpaperRoutes } from './random/extra';
+import { primbonRoutes } from './primbon/scrape';
+import { emojiRoutes } from './emoji/scrape';
+import { toolsExtraRoutes } from './tools/extra';
+import { islamicExtraRoutes } from './islamic/extra';
+import { searchExtraRoutes } from './search/extra';
+import { stalkerExtraRoutes } from './stalker/extra';
+//@@IMPORTS@@
+
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 
 export const routers: Record<string, (req: any, res: any) => any> = {
@@ -60,6 +72,17 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('ai', aiRoutes),
     ...prefixed('search', searchRoutes),
     ...prefixed('random', randomRoutes),
+    ...prefixed('game', gameExtraRoutes),
+    ...prefixed('news', newsRoutes),
+    ...prefixed('random', randomKataRoutes),
+    ...prefixed('random', wallpaperRoutes),
+    ...prefixed('primbon', primbonRoutes),
+    ...prefixed('emoji', emojiRoutes),
+    ...prefixed('tools', toolsExtraRoutes),
+    ...prefixed('islamic', islamicExtraRoutes),
+    ...prefixed('search', searchExtraRoutes),
+    ...prefixed('stalker', stalkerExtraRoutes),
+    //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
     'download/facebook': facebook,

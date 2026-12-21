@@ -36,8 +36,8 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // router/scrapr/tiktok/snaptik/index.js
 var require_snaptik = __commonJS({
   "router/scrapr/tiktok/snaptik/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var crypto5 = __require("crypto");
+    var axios22 = __require("axios");
+    var crypto6 = __require("crypto");
     var salt = "sn4pt1k_v3r1fy2026";
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -47,7 +47,7 @@ var require_snaptik = __commonJS({
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15"
     ];
     function sha256(text) {
-      return crypto5.createHash("sha256").update(text).digest();
+      return crypto6.createHash("sha256").update(text).digest();
     }
     function decryptAes(id, encryptedBase64) {
       const data = Buffer.from(encryptedBase64, "base64");
@@ -55,7 +55,7 @@ var require_snaptik = __commonJS({
       const encrypted = data.subarray(16);
       const keySource = salt + ":" + id;
       const key = sha256(keySource);
-      const decipher = crypto5.createDecipheriv("aes-256-cbc", key, iv);
+      const decipher = crypto6.createDecipheriv("aes-256-cbc", key, iv);
       let decrypted = decipher.update(encrypted);
       decrypted = Buffer.concat([decrypted, decipher.final()]);
       return decrypted.toString("utf8");
@@ -83,7 +83,7 @@ var require_snaptik = __commonJS({
           "https://vt.tiktok.com/"
         );
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: "https://snaptik.app",
           timeout: 4e3,
           headers: {
@@ -170,8 +170,8 @@ var require_snaptik = __commonJS({
 // router/scrapr/tiktok/ssstik/index.js
 var require_ssstik = __commonJS({
   "router/scrapr/tiktok/ssstik/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var baseUrl = "https://ssstik.io";
     var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
     var regexSsstikToken = /s_tt\s*=\s*'([^']+)'/;
@@ -207,7 +207,7 @@ var require_ssstik = __commonJS({
           throw new Error("Must be a valid tiktok url.");
         }
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: baseUrl,
           headers: {
             "User-Agent": userAgent2,
@@ -228,7 +228,7 @@ var require_ssstik = __commonJS({
             "HX-Target": "target"
           }
         });
-        let $ = cheerio6.load(html2);
+        let $ = cheerio9.load(html2);
         if ($("div.math-inline").length > 0 || html2.includes("Please paste a valid link") || html2.includes("Error")) {
           throw new Error("Invalid link or failed to fetch data.");
         }
@@ -294,8 +294,8 @@ var require_ssstik = __commonJS({
 // router/scrapr/tiktok/tiktokio/index.js
 var require_tiktokio = __commonJS({
   "router/scrapr/tiktok/tiktokio/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var baseUrl = "https://tiktokio.com";
     var regexTiktokUrl = /https:\/\/(?:(?:m|www|vm|vt|lite)?\.?tiktok\.com\/((?:.*\b(?:(?:usr|v|embed|user|video|photo)\/|\?shareId=|\&item_id=)(\d+))|\w+)|(?:www\.)?tt\.site\/(?:t\/)?[a-zA-Z0-9_-]+)/;
     var userAgents = [
@@ -315,7 +315,7 @@ var require_tiktokio = __commonJS({
           throw new Error("Must be a valid tiktok url.");
         }
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: baseUrl,
           headers: {
             "User-Agent": userAgent2,
@@ -332,7 +332,7 @@ var require_tiktokio = __commonJS({
         if (!html2 || html2.includes("Please paste a valid link") || html2.includes("Error")) {
           throw new Error("Invalid link or failed to fetch data from tiktokio.");
         }
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         const title = $(".video-info h3").text().trim() || $("h3").text().trim() || "TikTok Content";
         const thumbnail = $(".video-info img").attr("src") || $("img").attr("src") || "";
         const authorMatch = cleanUrl.match(/@([^\/]+)/);
@@ -402,8 +402,8 @@ var require_tiktokio = __commonJS({
 // router/scrapr/tiktok/tikdownloader/index.js
 var require_tikdownloader = __commonJS({
   "router/scrapr/tiktok/tikdownloader/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var { execFile } = __require("child_process");
     function fetchWithCurl(url, options = {}) {
       return new Promise((resolve, reject) => {
@@ -452,7 +452,7 @@ var require_tikdownloader = __commonJS({
         };
         let json;
         try {
-          const { data: res } = await axios15.post(
+          const { data: res } = await axios22.post(
             "https://tikdownloader.io/api/ajaxSearch",
             payload,
             { headers: headers2, timeout: 8e3 }
@@ -475,7 +475,7 @@ var require_tikdownloader = __commonJS({
         if (!json || json.status !== "ok" || !json.data) {
           throw new Error(json?.msg || "TikDownloader extraction failed.");
         }
-        const $ = cheerio6.load(json.data);
+        const $ = cheerio9.load(json.data);
         const title = $(".clearfix h3").first().text().trim() || $("h3").first().text().trim() || "TikTok Content";
         const thumbnail = $(".image-tik img").first().attr("src") || $("img").first().attr("src") || "";
         const downloads = [];
@@ -535,7 +535,7 @@ var require_tikdownloader = __commonJS({
 // router/scrapr/instagram/direct/index.js
 var require_direct = __commonJS({
   "router/scrapr/instagram/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var SAFARI_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
     async function scrape(url) {
       try {
@@ -547,7 +547,7 @@ var require_direct = __commonJS({
         }
         const shortcode = shortcodeMatch[1];
         const embedUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
-        const res = await axios15.get(embedUrl, {
+        const res = await axios22.get(embedUrl, {
           headers: {
             "User-Agent": SAFARI_MOBILE_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -635,8 +635,8 @@ var require_direct = __commonJS({
 // router/scrapr/instagram/snapsave/index.js
 var require_snapsave = __commonJS({
   "router/scrapr/instagram/snapsave/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     var fastdlTokenCache = { exp: "", token: "", timestamp: 0 };
     async function getFastDLToken() {
@@ -645,7 +645,7 @@ var require_snapsave = __commonJS({
         return fastdlTokenCache;
       }
       try {
-        const res = await axios15.get("https://fastdl.to/en", {
+        const res = await axios22.get("https://fastdl.to/en", {
           headers: { "User-Agent": CHROME_UA },
           timeout: 8e3
         });
@@ -703,7 +703,7 @@ var require_snapsave = __commonJS({
             v: "v2",
             ...tokenData ? { k_exp: tokenData.exp, k_token: tokenData.token } : {}
           });
-          const res2 = await axios15.post(
+          const res2 = await axios22.post(
             "https://fastdl.to/api/ajaxSearch",
             payload.toString(),
             {
@@ -720,7 +720,7 @@ var require_snapsave = __commonJS({
           const raw = res2.data;
           const html2 = typeof raw === "object" ? raw?.data || "" : raw || "";
           if (html2) {
-            const $ = cheerio6.load(html2);
+            const $ = cheerio9.load(html2);
             const downloads = [];
             const seen = /* @__PURE__ */ new Set();
             let thumbnail = "";
@@ -771,7 +771,7 @@ var require_snapsave = __commonJS({
           Origin: "https://snapsave.app",
           Referer: "https://snapsave.app/"
         };
-        const res = await axios15.post(
+        const res = await axios22.post(
           "https://snapsave.app/action.php",
           `url=${encodeURIComponent(cleanUrl)}`,
           { headers: headers2, timeout: 8e3 }
@@ -794,7 +794,7 @@ var require_snapsave = __commonJS({
           }
         }
         if (htmlContent) {
-          const $ = cheerio6.load(htmlContent);
+          const $ = cheerio9.load(htmlContent);
           const downloads = [];
           const seen = /* @__PURE__ */ new Set();
           $("a[href^='http'], a[href*='rapidcdn'], a[href*='snapcdn']").each((_, a) => {
@@ -836,8 +836,8 @@ var require_snapsave = __commonJS({
 // router/scrapr/instagram/indown/index.js
 var require_indown = __commonJS({
   "router/scrapr/instagram/indown/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     async function scrape(url) {
       try {
         const cleanUrl = url.split("?")[0];
@@ -847,7 +847,7 @@ var require_indown = __commonJS({
         payload.append("t", "media");
         payload.append("lang", "en");
         payload.append("v", "v2");
-        const res = await axios15.post("https://indown.net/api/ajaxSearch", payload.toString(), {
+        const res = await axios22.post("https://indown.net/api/ajaxSearch", payload.toString(), {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -861,7 +861,7 @@ var require_indown = __commonJS({
         if (!json || json.status !== "ok" || !json.data) {
           throw new Error(json?.mess?.replace(/<[^>]+>/g, "").trim() || "Failed to process Instagram URL on indown.net");
         }
-        const $ = cheerio6.load(json.data);
+        const $ = cheerio9.load(json.data);
         const downloads = [];
         let thumbnail = null;
         const checkIsVideo = (href, text, title) => {
@@ -922,7 +922,7 @@ var require_indown = __commonJS({
 // router/scrapr/twitter/direct/index.js
 var require_direct2 = __commonJS({
   "router/scrapr/twitter/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     async function scrape(url) {
       try {
         const idMatch = url.match(/status(?:es)?\/(\d+)/i);
@@ -930,7 +930,7 @@ var require_direct2 = __commonJS({
           throw new Error("Must be a valid Twitter/X post URL.");
         }
         const tweetId = idMatch[1];
-        const res = await axios15.get(`https://api.fxtwitter.com/status/${tweetId}`, {
+        const res = await axios22.get(`https://api.fxtwitter.com/status/${tweetId}`, {
           headers: { "User-Agent": "Mozilla/5.0" },
           timeout: 1e4
         });
@@ -1000,8 +1000,8 @@ var require_direct2 = __commonJS({
 // router/scrapr/twitter/savetwt/index.js
 var require_savetwt = __commonJS({
   "router/scrapr/twitter/savetwt/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var direct = require_direct2().scrape;
     async function scrape(url) {
       try {
@@ -1011,7 +1011,7 @@ var require_savetwt = __commonJS({
           "https://x.com"
         );
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios15.get("https://savetwt.com/", {
+        const r1 = await axios22.get("https://savetwt.com/", {
           headers: {
             "User-Agent": ua,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -1019,12 +1019,12 @@ var require_savetwt = __commonJS({
           timeout: 8e3
         });
         const cookies1 = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const $1 = cheerio6.load(r1.data);
+        const $1 = cheerio9.load(r1.data);
         const csrf = $1('input[name="_token"]').val() || $1('meta[name="csrf-token"]').attr("content");
         if (!csrf) {
           throw new Error("Could not extract CSRF token from SaveTWT.");
         }
-        const { data: postJson2, headers: postHeaders } = await axios15.post(
+        const { data: postJson2, headers: postHeaders } = await axios22.post(
           "https://savetwt.com/download",
           new URLSearchParams({
             _token: csrf,
@@ -1055,7 +1055,7 @@ var require_savetwt = __commonJS({
         }
         const cookies2 = (postHeaders["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         const sessionCookies = [cookies1, cookies2].filter(Boolean).join("; ");
-        const r3 = await axios15.get(redirectUrl, {
+        const r3 = await axios22.get(redirectUrl, {
           headers: {
             Cookie: sessionCookies || cookies1,
             "User-Agent": ua,
@@ -1063,7 +1063,7 @@ var require_savetwt = __commonJS({
           },
           timeout: 15e3
         });
-        const $3 = cheerio6.load(r3.data);
+        const $3 = cheerio9.load(r3.data);
         const downloads = [];
         $3("table tr, .result__quality__table tr").each((_, tr) => {
           const btn = $3(tr).find(
@@ -1108,8 +1108,8 @@ var require_savetwt = __commonJS({
 // router/scrapr/twitter/tweeload/index.js
 var require_tweeload = __commonJS({
   "router/scrapr/twitter/tweeload/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -1124,7 +1124,7 @@ var require_tweeload = __commonJS({
           "https://x.com"
         );
         const userAgent2 = userAgents[Math.floor(Math.random() * userAgents.length)];
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: "https://tweeload.com",
           headers: {
             "User-Agent": userAgent2,
@@ -1146,7 +1146,7 @@ var require_tweeload = __commonJS({
             }
           }
         );
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         const downloads = [];
         const name = $(".download__item__info__user__name").first().text().trim();
         const handle = $(".download__item__info__user__handle").first().text().trim();
@@ -1210,8 +1210,8 @@ var require_tweeload = __commonJS({
 // router/scrapr/twitter/tvd/index.js
 var require_tvd = __commonJS({
   "router/scrapr/twitter/tvd/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var direct = require_direct2().scrape;
     async function scrape(url) {
       try {
@@ -1219,7 +1219,7 @@ var require_tvd = __commonJS({
           /https:\/\/(x|fxtwitter|vxtwitter|nitter)\.com/g,
           "https://twitter.com"
         );
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: "https://twittervideodownloader.com",
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -1228,7 +1228,7 @@ var require_tvd = __commonJS({
           timeout: 1e4
         });
         const res1 = await client.get("/");
-        const $1 = cheerio6.load(res1.data);
+        const $1 = cheerio9.load(res1.data);
         const csrf = $1('input[name="csrfmiddlewaretoken"]').val();
         const gql = $1('input[name="gql"]').val();
         const cookies = res1.headers["set-cookie"] ? res1.headers["set-cookie"].map((c) => c.split(";")[0]).join("; ") : "";
@@ -1251,7 +1251,7 @@ var require_tvd = __commonJS({
             }
           }
         );
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         const downloads = [];
         $(".card-body").each((i, el) => {
           const $card = $(el);
@@ -1314,8 +1314,8 @@ var require_tvd = __commonJS({
 // router/scrapr/spotify/spotmate/index.js
 var require_spotmate = __commonJS({
   "router/scrapr/spotify/spotmate/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -1338,25 +1338,25 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE7 = "https://spotimate.app";
+        const BASE8 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios15.get(BASE7 + "/en1", {
+        const r1 = await axios22.get(BASE8 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         let token = "";
         try {
-          const vRes = await axios15.post(
-            BASE7 + "/api/userverify",
+          const vRes = await axios22.post(
+            BASE8 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE7 + "/en1",
-                Origin: BASE7,
+                Referer: BASE8 + "/en1",
+                Origin: BASE8,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1368,15 +1368,15 @@ ${v}\r
         } catch (_) {
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
-        const { data: actRes, headers: actHeaders } = await axios15.post(
-          BASE7 + "/action",
+        const { data: actRes, headers: actHeaders } = await axios22.post(
+          BASE8 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE7 + "/en1",
-              Origin: BASE7,
+              Referer: BASE8 + "/en1",
+              Origin: BASE8,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1388,7 +1388,7 @@ ${v}\r
           throw new Error(actRes?.message || "Spotmate returned failure.");
         }
         const html2 = actRes.html || "";
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         const titleH = $("h2, h3").first().text().trim();
         const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
         const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
@@ -1432,15 +1432,15 @@ ${v}\r
               base: firstTrack.base || cleanUrl,
               token: firstTrack.trackToken
             });
-            const { data: dlRes } = await axios15.post(
-              BASE7 + "/action/track",
+            const { data: dlRes } = await axios22.post(
+              BASE8 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE7 + "/en1",
-                  Origin: BASE7,
+                  Referer: BASE8 + "/en1",
+                  Origin: BASE8,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1448,7 +1448,7 @@ ${v}\r
             );
             const dlHtml = dlRes?.data || dlRes?.html || "";
             if (dlHtml) {
-              const $dl = cheerio6.load(dlHtml);
+              const $dl = cheerio9.load(dlHtml);
               $dl("a[href^='http']").each((_, a) => {
                 const href = $dl(a).attr("href");
                 const text = $dl(a).text().trim();
@@ -1473,7 +1473,7 @@ ${v}\r
               type: "mp3",
               title: label,
               trackIndex: i + 1,
-              url: BASE7 + "/action"
+              url: BASE8 + "/action"
             });
           });
         }
@@ -1513,8 +1513,8 @@ ${v}\r
 // router/scrapr/spotify/soundloaders/index.js
 var require_soundloaders = __commonJS({
   "router/scrapr/spotify/soundloaders/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -1537,25 +1537,25 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE7 = "https://spotimate.app";
+        const BASE8 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios15.get(BASE7 + "/en1", {
+        const r1 = await axios22.get(BASE8 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
         let token = "";
         try {
-          const vRes = await axios15.post(
-            BASE7 + "/api/userverify",
+          const vRes = await axios22.post(
+            BASE8 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE7 + "/en1",
-                Origin: BASE7,
+                Referer: BASE8 + "/en1",
+                Origin: BASE8,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1567,15 +1567,15 @@ ${v}\r
         } catch (_) {
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
-        const { data: actRes, headers: actHeaders } = await axios15.post(
-          BASE7 + "/action",
+        const { data: actRes, headers: actHeaders } = await axios22.post(
+          BASE8 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE7 + "/en1",
-              Origin: BASE7,
+              Referer: BASE8 + "/en1",
+              Origin: BASE8,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1587,7 +1587,7 @@ ${v}\r
           throw new Error(actRes?.message || "Spotmate returned failure.");
         }
         const html2 = actRes.html || "";
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         const titleH = $("h2, h3").first().text().trim();
         const artistP = $('p.text-sm, p[class*="text-white"], .spotifymate-middle p').first().text().trim();
         const thumbImg = $('img[class*="rounded"], .spotifymate img, img').first().attr("src") || "";
@@ -1628,15 +1628,15 @@ ${v}\r
               base: firstTrack.base || cleanUrl,
               token: firstTrack.trackToken
             });
-            const { data: dlRes } = await axios15.post(
-              BASE7 + "/action/track",
+            const { data: dlRes } = await axios22.post(
+              BASE8 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE7 + "/en1",
-                  Origin: BASE7,
+                  Referer: BASE8 + "/en1",
+                  Origin: BASE8,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1644,7 +1644,7 @@ ${v}\r
             );
             const dlHtml = dlRes?.data || dlRes?.html || "";
             if (dlHtml) {
-              const $dl = cheerio6.load(dlHtml);
+              const $dl = cheerio9.load(dlHtml);
               $dl("a[href^='http']").each((_, a) => {
                 const href = $dl(a).attr("href");
                 const text = $dl(a).text().trim();
@@ -1669,7 +1669,7 @@ ${v}\r
               type: "audio",
               title: label,
               trackIndex: i + 1,
-              url: BASE7 + "/action"
+              url: BASE8 + "/action"
             });
           });
         }
@@ -1697,13 +1697,13 @@ ${v}\r
 // router/scrapr/spotify/spotidown/index.js
 var require_spotidown = __commonJS({
   "router/scrapr/spotify/spotidown/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     async function resolveSpotifyUrl(url) {
       let target = url.trim();
       if (target.includes("spotify.link") || target.includes("spotify.com/s/")) {
         try {
-          const res = await axios15.get(target, {
+          const res = await axios22.get(target, {
             headers: {
               "User-Agent": "WhatsApp/2.21.19.21 A"
             },
@@ -1737,7 +1737,7 @@ var require_spotidown = __commonJS({
           Referer: "https://spotidown.app/",
           Origin: "https://spotidown.app"
         };
-        const r2 = await axios15.post(
+        const r2 = await axios22.post(
           "https://spotidown.app/action",
           new URLSearchParams({
             url: cleanUrl,
@@ -1756,7 +1756,7 @@ var require_spotidown = __commonJS({
         if (!r2Data || r2Data.error) {
           throw new Error(r2Data?.message || "Failed to process Spotify URL on SpotiDown.");
         }
-        const $ = cheerio6.load(r2Data.data || r2Data);
+        const $ = cheerio9.load(r2Data.data || r2Data);
         const forms = $('form[name="submitspurl"]');
         if (!forms.length) {
           throw new Error("No tracks found for this Spotify link.");
@@ -1795,7 +1795,7 @@ var require_spotidown = __commonJS({
           });
         });
         const first = tracks[0];
-        const r3 = await axios15.post(
+        const r3 = await axios22.post(
           "https://spotidown.app/action/track",
           new URLSearchParams(first.payload).toString(),
           {
@@ -1811,7 +1811,7 @@ var require_spotidown = __commonJS({
         if (!r3Data || r3Data.error) {
           throw new Error(r3Data?.message || "Failed to resolve track download link.");
         }
-        const $3 = cheerio6.load(r3Data.data || r3Data);
+        const $3 = cheerio9.load(r3Data.data || r3Data);
         const downloads = [];
         $3("a").each((_, a) => {
           const href = $3(a).attr("href");
@@ -1865,8 +1865,8 @@ var require_spotidown = __commonJS({
 // router/scrapr/spotify/spotisaver/index.js
 var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var BASE7 = "https://spotisaver.net";
+    var axios22 = __require("axios");
+    var BASE8 = "https://spotisaver.net";
     var UA16 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
@@ -1876,7 +1876,7 @@ var require_spotisaver = __commonJS({
         const type = match[1];
         const id = match[2];
         const lang = "en";
-        const r1 = await axios15.get(BASE7 + "/en1", {
+        const r1 = await axios22.get(BASE8 + "/en1", {
           headers: { "User-Agent": UA16 },
           timeout: 1e4
         });
@@ -1901,13 +1901,13 @@ var require_spotisaver = __commonJS({
         sigParams.set(wire.token_param, sigConfig.requestToken);
         sigParams.set(wire.action_param, wire.actions["get_playlist"]);
         sigParams.set(wire.ctx_param, b64);
-        const rSig = await axios15.get(
-          BASE7 + sigConfig.endpoint + "?" + sigParams.toString(),
+        const rSig = await axios22.get(
+          BASE8 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
               "User-Agent": UA16,
               Accept: "application/json",
-              Referer: BASE7 + "/en1",
+              Referer: BASE8 + "/en1",
               Cookie: cookies
             },
             timeout: 1e4
@@ -1919,13 +1919,13 @@ var require_spotisaver = __commonJS({
         const reqHeaders = {
           "User-Agent": UA16,
           Accept: "application/json",
-          Referer: BASE7 + "/en1",
+          Referer: BASE8 + "/en1",
           Cookie: cookies
         };
         reqHeaders[wire.sig_header] = rSig.data.token;
         reqHeaders[wire.exp_header] = String(rSig.data.exp);
-        const rPlay = await axios15.get(
-          BASE7 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
+        const rPlay = await axios22.get(
+          BASE8 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
           {
             headers: reqHeaders,
             timeout: 15e3
@@ -1951,7 +1951,7 @@ var require_spotisaver = __commonJS({
           {
             type: "audio",
             quality: "320kbps",
-            url: `${BASE7}/api/download_track.php?id=${first.id}`
+            url: `${BASE8}/api/download_track.php?id=${first.id}`
           }
         ];
         if (thumbnail) {
@@ -1995,13 +1995,13 @@ var require_spotisaver = __commonJS({
           dlSigParams.set(wire.token_param, sigConfig.requestToken);
           dlSigParams.set(wire.action_param, wire.actions["download_track"]);
           dlSigParams.set(wire.ctx_param, b64Dl);
-          const rDlSig = await axios15.get(
-            BASE7 + sigConfig.endpoint + "?" + dlSigParams.toString(),
+          const rDlSig = await axios22.get(
+            BASE8 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
                 "User-Agent": UA16,
                 Accept: "application/json",
-                Referer: BASE7 + "/en1",
+                Referer: BASE8 + "/en1",
                 Cookie: cookies
               },
               timeout: 1e4
@@ -2010,13 +2010,13 @@ var require_spotisaver = __commonJS({
           const dlHeaders = {
             "User-Agent": UA16,
             "Content-Type": "application/json",
-            Referer: BASE7 + "/en1",
+            Referer: BASE8 + "/en1",
             Cookie: cookies
           };
           dlHeaders[wire.sig_header] = rDlSig.data.token;
           dlHeaders[wire.exp_header] = String(rDlSig.data.exp);
-          const rDl = await axios15.post(
-            BASE7 + "/api/download_track.php",
+          const rDl = await axios22.post(
+            BASE8 + "/api/download_track.php",
             {
               track: target,
               download_dir: "downloads",
@@ -2051,8 +2051,8 @@ var require_spotisaver = __commonJS({
 // router/scrapr/applemusic/aplmate/index.js
 var require_aplmate = __commonJS({
   "router/scrapr/applemusic/aplmate/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     async function scrape(url) {
       try {
         const headers2 = {
@@ -2062,9 +2062,9 @@ var require_aplmate = __commonJS({
           Referer: "https://aplmate.com/",
           Origin: "https://aplmate.com"
         };
-        const r1 = await axios15.get("https://aplmate.com/", { headers: { ...headers2, Accept: "text/html" } });
+        const r1 = await axios22.get("https://aplmate.com/", { headers: { ...headers2, Accept: "text/html" } });
         const cookieStr = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const r2 = await axios15.post("https://aplmate.com/action/userverify", `url=${encodeURIComponent(url)}`, {
+        const r2 = await axios22.post("https://aplmate.com/action/userverify", `url=${encodeURIComponent(url)}`, {
           headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", Cookie: cookieStr }
         });
         const token = r2.data?.success ? r2.data.token : null;
@@ -2072,13 +2072,13 @@ var require_aplmate = __commonJS({
         const fd1 = new URLSearchParams();
         fd1.append("url", url);
         fd1.append("cf-turnstile-response", token);
-        const r3 = await axios15.post("https://aplmate.com/action", fd1.toString(), {
+        const r3 = await axios22.post("https://aplmate.com/action", fd1.toString(), {
           headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr }
         });
         if (r3.data.error) throw new Error(r3.data.message || "Error during initial action.");
         let firstMeta = null;
         let finalHtml = r3.data.html;
-        const $ = cheerio6.load(r3.data.html);
+        const $ = cheerio9.load(r3.data.html);
         const form2 = $('form[name="submitapurl"]');
         if (form2.length) {
           const fb = form2.find('input[name="data"]').val();
@@ -2095,7 +2095,7 @@ var require_aplmate = __commonJS({
               const value = $(el).attr("value") || "";
               if (name) fd2.append(name, value);
             });
-            const r4 = await axios15.post("https://aplmate.com/action/track", fd2.toString(), {
+            const r4 = await axios22.post("https://aplmate.com/action/track", fd2.toString(), {
               headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded", Cookie: cookieStr },
               timeout: 8e3
             });
@@ -2105,7 +2105,7 @@ var require_aplmate = __commonJS({
           } catch (_) {
           }
         }
-        const $2 = cheerio6.load(finalHtml);
+        const $2 = cheerio9.load(finalHtml);
         const title = firstMeta?.name || $2(".hover-underline").first().text().trim() || $2("h3").first().text().trim() || "Apple Music Content";
         const artist = firstMeta?.artist || $2("p").first().text().trim() || "";
         const thumbnail = firstMeta?.cover || $2("img").first().attr("src") || null;
@@ -2137,8 +2137,8 @@ var require_aplmate = __commonJS({
 // router/scrapr/soundcloud/direct/index.js
 var require_direct3 = __commonJS({
   "router/scrapr/soundcloud/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var DEFAULT_CLIENT_ID = "Hpp4j7peQTPimFlKMjTX3y3mK2946b7y";
     var cachedClientId = null;
     var lastClientFetch = 0;
@@ -2147,16 +2147,16 @@ var require_direct3 = __commonJS({
         return cachedClientId;
       }
       try {
-        const res = await axios15.get("https://soundcloud.com", {
+        const res = await axios22.get("https://soundcloud.com", {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
           },
           timeout: 8e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         const scriptSrcs = $("script[src]").map((_, el) => $(el).attr("src")).get().filter((s) => s && s.includes("sndcdn.com"));
         for (const src of scriptSrcs.slice(-5)) {
-          const sr = await axios15.get(src, { timeout: 6e3 });
+          const sr = await axios22.get(src, { timeout: 6e3 });
           const match = sr.data?.match(/client_id[:=]["']([a-zA-Z0-9]{32})["']/);
           if (match && match[1]) {
             cachedClientId = match[1];
@@ -2176,7 +2176,7 @@ var require_direct3 = __commonJS({
         }
         const cleanUrl = url.trim().split("?")[0];
         const clientId = await getSoundcloudClientId();
-        const resolveRes = await axios15.get(
+        const resolveRes = await axios22.get(
           `https://api-v2.soundcloud.com/resolve?url=${encodeURIComponent(
             cleanUrl
           )}&client_id=${clientId}`,
@@ -2198,7 +2198,7 @@ var require_direct3 = __commonJS({
         for (const t of transcodings) {
           if (t.url) {
             try {
-              const sRes = await axios15.get(`${t.url}?client_id=${clientId}`, {
+              const sRes = await axios22.get(`${t.url}?client_id=${clientId}`, {
                 timeout: 6e3
               });
               const streamUrl2 = sRes.data?.url;
@@ -2250,7 +2250,7 @@ var require_direct3 = __commonJS({
 // router/scrapr/soundcloud/klickaud/index.js
 var require_klickaud = __commonJS({
   "router/scrapr/soundcloud/klickaud/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     async function scrape(url) {
       try {
         const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
@@ -2263,7 +2263,7 @@ var require_klickaud = __commonJS({
           });
         };
         const getCookieHeader = () => cookies.join("; ");
-        const tokenRes = await axios15.get("https://www.klickaud.org/csrf-token-endpoint.php", {
+        const tokenRes = await axios22.get("https://www.klickaud.org/csrf-token-endpoint.php", {
           headers: {
             "User-Agent": ua,
             Referer: "https://www.klickaud.org/en17/",
@@ -2279,7 +2279,7 @@ var require_klickaud = __commonJS({
         const params = new URLSearchParams();
         params.append("value", url);
         params.append("csrf_token", csrfToken);
-        const postRes = await axios15.post("https://www.klickaud.org/download.php", params.toString(), {
+        const postRes = await axios22.post("https://www.klickaud.org/download.php", params.toString(), {
           headers: {
             "User-Agent": ua,
             Referer: "https://www.klickaud.org/en17/",
@@ -2309,7 +2309,7 @@ var require_klickaud = __commonJS({
         if (!sseGrant) {
           return { status: false, message: "Could not retrieve download session grant from Klickaud." };
         }
-        const capRes = await axios15.post(
+        const capRes = await axios22.post(
           "https://www.klickaud.org/sse_capability.php",
           { grant: sseGrant, url },
           {
@@ -2330,7 +2330,7 @@ var require_klickaud = __commonJS({
         }
         const sseUrl = `https://www.klickaud.org/worker_sse.php?url=${encodeURIComponent(url)}&cap=${encodeURIComponent(capability)}`;
         return await new Promise((resolve) => {
-          axios15({
+          axios22({
             method: "get",
             url: sseUrl,
             responseType: "stream",
@@ -2402,22 +2402,22 @@ var require_klickaud = __commonJS({
 // router/scrapr/bandcamp/direct/index.js
 var require_direct4 = __commonJS({
   "router/scrapr/bandcamp/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     async function scrape(url, options = {}) {
       try {
         if (!url || typeof url !== "string") {
           throw new Error("URL is required");
         }
         const cleanUrl = url.trim().split("?")[0];
-        const res = await axios15.get(cleanUrl, {
+        const res = await axios22.get(cleanUrl, {
           headers: {
             "User-Agent": "curl/8.7.1",
             Accept: "*/*"
           },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         const tralbumEl = $("script[data-tralbum]");
         const tralbumRaw = tralbumEl.attr("data-tralbum");
         if (!tralbumRaw) {
@@ -2496,8 +2496,8 @@ var require_direct4 = __commonJS({
 // router/scrapr/bandcamp/bandcampdownloader/index.js
 var require_bandcampdownloader = __commonJS({
   "router/scrapr/bandcamp/bandcampdownloader/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     function createMultipartBody(fields) {
       const boundary = "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
       let body = "";
@@ -2525,12 +2525,12 @@ ${v}\r
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
         };
-        const r1 = await axios15.get("https://bandcampdownloader.app/", {
+        const r1 = await axios22.get("https://bandcampdownloader.app/", {
           headers: headers2,
           timeout: 15e3
         });
         let cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const tokenRes = await axios15.post(
+        const tokenRes = await axios22.post(
           "https://bandcampdownloader.app/get/token",
           null,
           {
@@ -2557,7 +2557,7 @@ ${v}\r
           lang: "en",
           csrf_token: csrfToken
         });
-        const r2 = await axios15.post(
+        const r2 = await axios22.post(
           "https://bandcampdownloader.app/action",
           actMp.body,
           {
@@ -2577,7 +2577,7 @@ ${v}\r
         if (!r2.data.success || !r2.data.html) {
           throw new Error("Unexpected response from server.");
         }
-        const $2 = cheerio6.load(r2.data.html);
+        const $2 = cheerio9.load(r2.data.html);
         const trackForms = $2('form[name="submitapurl"]');
         if (trackForms.length === 0) {
           throw new Error("No tracks found in the response.");
@@ -2616,7 +2616,7 @@ ${v}\r
               type: quality,
               csrf_token: csrfToken
             });
-            const r3 = await axios15.post(
+            const r3 = await axios22.post(
               "https://bandcampdownloader.app/action/track",
               trackMp.body,
               {
@@ -2643,7 +2643,7 @@ ${v}\r
               continue;
             }
             const trackHtml = typeof r3.data === "object" ? r3.data.data : r3.data;
-            const $3 = cheerio6.load(trackHtml);
+            const $3 = cheerio9.load(trackHtml);
             const dlLinks = [];
             $3("a").each((_, el) => {
               const href = $3(el).attr("href");
@@ -2709,7 +2709,7 @@ ${v}\r
 // router/scrapr/pinterest/direct/index.js
 var require_direct5 = __commonJS({
   "router/scrapr/pinterest/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -2717,7 +2717,7 @@ var require_direct5 = __commonJS({
     var isSiteAsset = (u) => u.includes("s.pinimg.com") || u.includes("/avatars/") || u.includes("/profile/") || u.includes("sprite") || u.includes("favicon") || u.includes("placeholder");
     async function scrape(url) {
       try {
-        const res = await axios15.get(url, {
+        const res = await axios22.get(url, {
           headers: {
             "User-Agent": userAgents[0],
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -2781,14 +2781,14 @@ var require_direct5 = __commonJS({
 // router/scrapr/pinterest/pindown/index.js
 var require_pindown = __commonJS({
   "router/scrapr/pinterest/pindown/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
-    var crypto5 = __require("crypto");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
+    var crypto6 = __require("crypto");
     async function scrape(url) {
       try {
         const cleanUrl = url.trim();
         const userAgent2 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const client = axios15.create({
+        const client = axios22.create({
           baseURL: "https://pindown.io",
           headers: {
             "User-Agent": userAgent2,
@@ -2798,7 +2798,7 @@ var require_pindown = __commonJS({
           timeout: 15e3
         });
         const { data: homeHtml, headers: homeHeaders } = await client.get("/");
-        const $home = cheerio6.load(homeHtml);
+        const $home = cheerio9.load(homeHtml);
         const cfgVal = $home("input[data-challenge-config]").attr("value") || $home("input[data-challenge-config]").val();
         let config = { seedParts: ["PinDown.io", ":browser:", "challenge:v1"], lang: "en" };
         if (cfgVal) {
@@ -2824,9 +2824,9 @@ var require_pindown = __commonJS({
         if (!id || !p) {
           throw new Error("Could not acquire challenge token from pindown.io.");
         }
-        const key = crypto5.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
+        const key = crypto6.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
         const bytes = Buffer.from(p, "base64");
-        const decipher = crypto5.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
+        const decipher = crypto6.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
         const challenge = JSON.parse(
           Buffer.concat([decipher.update(bytes.slice(16)), decipher.final()]).toString("utf8")
         );
@@ -2867,7 +2867,7 @@ var require_pindown = __commonJS({
         if (!actionData.success || !actionData.html) {
           throw new Error(actionData.message || "Failed to process pin on pindown.io.");
         }
-        const $ = cheerio6.load(actionData.html);
+        const $ = cheerio9.load(actionData.html);
         const downloads = [];
         const seen = /* @__PURE__ */ new Set();
         $("table tr").each((_, tr) => {
@@ -2936,11 +2936,11 @@ var require_pindown = __commonJS({
 // router/scrapr/threads/threadster/index.js
 var require_threadster = __commonJS({
   "router/scrapr/threads/threadster/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
-    function decodeBase64Url(str) {
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
+    function decodeBase64Url(str2) {
       try {
-        let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        let base64 = str2.replace(/-/g, "+").replace(/_/g, "/");
         while (base64.length % 4) base64 += "=";
         return Buffer.from(base64, "base64").toString("utf8");
       } catch (_) {
@@ -2957,12 +2957,12 @@ var require_threadster = __commonJS({
           Origin: "https://threadster.app",
           Referer: "https://threadster.app/"
         };
-        const r1 = await axios15.get("https://threadster.app/", { headers: headers2, timeout: 1e4 });
+        const r1 = await axios22.get("https://threadster.app/", { headers: headers2, timeout: 1e4 });
         const cookies = r1.headers["set-cookie"];
         const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
         const params = new URLSearchParams();
         params.append("url", cleanUrl);
-        const response = await axios15.post(
+        const response = await axios22.post(
           "https://threadster.app/download",
           params.toString(),
           {
@@ -2974,7 +2974,7 @@ var require_threadster = __commonJS({
             timeout: 15e3
           }
         );
-        const $ = cheerio6.load(response.data);
+        const $ = cheerio9.load(response.data);
         const downloads = [];
         let detectedThumb = "";
         $("a").each((i, el) => {
@@ -3070,8 +3070,8 @@ var require_threadster = __commonJS({
 // router/scrapr/facebook/snapsave/index.js
 var require_snapsave2 = __commonJS({
   "router/scrapr/facebook/snapsave/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     function decodeSnapSave(data) {
       try {
         const regex = /eval\(function\(h,u,n,t,e,r\)\{.*?\}\("(.*?)",(\d+),"(.*?)",(\d+),(\d+),(\d+)\)\)/;
@@ -3140,7 +3140,7 @@ var require_snapsave2 = __commonJS({
         };
         let finalUrl = url.trim();
         try {
-          const redirectCheck = await axios15.get(finalUrl, {
+          const redirectCheck = await axios22.get(finalUrl, {
             headers: headers2,
             maxRedirects: 5,
             timeout: 2e4
@@ -3148,7 +3148,7 @@ var require_snapsave2 = __commonJS({
           finalUrl = redirectCheck.request.res.responseUrl || finalUrl;
         } catch (e) {
         }
-        const r1 = await axios15.get("https://snapsave.app/id", {
+        const r1 = await axios22.get("https://snapsave.app/id", {
           headers: headers2,
           timeout: 2e4
         });
@@ -3156,7 +3156,7 @@ var require_snapsave2 = __commonJS({
         const cookieStr = cookies ? cookies.map((c) => c.split(";")[0]).join("; ") : "";
         const params = new URLSearchParams();
         params.append("url", finalUrl);
-        const response = await axios15.post(
+        const response = await axios22.post(
           "https://snapsave.app/action.php?lang=id",
           params.toString(),
           {
@@ -3169,7 +3169,7 @@ var require_snapsave2 = __commonJS({
           }
         );
         const decodedHtml = decodeSnapSave(response.data);
-        const $ = cheerio6.load(decodedHtml);
+        const $ = cheerio9.load(decodedHtml);
         const downloads = [];
         $("table tbody tr").each((i, el) => {
           const quality = $(el).find("td.video-quality").length ? $(el).find("td.video-quality").text().trim() : $(el).find("td").eq(0).text().trim();
@@ -3221,8 +3221,8 @@ var require_snapsave2 = __commonJS({
 // router/scrapr/douyin/direct/index.js
 var require_direct6 = __commonJS({
   "router/scrapr/douyin/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var crypto5 = __require("crypto");
+    var axios22 = __require("axios");
+    var crypto6 = __require("crypto");
     async function getTtwid() {
       try {
         const postData = {
@@ -3234,7 +3234,7 @@ var require_direct6 = __commonJS({
           migrate_info: { ticket: "", src: "ucp" },
           cbUrlProtocol: "https"
         };
-        const res = await axios15.post(
+        const res = await axios22.post(
           "https://ttwid.bytedance.com/ttwid/union/register/",
           JSON.stringify(postData),
           {
@@ -3261,7 +3261,7 @@ var require_direct6 = __commonJS({
         const prefixBuf = Buffer.from(c.v.a, "base64");
         const expectHex = Buffer.from(c.v.c, "base64").toString("hex");
         for (let i = 0; i <= 1e6; i++) {
-          const hash = crypto5.createHash("sha256").update(Buffer.concat([prefixBuf, Buffer.from(String(i))])).digest("hex");
+          const hash = crypto6.createHash("sha256").update(Buffer.concat([prefixBuf, Buffer.from(String(i))])).digest("hex");
           if (hash === expectHex) {
             c.d = Buffer.from(String(i)).toString("base64");
             return Buffer.from(JSON.stringify(c)).toString("base64");
@@ -3274,11 +3274,11 @@ var require_direct6 = __commonJS({
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     function extractDouyinItemId(text) {
       if (!text || typeof text !== "string") return null;
@@ -3366,7 +3366,7 @@ var require_direct6 = __commonJS({
     async function fetchDouyinApi(itemId, cookieHeader = "") {
       try {
         const apiUrl = `https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=${itemId}`;
-        const res = await axios15.get(apiUrl, {
+        const res = await axios22.get(apiUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1",
             Referer: "https://www.iesdouyin.com/",
@@ -3486,7 +3486,7 @@ var require_direct6 = __commonJS({
         }
         if (cleanUrl.includes("v.douyin.com")) {
           try {
-            const r1 = await axios15.get(cleanUrl, {
+            const r1 = await axios22.get(cleanUrl, {
               headers: {
                 "User-Agent": mobileUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -3515,7 +3515,7 @@ var require_direct6 = __commonJS({
         }
         let htmlStr = "";
         try {
-          const r2 = await axios15.get(targetUrl, {
+          const r2 = await axios22.get(targetUrl, {
             headers: {
               "User-Agent": mobileUA,
               Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3535,7 +3535,7 @@ var require_direct6 = __commonJS({
           if (wafToken) {
             cookieJar["_wafchallengeid"] = wafToken;
             try {
-              const rWaf = await axios15.get(targetUrl, {
+              const rWaf = await axios22.get(targetUrl, {
                 headers: {
                   "User-Agent": mobileUA,
                   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3557,7 +3557,7 @@ var require_direct6 = __commonJS({
         let item = getItemFromData(parsedData);
         if (!item) {
           try {
-            const r3 = await axios15.get(targetUrl, {
+            const r3 = await axios22.get(targetUrl, {
               headers: {
                 "User-Agent": mobileUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -3582,7 +3582,7 @@ var require_direct6 = __commonJS({
         if (!item) {
           const desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
           try {
-            const fallbackRes = await axios15.get(targetUrl, {
+            const fallbackRes = await axios22.get(targetUrl, {
               headers: {
                 "User-Agent": desktopUA,
                 Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -3630,7 +3630,7 @@ var require_direct6 = __commonJS({
 // router/scrapr/bilibili/direct/index.js
 var require_direct7 = __commonJS({
   "router/scrapr/bilibili/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     async function scrape(url) {
       try {
         const cleanUrl = url.trim();
@@ -3659,7 +3659,7 @@ var require_direct7 = __commonJS({
           }
           if (apiInfo.tipo === "anime" && !apiInfo.id && apiInfo.seasonId) {
             try {
-              const { data: epData } = await axios15.get(
+              const { data: epData } = await axios22.get(
                 `https://api.bilibili.tv/intl/gateway/web/v2/ogv/play/episodes?season_id=${apiInfo.seasonId}&platform=web&s_locale=en_US`,
                 { timeout: 8e3 }
               );
@@ -3675,7 +3675,7 @@ var require_direct7 = __commonJS({
           const downloads2 = [];
           if (apiInfo.tipo === "anime" && (apiInfo.id || apiInfo.seasonId)) {
             const param = apiInfo.id ? `ep_id=${apiInfo.id}` : `season_id=${apiInfo.seasonId}`;
-            const { data: v2Data } = await axios15.get(
+            const { data: v2Data } = await axios22.get(
               `https://api.bilibili.tv/intl/gateway/v2/ogv/playurl?${param}&platform=web&s_locale=en_US`,
               { timeout: 8e3 }
             );
@@ -3717,7 +3717,7 @@ var require_direct7 = __commonJS({
           Referer: "https://www.bilibili.com/",
           "User-Agent": "Bilibili/1.0"
         };
-        const { data: viewRes } = await axios15.get(viewUrl, { headers: headers2, timeout: 8e3 });
+        const { data: viewRes } = await axios22.get(viewUrl, { headers: headers2, timeout: 8e3 });
         if (!viewRes || viewRes.code !== 0 || !viewRes.data) {
           throw new Error(viewRes?.message || "Failed to fetch video details from Bilibili API.");
         }
@@ -3728,7 +3728,7 @@ var require_direct7 = __commonJS({
           throw new Error("Could not find video cid from Bilibili API.");
         }
         const playUrl = `https://api.bilibili.com/x/player/playurl?bvid=${effectiveBvid}&cid=${cid}&qn=64`;
-        const { data: playRes } = await axios15.get(playUrl, { headers: headers2, timeout: 8e3 });
+        const { data: playRes } = await axios22.get(playUrl, { headers: headers2, timeout: 8e3 });
         const durl = playRes?.data?.durl || [];
         const downloads = durl.map((item) => ({
           quality: "720p",
@@ -3765,7 +3765,7 @@ var require_direct7 = __commonJS({
 // router/scrapr/pixiv/ajax/index.js
 var require_ajax = __commonJS({
   "router/scrapr/pixiv/ajax/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -3774,7 +3774,7 @@ var require_ajax = __commonJS({
         const illustId = illustIdMatch[1];
         let illustData = null;
         try {
-          const res = await axios15.get(
+          const res = await axios22.get(
             `https://www.pixiv.net/ajax/illust/${illustId}?lang=en`,
             {
               headers: {
@@ -3791,7 +3791,7 @@ var require_ajax = __commonJS({
         }
         if (!illustData) {
           try {
-            const pageRes = await axios15.get(
+            const pageRes = await axios22.get(
               `https://www.pixiv.net/en/artworks/${illustId}`,
               {
                 headers: {
@@ -3817,7 +3817,7 @@ var require_ajax = __commonJS({
         }
         if (!illustData) {
           try {
-            const oembedRes = await axios15.get(
+            const oembedRes = await axios22.get(
               `https://embed.pixiv.net/oembed.php?url=https://www.pixiv.net/artworks/${illustId}`,
               { timeout: 1e4 }
             );
@@ -3915,7 +3915,7 @@ var require_ajax = __commonJS({
 // router/scrapr/rednote/direct/index.js
 var require_direct8 = __commonJS({
   "router/scrapr/rednote/direct/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var CHROME_MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1";
     var CHROME_DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function isLandingOrErrorPage(title, imgUrl) {
@@ -4067,7 +4067,7 @@ var require_direct8 = __commonJS({
         if (cleanUrl.includes("xhslink.com") || cleanUrl.includes("xhslink.cn")) {
           for (const ua of userAgentsToTry) {
             try {
-              const redirectRes = await axios15.get(cleanUrl, {
+              const redirectRes = await axios22.get(cleanUrl, {
                 headers: { "User-Agent": ua },
                 maxRedirects: 5,
                 timeout: 1e4
@@ -4106,7 +4106,7 @@ var require_direct8 = __commonJS({
         for (const targetUrl of urlsToTry) {
           for (const ua of userAgentsToTry) {
             try {
-              const res = await axios15.get(targetUrl, {
+              const res = await axios22.get(targetUrl, {
                 headers: {
                   "User-Agent": ua,
                   Cookie: "a1=18a1234567890abcdef1234567890abc; webId=1234567890abcdef",
@@ -4138,19 +4138,19 @@ var require_direct8 = __commonJS({
 // router/scrapr/reddit/rapidsave/index.js
 var require_rapidsave = __commonJS({
   "router/scrapr/reddit/rapidsave/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     async function resolveCanonicalUrl(url) {
       try {
-        const res = await axios15.get(url, {
+        const res = await axios22.get(url, {
           headers: {
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1"
           },
@@ -4177,7 +4177,7 @@ var require_rapidsave = __commonJS({
           targetUrl = await resolveCanonicalUrl(cleanUrl);
         }
         const rapidUrl = `https://rapidsave.com/info?url=${encodeURIComponent(targetUrl)}`;
-        const res = await axios15.get(rapidUrl, {
+        const res = await axios22.get(rapidUrl, {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
@@ -4252,22 +4252,22 @@ var require_rapidsave = __commonJS({
 // router/scrapr/terabox/sechno/index.js
 var require_sechno = __commonJS({
   "router/scrapr/terabox/sechno/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
         const apiUrl = "https://sechno.com/api/terabox";
-        const res = await axios15.post(
+        const res = await axios22.post(
           apiUrl,
           { url: cleanUrl },
           {
@@ -4338,17 +4338,17 @@ var require_sechno = __commonJS({
 // router/scrapr/resolver/sfile/index.js
 var require_sfile = __commonJS({
   "router/scrapr/resolver/sfile/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     function parseCookies(setCookieHeaders) {
       if (!setCookieHeaders) return "";
@@ -4357,9 +4357,9 @@ var require_sfile = __commonJS({
     }
     function mergeCookies(oldCookie, newCookie) {
       const map = /* @__PURE__ */ new Map();
-      const add = (str) => {
-        if (!str) return;
-        str.split(";").forEach((pair2) => {
+      const add = (str2) => {
+        if (!str2) return;
+        str2.split(";").forEach((pair2) => {
           const idx = pair2.indexOf("=");
           if (idx !== -1) {
             map.set(pair2.slice(0, idx).trim(), pair2.slice(idx + 1).trim());
@@ -4375,7 +4375,7 @@ var require_sfile = __commonJS({
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
         let cookie = "";
-        const res1 = await axios15.get(cleanUrl, {
+        const res1 = await axios22.get(cleanUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4385,7 +4385,7 @@ var require_sfile = __commonJS({
           maxRedirects: 5
         });
         cookie = parseCookies(res1.headers["set-cookie"]);
-        const $1 = cheerio6.load(res1.data);
+        const $1 = cheerio9.load(res1.data);
         let title = $1('meta[property="og:title"]').attr("content") || $1("h1").first().text().trim() || "Sfile Download";
         title = title.replace(/\s*-\s*Sfile\.co$/i, "").trim();
         let size = "";
@@ -4404,7 +4404,7 @@ var require_sfile = __commonJS({
           throw new Error("Could not find download gate link on Sfile page.");
         }
         const gateUrl = dwUrl.startsWith("http") ? dwUrl : new URL(dwUrl, cleanUrl).href;
-        const res2 = await axios15.get(gateUrl, {
+        const res2 = await axios22.get(gateUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4437,7 +4437,7 @@ var require_sfile = __commonJS({
           }
         }
         if (!directUrl) {
-          const $2 = cheerio6.load(html2);
+          const $2 = cheerio9.load(html2);
           directUrl = $2("#download").attr("href") || "";
           if (directUrl === "#" || !directUrl.startsWith("http")) {
             directUrl = "";
@@ -4476,23 +4476,23 @@ var require_sfile = __commonJS({
 // router/scrapr/resolver/mediafire/index.js
 var require_mediafire = __commonJS({
   "router/scrapr/resolver/mediafire/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") throw new Error("Invalid URL.");
         const cleanUrl = extractCleanUrl(url);
-        const res = await axios15.get(cleanUrl, {
+        const res = await axios22.get(cleanUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -4505,7 +4505,7 @@ var require_mediafire = __commonJS({
         if (html2.includes("error.php?errno=") || res.status === 404) {
           throw new Error("MediaFire file not found or has been removed.");
         }
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         let directUrl = $("#downloadButton").attr("href") || "";
         if (!directUrl || !directUrl.startsWith("http")) {
           const match = html2.match(
@@ -4569,16 +4569,16 @@ var require_mediafire = __commonJS({
 // router/scrapr/resolver/unshorten/index.js
 var require_unshorten = __commonJS({
   "router/scrapr/resolver/unshorten/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     function extractCleanUrl(text) {
       if (!text || typeof text !== "string") return "";
       const match = text.match(/https?:\/\/[^\s]+/i);
-      let clean2 = match ? match[0] : text.trim();
-      if (!clean2.startsWith("http://") && !clean2.startsWith("https://")) {
-        clean2 = "https://" + clean2;
+      let clean3 = match ? match[0] : text.trim();
+      if (!clean3.startsWith("http://") && !clean3.startsWith("https://")) {
+        clean3 = "https://" + clean3;
       }
-      return clean2;
+      return clean3;
     }
     async function scrape(url, options = {}) {
       try {
@@ -4592,7 +4592,7 @@ var require_unshorten = __commonJS({
         for (let i = 0; i < maxHops; i++) {
           if (visited.has(currentUrl)) break;
           visited.add(currentUrl);
-          const res = await axios15({
+          const res = await axios22({
             url: currentUrl,
             method: "GET",
             headers: {
@@ -4685,17 +4685,17 @@ var require_unshorten = __commonJS({
 // router/scrapr/resolver/pixeldrain/index.js
 var require_pixeldrain = __commonJS({
   "router/scrapr/resolver/pixeldrain/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     function formatBytes(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
       let i = 0;
-      let num3 = Number(bytes);
-      while (num3 >= 1024 && i < units.length - 1) {
-        num3 /= 1024;
+      let num4 = Number(bytes);
+      while (num4 >= 1024 && i < units.length - 1) {
+        num4 /= 1024;
         i++;
       }
-      return `${num3.toFixed(2)} ${units[i]}`;
+      return `${num4.toFixed(2)} ${units[i]}`;
     }
     async function scrape(url) {
       try {
@@ -4710,7 +4710,7 @@ var require_pixeldrain = __commonJS({
         const isFs = url.includes("/d/") || url.includes("/filesystem/");
         const isList = url.includes("/l/") || url.includes("/list/");
         if (isList) {
-          const res = await axios15.get(`https://pixeldrain.com/api/list/${id}`, {
+          const res = await axios22.get(`https://pixeldrain.com/api/list/${id}`, {
             timeout: 15e3
           });
           const data = res.data;
@@ -4731,7 +4731,7 @@ var require_pixeldrain = __commonJS({
           };
         }
         if (isFs) {
-          const res = await axios15.get(
+          const res = await axios22.get(
             `https://pixeldrain.com/api/filesystem/${id}?stat`,
             { timeout: 15e3 }
           );
@@ -4753,7 +4753,7 @@ var require_pixeldrain = __commonJS({
           };
         }
         try {
-          const res = await axios15.get(
+          const res = await axios22.get(
             `https://pixeldrain.com/api/file/${id}/info`,
             { timeout: 15e3 }
           );
@@ -4775,7 +4775,7 @@ var require_pixeldrain = __commonJS({
           }
         } catch (_) {
         }
-        const fsRes = await axios15.get(
+        const fsRes = await axios22.get(
           `https://pixeldrain.com/api/filesystem/${id}?stat`,
           { timeout: 15e3 }
         );
@@ -4809,18 +4809,18 @@ var require_pixeldrain = __commonJS({
 // router/scrapr/resolver/catbox/index.js
 var require_catbox = __commonJS({
   "router/scrapr/resolver/catbox/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     function formatBytes(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
       let i = 0;
-      let num3 = Number(bytes);
-      while (num3 >= 1024 && i < units.length - 1) {
-        num3 /= 1024;
+      let num4 = Number(bytes);
+      while (num4 >= 1024 && i < units.length - 1) {
+        num4 /= 1024;
         i++;
       }
-      return `${num3.toFixed(2)} ${units[i]}`;
+      return `${num4.toFixed(2)} ${units[i]}`;
     }
     async function scrape(url) {
       try {
@@ -4830,8 +4830,8 @@ var require_catbox = __commonJS({
         const cleanUrl = url.trim();
         const albumMatch = cleanUrl.match(/catbox\.moe\/c\/([a-zA-Z0-9]+)/i);
         if (albumMatch) {
-          const res = await axios15.get(cleanUrl, { timeout: 15e3 });
-          const $ = cheerio6.load(res.data);
+          const res = await axios22.get(cleanUrl, { timeout: 15e3 });
+          const $ = cheerio9.load(res.data);
           const title = $(".title h1").text().trim() || $("title").text().trim() || "Catbox Collection";
           const downloads = [];
           $("a[href*='files.catbox.moe'], a[href*='litter.catbox.moe']").each(
@@ -4868,14 +4868,14 @@ var require_catbox = __commonJS({
         );
         let contentLength;
         try {
-          const headRes = await axios15.head(targetUrl, { timeout: 1e4 });
+          const headRes = await axios22.head(targetUrl, { timeout: 1e4 });
           contentLength = headRes.headers["content-length"];
           if (contentLength === "0" || contentLength === 0) contentLength = void 0;
         } catch (_) {
         }
         if (!contentLength) {
           try {
-            const rangeRes = await axios15.get(targetUrl, {
+            const rangeRes = await axios22.get(targetUrl, {
               headers: { Range: "bytes=0-0" },
               timeout: 1e4
             });
@@ -4914,8 +4914,8 @@ var require_catbox = __commonJS({
 // router/scrapr/resolver/krakenfiles/index.js
 var require_krakenfiles = __commonJS({
   "router/scrapr/resolver/krakenfiles/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -4930,7 +4930,7 @@ var require_krakenfiles = __commonJS({
         }
         const fileId = match[1];
         const pageUrl = `https://krakenfiles.com/view/${fileId}/file.html`;
-        const getRes = await axios15.get(pageUrl, {
+        const getRes = await axios22.get(pageUrl, {
           headers: {
             "User-Agent": DEFAULT_UA,
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
@@ -4942,7 +4942,7 @@ var require_krakenfiles = __commonJS({
           throw new Error("Krakenfiles file not found or has been deleted.");
         }
         const cookies = (getRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
-        const $ = cheerio6.load(html2);
+        const $ = cheerio9.load(html2);
         let filename = $(".coin-info h5").text().trim() || $(".coin-info").first().text().trim() || $(".file-name").text().trim() || $("h5.nk-block-title").text().trim() || $("title").text().replace("- Krakenfiles.com", "").trim() || "Krakenfiles File";
         if (filename.includes("\n")) filename = filename.split("\n")[0].trim();
         let size = $(".lead-text").filter((_, el) => /[\d.]+\s*(?:MB|GB|KB|bytes)/i.test($(el).text())).first().text().trim() || $(".coin-info span").text().trim() || $(".file-size").text().trim() || "";
@@ -4965,7 +4965,7 @@ var require_krakenfiles = __commonJS({
         if (!formFields.token && token) formFields.token = token;
         let directUrl = "";
         try {
-          const postRes = await axios15.post(
+          const postRes = await axios22.post(
             postUrl,
             new URLSearchParams(formFields).toString(),
             {
@@ -5016,8 +5016,8 @@ var require_krakenfiles = __commonJS({
 // router/scrapr/resolver/gdrive/index.js
 var require_gdrive = __commonJS({
   "router/scrapr/resolver/gdrive/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5034,7 +5034,7 @@ var require_gdrive = __commonJS({
         const ucUrl = `https://docs.google.com/uc?export=download&id=${id}`;
         let title = "Google Drive File";
         try {
-          const res = await axios15.get(
+          const res = await axios22.get(
             `https://drive.google.com/file/d/${id}/view`,
             {
               headers: {
@@ -5043,7 +5043,7 @@ var require_gdrive = __commonJS({
               timeout: 8e3
             }
           );
-          const $ = cheerio6.load(res.data);
+          const $ = cheerio9.load(res.data);
           title = $('meta[property="og:title"]').attr("content") || $("title").text().replace(/ - Google Drive.*$/, "").trim() || "Google Drive File";
         } catch (_) {
         }
@@ -5082,8 +5082,8 @@ var require_gdrive = __commonJS({
 // router/scrapr/comic/asurascans/index.js
 var require_asurascans = __commonJS({
   "router/scrapr/comic/asurascans/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5095,7 +5095,7 @@ var require_asurascans = __commonJS({
         if (chapterMatch) {
           const [, seriesSlug, chapterSlug] = chapterMatch;
           try {
-            const apiRes = await axios15.get(
+            const apiRes = await axios22.get(
               `https://api.asurascans.com/api/series/${seriesSlug}/chapters/${chapterSlug}`,
               { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
             );
@@ -5123,11 +5123,11 @@ var require_asurascans = __commonJS({
           } catch (_) {
           }
         }
-        const res = await axios15.get(cleanUrl, {
+        const res = await axios22.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("h1.entry-title, h1, title").first().text().trim();
         title = title.replace(/\s*-\s*Asura Scans.*$/i, "").replace(/\s*\|\s*Asura Scans.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || "";
@@ -5170,7 +5170,7 @@ var require_asurascans = __commonJS({
           throw new Error("Query is required.");
         }
         const cleanQuery = query.trim();
-        const res = await axios15.get(
+        const res = await axios22.get(
           `https://api.asurascans.com/api/series?search=${encodeURIComponent(cleanQuery)}`,
           {
             headers: { "User-Agent": CHROME_UA },
@@ -5211,7 +5211,7 @@ var require_asurascans = __commonJS({
         const seriesSlug = match ? match[1] : cleanUrl.split("/").filter(Boolean).pop();
         if (seriesSlug) {
           try {
-            const apiRes = await axios15.get(
+            const apiRes = await axios22.get(
               `https://api.asurascans.com/api/series/${seriesSlug}/chapters`,
               { headers: { "User-Agent": CHROME_UA }, timeout: 1e4 }
             );
@@ -5232,11 +5232,11 @@ var require_asurascans = __commonJS({
           } catch (_) {
           }
         }
-        const res = await axios15.get(cleanUrl, {
+        const res = await axios22.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://asurascans.com/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         const chapters = [];
         $("a[href*='/chapter/']").each((_, a) => {
           const href = $(a).attr("href");
@@ -5272,8 +5272,8 @@ var require_asurascans = __commonJS({
 // router/scrapr/comic/komikcast/index.js
 var require_komikcast = __commonJS({
   "router/scrapr/comic/komikcast/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5282,11 +5282,11 @@ var require_komikcast = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("/chapter/") && targetUrl.includes("/manga/")) {
-          const pageRes = await axios15.get(targetUrl, {
+          const pageRes = await axios22.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
             timeout: 1e4
           });
-          const $page = cheerio6.load(pageRes.data);
+          const $page = cheerio9.load(pageRes.data);
           const chapterLinks = [];
           $page("a[href*='/chapter/']").each((_, el) => {
             const h = $page(el).attr("href");
@@ -5297,11 +5297,11 @@ var require_komikcast = __commonJS({
             targetUrl = latest.startsWith("http") ? latest : `https://komikcast.info${latest}`;
           }
         }
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://komikcast.info/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         const dataPageRaw = $("#app").attr("data-page");
         if (dataPageRaw) {
           try {
@@ -5375,8 +5375,8 @@ var require_komikcast = __commonJS({
 // router/scrapr/comic/mangabats/index.js
 var require_mangabats = __commonJS({
   "router/scrapr/comic/mangabats/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5385,19 +5385,19 @@ var require_mangabats = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("chapter") && targetUrl.includes("/manga/")) {
-          const pageRes = await axios15.get(targetUrl, {
+          const pageRes = await axios22.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
             timeout: 1e4
           });
-          const $page = cheerio6.load(pageRes.data);
+          const $page = cheerio9.load(pageRes.data);
           const chLink = $page("ul.row-content-chapter a[href*='chapter'], a[href*='chapter']").first().attr("href");
           if (chLink) targetUrl = chLink.trim();
         }
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://www.mangabats.com/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("div.panel-chapter-info-top h1, h1, title").first().text().trim();
         title = title.replace(/\s*\|\s*Mangabat.*$/i, "").replace(/\s*-\s*Mangabat.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -5443,7 +5443,7 @@ var require_mangabats = __commonJS({
 // router/scrapr/comic/mangadex/index.js
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
-    var axios15 = __require("axios");
+    var axios22 = __require("axios");
     var UA16 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
@@ -5459,7 +5459,7 @@ var require_mangadex = __commonJS({
         }
         let chapterId = uuidMatch[0];
         if (cleanUrl.includes("/title/")) {
-          const listRes = await axios15.get(
+          const listRes = await axios22.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
             { headers: { "User-Agent": UA16 }, timeout: 1e4 }
           );
@@ -5469,7 +5469,7 @@ var require_mangadex = __commonJS({
           }
           chapterId = latestCh.id;
         }
-        const chRes = await axios15.get(
+        const chRes = await axios22.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
           { headers: { "User-Agent": UA16 }, timeout: 1e4 }
         );
@@ -5494,7 +5494,7 @@ var require_mangadex = __commonJS({
         if (chTitle) titleParts.push(chTitle);
         const title = titleParts.join(" - ") || "MangaDex Chapter";
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
-        const atHomeRes = await axios15.get(
+        const atHomeRes = await axios22.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
           { headers: { "User-Agent": UA16 }, timeout: 1e4 }
         );
@@ -5537,8 +5537,8 @@ var require_mangadex = __commonJS({
 // router/scrapr/comic/manhwaindo/index.js
 var require_manhwaindo = __commonJS({
   "router/scrapr/comic/manhwaindo/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5547,19 +5547,19 @@ var require_manhwaindo = __commonJS({
         }
         let targetUrl = url.trim();
         if (!targetUrl.includes("chapter") && (targetUrl.includes("/series/") || targetUrl.includes("/manga/"))) {
-          const pageRes = await axios15.get(targetUrl, {
+          const pageRes = await axios22.get(targetUrl, {
             headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
             timeout: 1e4
           });
-          const $page = cheerio6.load(pageRes.data);
+          const $page = cheerio9.load(pageRes.data);
           const chLink = $page("div.eplister a[href*='chapter'], a[href*='chapter']").first().attr("href");
           if (chLink) targetUrl = chLink.trim();
         }
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://www.manhwaindo.my/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("h1.entry-title, h1, title").first().text().trim();
         title = title.replace(/\s*—\s*Baca Online.*$/i, "").replace(/\s*-\s*ManhwaIndo.*$/i, "").replace(/\s*\|\s*ManhwaIndo.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -5618,8 +5618,8 @@ var require_manhwaindo = __commonJS({
 // router/scrapr/anime/animetosho/index.js
 var require_animetosho = __commonJS({
   "router/scrapr/anime/animetosho/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -5627,11 +5627,11 @@ var require_animetosho = __commonJS({
           throw new Error("Invalid AnimeTosho URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://animetosho.org/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("title").first().text().trim();
         title = title.replace(/\s*\|\s*Anime Tosho.*$/i, "").replace(/\s*-\s*Anime Tosho.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || "";
@@ -5686,18 +5686,18 @@ var require_animetosho = __commonJS({
 // router/scrapr/anime/gogoanime/index.js
 var require_gogoanime = __commonJS({
   "router/scrapr/anime/gogoanime/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
-    var crypto5 = __require("crypto");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
+    var crypto6 = __require("crypto");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
-    function padKey(str, len) {
+    function padKey(str2, len) {
       const buf = Buffer.alloc(len, 0);
-      const src = Buffer.from(str, "utf8");
+      const src = Buffer.from(str2, "utf8");
       src.copy(buf, 0, 0, Math.min(len, src.length));
       return buf;
     }
-    function b64urlDecode(str) {
-      let s = str.replace(/-/g, "+").replace(/_/g, "/");
+    function b64urlDecode(str2) {
+      let s = str2.replace(/-/g, "+").replace(/_/g, "/");
       while (s.length % 4) s += "=";
       return Buffer.from(s, "base64");
     }
@@ -5712,7 +5712,7 @@ var require_gogoanime = __commonJS({
         const cmol = "MpCdnT0k3n!9f2K#xQ7vL5mR8wN1pY4s";
         const key = padKey(gpul, 32);
         const iv = padKey(Akll, 16);
-        const decipher = crypto5.createDecipheriv("aes-256-cbc", key, iv);
+        const decipher = crypto6.createDecipheriv("aes-256-cbc", key, iv);
         const cipherBytes = b64urlDecode(enc);
         const decryptedBuf = Buffer.concat([
           decipher.update(cipherBytes),
@@ -5721,7 +5721,7 @@ var require_gogoanime = __commonJS({
         const decryptedJson = JSON.parse(decryptedBuf.toString("utf8"));
         const exp = Math.floor(Date.now() / 1e3) + cGbm;
         const payload = String(exp) + "|" + enc;
-        const hmac = crypto5.createHmac("sha256", cmol).update(payload).digest();
+        const hmac = crypto6.createHmac("sha256", cmol).update(payload).digest();
         const token = b64urlEncode(Buffer.from(payload, "utf8")) + "." + b64urlEncode(hmac);
         return `${decryptedJson.file}?token=${token}`;
       } catch (_) {
@@ -5734,11 +5734,11 @@ var require_gogoanime = __commonJS({
           throw new Error("Invalid Gogoanime URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("div.title_name h2, h1, title").first().text().trim();
         title = title.replace(/^You are Watching\s*/i, "").replace(/\s*at gogoanime.*$/i, "").replace(/\s*on Gogoanime.*$/i, "").trim();
         let thumbnail = $('meta[property="og:image"]').attr("content") || $("div.anime_info_body_bg img").attr("src") || "";
@@ -5777,19 +5777,19 @@ var require_gogoanime = __commonJS({
             });
           }
           try {
-            const pRes = await axios15.get(primaryEmbed, {
+            const pRes = await axios22.get(primaryEmbed, {
               headers: { "User-Agent": CHROME_UA, Referer: targetUrl },
               timeout: 7e3
             });
-            const megaUrl = cheerio6.load(pRes.data)("iframe").first().attr("src");
+            const megaUrl = cheerio9.load(pRes.data)("iframe").first().attr("src");
             if (megaUrl) {
-              const mRes = await axios15.get(megaUrl, {
+              const mRes = await axios22.get(megaUrl, {
                 headers: { "User-Agent": CHROME_UA, Referer: primaryEmbed },
                 timeout: 7e3
               });
-              const dataId = cheerio6.load(mRes.data)("#megaplay-player").attr("data-id");
+              const dataId = cheerio9.load(mRes.data)("#megaplay-player").attr("data-id");
               if (dataId) {
-                const sRes = await axios15.get(
+                const sRes = await axios22.get(
                   `https://megaplay.buzz/stream/getSources?id=${dataId}&platform=OTHER`,
                   {
                     headers: {
@@ -5877,11 +5877,11 @@ var require_gogoanime = __commonJS({
         for (const host of mirrors) {
           try {
             const url = `${host}/search.html?keyword=${encodeURIComponent(cleanQuery)}`;
-            const res = await axios15.get(url, {
+            const res = await axios22.get(url, {
               headers: { "User-Agent": CHROME_UA },
               timeout: 1e4
             });
-            const $ = cheerio6.load(res.data);
+            const $ = cheerio9.load(res.data);
             $("div.last_episodes ul.items li").each((_, el) => {
               const a = $(el).find("p.name a");
               const title = a.attr("title") || a.text().trim();
@@ -5919,11 +5919,11 @@ var require_gogoanime = __commonJS({
           throw new Error("Anime URL is required.");
         }
         let cleanUrl = animeUrl.trim();
-        const res = await axios15.get(cleanUrl, {
+        const res = await axios22.get(cleanUrl, {
           headers: { "User-Agent": CHROME_UA },
           timeout: 12e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         const host = new URL(cleanUrl).origin;
         const episodes = [];
         $("#episode_related li").each((_, el) => {
@@ -5948,11 +5948,11 @@ var require_gogoanime = __commonJS({
             for (const ah of ajaxHosts) {
               try {
                 const ajaxUrl = `${ah}/ajax/load-list-episode?ep_start=${epStart}&ep_end=${epEnd}&id=${movieId}&default_ep=0&alias=${alias}`;
-                const ajaxRes = await axios15.get(ajaxUrl, {
+                const ajaxRes = await axios22.get(ajaxUrl, {
                   headers: { "User-Agent": CHROME_UA },
                   timeout: 8e3
                 });
-                const $a = cheerio6.load(ajaxRes.data);
+                const $a = cheerio9.load(ajaxRes.data);
                 $a("li a").each((_, el) => {
                   let href = $a(el).attr("href") || "";
                   let epTitle = $a(el).find(".name").text().trim() || $a(el).text().trim();
@@ -5993,8 +5993,8 @@ var require_gogoanime = __commonJS({
 // router/scrapr/anime/nimegami/index.js
 var require_nimegami = __commonJS({
   "router/scrapr/anime/nimegami/index.js"(exports, module) {
-    var axios15 = __require("axios");
-    var cheerio6 = __require("cheerio");
+    var axios22 = __require("axios");
+    var cheerio9 = __require("cheerio");
     var CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     async function scrape(url) {
       try {
@@ -6002,11 +6002,11 @@ var require_nimegami = __commonJS({
           throw new Error("Invalid Nimegami URL.");
         }
         const targetUrl = url.trim();
-        const res = await axios15.get(targetUrl, {
+        const res = await axios22.get(targetUrl, {
           headers: { "User-Agent": CHROME_UA, Referer: "https://nimegami.id/" },
           timeout: 15e3
         });
-        const $ = cheerio6.load(res.data);
+        const $ = cheerio9.load(res.data);
         let title = $("h1.title, h1, title").first().text().trim();
         title = title.replace(/\s*-\s*Nimegami.*$/i, "").replace(/\s*\|\s*Nimegami.*$/i, "").trim();
         const thumbnail = $('meta[property="og:image"]').attr("content") || $('link[rel="image_src"]').attr("href") || "";
@@ -8231,13 +8231,13 @@ async function doSearch(query, type = "all") {
           const videoId = r?.playlistItemData?.videoId || "";
           if (!videoId) continue;
           let artist = "", artistId = "", album = "", albumId = "", duration = "";
-          for (const run of subRuns) {
-            const bid = run?.navigationEndpoint?.browseEndpoint?.browseId || "";
+          for (const run2 of subRuns) {
+            const bid = run2?.navigationEndpoint?.browseEndpoint?.browseId || "";
             if (bid.startsWith("UC")) {
-              artist = run.text;
+              artist = run2.text;
               artistId = bid;
             } else if (bid.startsWith("MPRE")) {
-              album = run.text;
+              album = run2.text;
               albumId = bid;
             }
           }
@@ -8639,11 +8639,11 @@ async function viaIkyy(url) {
   const m = String(zip).match(/downloadArchive\/([a-f0-9]{32}_\d+)/i);
   return { source: "ikyyxd", id: m ? m[1] : null, zip_url: String(zip), files: null };
 }
-async function viaSaveweb(url, opts) {
+async function viaSaveweb(url, opts2) {
   const r = await fetch(`${COPIER}/api/copySite`, {
     method: "POST",
     headers: SW_HEADERS,
-    body: JSON.stringify({ url, renameAssets: opts.rename, saveStructure: opts.structure, alternativeAlgorithm: false, mobileVersion: opts.mobile }),
+    body: JSON.stringify({ url, renameAssets: opts2.rename, saveStructure: opts2.structure, alternativeAlgorithm: false, mobileVersion: opts2.mobile }),
     signal: AbortSignal.timeout(2e4)
   });
   let j = await r.json().catch(() => null);
@@ -8664,14 +8664,14 @@ async function getzip(req, res) {
   if (!url) return fail15(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync-am.my.id");
   if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) return fail15(res, 400, "URL harus diawali http:// atau https://");
   const flag = (v) => /^(1|true|yes|ya)$/i.test(String(v ?? ""));
-  const opts = {
+  const opts2 = {
     mobile: flag(req.query.mobile ?? req.body?.mobile),
     structure: flag(req.query.structure ?? req.body?.structure),
     rename: flag(req.query.rename ?? req.body?.rename)
   };
   const errors = [];
   let out = null;
-  for (const fn of [() => viaIkyy(url), () => viaSaveweb(url, opts)]) {
+  for (const fn of [() => viaIkyy(url), () => viaSaveweb(url, opts2)]) {
     try {
       out = await fn();
       break;
@@ -8992,8 +8992,8 @@ function rewrite(v, req, referer, key = "") {
     return o;
   }
   if (typeof v === "string" && /^https?:\\?\/\\?\//i.test(v)) {
-    const clean2 = v.replace(/\\\//g, "/");
-    return KEEP_KEYS.has(key) ? clean2 : proxyUrl2(req, clean2, referer);
+    const clean3 = v.replace(/\\\//g, "/");
+    return KEEP_KEYS.has(key) ? clean3 : proxyUrl2(req, clean3, referer);
   }
   return v;
 }
@@ -9013,14 +9013,14 @@ function withTimeout(p, ms, name) {
     })
   ]);
 }
-function scraprRoute(opts) {
-  const order = Object.keys(opts.providers);
-  const param = opts.param || "url";
+function scraprRoute(opts2) {
+  const order = Object.keys(opts2.providers);
+  const param = opts2.param || "url";
   return async function handler(req, res) {
     const url = String(req.query[param] || req.body?.[param] || "").trim();
     if (!url) return fail16(res, 400, `Parameter '${param}' diperlukan.`);
     if (!/^https?:\/\//i.test(url)) return fail16(res, 400, "URL harus diawali http:// atau https://");
-    if (opts.hosts && !opts.hosts.test(url)) return fail16(res, 400, `URL bukan link ${opts.name} yang didukung.`);
+    if (opts2.hosts && !opts2.hosts.test(url)) return fail16(res, 400, `URL bukan link ${opts2.name} yang didukung.`);
     const want = String(req.query.method || req.body?.method || "").trim().toLowerCase();
     if (want && !order.includes(want)) return fail16(res, 400, `method tidak dikenal. Pilihan: ${order.join(", ")}`);
     const list = want ? [want] : order;
@@ -9037,7 +9037,7 @@ function scraprRoute(opts) {
         errors.push(`${name}: dilewati (waktu habis)`);
         break;
       }
-      const fn = fnOf(opts.providers[name]);
+      const fn = fnOf(opts2.providers[name]);
       if (!fn) {
         errors.push(`${name}: tidak tersedia`);
         continue;
@@ -9045,7 +9045,7 @@ function scraprRoute(opts) {
       try {
         const r = await withTimeout(Promise.resolve(fn(url)), Math.min(PER_PROVIDER_MS, left), name);
         if (r && r.status && r.result) {
-          return ok(res, `Berhasil (${opts.name} via ${name})`, {
+          return ok(res, `Berhasil (${opts2.name} via ${name})`, {
             creator: CREATOR2,
             channel: CHANNEL2,
             provider: name,
@@ -9058,7 +9058,7 @@ function scraprRoute(opts) {
         errors.push(`${name}: ${e?.message || String(e)}`);
       }
     }
-    return fail16(res, 502, `Gagal mengambil data ${opts.name}. ${errors.join(" | ")}`);
+    return fail16(res, 502, `Gagal mengambil data ${opts2.name}. ${errors.join(" | ")}`);
   };
 }
 var safeName = (s) => s.replace(/[^\w.\- ()\[\]]+/g, "_").slice(0, 120) || "file";
@@ -9344,8 +9344,8 @@ function wrapLines(text, maxChars, maxLines = 12) {
   return lines.slice(0, maxLines);
 }
 async function toDataUri(buf, size) {
-  const sharp2 = (await import("sharp")).default;
-  let img = sharp2(buf).rotate();
+  const sharp3 = (await import("sharp")).default;
+  let img = sharp3(buf).rotate();
   if (size) img = img.resize(size, size, { fit: "cover" });
   return "data:image/jpeg;base64," + (await img.jpeg({ quality: 88 }).toBuffer()).toString("base64");
 }
@@ -9960,17 +9960,17 @@ var islamicHadist = wrap(async (_req, res) => ok2(res, pick([
 ])));
 var islamicAsmaulhusna = wrap(async (req, res) => {
   const n = q(req, "nomor", "number", "no");
-  const fmt = (i) => {
+  const fmt2 = (i) => {
     const m = ASMAUL_HUSNA[i].match(/^(.*?)\s*\((.*)\)$/);
     return { nomor: i + 1, nama: m ? m[1] : ASMAUL_HUSNA[i], arti: m ? m[2] : "" };
   };
-  if (n.toLowerCase() === "all") return ok2(res, { total: ASMAUL_HUSNA.length, list: ASMAUL_HUSNA.map((_x, i) => fmt(i)) });
+  if (n.toLowerCase() === "all") return ok2(res, { total: ASMAUL_HUSNA.length, list: ASMAUL_HUSNA.map((_x, i) => fmt2(i)) });
   if (n) {
     const i = parseInt(n, 10) - 1;
     if (isNaN(i) || i < 0 || i >= ASMAUL_HUSNA.length) throw bad(`Nomor harus 1-${ASMAUL_HUSNA.length} (atau "all")`);
-    return ok2(res, fmt(i));
+    return ok2(res, fmt2(i));
   }
-  return ok2(res, fmt(Math.floor(Math.random() * ASMAUL_HUSNA.length)));
+  return ok2(res, fmt2(Math.floor(Math.random() * ASMAUL_HUSNA.length)));
 });
 var islamicDoa = wrap(async (_req, res) => {
   const d = pick(DOA_SINGKAT);
@@ -9996,9 +9996,9 @@ var EQ = "https://equran.id/api/v2";
 async function findSurah(input) {
   const list = (await getJson2(`${EQ}/surat`, 24 * 36e5)).data || [];
   if (/^\d+$/.test(input)) return list.find((s) => s.nomor === Number(input));
-  const norm = (s) => s.toLowerCase().replace(/[^a-z]/g, "").replace(/^al|^an|^ar|^as|^at|^ad|^az/, "");
-  const k = norm(input);
-  return list.find((s) => norm(s.namaLatin) === k) || list.find((s) => norm(s.namaLatin).startsWith(k)) || list.find((s) => s.namaLatin.toLowerCase().includes(input.toLowerCase()));
+  const norm2 = (s) => s.toLowerCase().replace(/[^a-z]/g, "").replace(/^al|^an|^ar|^as|^at|^ad|^az/, "");
+  const k = norm2(input);
+  return list.find((s) => norm2(s.namaLatin) === k) || list.find((s) => norm2(s.namaLatin).startsWith(k)) || list.find((s) => s.namaLatin.toLowerCase().includes(input.toLowerCase()));
 }
 var islamicSurah = wrap(async (req, res) => {
   const input = q(req, "surah", "q", "text", "nomor");
@@ -10171,9 +10171,9 @@ var makerFakecall = png(async (req) => {
   const name = need2(q(req, "name", "nama"), "name", "my heart");
   const duration = q(req, "duration", "durasi") || "01:00:39";
   const image2 = need2(imgParam(req), "image", "https://example.com/foto.jpg");
-  const sharp2 = (await import("sharp")).default;
+  const sharp3 = (await import("sharp")).default;
   const tpl = await getBuffer(CALL_TEMPLATE);
-  const meta2 = await sharp2(tpl).metadata();
+  const meta2 = await sharp3(tpl).metadata();
   const W = meta2.width || 1080, H2 = meta2.height || 1920;
   const user2 = await toDataUri(await getBuffer(image2), 400);
   const ppX = W / 2, ppY = H2 * 0.5, ppR = W * 0.22;
@@ -10343,23 +10343,23 @@ async function removeBg(buf) {
 }
 var makerMeledak = png(async (req) => {
   const image2 = need2(imgParam(req), "image", "https://example.com/foto.jpg");
-  const sharp2 = (await import("sharp")).default;
-  const src = await sharp2(await getBuffer(image2)).rotate().png().toBuffer();
+  const sharp3 = (await import("sharp")).default;
+  const src = await sharp3(await getBuffer(image2)).rotate().png().toBuffer();
   let fg = src;
   try {
     fg = await removeBg(src);
   } catch (e) {
   }
   const bgBuf = await getBuffer(BOOM_BG);
-  const bg = await sharp2(bgBuf).metadata();
-  const u = await sharp2(fg).metadata();
+  const bg = await sharp3(bgBuf).metadata();
+  const u = await sharp3(fg).metadata();
   const bw = bg.width || 1280, bh = bg.height || 720, uw = u.width || 500, uh = u.height || 500;
   let scale = uh > uw ? bh / uh : bw * 0.75 / uw;
   if (uw * scale > bw * 0.85) scale = bw * 0.85 / uw;
   if (uh * scale > bh) scale = bh / uh;
   const fw = Math.max(1, Math.round(uw * scale)), fh = Math.max(1, Math.round(uh * scale));
-  const fgR = await sharp2(fg).resize(fw, fh).png().toBuffer();
-  return sharp2(bgBuf).composite([{ input: fgR, left: bw - fw, top: bh - fh }]).png().toBuffer();
+  const fgR = await sharp3(fg).resize(fw, fh).png().toBuffer();
+  return sharp3(bgBuf).composite([{ input: fgR, left: bw - fw, top: bh - fh }]).png().toBuffer();
 });
 
 // router/stalker/scrape.ts
@@ -10715,15 +10715,15 @@ var needUrl = (req) => {
 };
 var E = encodeURIComponent;
 var isImage = (b) => b.length > 12 && (b[0] === 137 && b[1] === 80 || b[0] === 255 && b[1] === 216 || b.slice(0, 4).toString() === "GIF8" || b.slice(0, 4).toString() === "RIFF");
-async function fetchImage(url, opt = {}) {
+async function fetchImage(url, opt2 = {}) {
   const r = await axios11.request({
     url,
-    method: opt.method || "GET",
-    data: opt.data,
+    method: opt2.method || "GET",
+    data: opt2.data,
     responseType: "arraybuffer",
     timeout: 55e3,
     validateStatus: () => true,
-    headers: { "User-Agent": UA15, Accept: "image/*,*/*", ...opt.headers || {} }
+    headers: { "User-Agent": UA15, Accept: "image/*,*/*", ...opt2.headers || {} }
   });
   const buf = Buffer.from(r.data);
   if (r.status >= 400 || !isImage(buf)) {
@@ -10741,9 +10741,9 @@ async function fetchImage(url, opt = {}) {
 }
 async function shrink(buf) {
   if (buf.length <= 4 * 1024 * 1024) return { buf, type: buf[0] === 255 ? "image/jpeg" : "image/png" };
-  const sharp2 = (await import("sharp")).default;
-  let out = await sharp2(buf).jpeg({ quality: 88 }).toBuffer();
-  if (out.length > 4 * 1024 * 1024) out = await sharp2(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+  const sharp3 = (await import("sharp")).default;
+  let out = await sharp3(buf).jpeg({ quality: 88 }).toBuffer();
+  if (out.length > 4 * 1024 * 1024) out = await sharp3(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
   return { buf: out, type: "image/jpeg" };
 }
 var image = (build) => wrap(async (req, res) => {
@@ -10804,12 +10804,12 @@ var canvasGura = image(async (req) => fetchImage(`${NEX}/canvas/gura?url=${E(nee
 var canvasTopixel = image(async (req) => {
   const lv = (q(req, "level") || "medium").toLowerCase();
   const block = { low: 8, rendah: 8, medium: 16, sedang: 16, high: 32, tinggi: 32, ultra: 48 }[lv] || Math.min(64, Math.max(4, parseInt(lv) || 16));
-  const sharp2 = (await import("sharp")).default;
-  const src = sharp2(await getBuffer(needUrl(req))).rotate();
+  const sharp3 = (await import("sharp")).default;
+  const src = sharp3(await getBuffer(needUrl(req))).rotate();
   const meta2 = await src.metadata();
   const w = Math.min(meta2.width || 512, 1200), h = Math.round((meta2.height || 512) * w / (meta2.width || 512));
-  const small = await sharp2(await src.resize(w, h).toBuffer()).resize(Math.max(1, Math.round(w / block)), Math.max(1, Math.round(h / block)), { kernel: "nearest" }).toBuffer();
-  return sharp2(small).resize(w, h, { kernel: "nearest" }).png().toBuffer();
+  const small = await sharp3(await src.resize(w, h).toBuffer()).resize(Math.max(1, Math.round(w / block)), Math.max(1, Math.round(h / block)), { kernel: "nearest" }).toBuffer();
+  return sharp3(small).resize(w, h, { kernel: "nearest" }).png().toBuffer();
 });
 var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -11256,8 +11256,8 @@ var nexSearch = (path2, ex) => wrap(async (req, res) => {
   const query = need5(q(req, "q", "query", "text"), "q", ex);
   const r = await nexray2(`${path2}?q=${encodeURIComponent(query)}`);
   const MEDIA = /^(thumbnail|image|cover|artwork|preview|audio|download)$/i;
-  const clean2 = (v) => Array.isArray(v) ? v.map(clean2) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean2(x)])) : v;
-  const results = clean2(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
+  const clean3 = (v) => Array.isArray(v) ? v.map(clean3) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean3(x)])) : v;
+  const results = clean3(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
   return ok2(res, { query, total: Array.isArray(results) ? results.length : 1, results });
 });
 var searchRoutes = {
@@ -11444,6 +11444,1331 @@ var randomRoutes = {
   anime: randomAnime
 };
 
+// router/game/extra.ts
+import axios15 from "axios";
+
+// router/game/_data_extra.ts
+var SINGKATAN = [
+  { singkatan: "NKRI", kepanjangan: "Negara Kesatuan Republik Indonesia", deskripsi: "Bentuk negara Indonesia" },
+  { singkatan: "KTP", kepanjangan: "Kartu Tanda Penduduk", deskripsi: "Kartu identitas resmi warga" },
+  { singkatan: "SIM", kepanjangan: "Surat Izin Mengemudi", deskripsi: "Bukti boleh mengendarai kendaraan" },
+  { singkatan: "DPR", kepanjangan: "Dewan Perwakilan Rakyat", deskripsi: "Lembaga legislatif" },
+  { singkatan: "MPR", kepanjangan: "Majelis Permusyawaratan Rakyat", deskripsi: "Lembaga tinggi negara" },
+  { singkatan: "TNI", kepanjangan: "Tentara Nasional Indonesia", deskripsi: "Angkatan bersenjata Indonesia" },
+  { singkatan: "POLRI", kepanjangan: "Kepolisian Negara Republik Indonesia", deskripsi: "Penegak hukum & keamanan" },
+  { singkatan: "BUMN", kepanjangan: "Badan Usaha Milik Negara", deskripsi: "Perusahaan milik pemerintah" },
+  { singkatan: "APBN", kepanjangan: "Anggaran Pendapatan dan Belanja Negara", deskripsi: "Rencana keuangan tahunan negara" },
+  { singkatan: "UMKM", kepanjangan: "Usaha Mikro Kecil dan Menengah", deskripsi: "Jenis usaha rakyat" },
+  { singkatan: "PBB", kepanjangan: "Perserikatan Bangsa-Bangsa", deskripsi: "Organisasi internasional" },
+  { singkatan: "ASEAN", kepanjangan: "Association of Southeast Asian Nations", deskripsi: "Perhimpunan negara Asia Tenggara" },
+  { singkatan: "WHO", kepanjangan: "World Health Organization", deskripsi: "Organisasi kesehatan dunia" },
+  { singkatan: "BPJS", kepanjangan: "Badan Penyelenggara Jaminan Sosial", deskripsi: "Asuransi sosial pemerintah" },
+  { singkatan: "SMA", kepanjangan: "Sekolah Menengah Atas", deskripsi: "Jenjang pendidikan setelah SMP" },
+  { singkatan: "SMP", kepanjangan: "Sekolah Menengah Pertama", deskripsi: "Jenjang pendidikan setelah SD" },
+  { singkatan: "PNS", kepanjangan: "Pegawai Negeri Sipil", deskripsi: "Pegawai pemerintah" },
+  { singkatan: "BMKG", kepanjangan: "Badan Meteorologi Klimatologi dan Geofisika", deskripsi: "Lembaga cuaca & gempa" },
+  { singkatan: "KPK", kepanjangan: "Komisi Pemberantasan Korupsi", deskripsi: "Lembaga anti korupsi" },
+  { singkatan: "PLN", kepanjangan: "Perusahaan Listrik Negara", deskripsi: "Penyedia listrik nasional" },
+  { singkatan: "KAI", kepanjangan: "Kereta Api Indonesia", deskripsi: "Operator kereta nasional" },
+  { singkatan: "HAM", kepanjangan: "Hak Asasi Manusia", deskripsi: "Hak dasar setiap manusia" },
+  { singkatan: "CPU", kepanjangan: "Central Processing Unit", deskripsi: "Otak komputer" },
+  { singkatan: "RAM", kepanjangan: "Random Access Memory", deskripsi: "Memori sementara komputer" },
+  { singkatan: "HTML", kepanjangan: "HyperText Markup Language", deskripsi: "Bahasa markah halaman web" },
+  { singkatan: "URL", kepanjangan: "Uniform Resource Locator", deskripsi: "Alamat halaman web" },
+  { singkatan: "WiFi", kepanjangan: "Wireless Fidelity", deskripsi: "Jaringan tanpa kabel" },
+  { singkatan: "GPS", kepanjangan: "Global Positioning System", deskripsi: "Sistem penentu lokasi" },
+  { singkatan: "ATM", kepanjangan: "Anjungan Tunai Mandiri", deskripsi: "Mesin tarik tunai" },
+  { singkatan: "UUD", kepanjangan: "Undang-Undang Dasar", deskripsi: "Konstitusi negara" },
+  { singkatan: "OTW", kepanjangan: "On The Way", deskripsi: "Bahasa gaul: sedang di jalan" },
+  { singkatan: "BTW", kepanjangan: "By The Way", deskripsi: "Bahasa gaul: ngomong-ngomong" },
+  { singkatan: "GWS", kepanjangan: "Get Well Soon", deskripsi: "Ucapan semoga cepat sembuh" },
+  { singkatan: "ASI", kepanjangan: "Air Susu Ibu", deskripsi: "Makanan utama bayi" },
+  { singkatan: "PAUD", kepanjangan: "Pendidikan Anak Usia Dini", deskripsi: "Pendidikan sebelum SD" }
+];
+var opt = (soal2, pilihan, jawaban, penjelasan = "") => ({ soal: soal2, pilihan, jawaban, penjelasan });
+var KUIS_ISLAMI = [
+  opt("Berapa jumlah rukun Islam?", ["3", "5", "6", "7"], "5", "Syahadat, shalat, zakat, puasa, haji"),
+  opt("Berapa jumlah rukun iman?", ["4", "5", "6", "7"], "6"),
+  opt("Kitab suci umat Islam adalah?", ["Taurat", "Zabur", "Injil", "Al-Quran"], "Al-Quran"),
+  opt("Surah pertama dalam Al-Quran adalah?", ["Al-Baqarah", "Al-Fatihah", "An-Nas", "Al-Ikhlas"], "Al-Fatihah"),
+  opt("Surah terpanjang dalam Al-Quran adalah?", ["Al-Baqarah", "Ali Imran", "Yasin", "An-Nisa"], "Al-Baqarah"),
+  opt("Jumlah surah dalam Al-Quran adalah?", ["110", "114", "120", "124"], "114"),
+  opt("Shalat wajib sehari semalam ada berapa waktu?", ["3", "4", "5", "6"], "5"),
+  opt("Malaikat penyampai wahyu adalah?", ["Mikail", "Israfil", "Jibril", "Izrail"], "Jibril"),
+  opt("Nabi terakhir dalam Islam adalah?", ["Nabi Isa", "Nabi Musa", "Nabi Muhammad", "Nabi Ibrahim"], "Nabi Muhammad"),
+  opt("Kota kelahiran Nabi Muhammad SAW adalah?", ["Madinah", "Makkah", "Thaif", "Yerusalem"], "Makkah"),
+  opt("Puasa wajib dilaksanakan pada bulan?", ["Syawal", "Ramadhan", "Rajab", "Muharram"], "Ramadhan"),
+  opt("Nabi yang dapat berbicara dengan hewan adalah?", ["Nabi Sulaiman", "Nabi Yunus", "Nabi Nuh", "Nabi Hud"], "Nabi Sulaiman"),
+  opt("Nabi yang ditelan ikan paus adalah?", ["Nabi Yusuf", "Nabi Yunus", "Nabi Ayyub", "Nabi Ilyas"], "Nabi Yunus"),
+  opt("Nabi yang membuat kapal besar adalah?", ["Nabi Nuh", "Nabi Adam", "Nabi Saleh", "Nabi Luth"], "Nabi Nuh"),
+  opt("Zakat yang wajib dikeluarkan menjelang Idul Fitri adalah?", ["Zakat mal", "Zakat fitrah", "Zakat profesi", "Infaq"], "Zakat fitrah"),
+  opt("Kiblat umat Islam menghadap ke?", ["Masjid Nabawi", "Masjidil Aqsa", "Ka'bah", "Jabal Rahmah"], "Ka'bah"),
+  opt("Jumlah rakaat shalat Maghrib adalah?", ["2", "3", "4", "5"], "3"),
+  opt("Jumlah rakaat shalat Subuh adalah?", ["2", "3", "4", "1"], "2"),
+  opt("Malam turunnya Al-Quran disebut?", ["Isra Miraj", "Lailatul Qadar", "Nisfu Syaban", "Maulid"], "Lailatul Qadar"),
+  opt("Hijrah Nabi Muhammad dari Makkah menuju?", ["Thaif", "Madinah", "Habasyah", "Syam"], "Madinah"),
+  opt("Khalifah pertama setelah Nabi Muhammad wafat adalah?", ["Umar bin Khattab", "Ali bin Abi Thalib", "Abu Bakar Ash-Shiddiq", "Utsman bin Affan"], "Abu Bakar Ash-Shiddiq"),
+  opt("Surah yang disebut jantung Al-Quran adalah?", ["Yasin", "Al-Mulk", "Ar-Rahman", "Al-Kahfi"], "Yasin"),
+  opt("Malaikat yang bertugas meniup sangkakala adalah?", ["Israfil", "Munkar", "Ridwan", "Malik"], "Israfil"),
+  opt("Hari raya umat Islam setelah bulan Ramadhan adalah?", ["Idul Adha", "Idul Fitri", "Maulid Nabi", "Tahun Baru Hijriah"], "Idul Fitri"),
+  opt("Ibadah haji dilaksanakan pada bulan?", ["Dzulhijjah", "Ramadhan", "Syawal", "Safar"], "Dzulhijjah")
+];
+var KUIS_MERDEKA = [
+  { soal: "Tanggal berapa Indonesia merdeka?", jawaban: "17 Agustus 1945" },
+  { soal: "Siapa yang membacakan teks proklamasi?", jawaban: "Soekarno" },
+  { soal: "Siapa yang mengetik teks proklamasi?", jawaban: "Sayuti Melik" },
+  { soal: "Siapa penjahit bendera pusaka Merah Putih?", jawaban: "Fatmawati" },
+  { soal: "Di jalan apa proklamasi dibacakan?", jawaban: "Pegangsaan Timur 56" },
+  { soal: "Siapa pencipta lagu Indonesia Raya?", jawaban: "WR Supratman" },
+  { soal: "Siapa wakil presiden pertama Indonesia?", jawaban: "Mohammad Hatta" },
+  { soal: "Peristiwa pengasingan Soekarno-Hatta sebelum proklamasi disebut peristiwa?", jawaban: "Rengasdengklok" },
+  { soal: "Di rumah siapa teks proklamasi dirumuskan?", jawaban: "Laksamana Maeda" },
+  { soal: "Lambang negara Indonesia adalah?", jawaban: "Garuda Pancasila" },
+  { soal: "Semboyan bangsa Indonesia adalah?", jawaban: "Bhinneka Tunggal Ika" },
+  { soal: "Dasar negara Indonesia adalah?", jawaban: "Pancasila" },
+  { soal: "Tanggal lahir Pancasila diperingati setiap?", jawaban: "1 Juni" },
+  { soal: "Hari Pahlawan diperingati setiap tanggal?", jawaban: "10 November" },
+  { soal: "Pertempuran 10 November terjadi di kota?", jawaban: "Surabaya" },
+  { soal: "Hari Sumpah Pemuda diperingati setiap tanggal?", jawaban: "28 Oktober" },
+  { soal: "Badan yang mengesahkan UUD 1945 adalah?", jawaban: "PPKI" },
+  { soal: "UUD 1945 disahkan pada tanggal?", jawaban: "18 Agustus 1945" },
+  { soal: "Siapa pahlawan wanita dari Aceh yang melawan Belanda?", jawaban: "Cut Nyak Dhien" },
+  { soal: "Lomba khas 17 Agustus memanjat batang pohon pinang disebut?", jawaban: "Panjat pinang" }
+];
+var kode = (soal2, bahasa, pilihan, jawaban) => ({ soal: soal2, bahasa, pilihan, jawaban });
+var TEBAK_KODE = [
+  kode("Apa output dari: console.log(typeof null)", "JavaScript", ["null", "object", "undefined", "string"], "object"),
+  kode('Apa output dari: print(len("ayaka"))', "Python", ["4", "5", "6", "error"], "5"),
+  kode("Apa output dari: console.log(0.1 + 0.2 === 0.3)", "JavaScript", ["true", "false", "NaN", "error"], "false"),
+  kode("Apa output dari: print(2 ** 3)", "Python", ["6", "8", "9", "5"], "8"),
+  kode("Apa output dari: console.log([1,2,3].length)", "JavaScript", ["2", "3", "4", "undefined"], "3"),
+  kode('Apa output dari: echo strlen("halo");', "PHP", ["3", "4", "5", "error"], "4"),
+  kode("Apa output dari: print(10 // 3)", "Python", ["3", "3.33", "4", "1"], "3"),
+  kode('Apa output dari: console.log("5" + 3)', "JavaScript", ["8", "53", "NaN", "error"], "53"),
+  kode('Apa output dari: console.log("5" - 3)', "JavaScript", ["2", "53", "NaN", "error"], "2"),
+  kode('Apa output dari: print("ab" * 2)', "Python", ["abab", "ab2", "error", "ab ab"], "abab"),
+  kode("Apa output dari: System.out.println(7 % 3);", "Java", ["1", "2", "0", "3"], "1"),
+  kode('Apa output dari: console.log(Boolean(""))', "JavaScript", ["true", "false", '""', "undefined"], "false"),
+  kode("Apa output dari: print([1,2,3][-1])", "Python", ["1", "3", "error", "-1"], "3"),
+  kode("Apa output dari: puts [1,2,3].sum", "Ruby", ["6", "123", "nil", "error"], "6"),
+  kode('Apa output dari: fmt.Println(len("go"))', "Go", ["1", "2", "3", "error"], "2"),
+  kode("Apa output dari: console.log(Math.max())", "JavaScript", ["0", "-Infinity", "Infinity", "NaN"], "-Infinity"),
+  kode("Apa output dari: print(bool([]))", "Python", ["True", "False", "None", "error"], "False"),
+  kode('Apa output dari: console.log([..."abc"].reverse().join(""))', "JavaScript", ["abc", "cba", "a,b,c", "error"], "cba")
+];
+var TEBAK_WALLET = [
+  { soal: 'E-wallet berlogo warna biru milik grup Emtek, singkatan dari "Dompet Anak Bangsa"', jawaban: "DANA" },
+  { soal: "E-wallet berwarna ungu milik Lippo Group yang terintegrasi dengan Grab", jawaban: "OVO" },
+  { soal: "E-wallet bawaan aplikasi Gojek", jawaban: "GoPay" },
+  { soal: "E-wallet bawaan marketplace berlogo oranye", jawaban: "ShopeePay" },
+  { soal: "E-wallet berwarna merah milik BUMN (Telkomsel, Pertamina, bank Himbara)", jawaban: "LinkAja" },
+  { soal: "E-wallet global milik eBay dulu, populer untuk transaksi internasional", jawaban: "PayPal" },
+  { soal: "Dompet digital buatan Google untuk Android", jawaban: "Google Wallet" },
+  { soal: "Dompet digital buatan Apple untuk iPhone", jawaban: "Apple Pay" },
+  { soal: "Uang elektronik kartu milik Bank Mandiri", jawaban: "e-Money" },
+  { soal: "Uang elektronik kartu milik BCA", jawaban: "Flazz" },
+  { soal: "Uang elektronik kartu milik BRI", jawaban: "Brizzi" },
+  { soal: "Uang elektronik kartu milik BNI", jawaban: "TapCash" },
+  { soal: "Dompet digital milik Bank Jago yang terintegrasi dengan Gojek", jawaban: "Jago" },
+  { soal: "E-wallet China milik Alibaba (Ant Group)", jawaban: "Alipay" },
+  { soal: "E-wallet China bawaan aplikasi chat milik Tencent", jawaban: "WeChat Pay" },
+  { soal: "Dompet kripto populer berlogo rubah oranye", jawaban: "MetaMask" }
+];
+var TEBAK_FF = [
+  { soal: 'Karakter DJ terkenal dengan skill "Drop the Beat" yang menambah kecepatan & HP', jawaban: "Alok", deskripsi: "Karakter berdasar DJ Alok asal Brasil" },
+  { soal: 'Karakter dengan skill membuat perisai kubah "Time Turner"', jawaban: "Chrono", deskripsi: "Berdasar Cristiano Ronaldo" },
+  { soal: 'Pelari cepat dengan skill "Dash"', jawaban: "Kelly", deskripsi: "Atlet lari jarak pendek" },
+  { soal: 'Profesor jiu-jitsu dengan skill "Master of All" (mode EP)', jawaban: "K", deskripsi: "Karakter Kapella" },
+  { soal: `Hacker yang skill-nya menandai musuh "Hacker's Eye"`, jawaban: "Moco", deskripsi: "Hacker wanita" },
+  { soal: 'Samurai dengan skill "Bushido" menambah penetrasi armor', jawaban: "Hayato", deskripsi: "Pewaris keluarga Yagami" },
+  { soal: 'Karakter yang bisa berubah jadi semak "Camouflage"', jawaban: "Wukong", deskripsi: "Terinspirasi Sun Go Kong" },
+  { soal: 'Karakter dengan skill "Riptide Rhythm" menghancurkan Gloo Wall', jawaban: "Skyler", deskripsi: "Bintang pop" },
+  { soal: 'Karakter yang memulihkan HP setelah menjatuhkan musuh "Sustained Raids"', jawaban: "Jota", deskripsi: "Ilmuwan" },
+  { soal: 'Karakter dengan skill "Partying On" mengurangi recoil', jawaban: "Dasha", deskripsi: "Gadis pesta" },
+  { soal: 'Karakter yang mengubah EP menjadi HP "Healing Heartbeat"', jawaban: "Steffie", deskripsi: "Seniman grafiti" },
+  { soal: 'Karakter dengan skill "Gale Gauntlet" membuat Gloo Wall anti peluru', jawaban: "Kenta", deskripsi: "Samurai pengguna perisai" },
+  { soal: "Karakter paling awal (default) pria di Free Fire", jawaban: "Adam", deskripsi: "Karakter default" },
+  { soal: "Karakter paling awal (default) wanita di Free Fire", jawaban: "Eve", deskripsi: "Karakter default" },
+  { soal: 'Karakter perawat dengan skill "Healing Hands"', jawaban: "Olivia", deskripsi: "Perawat" }
+];
+var TEBAK_PRESIDEN = [
+  { soal: "Presiden pertama Indonesia, proklamator", jawaban: "Soekarno" },
+  { soal: "Presiden kedua Indonesia, menjabat 32 tahun", jawaban: "Soeharto" },
+  { soal: "Presiden ketiga Indonesia, ahli pesawat terbang", jawaban: "BJ Habibie" },
+  { soal: "Presiden keempat Indonesia, akrab disapa Gus Dur", jawaban: "Abdurrahman Wahid" },
+  { soal: "Presiden kelima Indonesia, presiden wanita pertama", jawaban: "Megawati Soekarnoputri" },
+  { soal: "Presiden keenam Indonesia, dikenal dengan inisial SBY", jawaban: "Susilo Bambang Yudhoyono" },
+  { soal: "Presiden ketujuh Indonesia, mantan Wali Kota Solo", jawaban: "Joko Widodo" },
+  { soal: "Presiden kedelapan Indonesia, mantan Menteri Pertahanan", jawaban: "Prabowo Subianto" },
+  { soal: "Presiden pertama Amerika Serikat", jawaban: "George Washington" },
+  { soal: "Presiden Amerika Serikat yang menghapus perbudakan", jawaban: "Abraham Lincoln" },
+  { soal: "Presiden kulit hitam pertama Amerika Serikat", jawaban: "Barack Obama" },
+  { soal: "Presiden Afrika Selatan pejuang anti-apartheid", jawaban: "Nelson Mandela" },
+  { soal: "Presiden Prancis pendiri Republik Kelima", jawaban: "Charles de Gaulle" },
+  { soal: "Presiden pertama Filipina setelah kemerdekaan dari Spanyol", jawaban: "Emilio Aguinaldo" },
+  { soal: "Presiden pertama Turki modern", jawaban: "Mustafa Kemal Ataturk" },
+  { soal: "Presiden Rusia yang menggantikan Boris Yeltsin", jawaban: "Vladimir Putin" },
+  { soal: "Presiden Amerika Serikat yang dibunuh di Dallas tahun 1963", jawaban: "John F Kennedy" },
+  { soal: "Presiden pertama Singapura", jawaban: "Yusof Ishak" }
+];
+var TEBAK_PEMAIN_BOLA = [
+  { soal: "Penyerang Portugal, julukan CR7", jawaban: "Cristiano Ronaldo" },
+  { soal: "Penyerang Argentina, juara Piala Dunia 2022, julukan La Pulga", jawaban: "Lionel Messi" },
+  { soal: "Penyerang Prancis, juara Piala Dunia 2018 di usia 19 tahun", jawaban: "Kylian Mbappe" },
+  { soal: "Penyerang Norwegia, pencetak gol tersubur Manchester City", jawaban: "Erling Haaland" },
+  { soal: "Penyerang Brasil, pernah pecahkan rekor transfer ke PSG", jawaban: "Neymar" },
+  { soal: "Penyerang Mesir andalan Liverpool, julukan The Egyptian King", jawaban: "Mohamed Salah" },
+  { soal: "Gelandang Belgia playmaker Manchester City", jawaban: "Kevin De Bruyne" },
+  { soal: "Penyerang Polandia, mesin gol Bayern Munchen dan Barcelona", jawaban: "Robert Lewandowski" },
+  { soal: "Gelandang Kroasia, pemenang Ballon d'Or 2018", jawaban: "Luka Modric" },
+  { soal: "Penyerang Inggris, kapten Timnas Inggris, pernah di Tottenham", jawaban: "Harry Kane" },
+  { soal: "Legenda Brasil, julukan O Rei, juara 3 Piala Dunia", jawaban: "Pele" },
+  { soal: 'Legenda Argentina, terkenal dengan gol "Tangan Tuhan"', jawaban: "Diego Maradona" },
+  { soal: "Legenda Prancis, terkenal dengan tandukan di final Piala Dunia 2006", jawaban: "Zinedine Zidane" },
+  { soal: "Penyerang Korea Selatan andalan Tottenham Hotspur", jawaban: "Son Heung-min" },
+  { soal: "Gelandang Inggris muda yang pindah ke Real Madrid dari Dortmund", jawaban: "Jude Bellingham" },
+  { soal: "Winger Brasil Real Madrid bernomor punggung 7", jawaban: "Vinicius Junior" },
+  { soal: "Bek Belanda kapten Liverpool", jawaban: "Virgil van Dijk" },
+  { soal: "Kiper Jerman legendaris Bayern Munchen", jawaban: "Manuel Neuer" },
+  { soal: "Pemain muda Spanyol berbakat Barcelona kelahiran 2007", jawaban: "Lamine Yamal" },
+  { soal: "Legenda Timnas Indonesia & striker Persija, dijuluki Bepe", jawaban: "Bambang Pamungkas" },
+  { soal: "Bek Timnas Indonesia keturunan Belanda, kapten timnas era 2024", jawaban: "Jay Idzes" },
+  { soal: "Pemain Timnas Indonesia terkenal dengan lemparan ke dalam jarak jauh", jawaban: "Pratama Arhan" }
+];
+var TEBAK_DRAKOR = [
+  { soal: "Pewaris kaya mendarat darurat di Korea Utara dengan paraglider", jawaban: "Crash Landing on You" },
+  { soal: "Tentara & dokter jatuh cinta di negara fiktif Uruk", jawaban: "Descendants of the Sun" },
+  { soal: "Permainan bertahan hidup berhadiah 45,6 miliar won", jawaban: "Squid Game" },
+  { soal: "Siswa SMA terjebak di sekolah saat wabah zombie", jawaban: "All of Us Are Dead" },
+  { soal: "Pengacara autis jenius dengan obsesi paus", jawaban: "Extraordinary Attorney Woo" },
+  { soal: "Wanita membalas dendam pada pelaku perundungan masa SMA", jawaban: "The Glory" },
+  { soal: "Goblin abadi mencari pengantinnya", jawaban: "Guardian: The Lonely and Great God" },
+  { soal: "Pria yang terjebak dalam waktu menjadi pewaris konglomerat Sunyang", jawaban: "Reborn Rich" },
+  { soal: "Persahabatan 5 keluarga di gang Ssangmun tahun 1988", jawaban: "Reply 1988" },
+  { soal: "Mantan narapidana membuka bar di Itaewon untuk balas dendam", jawaban: "Itaewon Class" },
+  { soal: "Lima dokter sahabat sejak kuliah bekerja di rumah sakit yang sama", jawaban: "Hospital Playlist" },
+  { soal: "Hotel untuk arwah yang dikelola Jang Man-wol", jawaban: "Hotel del Luna" },
+  { soal: "Alien yang tinggal di Bumi 400 tahun jatuh cinta pada aktris", jawaban: "My Love from the Star" },
+  { soal: "Remaja berjuang di keluarga kaya & sekolah elit, F4 versi Korea", jawaban: "Boys Over Flowers" },
+  { soal: "Wanita dengan kekuatan super, sangat kuat secara fisik", jawaban: "Strong Girl Bong-soon" },
+  { soal: "Remaja dengan kekuatan super ajaib keturunan orang tua berkekuatan", jawaban: "Moving" },
+  { soal: "Detektif yang berkomunikasi lewat walkie-talkie dengan masa lalu", jawaban: "Signal" },
+  { soal: "Pertukaran tubuh dengan wanita di masa Dinasti Joseon, ratu", jawaban: "Mr. Queen" },
+  { soal: "Wanita pewaris chaebol & pria konglomerat bercerai kemudian jatuh cinta lagi", jawaban: "Queen of Tears" },
+  { soal: "Gadis SMA dikirim ke masa lalu untuk menyelamatkan idolanya", jawaban: "Lovely Runner" }
+];
+var TEBAK_KPOP = [
+  { soal: 'Boy group 7 member asal HYBE, lagu "Dynamite"', jawaban: "BTS", deskripsi: "Grup K-pop global" },
+  { soal: 'Girl group 4 member YG, lagu "How You Like That"', jawaban: "BLACKPINK", deskripsi: "Jisoo, Jennie, Rose, Lisa" },
+  { soal: 'Girl group JYP 9 member, lagu "TT"', jawaban: "TWICE", deskripsi: "Dibentuk lewat survival show Sixteen" },
+  { soal: "Boy group SM dengan sub-unit 127 dan Dream", jawaban: "NCT", deskripsi: "Neo Culture Technology" },
+  { soal: 'Girl group SM dengan konsep avatar "ae", lagu "Next Level"', jawaban: "aespa", deskripsi: "Karina, Giselle, Winter, Ningning" },
+  { soal: 'Girl group ADOR lagu "Hype Boy"', jawaban: "NewJeans", deskripsi: "Debut 2022" },
+  { soal: 'Boy group 13 member Pledis, lagu "Very Nice"', jawaban: "SEVENTEEN", deskripsi: "Dibagi unit hip-hop, vocal, performance" },
+  { soal: `Boy group JYP 8 member, lagu "God's Menu"`, jawaban: "Stray Kids", deskripsi: "Unit produser 3RACHA" },
+  { soal: 'Girl group Starship lagu "Love Dive"', jawaban: "IVE", deskripsi: "Ada Wonyoung & Yujin" },
+  { soal: 'Boy group legenda SM lagu "Growl"', jawaban: "EXO", deskripsi: "Debut 2012" },
+  { soal: 'Girl group legenda SM lagu "Gee"', jawaban: "Girls' Generation", deskripsi: "Dikenal juga SNSD" },
+  { soal: 'Boy group YG legendaris lagu "Fantastic Baby"', jawaban: "BIGBANG", deskripsi: "G-Dragon leader" },
+  { soal: 'Girl group CUBE lagu "Tomboy"', jawaban: "(G)I-DLE", deskripsi: "Leader Soyeon" },
+  { soal: 'Girl group Source Music lagu "Antifragile"', jawaban: "LE SSERAFIM", deskripsi: "Ada Sakura & Chaewon" },
+  { soal: 'Girl group JYP lagu "Wannabe" dan "Dalla Dalla"', jawaban: "ITZY", deskripsi: "Debut 2019" },
+  { soal: 'Boy group HYBE lagu "Sugar Rush Ride", adik BTS', jawaban: "TXT", deskripsi: "Tomorrow X Together" }
+];
+var TEBAK_HEROML = [
+  { soal: "Marksman wanita pengguna senjata Malefic Gun, hero gratis untuk pemula", jawaban: "Layla", deskripsi: "Marksman" },
+  { soal: 'Fighter pengguna tombak dengan ulti "Supreme Warrior"', jawaban: "Zilong", deskripsi: "Fighter/Assassin" },
+  { soal: 'Tank berwujud banteng, ulti "Minoan Fury"', jawaban: "Minotaur", deskripsi: "Tank/Support" },
+  { soal: 'Assassin wanita yang bisa menghilang di semak, ulti "The Hood Strike"', jawaban: "Natalia", deskripsi: "Assassin" },
+  { soal: `Mage wanita pengendali petir, ulti "Thunder's Wrath"`, jawaban: "Eudora", deskripsi: "Mage" },
+  { soal: 'Support raja elf penyembuh, ulti "Blessing of Moon Goddess"', jawaban: "Estes", deskripsi: "Support" },
+  { soal: "Assassin pelempar belati dari keluarga Paxley", jawaban: "Gusion", deskripsi: "Assassin/Mage" },
+  { soal: 'Marksman elf bulan, ulti "Turbo Stealth"', jawaban: "Miya", deskripsi: "Marksman" },
+  { soal: 'Fighter orc berpedang besar, skill berputar "Cyclone Sweep"', jawaban: "Balmond", deskripsi: "Fighter" },
+  { soal: 'Tank pemegang perisai, ulti "Implode" menarik musuh', jawaban: "Tigreal", deskripsi: "Tank" },
+  { soal: 'Assassin ninja dengan ulti "Ougi: Shadow Kill"', jawaban: "Hayabusa", deskripsi: "Assassin" },
+  { soal: "Hero asal Indonesia, ksatria berotot kawat tulang besi", jawaban: "Gatotkaca", deskripsi: "Tank/Fighter" },
+  { soal: 'Mage pengendali es, ulti "Coldness Destruction"', jawaban: "Aurora", deskripsi: "Mage" },
+  { soal: 'Marksman sniper wanita dari keluarga Vance, ulti "Ultimate Snipe"', jawaban: "Lesley", deskripsi: "Marksman/Assassin" },
+  { soal: 'Fighter pemburu iblis, ulti "Fission Wave"', jawaban: "Alucard", deskripsi: "Fighter/Assassin" },
+  { soal: 'Mage wanita pengguna payung Seimei, ulti "Yin Yang Overturn"', jawaban: "Kagura", deskripsi: "Mage" },
+  { soal: "Fighter dari legenda Malaysia dengan tinju batu besar", jawaban: "Badang", deskripsi: "Fighter" },
+  { soal: "Marksman bocah bersama serigala peliharaannya", jawaban: "Popol and Kupa", deskripsi: "Marksman" }
+];
+var TEBAK_EMOJI = [
+  { emoticon: "\u{1F327}\uFE0F\u{1F308}", jawaban: "pelangi setelah hujan", soal: "Tebak frasa dari emoji berikut", deskripsi: "Setelah kesulitan ada kebahagiaan" },
+  { emoticon: "\u{1F40D}\u{1F34E}", jawaban: "adam dan hawa", soal: "Tebak kisah dari emoji berikut", deskripsi: "Kisah buah terlarang" },
+  { emoticon: "\u{1F981}\u{1F451}", jawaban: "the lion king", soal: "Tebak judul film", deskripsi: "Film animasi Disney" },
+  { emoticon: "\u2744\uFE0F\u{1F478}", jawaban: "frozen", soal: "Tebak judul film", deskripsi: "Film animasi Disney tentang Elsa" },
+  { emoticon: "\u{1F577}\uFE0F\u{1F9D1}", jawaban: "spiderman", soal: "Tebak tokoh superhero", deskripsi: "Superhero Marvel" },
+  { emoticon: "\u{1F987}\u{1F9D1}", jawaban: "batman", soal: "Tebak tokoh superhero", deskripsi: "Superhero DC" },
+  { emoticon: "\u{1F6A2}\u{1F9CA}\u{1F494}", jawaban: "titanic", soal: "Tebak judul film", deskripsi: "Kapal tenggelam karena gunung es" },
+  { emoticon: "\u{1F355}\u{1F1EE}\u{1F1F9}", jawaban: "pizza", soal: "Tebak makanan", deskripsi: "Makanan khas Italia" },
+  { emoticon: "\u{1F41F}\u{1F50D}", jawaban: "finding nemo", soal: "Tebak judul film", deskripsi: "Film animasi ikan badut" },
+  { emoticon: "\u{1F9D9}\u200D\u2642\uFE0F\u26A1\u{1F453}", jawaban: "harry potter", soal: "Tebak judul film", deskripsi: "Penyihir dengan bekas luka petir" },
+  { emoticon: "\u{1F996}\u{1F3DD}\uFE0F", jawaban: "jurassic park", soal: "Tebak judul film", deskripsi: "Taman dinosaurus" },
+  { emoticon: "\u{1F47B}\u{1F3E0}", jawaban: "rumah hantu", soal: "Tebak frasa", deskripsi: "Tempat angker" },
+  { emoticon: "\u{1F319}\u2B50\u{1F54C}", jawaban: "ramadhan", soal: "Tebak momen", deskripsi: "Bulan puasa" },
+  { emoticon: "\u{1F385}\u{1F384}", jawaban: "natal", soal: "Tebak momen", deskripsi: "Hari raya 25 Desember" },
+  { emoticon: "\u{1F412}\u{1F451}", jawaban: "raja monyet", soal: "Tebak frasa", deskripsi: "Julukan Sun Go Kong" },
+  { emoticon: "\u2615\u{1F305}", jawaban: "kopi pagi", soal: "Tebak frasa", deskripsi: "Minuman penyemangat pagi" },
+  { emoticon: "\u{1F916}\u{1F697}", jawaban: "transformers", soal: "Tebak judul film", deskripsi: "Robot yang bisa berubah jadi mobil" },
+  { emoticon: "\u{1F36B}\u{1F3ED}", jawaban: "charlie and the chocolate factory", soal: "Tebak judul film", deskripsi: "Pabrik cokelat Willy Wonka" },
+  { emoticon: "\u{1F43C}\u{1F94B}", jawaban: "kung fu panda", soal: "Tebak judul film", deskripsi: "Panda ahli bela diri" },
+  { emoticon: "\u{1F48D}\u{1F30B}", jawaban: "lord of the rings", soal: "Tebak judul film", deskripsi: "Cincin dibuang ke gunung berapi" },
+  { emoticon: "\u23F0\u{1F4B0}", jawaban: "waktu adalah uang", soal: "Tebak peribahasa", deskripsi: "Jangan buang-buang waktu" },
+  { emoticon: "\u{1F41C}\u{1F418}", jawaban: "gajah di pelupuk mata tak tampak semut di seberang lautan tampak", soal: "Tebak peribahasa", deskripsi: "Kesalahan sendiri tak terlihat" }
+];
+var FAMILY100_V2 = [
+  { soal: "Sesuatu yang ada di kamar mandi", jawaban: ["sabun", "sikat gigi", "handuk", "gayung", "shampo", "cermin"] },
+  { soal: "Makanan yang dijual saat bulan puasa", jawaban: ["kolak", "gorengan", "es buah", "takjil", "kurma", "bubur"] },
+  { soal: "Hewan yang bisa terbang", jawaban: ["burung", "kelelawar", "kupu-kupu", "lebah", "nyamuk", "lalat"] },
+  { soal: "Barang yang dibawa saat ke pantai", jawaban: ["sunblock", "kacamata hitam", "topi", "handuk", "baju renang", "tikar"] },
+  { soal: "Sesuatu yang berwarna merah", jawaban: ["darah", "cabai", "tomat", "apel", "mawar", "bendera"] },
+  { soal: "Alasan orang terlambat ke kantor", jawaban: ["macet", "bangun kesiangan", "hujan", "ban bocor", "anak sakit", "lupa"] },
+  { soal: "Aplikasi yang ada di HP", jawaban: ["whatsapp", "instagram", "tiktok", "youtube", "facebook", "telegram"] },
+  { soal: "Pekerjaan yang memakai seragam", jawaban: ["polisi", "tentara", "dokter", "perawat", "pilot", "satpam"] },
+  { soal: "Olahraga yang memakai bola", jawaban: ["sepak bola", "basket", "voli", "tenis", "futsal", "golf"] },
+  { soal: "Sesuatu yang ada di dapur", jawaban: ["kompor", "panci", "wajan", "pisau", "piring", "kulkas"] },
+  { soal: "Buah yang berwarna kuning", jawaban: ["pisang", "mangga", "nanas", "lemon", "durian", "nangka"] },
+  { soal: "Kegiatan saat liburan", jawaban: ["jalan-jalan", "tidur", "nonton", "main game", "mudik", "berenang"] },
+  { soal: "Benda yang ada di dalam tas sekolah", jawaban: ["buku", "pensil", "pulpen", "penghapus", "penggaris", "botol minum"] },
+  { soal: "Hewan yang ada di kebun binatang", jawaban: ["gajah", "harimau", "jerapah", "singa", "monyet", "zebra"] }
+];
+
+// router/game/extra.ts
+var clue2 = (ans) => String(ans).replace(/[A-Za-z0-9]/g, (c, i) => i === 0 ? c : "_");
+var idxOf = (req, len) => {
+  const idx = q(req, "index", "id");
+  return idx !== "" && !isNaN(Number(idx)) ? Math.max(0, Math.min(len - 1, Number(idx))) : Math.floor(Math.random() * len);
+};
+var fromList = (game, list, map, timeout = 60) => wrap(async (req, res) => {
+  const arr = (await list()).filter(Boolean);
+  if (!arr.length) throw new Error(`Dataset ${game} kosong`);
+  const index = idxOf(req, arr.length);
+  return ok2(res, { game, index, total: arr.length, ...map(arr[index], req), timeout_sec: timeout });
+});
+var GH = {
+  dimas: "https://raw.githubusercontent.com/DimasMahardika24/DB-Games/main",
+  bochil: "https://raw.githubusercontent.com/BochilTeam/database/master/games",
+  kotzyy: "https://raw.githubusercontent.com/Kotzyy/Database/main",
+  itsuki: "https://raw.githubusercontent.com/Itsukichann/database/main"
+};
+var gh = (base, name) => async () => {
+  const d = await getJson2(`${base}/${name}.json`);
+  return Array.isArray(d) ? d : [];
+};
+async function lenient(url, keys) {
+  const { data } = await axios15.get(url, { timeout: 15e3, responseType: "text", transformResponse: (x) => x, headers: { "User-Agent": UA15 } });
+  const re = new RegExp(keys.map((k) => `["']?${k}["']?\\s*:\\s*(["'])((?:\\\\.|(?!\\1).)*)\\1`).join("[\\s\\S]{0,4000}?"), "g");
+  const out = [];
+  let m;
+  while (m = re.exec(String(data))) {
+    const o = {};
+    keys.forEach((k, i) => {
+      o[k] = m[2 + i * 2].replace(/\\n/g, "\n").replace(/\\(.)/g, "$1");
+    });
+    out.push(o);
+  }
+  return out;
+}
+var lcache = /* @__PURE__ */ new Map();
+var lenientCached = (url, keys) => async () => {
+  const c = lcache.get(url);
+  if (c && Date.now() - c.t < 6 * 36e5) return c.v;
+  const v = await lenient(url, keys);
+  lcache.set(url, { t: Date.now(), v });
+  return v;
+};
+var opts = (it) => ({ soal: it.soal, pilihan: it.pilihan, pilihan_huruf: it.pilihan.map((p, i) => `${String.fromCharCode(65 + i)}. ${p}`), jawaban: it.jawaban, jawaban_huruf: String.fromCharCode(65 + it.pilihan.indexOf(it.jawaban)) });
+var gameTebakbuah = fromList("tebakbuah", gh(GH.dimas, "tebakbuah"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakhewan = fromList("tebakhewan", gh(GH.dimas, "tebakhewan"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakclubbola = fromList("tebakclubbola", gh(GH.dimas, "clubbola"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakjkt48 = fromList("tebakjkt48", gh(GH.dimas, "tebakjkt48"), (it, req) => ({ soal: "Siapakah member JKT48 ini?", img: proxy(req, it.img), img_direct: it.img, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebaklogo = fromList("tebaklogo", gh(GH.dimas, "tebaklogo"), (it, req) => ({ soal: "Logo apakah ini?", deskripsi: it.deskripsi || "", img: proxy(req, it.img), img_direct: it.img, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakmakanan = fromList("tebakmakanan", gh(GH.dimas, "tebakmakanan"), (it, req) => ({ soal: "Makanan apakah ini?", deskripsi: it.deskripsi || "", img: proxy(req, it.img), img_direct: it.img, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebaknegara = fromList("tebaknegara", gh(GH.dimas, "tebaknegara"), (it) => ({ soal: `Di negara manakah ${it.tempat} berada?`, tempat: it.tempat, jawaban: it.negara, clue: clue2(it.negara) }));
+var gameTebaknamatokoh = fromList("tebaknamatokoh", gh(GH.dimas, "tebaktokoh"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebaktempat = fromList("tebaktempat", gh(GH.dimas, "tebakkota"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakkalimat = fromList("tebakkalimat", gh(GH.bochil, "tebakkalimat"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebaklirik = fromList("tebaklirik", gh(GH.bochil, "tebaklirik"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTekateki = fromList("tekateki", gh(GH.bochil, "tekateki"), (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakjenaka = fromList("tebakjenaka", async () => (await gh(GH.kotzyy, "tebakjenaka")()).map((x) => x?.result || x), (it) => ({ soal: it.pertanyaan, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebaklagu = fromList("tebaklagu", gh(GH.itsuki, "tebaklagu"), (it, req) => ({ soal: "Tebak judul lagu dari potongan audio berikut", lagu: proxy(req, it.lagu, void 0, "tebaklagu.mp3"), lagu_direct: it.lagu, artis: it.artis, jawaban: it.judul, clue: clue2(it.judul) }));
+var gameTebakanime = fromList("tebakanime", lenientCached(`${GH.itsuki}/tebakanime.json`, ["img", "jawaban"]), (it, req) => ({ soal: "Anime apakah ini?", img: proxy(req, it.img), img_direct: it.img, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakchara = fromList("tebakchara", lenientCached(`${GH.kotzyy}/tebakchara.json`, ["name", "image", "desc", "url"]), (it, req) => ({
+  soal: "Siapakah karakter anime ini?",
+  img: proxy(req, it.image),
+  img_direct: it.image,
+  jawaban: it.name,
+  deskripsi: String(it.desc || "").slice(0, 400),
+  source: it.url,
+  clue: clue2(it.name)
+}));
+var gameFamily1002 = fromList("family100-2", () => FAMILY100_V2, (it) => ({ soal: it.soal, jawaban: it.jawaban, total_jawaban: it.jawaban.length }), 90);
+var gameSingkatan = fromList("singkatan", () => SINGKATAN, (it) => ({ soal: `Apa kepanjangan dari ${it.singkatan}?`, singkatan: it.singkatan, deskripsi: it.deskripsi, kepanjangan: it.kepanjangan, jawaban: it.kepanjangan }));
+var gameKuisislami = fromList("kuisislami", () => KUIS_ISLAMI, (it) => ({ ...opts(it), penjelasan: it.penjelasan || "" }));
+var gameKuismerdeka = fromList("kuismerdeka", () => KUIS_MERDEKA, (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakkode = fromList("tebakkode", () => TEBAK_KODE, (it) => ({ ...opts(it), bahasa: it.bahasa }));
+var gameTebakwallet = fromList("tebakwallet", () => TEBAK_WALLET, (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakepep = fromList("tebakepep", () => TEBAK_FF, (it) => ({ soal: it.soal, deskripsi: it.deskripsi, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakpresiden = fromList("tebakpresiden", () => TEBAK_PRESIDEN, (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakpemainbola = fromList("tebakpemainbola", () => TEBAK_PEMAIN_BOLA, (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakdrakor = fromList("tebakdrakor", () => TEBAK_DRAKOR, (it) => ({ soal: it.soal, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakpop = fromList("tebakpop", () => TEBAK_KPOP, (it) => ({ soal: it.soal, deskripsi: it.deskripsi, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakheroml = fromList("tebakheroml", () => TEBAK_HEROML, (it) => ({ soal: it.soal, deskripsi: it.deskripsi, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakemoji = fromList("tebakemoji", () => TEBAK_EMOJI, (it) => ({ soal: it.soal, emoticon: it.emoticon, deskripsi: it.deskripsi, jawaban: it.jawaban, clue: clue2(it.jawaban) }));
+var gameTebakpokemon = wrap(async (req, res) => {
+  const id = Number(q(req, "id")) || rand(1, 1025);
+  const d = await getJson2(`https://pokeapi.co/api/v2/pokemon/${id}`, 24 * 36e5);
+  const img = d?.sprites?.other?.["official-artwork"]?.front_default || d?.sprites?.front_default;
+  if (!img) throw new Error("Gagal mengambil data pokemon");
+  const name = String(d.name).replace(/-/g, " ");
+  return ok2(res, {
+    game: "tebakpokemon",
+    id: d.id,
+    soal: "Pokemon apakah ini?",
+    img: proxy(req, img, void 0, `pokemon-${d.id}.png`),
+    img_direct: img,
+    tipe: (d.types || []).map((t) => t.type.name),
+    jawaban: name,
+    clue: clue2(name),
+    timeout_sec: 60
+  });
+});
+var gameTebakgenshin = wrap(async (req, res) => {
+  const d = await getJson2("https://gi.yatta.moe/api/v2/en/avatar", 24 * 36e5);
+  const list = Object.values(d?.data?.items || {}).filter((x) => x?.name && x?.icon && !/^(Traveler|Aether|Lumine)$/i.test(x.name));
+  if (!list.length) throw new Error("Gagal mengambil data karakter Genshin");
+  const it = list[idxOf(req, list.length)];
+  const img = `https://gi.yatta.moe/assets/UI/${it.icon}.png`;
+  const EL = { Fire: "Pyro", Water: "Hydro", Wind: "Anemo", Electric: "Electro", Ice: "Cryo", Rock: "Geo", Grass: "Dendro" };
+  const weapon = String(it.weaponType || "").replace("WEAPON_", "").replace("SWORD_ONE_HAND", "Sword").replace("POLE", "Polearm").replace("CATALYST", "Catalyst").toLowerCase();
+  return ok2(res, {
+    game: "tebak-genshin",
+    total: list.length,
+    soal: "Siapakah karakter Genshin Impact ini?",
+    img: proxy(req, img, void 0, `${it.route || "genshin"}.png`),
+    img_direct: img,
+    deskripsi: `Bintang ${it.rank}, elemen ${EL[it.element] || it.element}, senjata ${weapon}, region ${String(it.region || "-").toLowerCase()}`,
+    jawaban: it.name,
+    clue: clue2(it.name),
+    timeout_sec: 60
+  });
+});
+var gameTebakmeme = wrap(async (req, res) => {
+  const d = await getJson2("https://api.imgflip.com/get_memes", 24 * 36e5);
+  const list = d?.data?.memes || [];
+  if (!list.length) throw new Error("Gagal mengambil daftar meme");
+  const it = list[idxOf(req, list.length)];
+  return ok2(res, {
+    game: "tebakmeme",
+    total: list.length,
+    soal: "Apa nama template meme ini?",
+    img: proxy(req, it.url, void 0, `meme-${it.id}.jpg`),
+    img_direct: it.url,
+    jawaban: it.name,
+    hint: clue2(it.name),
+    timeout_sec: 60
+  });
+});
+var gameExtraRoutes = {
+  "family100-2": gameFamily1002,
+  kuisislami: gameKuisislami,
+  kuismerdeka: gameKuismerdeka,
+  singkatan: gameSingkatan,
+  "tebak-genshin": gameTebakgenshin,
+  tebakanime: gameTebakanime,
+  tebakbuah: gameTebakbuah,
+  tebakchara: gameTebakchara,
+  tebakclubbola: gameTebakclubbola,
+  tebakdrakor: gameTebakdrakor,
+  tebakemoji: gameTebakemoji,
+  tebakepep: gameTebakepep,
+  tebakheroml: gameTebakheroml,
+  tebakhewan: gameTebakhewan,
+  tebakjenaka: gameTebakjenaka,
+  tebakjkt48: gameTebakjkt48,
+  tebakkalimat: gameTebakkalimat,
+  tebakkode: gameTebakkode,
+  tebaklagu: gameTebaklagu,
+  tebaklirik: gameTebaklirik,
+  tebaklogo: gameTebaklogo,
+  tebakmakanan: gameTebakmakanan,
+  tebakmeme: gameTebakmeme,
+  tebaknamatokoh: gameTebaknamatokoh,
+  tebaknegara: gameTebaknegara,
+  tebakpemainbola: gameTebakpemainbola,
+  tebakpokemon: gameTebakpokemon,
+  tebakpop: gameTebakpop,
+  tebakpresiden: gameTebakpresiden,
+  tebaktempat: gameTebaktempat,
+  tebakwallet: gameTebakwallet,
+  tekateki: gameTekateki
+};
+
+// router/news/scrape.ts
+import axios16 from "axios";
+import * as cheerio6 from "cheerio";
+var SOURCES2 = {
+  cnn: { name: "CNN Indonesia", site: "cnnindonesia.com", rss: ["https://www.cnnindonesia.com/nasional/rss"] },
+  cnbc: { name: "CNBC Indonesia", site: "cnbcindonesia.com", rss: ["https://www.cnbcindonesia.com/news/rss"] },
+  detik: { name: "Detik News", site: "detik.com", rss: ["https://news.detik.com/rss"] },
+  antara: { name: "Antara News", site: "antaranews.com", rss: ["https://www.antaranews.com/rss/terkini.xml"] },
+  tempo: { name: "Tempo", site: "tempo.co", rss: ["https://rss.tempo.co/nasional"] },
+  republika: { name: "Republika", site: "republika.co.id", rss: ["https://www.republika.co.id/rss"] },
+  okezone: { name: "Okezone", site: "okezone.com", rss: ["https://www.okezone.com/rss"] },
+  sindonews: { name: "SINDOnews", site: "sindonews.com", rss: ["https://sindonews.com/feed"] },
+  inews: { name: "iNews.id", site: "inews.id", rss: ["https://www.inews.id/feed"] },
+  indozone: { name: "Indozone", site: "indozone.id", rss: ["https://indozone.id/rss"] },
+  koranfajar: { name: "Fajar (Koran Fajar)", site: "fajar.co.id", rss: ["https://fajar.co.id/feed/"] },
+  daily: { name: "Berita Harian Indonesia (Google News)", site: "", rss: ["https://news.google.com/rss?hl=id&gl=ID&ceid=ID:id"] }
+};
+var gnews = (site) => `https://news.google.com/rss/search?q=${encodeURIComponent("site:" + site)}&hl=id&gl=ID&ceid=ID:id`;
+var clean2 = (s) => cheerio6.load(`<x>${s || ""}</x>`)("x").text().replace(/\s+/g, " ").trim();
+async function readRss(url) {
+  const { data } = await axios16.get(url, { timeout: 15e3, responseType: "text", headers: { "User-Agent": UA15, Accept: "application/rss+xml,application/xml,text/xml,*/*" } });
+  const $ = cheerio6.load(String(data), { xmlMode: true });
+  const items = $("item").map((_, el) => {
+    const it = $(el);
+    const desc = it.find("description").first().text();
+    const img = it.find("enclosure").attr("url") || it.find("media\\:content, content").attr("url") || it.find("media\\:thumbnail").attr("url") || (desc.match(/<img[^>]+src=["']([^"']+)/i) || [])[1] || "";
+    return {
+      title: clean2(it.find("title").first().text()),
+      link: it.find("link").first().text().trim() || it.find("guid").first().text().trim(),
+      description: clean2(desc).slice(0, 500),
+      image: img,
+      published: it.find("pubDate").first().text().trim() || it.find("dc\\:date").first().text().trim(),
+      source: clean2(it.find("source").first().text())
+    };
+  }).get().filter((x) => x.title && x.link);
+  return items;
+}
+var news = (key) => wrap(async (req, res) => {
+  const src = SOURCES2[key];
+  const limit = Math.max(1, Math.min(50, Number(q(req, "limit")) || 20));
+  let items = [];
+  let used = "";
+  for (const u of [...src.rss, ...src.site ? [gnews(src.site)] : []]) {
+    try {
+      items = await readRss(u);
+      used = u;
+      if (items.length) break;
+    } catch (e) {
+    }
+  }
+  if (!items.length) throw new Error(`Gagal mengambil berita ${src.name}`);
+  return ok2(res, {
+    portal: src.name,
+    total: Math.min(limit, items.length),
+    feed: used.includes("news.google.com") ? "google-news" : "rss",
+    articles: items.slice(0, limit).map((a) => ({ ...a, image: a.image ? proxy(req, a.image) : "" }))
+  });
+});
+var newsRoutes = Object.fromEntries(Object.keys(SOURCES2).map((k) => [k, news(k)]));
+
+// router/random/_katakata.ts
+var KATA = {
+  bacot: [
+    "Ngomongnya sih jago, giliran disuruh kerja langsung hilang sinyal.",
+    "Kalau bacot bisa dijual, kamu pasti udah jadi sultan.",
+    "Mulutmu itu kayak knalpot racing, berisik tapi nggak ada isinya.",
+    "Banyak omong itu gampang, yang susah itu buktiin omonganmu.",
+    "Kamu bacot banget, kayak notifikasi grup keluarga jam 5 pagi.",
+    "Semangat ngomongin orang, tapi lupa ngaca sendiri.",
+    "Kalau ngomong pakai otak, jangan cuma pakai kuota.",
+    "Bacotnya level dewa, aksinya level tutorial.",
+    "Kamu ngomong panjang lebar, tapi intinya cuma satu: nggak ada.",
+    "Diam itu emas, tapi buat kamu kayaknya diam itu mustahil.",
+    "Omonganmu kayak janji kredit tanpa bunga, kedengarannya manis, aslinya bohong.",
+    "Kalau semua omonganmu jadi kenyataan, dunia udah kiamat dari kemarin."
+  ],
+  bijak: [
+    "Orang hebat bukan yang tidak pernah jatuh, tapi yang selalu bangkit setiap kali jatuh.",
+    "Ilmu tanpa amal seperti pohon tanpa buah.",
+    "Jangan menilai orang dari masa lalunya, karena setiap orang sedang berproses.",
+    "Kesabaran itu pahit, tapi buahnya manis.",
+    "Hidup bukan tentang menunggu badai berlalu, tapi belajar menari di tengah hujan.",
+    "Lebih baik sedikit tapi berkah daripada banyak tapi membawa musibah.",
+    "Kebaikan sekecil apa pun tidak pernah sia-sia.",
+    "Orang yang paling kaya adalah orang yang paling bersyukur.",
+    "Jangan bandingkan prosesmu dengan hasil orang lain.",
+    "Diam bukan berarti kalah, kadang diam adalah cara terbaik untuk menang.",
+    "Tidak ada kata terlambat untuk memulai hal yang baik.",
+    "Hargai orang lain jika ingin dihargai.",
+    "Kegagalan adalah guru terbaik bagi yang mau belajar.",
+    "Hati yang tenang lahir dari pikiran yang ikhlas.",
+    "Waktu tidak bisa diulang, maka gunakan sebaik-baiknya."
+  ],
+  katabucin: [
+    "Kamu itu kayak Wi-Fi, makin dekat makin kuat sinyal sayangnya.",
+    "Aku nggak butuh bintang di langit, cukup kamu yang bersinar di hidupku.",
+    "Kalau kamu jadi senja, aku rela menunggu setiap sore.",
+    "Hari-hariku biasa saja, sampai kamu datang dan bikin semuanya berwarna.",
+    "Aku sayang kamu, bukan karena kamu sempurna, tapi karena kamu kamu.",
+    "Jarak cuma angka, rindu ini tetap nyata.",
+    "Kamu itu alasan aku senyum sendiri tiap buka HP.",
+    "Kalau cinta itu dosa, aku rela jadi pendosa paling setia.",
+    "Aku nggak pandai merangkai kata, tapi aku pandai menyayangimu.",
+    "Kamu itu kayak kopi, bikin candu tapi nggak bisa berhenti.",
+    "Semoga kamu jodohku, kalau bukan, semoga jodohku mirip kamu.",
+    "Dunia boleh ramai, tapi hatiku cuma sepi kalau nggak ada kamu."
+  ],
+  katadilan: [
+    "Jangan rindu. Berat. Kamu nggak akan kuat. Biar aku saja.",
+    "Milea, kamu cantik. Tapi aku belum mencintaimu. Enggak tahu kalau sore. Tunggu aja.",
+    "Jangan bilang ke aku ada yang menyakitimu, nanti besoknya orang itu akan hilang.",
+    "Cinta sejati adalah kenyamanan, kepercayaan, dan dukungan.",
+    "Aku ramal, nanti kita akan bertemu di kantin.",
+    "Kamu tahu bedanya kamu sama hujan? Kalau hujan turun ke bumi, kalau kamu turun ke hatiku."
+  ],
+  katasenja: [
+    "Senja mengajarkan bahwa yang indah tak selalu bertahan lama.",
+    "Aku dan senja sama-sama setia menunggu, meski tahu akan ditinggal gelap.",
+    "Di setiap senja, ada rindu yang diam-diam pulang.",
+    "Senja tak pernah salah, hanya kenangan yang membuatnya basah.",
+    "Kita seperti senja, indah sesaat lalu hilang tanpa pamit.",
+    "Biarkan senja menyampaikan rindu yang tak sempat kuucap.",
+    "Senja itu jujur, ia datang untuk pergi.",
+    "Jingga di langit sore selalu mengingatkanku pada senyummu.",
+    "Senja tak butuh pujian untuk tetap indah.",
+    "Semesta punya senja untuk mengingatkan bahwa setiap hari layak diakhiri dengan syukur."
+  ],
+  motivasi: [
+    "Mulailah dari yang kamu punya, lakukan apa yang kamu bisa.",
+    "Kesuksesan adalah hasil dari usaha kecil yang diulang setiap hari.",
+    "Jangan berhenti saat lelah, berhentilah saat selesai.",
+    "Mimpi tidak akan terwujud dengan sendirinya, kamu harus bangun dan berusaha.",
+    "Proses tidak akan mengkhianati hasil.",
+    "Kalau kamu tidak membangun mimpimu, orang lain akan mempekerjakanmu untuk membangun mimpinya.",
+    "Satu langkah kecil hari ini lebih baik daripada rencana besar yang tak pernah dimulai.",
+    "Disiplin adalah jembatan antara tujuan dan pencapaian.",
+    "Orang yang berhasil adalah orang yang tidak menyerah saat orang lain menyerah.",
+    "Jadikan kegagalan sebagai bahan bakar, bukan alasan.",
+    "Kerja keras mengalahkan bakat ketika bakat tidak bekerja keras.",
+    "Jangan takut gagal, takutlah tidak mencoba.",
+    "Hari ini sulit, besok mungkin lebih sulit, tapi lusa akan indah.",
+    "Fokus pada tujuan, bukan pada hambatan.",
+    "Kamu lebih kuat dari yang kamu kira."
+  ],
+  ngawur: [
+    "Kalau ikan bisa terbang, mungkin burung jadi nelayan.",
+    "Aku bukan malas, cuma lagi mode hemat energi.",
+    "Kalau tidur itu olahraga, aku udah jadi atlet nasional.",
+    "Hidup itu kayak sendal jepit, kadang putus pas lagi dibutuhin.",
+    "Kenapa kambing berjanggut? Biar kelihatan bijak.",
+    "Aku diet, tapi dietnya cuma di status WhatsApp.",
+    "Kalau duit tumbuh di pohon, pasti aku rajin nyiram.",
+    "Matematika itu gampang, yang susah itu ngerti soalnya.",
+    'Kalau jam bisa ngomong, dia pasti bilang "aku capek muter terus".',
+    "Aku nggak jomblo, cuma lagi dikasih waktu buat upgrade diri.",
+    "Nasi goreng itu nasi yang habis olahraga.",
+    "Kalau semut bisa ngomong, mungkin dia protes gula dibatasi."
+  ],
+  nyindir: [
+    "Yang paling rajin ngomongin orang biasanya yang paling jarang introspeksi.",
+    "Sok sibuk, padahal cuma sibuk scroll.",
+    "Katanya setia, tapi chat-nya ke mana-mana.",
+    "Datang pas butuh, hilang pas ditagih.",
+    "Pinter banget nyari kesalahan orang, sayang nggak pinter nyari kesalahan sendiri.",
+    "Bilang nggak ada waktu, tapi status update tiap jam.",
+    "Yang nyinyir biasanya yang paling iri.",
+    "Ngakunya teman, tapi ngomong di belakang.",
+    "Gaya elit, bayar utang sulit.",
+    "Katanya sibuk, tapi online terus.",
+    "Kalau nggak bisa bantu, minimal jangan ganggu.",
+    "Jangan sibuk menilai orang, nilaimu sendiri belum tentu bagus."
+  ],
+  quotes: [
+    "Kebahagiaan bukan tentang memiliki segalanya, tapi mensyukuri apa yang ada.",
+    "Hidup terlalu singkat untuk dihabiskan dengan membenci.",
+    "Jadilah versi terbaik dari dirimu sendiri, bukan salinan orang lain.",
+    "Setiap hari adalah kesempatan baru untuk menjadi lebih baik.",
+    "Senyum adalah bahasa universal yang dimengerti semua orang.",
+    "Teman sejati datang saat semua orang pergi.",
+    "Hal kecil yang dilakukan dengan cinta bisa berdampak besar.",
+    "Jangan biarkan kemarin mengambil terlalu banyak dari hari ini.",
+    "Belajarlah dari kemarin, hiduplah untuk hari ini, berharaplah untuk besok.",
+    "Kadang yang kita butuhkan hanyalah istirahat, bukan menyerah.",
+    "Kamu tidak harus hebat untuk memulai, tapi harus memulai untuk jadi hebat.",
+    "Bersyukur membuat yang sedikit terasa cukup."
+  ],
+  quotesjawa: [
+    "Urip iku urup. (Hidup itu menyala, hendaknya bermanfaat bagi orang lain)",
+    "Alon-alon waton kelakon. (Pelan-pelan asal tercapai)",
+    "Sapa nandur bakal ngunduh. (Siapa menanam akan menuai)",
+    "Ojo dumeh. (Jangan mentang-mentang)",
+    "Sabar iku ingaran mustikaning laku. (Sabar adalah permata dalam perbuatan)",
+    "Aja rumangsa bisa, nanging bisaa rumangsa. (Jangan merasa bisa, tapi bisalah merasa)",
+    "Ngluruk tanpa bala, menang tanpa ngasorake. (Menyerang tanpa pasukan, menang tanpa merendahkan)",
+    "Memayu hayuning bawana. (Memperindah keindahan dunia)",
+    "Becik ketitik ala ketara. (Yang baik akan terlihat, yang buruk akan ketahuan)",
+    "Ana dina ana upa. (Ada hari ada nasi; selama mau berusaha pasti ada rezeki)",
+    "Gusti ora sare. (Tuhan tidak tidur)",
+    "Wani ngalah luhur wekasane. (Berani mengalah akan mulia pada akhirnya)"
+  ],
+  sunda: [
+    "Ulah cul dogdog tinggal igel. (Jangan meninggalkan kewajiban demi kesenangan)",
+    "Cikaracak ninggang batu laun-laun jadi legok. (Usaha yang tekun lama-lama berhasil)",
+    "Ulah pagiri-giri calik, pagirang-girang tampian. (Jangan berebut kedudukan)",
+    "Sacangreud pageuh, sagolek pangkek. (Menepati janji)",
+    "Kudu bisa ngeureuyeuh. (Harus bisa sedikit demi sedikit tapi pasti)",
+    "Silih asah, silih asih, silih asuh. (Saling mengasah, mengasihi, dan mengasuh)",
+    "Leuleus jeujeur liat tali. (Bijaksana dan tidak kaku dalam bertindak)",
+    "Ulah nyiduh ka langit. (Jangan meludah ke langit; perbuatan buruk akan kembali ke diri sendiri)",
+    "Hade ku omong, goreng ku omong. (Baik buruknya tergantung ucapan)",
+    "Bengkung ngariung bongkok ngaronyok. (Bersatu dalam suka dan duka)"
+  ],
+  batak: [
+    "Anakkonhi do hamoraon di ahu. (Anakku adalah kekayaanku)",
+    "Hamoraon, hagabeon, hasangapon. (Kekayaan, keturunan, dan kehormatan sebagai tujuan hidup)",
+    "Dalihan na tolu: somba marhula-hula, elek marboru, manat mardongan tubu. (Hormat pada pihak istri, sayang pada pihak perempuan, hati-hati pada saudara semarga)",
+    "Tinallik bulu laho bahenon tuhil. (Bertindak dengan tujuan yang jelas)",
+    "Horas! (Salam sejahtera, semoga selamat)",
+    "Pantun hangoluan, tois hamagoan. (Sopan membawa kehidupan, angkuh membawa kebinasaan)",
+    "Aek godang tu aek laut, dos ni roha sibahen na saut. (Sungai besar mengalir ke laut, kesepakatan membuat sesuatu terwujud)",
+    "Sada sangkap, sada pangkuling. (Satu tujuan, satu suara)"
+  ],
+  aceh: [
+    "Adat bak Poteu Meureuhom, hukom bak Syiah Kuala. (Adat dipegang raja, hukum dipegang ulama)",
+    "Meunyo hana tateumee ta meurunoe, ta tanyong bak ureung yang malem. (Jika tidak tahu belajarlah, bertanyalah pada orang berilmu)",
+    "Ureueng Aceh hana meuteumee meutak hana meuguna. (Orang Aceh pantang hidup tanpa manfaat)",
+    "Bak ta meujak beuna meuteumeung. (Setiap perjalanan harus ada hasilnya)",
+    "Hudep beu sare, mate beu syahid. (Hidup harus mulia, mati harus syahid)",
+    "Peumulia jamee adat geutanyoe. (Memuliakan tamu adalah adat kita)"
+  ],
+  minangkabau: [
+    "Alam takambang jadi guru. (Alam yang terbentang menjadi guru)",
+    "Adat basandi syarak, syarak basandi Kitabullah. (Adat bersendikan syariat, syariat bersendikan Al-Quran)",
+    "Dima bumi dipijak, di situ langik dijunjuang. (Di mana bumi dipijak, di situ langit dijunjung)",
+    "Barek samo dipikua, ringan samo dijinjiang. (Berat sama dipikul, ringan sama dijinjing)",
+    "Saciok bak ayam, sadanciang bak basi. (Bersatu padu dalam kebersamaan)",
+    "Bulek aia dek pambuluah, bulek kato dek mufakat. (Bulat air karena pembuluh, bulat kata karena mufakat)",
+    "Karajo baiak bapintak-pintak, karajo buruak baambauan. (Pekerjaan baik dimohonkan, pekerjaan buruk dihindari)",
+    "Indak ado kusuik nan indak salasai. (Tidak ada kusut yang tidak bisa diselesaikan)"
+  ],
+  china: [
+    "\u5343\u91CC\u4E4B\u884C\uFF0C\u59CB\u4E8E\u8DB3\u4E0B \u2014 Qi\u0101n l\u01D0 zh\u012B x\xEDng, sh\u01D0 y\xFA z\xFA xi\xE0. (Perjalanan seribu mil dimulai dari satu langkah)",
+    "\u5B66\u800C\u4E0D\u601D\u5219\u7F54 \u2014 Xu\xE9 \xE9r b\xF9 s\u012B z\xE9 w\u01CEng. (Belajar tanpa berpikir akan sia-sia)",
+    "\u4E09\u4EBA\u884C\u5FC5\u6709\u6211\u5E08 \u2014 S\u0101n r\xE9n x\xEDng b\xEC y\u01D2u w\u01D2 sh\u012B. (Di antara tiga orang pasti ada yang bisa jadi guruku)",
+    "\u5DF1\u6240\u4E0D\u6B32\uFF0C\u52FF\u65BD\u4E8E\u4EBA \u2014 J\u01D0 su\u01D2 b\xF9 y\xF9, w\xF9 sh\u012B y\xFA r\xE9n. (Apa yang tidak ingin kamu alami, jangan lakukan pada orang lain)",
+    "\u6C34\u6EF4\u77F3\u7A7F \u2014 Shu\u01D0 d\u012B sh\xED chu\u0101n. (Tetesan air bisa melubangi batu)",
+    "\u6D3B\u5230\u8001\uFF0C\u5B66\u5230\u8001 \u2014 Hu\xF3 d\xE0o l\u01CEo, xu\xE9 d\xE0o l\u01CEo. (Belajar sepanjang hidup)",
+    "\u5931\u8D25\u662F\u6210\u529F\u4E4B\u6BCD \u2014 Sh\u012Bb\xE0i sh\xEC ch\xE9ngg\u014Dng zh\u012B m\u01D4. (Kegagalan adalah ibu dari kesuksesan)",
+    "\u4E00\u5BF8\u5149\u9634\u4E00\u5BF8\u91D1 \u2014 Y\xED c\xF9n gu\u0101ngy\u012Bn y\xED c\xF9n j\u012Bn. (Waktu adalah emas)",
+    "\u6709\u5FD7\u8005\u4E8B\u7ADF\u6210 \u2014 Y\u01D2u zh\xEC zh\u011B sh\xEC j\xECng ch\xE9ng. (Di mana ada kemauan di situ ada jalan)",
+    "\u77E5\u8DB3\u5E38\u4E50 \u2014 Zh\u012B z\xFA ch\xE1ng l\xE8. (Merasa cukup membuat selalu bahagia)"
+  ]
+};
+var QUOTES_ANIME = [
+  { quotes: "Orang yang tidak bisa mengorbankan sesuatu, tidak akan bisa mengubah apa pun.", karakter: "Armin Arlert", anime: "Attack on Titan" },
+  { quotes: "Aku tidak akan lari, aku tidak akan menarik kata-kataku. Itulah jalan ninjaku!", karakter: "Naruto Uzumaki", anime: "Naruto" },
+  { quotes: "Aku akan menjadi Raja Bajak Laut!", karakter: "Monkey D. Luffy", anime: "One Piece" },
+  { quotes: "Orang mati saat mereka dilupakan.", karakter: "Dr. Hiluluk", anime: "One Piece" },
+  { quotes: "Mengetahui apa yang kamu tidak tahu adalah awal dari pengetahuan sejati.", karakter: "Itachi Uchiha", anime: "Naruto" },
+  { quotes: "Kerja keras adalah sia-sia bagi mereka yang tidak percaya pada diri sendiri.", karakter: "Naruto Uzumaki", anime: "Naruto" },
+  { quotes: "Jika kamu tidak mengambil risiko, kamu tidak bisa menciptakan masa depan.", karakter: "Monkey D. Luffy", anime: "One Piece" },
+  { quotes: "Dunia ini kejam, tapi juga sangat indah.", karakter: "Mikasa Ackerman", anime: "Attack on Titan" },
+  { quotes: "Untuk mendapatkan sesuatu, kamu harus memberikan sesuatu yang setara.", karakter: "Alphonse Elric", anime: "Fullmetal Alchemist: Brotherhood" },
+  { quotes: "Berdirilah dan majulah, kamu punya kaki untuk itu.", karakter: "Edward Elric", anime: "Fullmetal Alchemist: Brotherhood" },
+  { quotes: "Teruslah bergerak maju, jangan pernah menyerah.", karakter: "Tanjiro Kamado", anime: "Demon Slayer" },
+  { quotes: "Bakarlah semangatmu, kertakkan gigimu, dan majulah!", karakter: "Kyojuro Rengoku", anime: "Demon Slayer" },
+  { quotes: "Plus Ultra!", karakter: "All Might", anime: "My Hero Academia" },
+  { quotes: "Aku adalah yang terkuat.", karakter: "Satoru Gojo", anime: "Jujutsu Kaisen" },
+  { quotes: "Jika kamu menang, kamu hidup. Jika kalah, kamu mati. Jika tidak bertarung, kamu tidak bisa menang.", karakter: "Eren Yeager", anime: "Attack on Titan" },
+  { quotes: "Yang lemah tidak berhak memilih cara mereka mati.", karakter: "Trafalgar Law", anime: "One Piece" }
+];
+
+// router/random/extra.ts
+var kata = (name) => wrap(async (req, res) => {
+  const list = KATA[name];
+  return ok2(res, pick(list));
+});
+var randomKataRoutes = Object.fromEntries(Object.keys(KATA).map((k) => [k, kata(k)]));
+randomKataRoutes.taugasih = wrap(async (req, res) => {
+  const list = await getJson2("https://raw.githubusercontent.com/Aiinne/scrape/main/taugasih.json");
+  const good = (Array.isArray(list) ? list : []).filter((x) => typeof x === "string" && x.trim().length > 20);
+  if (!good.length) throw new Error("Dataset taugasih kosong");
+  return ok2(res, { taugasih: pick(good) });
+});
+randomKataRoutes.quotesanime = wrap(async (req, res) => {
+  const n = Math.max(1, Math.min(QUOTES_ANIME.length, Number(q(req, "limit")) || QUOTES_ANIME.length));
+  return ok2(res, [...QUOTES_ANIME].sort(() => Math.random() - 0.5).slice(0, n));
+});
+async function wallhaven(params) {
+  const d = await getJson2(`https://wallhaven.cc/api/v1/search?purity=100&sorting=random&${params}&seed=${Math.random().toString(36).slice(2, 8)}`, 6e4);
+  const list = (d?.data || []).filter((x) => x.purity === "sfw");
+  if (!list.length) throw new Error("Gagal mengambil wallpaper");
+  return list;
+}
+var wall = (params, title) => wrap(async (req, res) => {
+  const it = pick(await wallhaven(params));
+  return ok2(res, {
+    title,
+    id: it.id,
+    resolution: it.resolution,
+    category: it.category,
+    colors: it.colors || [],
+    url: proxy(req, it.path, "https://wallhaven.cc/", `wallpaper-${it.id}.${String(it.file_type || "image/jpg").split("/")[1]}`),
+    direct: it.path,
+    thumbnail: it.thumbs?.large || "",
+    source: it.url
+  });
+});
+var wallpaperRoutes = {
+  wallhp: wall("ratios=9x16,9x18,9x19.5,9x20,10x16&categories=100", "Wallpaper HP (General)"),
+  wallhp2: wall("ratios=9x16,9x18,9x19.5,9x20,10x16&categories=010", "Wallpaper HP (Anime)"),
+  darkjokes: wrap(async (req, res) => {
+    const list = await getJson2("https://raw.githubusercontent.com/Aiinne/scrape/main/darkjoke.json");
+    const it = pick((Array.isArray(list) ? list : []).filter((x) => x?.image));
+    if (!it) throw new Error("Dataset darkjoke kosong");
+    return ok2(res, { title: "Dark Jokes", url: proxy(req, it.image, void 0, "darkjoke.jpg"), direct: it.image });
+  })
+};
+
+// router/primbon/scrape.ts
+import axios17 from "axios";
+import * as cheerio7 from "cheerio";
+var BASE7 = "https://www.primbon.com/";
+var STOP = [/<\s*Hitung Kembali/i, /^Untuk mengetahui/i, /^Cek kembali/i, /^\*?Referensi/i, /^Masukkan /i, /^Hitung kembali/i, /^Cek juga/i];
+async function fetchPage2(path2, method, data) {
+  const headers2 = { "User-Agent": UA15, Referer: BASE7 };
+  const r = method === "get" ? await axios17.get(BASE7 + path2, { params: data, responseType: "arraybuffer", timeout: 2e4, headers: headers2 }) : await axios17.post(
+    BASE7 + path2,
+    new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])).toString(),
+    { responseType: "arraybuffer", timeout: 2e4, headers: { ...headers2, "Content-Type": "application/x-www-form-urlencoded" } }
+  );
+  return new TextDecoder("latin1").decode(r.data);
+}
+function extract(html2) {
+  const $ = cheerio7.load(html2);
+  const b = $("#body");
+  b.find("script,style,ins,form,iframe,noscript,select").remove();
+  b.find("h1,h2").each((i, el) => {
+    if (i > 0 && $(el).text().trim().length > 40) $(el).replaceWith("\n\xA7STOP\xA7\n");
+  });
+  const t = cheerio7.load((b.html() || "").replace(/&nbsp;/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|h\d|li)>/gi, "\n")).text();
+  const lines = t.split("\n").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const title = lines.shift() || "";
+  const out = [];
+  for (const l of lines) {
+    if (l === "\xA7STOP\xA7" || STOP.some((r) => r.test(l))) break;
+    out.push(l);
+  }
+  return { judul: title, hasil: out.join("\n") };
+}
+var num3 = (req, n, min, max) => {
+  const v = parseInt(q(req, n) || "", 10);
+  if (!v || v < min || v > max) throw bad(`Parameter '${n}' wajib diisi (angka ${min}-${max})`);
+  return v;
+};
+var str = (req, n) => {
+  const v = (q(req, n) || "").trim();
+  if (!v) throw bad(`Parameter '${n}' wajib diisi`);
+  return v;
+};
+var tgl = (req, s = "") => ({ d: num3(req, "tanggal" + s, 1, 31), m: num3(req, "bulan" + s, 1, 12), y: num3(req, "tahun" + s, 1900, 2100) });
+function run(path2, method, build) {
+  return wrap(async (req, res) => {
+    const data = build(req);
+    const r = extract(await fetchPage2(path2, method, data));
+    if (!r.hasil || r.hasil.length < 15) throw bad("Data tidak ditemukan, periksa kembali parameter");
+    return ok2(res, { ...r, sumber: "primbon.com" });
+  });
+}
+var tanggalOnly = (path2, submit = "submit", method = "post") => run(path2, method, (req) => {
+  const t = tgl(req);
+  return { tgl: t.d, bln: t.m, thn: t.y, [submit]: " Submit! " };
+});
+var namaTanggal = (path2, keys, submit = "submit") => run(path2, "post", (req) => {
+  const n = str(req, "nama");
+  const t = tgl(req);
+  return { [keys[0]]: n, [keys[1]]: t.d, [keys[2]]: t.m, [keys[3]]: t.y, [submit]: " Submit! " };
+});
+var pasangan = (path2, short) => run(path2, "post", (req) => {
+  const a = tgl(req, "1"), b = tgl(req, "2");
+  const [d, m, y] = short ? ["tgl", "bln", "thn"] : ["tanggal", "bulan", "tahun"];
+  return { nama1: str(req, "nama1"), [d + 1]: a.d, [m + 1]: a.m, [y + 1]: a.y, nama2: str(req, "nama2"), [d + 2]: b.d, [m + 2]: b.m, [y + 2]: b.y, submit: "  CEK" };
+});
+var artimimpi = wrap(async (req, res) => {
+  const mimpi = str(req, "mimpi");
+  const html2 = await fetchPage2("tafsir_mimpi.php", "get", { mimpi, submit: " Submit! " });
+  const $ = cheerio7.load(html2);
+  const hasil = $(".tm-result-card").map((_, el) => ({
+    mimpi: $(el).find(".tm-result-title").text().trim(),
+    arti: $(el).find(".tm-result-meaning").text().trim(),
+    relevansi: $(el).find(".tm-score").text().trim()
+  })).get().filter((x) => x.mimpi);
+  if (!hasil.length) throw bad("Tafsir mimpi tidak ditemukan");
+  return ok2(res, { pencarian: mimpi, total: hasil.length, hasil, sumber: "primbon.com" });
+});
+var primbonRoutes = {
+  arahrejeki: tanggalOnly("primbon_arah_rejeki.php"),
+  artitarot: tanggalOnly("arti_kartu_tarot.php", "kirim"),
+  cekpenyakit: run("cek_potensi_penyakit.php", "post", (req) => {
+    const t = tgl(req);
+    return { tanggal: t.d, bulan: t.m, tahun: t.y, hitung: " Submit! " };
+  }),
+  harinaas: tanggalOnly("primbon_hari_naas.php"),
+  harisangar: tanggalOnly("hari_sangar_taliwangke.php", "kirim"),
+  nagahari: tanggalOnly("rahasia_naga_hari.php"),
+  pekerjaanwetonlahir: tanggalOnly("pekerjaan_weton_lahir.php"),
+  rejekiweton: tanggalOnly("rejeki_hoki_weton.php"),
+  tanggaljadianpernikahan: tanggalOnly("tanggal_jadian_pernikahan.php", "proses", "get"),
+  wetonjawa: tanggalOnly("weton_jawa.php"),
+  artimimpi,
+  artinama: run("arti_nama.php", "get", (req) => ({ nama1: str(req, "nama"), proses: " Submit! " })),
+  kecocokannama: namaTanggal("kecocokan_nama.php", ["nama", "tgl", "bln", "thn"], "kirim"),
+  kecocokanpasangan: run("kecocokan_nama_pasangan.php", "get", (req) => ({ nama1: str(req, "cowo"), nama2: str(req, "cewe"), proses: "CEK" })),
+  nomerhoki: run("nomor_hoki.php", "post", (req) => {
+    const n = str(req, "nomer").replace(/\D/g, "");
+    if (n.length < 6) throw bad("Parameter 'nomer' tidak valid");
+    return { nomer: n, submit: " Submit! " };
+  }),
+  potensikeberuntungan: namaTanggal("potensi_keberuntungan.php", ["nama", "tanggal", "bulan", "tahun"]),
+  sifatkarakter: namaTanggal("sifat_karakter_tanggal_lahir.php", ["nama", "tanggal", "bulan", "tahun"]),
+  ramalancinta: pasangan("ramalan_cinta.php", false),
+  ramalanjodoh: pasangan("ramalan_jodoh.php", true),
+  suamiistri: pasangan("suami_istri.php", true)
+};
+
+// router/emoji/scrape.ts
+import axios18 from "axios";
+var firstEmoji = (s) => {
+  const seg = Intl.Segmenter ? [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((x) => x.segment) : [...s];
+  return seg.filter((x) => new RegExp("\\p{Extended_Pictographic}|\\p{Regional_Indicator}", "u").test(x));
+};
+var hex = (e, keepFe0f = false) => [...e].map((c) => c.codePointAt(0).toString(16)).filter((h) => keepFe0f || h !== "fe0f").join("-");
+var need6 = (req) => {
+  const e = firstEmoji(q(req, "emoji", "text"))[0];
+  if (!e) throw bad("Parameter 'emoji' wajib diisi dengan emoji, contoh: \u{1F600}");
+  return e;
+};
+var DS = (v) => (e) => [hex(e), hex(e, true)].map((h) => `https://cdn.jsdelivr.net/npm/emoji-datasource-${v}@15.1.2/img/${v}/64/${h}.png`);
+var VENDORS = {
+  apple: DS("apple"),
+  google: DS("google"),
+  twitter: DS("twitter"),
+  facebook: DS("facebook"),
+  noto: (e) => [`https://fonts.gstatic.com/s/e/notoemoji/latest/${hex(e).replace(/-/g, "_")}/512.webp`],
+  "noto-animated": (e) => [`https://fonts.gstatic.com/s/e/notoemoji/latest/${hex(e).replace(/-/g, "_")}/512.gif`],
+  microsoft: async (e) => {
+    const list = await getJson2("https://cdn.jsdelivr.net/npm/emojibase-data@15/en/data.json", 24 * 36e5);
+    const h = hex(e).toUpperCase();
+    const it = list.find((x) => x.hexcode === h || x.hexcode.replace(/-FE0F/g, "") === h);
+    if (!it) return [];
+    const name = it.label.charAt(0).toUpperCase() + it.label.slice(1);
+    const file = it.label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    return [`https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/${encodeURIComponent(name)}/3D/${file}_3d.png`];
+  }
+};
+var MIME = { png: "image/png", gif: "image/gif", webp: "image/webp" };
+var vendor = (v) => wrap(async (req, res) => {
+  const e = need6(req);
+  for (const u of await VENDORS[v](e)) {
+    try {
+      const buf = await getBuffer(u);
+      return sendImage(res, buf, MIME[u.split(".").pop()] || "image/png");
+    } catch {
+    }
+  }
+  throw bad(`Emoji ${e} tidak tersedia untuk vendor ${v}`);
+});
+var TENOR = "https://tenor.googleapis.com/v2/featured";
+var emojimix = wrap(async (req, res) => {
+  let list = firstEmoji(q(req, "emoji1") + q(req, "emoji2"));
+  if (list.length < 2) list = firstEmoji(q(req, "emoji", "text"));
+  if (list.length < 2) throw bad("Parameter 'emoji1' dan 'emoji2' wajib diisi, contoh: emoji1=\u{1F600}&emoji2=\u{1F60D}");
+  const { data } = await axios18.get(TENOR, { timeout: 15e3, params: {
+    key: "AIzaSyAyimkuYQYF_FXVALexPuGQctUWRURdCYQ",
+    client_key: "emoji_kitchen_funbox",
+    q: `${list[0]}_${list[1]}`,
+    collection: "emoji_kitchen_v6",
+    contentfilter: "high",
+    media_filter: "png_transparent",
+    component: "proactive"
+  } });
+  const r = data?.results?.[0];
+  const url = r?.media_formats?.png_transparent?.url || r?.url;
+  if (!url) throw bad(`Kombinasi ${list[0]} + ${list[1]} tidak tersedia di Emoji Kitchen`);
+  if (q(req, "json")) return ok2(res, { emoji1: list[0], emoji2: list[1], url: proxy(req, url) });
+  return sendImage(res, await getBuffer(url));
+});
+var emojiRoutes = {
+  ...Object.fromEntries(Object.keys(VENDORS).map((v) => [v, vendor(v)])),
+  emojimix
+};
+
+// router/tools/extra.ts
+import axios19 from "axios";
+import crypto5 from "crypto";
+import dns from "dns/promises";
+import sharp2 from "sharp";
+import * as cheerio8 from "cheerio";
+var need7 = (req, ...n) => {
+  const v = q(req, ...n);
+  if (!v) throw bad(`Parameter '${n[0]}' wajib diisi`);
+  return v;
+};
+var needUrl2 = (req, n = "url") => {
+  const v = need7(req, n);
+  if (!/^https?:\/\//i.test(v)) throw bad(`Parameter '${n}' harus diawali http:// atau https://`);
+  return v;
+};
+function b32(s) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  const out = [];
+  for (const c of s.toUpperCase().replace(/[^A-Z2-7]/g, "")) bits += A.indexOf(c).toString(2).padStart(5, "0");
+  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(out);
+}
+var totp = wrap(async (req, res) => {
+  const secret = need7(req, "secret", "code");
+  const key = b32(secret);
+  if (key.length < 5) throw bad("Parameter 'secret' bukan base32 yang valid");
+  const step = 30, now = Math.floor(Date.now() / 1e3), ctr = Math.floor(now / step);
+  const gen = (c) => {
+    const b = Buffer.alloc(8);
+    b.writeBigUInt64BE(BigInt(c));
+    const h = crypto5.createHmac("sha1", key).update(b).digest();
+    const o = h[h.length - 1] & 15;
+    return String((h.readUInt32BE(o) & 2147483647) % 1e6).padStart(6, "0");
+  };
+  return ok2(res, { token: gen(ctr), berikutnya: gen(ctr + 1), sisa_detik: step - now % step, periode: step });
+});
+var cekredirect = wrap(async (req, res) => {
+  let url = needUrl2(req);
+  const chain = [];
+  for (let i = 0; i < 15; i++) {
+    const r = await axios19.get(url, { maxRedirects: 0, validateStatus: () => true, timeout: 15e3, headers: { "User-Agent": UA15 }, responseType: "stream" });
+    r.data.destroy?.();
+    chain.push({ url, status: r.status });
+    const loc = r.headers.location;
+    if (!(r.status >= 300 && r.status < 400 && loc)) break;
+    url = new URL(loc, url).toString();
+  }
+  return ok2(res, { awal: chain[0].url, akhir: chain[chain.length - 1].url, total_redirect: chain.length - 1, rantai: chain });
+});
+var countdown = wrap(async (req, res) => {
+  const t = need7(req, "tanggal", "date");
+  const d = new Date(/T|:/.test(t) ? t : t + "T00:00:00+07:00");
+  if (isNaN(+d)) throw bad("Format 'tanggal' tidak valid, contoh: 2027-01-01");
+  let s = Math.floor((+d - Date.now()) / 1e3);
+  const lewat = s < 0;
+  s = Math.abs(s);
+  return ok2(res, { target: d.toISOString(), sudah_lewat: lewat, hari: Math.floor(s / 86400), jam: Math.floor(s % 86400 / 3600), menit: Math.floor(s % 3600 / 60), detik: s % 60, total_detik: s });
+});
+var MT = "https://api.mail.tm";
+var tempmail = wrap(async (_req, res) => {
+  const { data: dom } = await axios19.get(MT + "/domains", { timeout: 15e3 });
+  const domain = (dom["hydra:member"] || dom)[0]?.domain;
+  if (!domain) throw new Error("Domain temp mail tidak tersedia");
+  const address = `ayaka${crypto5.randomBytes(5).toString("hex")}@${domain}`, password = crypto5.randomBytes(9).toString("hex");
+  await axios19.post(MT + "/accounts", { address, password }, { timeout: 15e3 });
+  const { data: tk } = await axios19.post(MT + "/token", { address, password }, { timeout: 15e3 });
+  return ok2(res, { email: address, token: tk.token, catatan: "Gunakan 'token' di endpoint tools/cek-msg-tmp-mail untuk membaca pesan masuk" });
+});
+var cekmail = wrap(async (req, res) => {
+  const token = need7(req, "token");
+  const H2 = { Authorization: "Bearer " + token };
+  const { data } = await axios19.get(MT + "/messages", { headers: H2, timeout: 15e3 });
+  const list = data["hydra:member"] || data || [];
+  const pesan = await Promise.all(list.slice(0, 10).map(async (m) => {
+    const { data: d } = await axios19.get(MT + "/messages/" + m.id, { headers: H2, timeout: 15e3 });
+    return { dari: d.from?.address, subjek: d.subject, tanggal: d.createdAt, teks: d.text || cheerio8.load(String(d.html || "")).text() };
+  }));
+  return ok2(res, { total: pesan.length, pesan });
+});
+var WMO = { 0: "Cerah", 1: "Cerah berawan", 2: "Berawan sebagian", 3: "Berawan", 45: "Berkabut", 48: "Kabut beku", 51: "Gerimis ringan", 53: "Gerimis", 55: "Gerimis lebat", 61: "Hujan ringan", 63: "Hujan sedang", 65: "Hujan lebat", 66: "Hujan beku", 67: "Hujan beku lebat", 71: "Salju ringan", 73: "Salju", 75: "Salju lebat", 80: "Hujan lokal ringan", 81: "Hujan lokal", 82: "Hujan lokal lebat", 95: "Badai petir", 96: "Badai petir + es", 99: "Badai petir + es lebat" };
+async function geocode(name) {
+  const { data } = await axios19.get("https://geocoding-api.open-meteo.com/v1/search", { params: { name, count: 1, language: "id" }, timeout: 15e3 });
+  const g = data?.results?.[0];
+  if (!g) throw bad(`Lokasi '${name}' tidak ditemukan`);
+  return g;
+}
+var cuaca = wrap(async (req, res) => {
+  const g = await geocode(need7(req, "kota", "q", "text"));
+  const { data } = await axios19.get("https://api.open-meteo.com/v1/forecast", { timeout: 15e3, params: {
+    latitude: g.latitude,
+    longitude: g.longitude,
+    timezone: "auto",
+    current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,precipitation",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    forecast_days: 3
+  } });
+  const c = data.current;
+  return ok2(res, {
+    lokasi: `${g.name}${g.admin1 ? ", " + g.admin1 : ""}, ${g.country}`,
+    latitude: g.latitude,
+    longitude: g.longitude,
+    zona_waktu: data.timezone,
+    sekarang: { waktu: c.time, cuaca: WMO[c.weather_code] || String(c.weather_code), suhu: c.temperature_2m + "\xB0C", terasa: c.apparent_temperature + "\xB0C", kelembapan: c.relative_humidity_2m + "%", angin: c.wind_speed_10m + " km/j", arah_angin: c.wind_direction_10m + "\xB0", tekanan: c.pressure_msl + " hPa", curah_hujan: c.precipitation + " mm" },
+    prakiraan: data.daily.time.map((t, i) => ({ tanggal: t, cuaca: WMO[data.daily.weather_code[i]] || "", min: data.daily.temperature_2m_min[i] + "\xB0C", max: data.daily.temperature_2m_max[i] + "\xB0C", peluang_hujan: data.daily.precipitation_probability_max[i] + "%" }))
+  });
+});
+var cvuang = wrap(async (req, res) => {
+  const from = need7(req, "from", "dari").toUpperCase(), to = need7(req, "to", "ke").toUpperCase();
+  const amount = parseFloat(q(req, "amount", "jumlah") || "1");
+  if (isNaN(amount)) throw bad("Parameter 'amount' harus angka");
+  const { data } = await axios19.get(`https://open.er-api.com/v6/latest/${encodeURIComponent(from)}`, { timeout: 15e3 });
+  if (data.result !== "success") throw bad(`Mata uang '${from}' tidak dikenal`);
+  const rate = data.rates[to];
+  if (!rate) throw bad(`Mata uang '${to}' tidak dikenal`);
+  return ok2(res, { dari: from, ke: to, jumlah: amount, kurs: rate, hasil: +(amount * rate).toFixed(4), hasil_format: new Intl.NumberFormat("id-ID", { style: "currency", currency: to }).format(amount * rate), update: data.time_last_update_utc });
+});
+var decodeqr = wrap(async (req, res) => {
+  const url = needUrl2(req);
+  const { data } = await axios19.get("https://api.qrserver.com/v1/read-qr-code/", { params: { fileurl: url }, timeout: 2e4 });
+  const s = data?.[0]?.symbol?.[0];
+  if (!s || s.error || !s.data) throw bad("QR code tidak terbaca dari gambar tersebut");
+  return ok2(res, { hasil: s.data });
+});
+var emailcheck = wrap(async (req, res) => {
+  const email = need7(req, "email").toLowerCase();
+  const valid = /^[^\s@]+@[^\s@]+\.[a-z0-9-]{2,}$/i.test(email);
+  const domain = email.split("@")[1] || "";
+  let mx = [];
+  try {
+    mx = valid ? await dns.resolveMx(domain) : [];
+  } catch {
+  }
+  if (valid && !mx.length) try {
+    const { data } = await axios19.get("https://dns.google/resolve", { params: { name: domain, type: "MX" }, timeout: 1e4 });
+    mx = (data.Answer || []).filter((a) => a.type === 15).map((a) => {
+      const [p, e] = String(a.data).split(" ");
+      return { priority: +p, exchange: e.replace(/\.$/, "") };
+    });
+  } catch {
+  }
+  const disposable = /(mailinator|tempmail|10minutemail|guerrillamail|yopmail|trashmail|mail\.tm|temp-mail|sharklasers|dispostable)/i.test(domain);
+  return ok2(res, { email, format_valid: valid, domain, mx_ditemukan: mx.length > 0, mx: mx.sort((a, b) => a.priority - b.priority).map((m) => m.exchange), disposable, bisa_menerima_email: valid && mx.length > 0 });
+});
+var randomaddress = wrap(async (req, res) => {
+  const nat = (q(req, "negara", "country") || pick(["us", "gb", "au", "ca", "de", "fr", "nl", "nz"])).toLowerCase();
+  const { data } = await axios19.get("https://randomuser.me/api/", { params: { nat }, timeout: 15e3 });
+  const u = data.results?.[0];
+  if (!u) throw new Error("Gagal membuat alamat");
+  const l = u.location;
+  return ok2(res, { nama: `${u.name.first} ${u.name.last}`, gender: u.gender, jalan: `${l.street.number} ${l.street.name}`, kota: l.city, provinsi: l.state, negara: l.country, kode_pos: String(l.postcode), telepon: u.phone, email: u.email, koordinat: l.coordinates });
+});
+var NORMAL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+var mapFrom = (base, digits) => (c) => {
+  const i = NORMAL.indexOf(c);
+  if (i < 0) return c;
+  if (i >= 52) return digits !== void 0 ? String.fromCodePoint(digits + i - 52) : c;
+  return String.fromCodePoint(i < 26 ? base[0] + i : base[1] + i - 26);
+};
+var STYLES = {
+  bold: mapFrom([119834, 119808], 120782),
+  italic: mapFrom([119886, 119860]),
+  bolditalic: mapFrom([119938, 119912]),
+  script: mapFrom([120042, 120016]),
+  fraktur: mapFrom([120198, 120172]),
+  doublestruck: mapFrom([120146, 120120], 120792),
+  sans: mapFrom([120250, 120224], 120802),
+  sansbold: mapFrom([120302, 120276], 120812),
+  monospace: mapFrom([120458, 120432], 120822),
+  fullwidth: mapFrom([65345, 65313], 65296),
+  circled: mapFrom([9424, 9398]),
+  smallcaps: (c) => ({ a: "\u1D00", b: "\u0299", c: "\u1D04", d: "\u1D05", e: "\u1D07", f: "\uA730", g: "\u0262", h: "\u029C", i: "\u026A", j: "\u1D0A", k: "\u1D0B", l: "\u029F", m: "\u1D0D", n: "\u0274", o: "\u1D0F", p: "\u1D18", q: "\u01EB", r: "\u0280", s: "s", t: "\u1D1B", u: "\u1D1C", v: "\u1D20", w: "\u1D21", x: "x", y: "\u028F", z: "\u1D22" })[c.toLowerCase()] || c,
+  strike: (c) => c + "\u0336",
+  underline: (c) => c + "\u0332"
+};
+var styletext = wrap(async (req, res) => {
+  const text = need7(req, "text");
+  return ok2(res, Object.entries(STYLES).map(([name, f]) => ({ name, result: [...text].map(f).join("") })));
+});
+var tinyurl = wrap(async (req, res) => {
+  const url = needUrl2(req);
+  const { data } = await axios19.get("https://tinyurl.com/api-create.php?url=" + encodeURIComponent(url), { timeout: 15e3, responseType: "text", headers: { "User-Agent": UA15 } });
+  if (!/^https?:\/\//.test(String(data))) throw new Error("Gagal memendekkan URL");
+  return ok2(res, { asli: url, pendek: String(data).trim() });
+});
+var webp2png = wrap(async (req, res) => {
+  const buf = await getBuffer(needUrl2(req));
+  return sendImage(res, await sharp2(buf, { animated: false }).png().toBuffer());
+});
+var whois = wrap(async (req, res) => {
+  const domain = need7(req, "domain", "q").replace(/^https?:\/\//, "").split("/")[0].toLowerCase();
+  const { data } = await axios19.get("https://rdap.org/domain/" + encodeURIComponent(domain), { timeout: 2e4, headers: { Accept: "application/rdap+json" } });
+  const ev = (a) => data.events?.find((e) => e.eventAction === a)?.eventDate || null;
+  const ent = (role) => {
+    const e = (data.entities || []).find((x) => x.roles?.includes(role));
+    const v = e?.vcardArray?.[1];
+    return v ? (v.find((x) => x[0] === "fn") || [])[3] || null : null;
+  };
+  return ok2(res, { domain: data.ldhName, status: data.status, registrar: ent("registrar"), dibuat: ev("registration"), kedaluwarsa: ev("expiration"), diperbarui: ev("last changed"), nameserver: (data.nameservers || []).map((n) => n.ldhName), dnssec: data.secureDNS?.delegationSigned ?? null });
+});
+var subdomain = wrap(async (req, res) => {
+  const domain = need7(req, "domain", "q").replace(/^https?:\/\//, "").split("/")[0].toLowerCase();
+  const { data } = await axios19.get("https://api.hackertarget.com/hostsearch/", { params: { q: domain }, timeout: 2e4, responseType: "text" });
+  const s = String(data);
+  if (/error|API count/i.test(s) && !s.includes(",")) throw new Error(s.trim());
+  const list = s.split("\n").filter((l) => l.includes(",")).map((l) => {
+    const [host, ip] = l.split(",");
+    return { host, ip };
+  });
+  return ok2(res, { domain, total: list.length, subdomain: list });
+});
+var toolsExtraRoutes = {
+  "2fa": totp,
+  cekredirect,
+  countdown,
+  "create-temp-mail": tempmail,
+  "cek-msg-tmp-mail": cekmail,
+  cuaca,
+  cvuang,
+  "decode-qr": decodeqr,
+  "email-check": emailcheck,
+  "random-address": randomaddress,
+  styletext,
+  tinyurl,
+  webp2png,
+  whois,
+  "subdomain-finder": subdomain
+};
+
+// router/islamic/extra.ts
+var NABI = ["Adam", "Idris", "Nuh", "Hud", "Sholeh", "Ibrahim", "Luth", "Ismail", "Ishaq", "Yaqub", "Yusuf", "Ayyub", "Syuaib", "Musa", "Harun", "Dzulkifli", "Daud", "Sulaiman", "Ilyas", "Ilyasa", "Yunus", "Zakariya", "Yahya", "Isa", "Muhammad"];
+var NABI_SRC = (n) => `https://raw.githubusercontent.com/Aiinne/scrape/main/data/kisahnabi/${n}.json`;
+var norm = (s) => s.toLowerCase().replace(/^nabi\s+/, "").replace(/\s*(as|a\.s|saw)\.?$/, "").replace(/[^a-z]/g, "");
+var ALIAS2 = { saleh: "Sholeh", shaleh: "Sholeh", soleh: "Sholeh", yakub: "Yaqub", syuaib: "Syuaib", syuib: "Syuaib", zakaria: "Zakariya", ilyasa: "Ilyasa", ilyasa_: "Ilyasa", isa: "Isa", ishak: "Ishaq", luth: "Luth", lut: "Luth", dzulkifl: "Dzulkifli", zulkifli: "Zulkifli" };
+var kisahnabi = wrap(async (req, res) => {
+  const raw = q(req, "nabi", "text", "q");
+  const key = raw ? norm(raw) : "";
+  const nama = !key ? pick(NABI) : NABI.find((n) => n.toLowerCase() === key) || ALIAS2[key] || NABI.find((n) => n.toLowerCase().startsWith(key));
+  if (!nama || !NABI.includes(nama)) throw bad(`Nabi '${raw}' tidak ditemukan. Pilihan: ${NABI.join(", ")}`);
+  const d = await getJson2(NABI_SRC(nama), 24 * 36e5);
+  return ok2(res, { nabi: d.name, tahun_kelahiran: d.thn_kelahiran, usia: d.usia, tempat: d.tmp, gambar: d.image_url || null, kisah: String(d.description || "").trim(), daftar_nabi: NABI });
+});
+var tafsirsurah = wrap(async (req, res) => {
+  const n = parseInt(q(req, "surah", "nomor", "text"), 10);
+  if (!n || n < 1 || n > 114) throw bad("Parameter 'surah' wajib diisi (nomor 1-114)");
+  const ayat = parseInt(q(req, "ayat"), 10);
+  const { data: d } = await getJson2(`https://equran.id/api/v2/tafsir/${n}`, 24 * 36e5);
+  let tafsir = d.tafsir;
+  if (ayat) {
+    tafsir = tafsir.filter((t) => t.ayat === ayat);
+    if (!tafsir.length) throw bad(`Ayat ${ayat} tidak ada di surah ${d.namaLatin} (1-${d.jumlahAyat})`);
+  }
+  return ok2(res, { nomor: d.nomor, nama: d.nama, nama_latin: d.namaLatin, arti: d.arti, jumlah_ayat: d.jumlahAyat, tempat_turun: d.tempatTurun, deskripsi: String(d.deskripsi || "").replace(/<[^>]+>/g, ""), tafsir, sumber: "equran.id (Tafsir Kemenag)" });
+});
+var niat = (nama) => wrap(async (_req, res) => {
+  const n = NIAT_SHOLAT.find((x) => x.nama.toLowerCase().includes(nama));
+  if (!n) throw new Error("Data niat tidak tersedia");
+  return ok2(res, n);
+});
+var islamicExtraRoutes = {
+  kisahnabi,
+  tafsirsurah,
+  niatshubuh: niat("subuh"),
+  niatdzuhur: niat("dzuhur"),
+  niatashar: niat("ashar"),
+  niatmaghrib: niat("maghrib"),
+  niatisya: niat("isya")
+};
+
+// router/search/extra.ts
+import axios20 from "axios";
+var BMKG = "https://data.bmkg.go.id/DataMKG/TEWS/";
+var fmt = (g) => ({ tanggal: g.Tanggal, jam: g.Jam, waktu: g.DateTime, magnitude: g.Magnitude, kedalaman: g.Kedalaman, koordinat: g.Coordinates, lintang: g.Lintang, bujur: g.Bujur, wilayah: g.Wilayah, potensi: g.Potensi || null, dirasakan: g.Dirasakan || null, shakemap: g.Shakemap ? BMKG + g.Shakemap : null });
+var gempa = wrap(async (req, res) => {
+  const jenis = (q(req, "jenis", "type") || "terkini").toLowerCase();
+  const file = jenis === "terbaru" || jenis === "m5" ? "gempaterkini.json" : jenis === "dirasakan" ? "gempadirasakan.json" : "autogempa.json";
+  const { data } = await axios20.get(BMKG + file, { timeout: 15e3, headers: { "User-Agent": UA15 } });
+  const g = data?.Infogempa?.gempa;
+  if (!g) throw new Error("Data BMKG tidak tersedia");
+  return ok2(res, Array.isArray(g) ? g.map(fmt) : fmt(g), "Sukses (sumber: BMKG)");
+});
+async function geo(name) {
+  const { data } = await axios20.get("https://geocoding-api.open-meteo.com/v1/search", { params: { name, count: 1, language: "id" }, timeout: 15e3 });
+  const g = data?.results?.[0];
+  if (!g) throw bad(`Lokasi '${name}' tidak ditemukan`);
+  return { nama: `${g.name}${g.admin1 ? ", " + g.admin1 : ""}, ${g.country}`, lat: g.latitude, lon: g.longitude };
+}
+var hav = (a, b) => {
+  const R = 6371, r = (x) => x * Math.PI / 180;
+  const dl = r(b.lat - a.lat), dn = r(b.lon - a.lon);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+var jarak = wrap(async (req, res) => {
+  const from = q(req, "from", "dari"), to = q(req, "to", "ke");
+  if (!from || !to) throw bad("Parameter 'from' dan 'to' wajib diisi, contoh: from=denpasar&to=surabaya");
+  const [a, b] = await Promise.all([geo(from), geo(to)]);
+  let rute = null;
+  try {
+    const { data } = await axios20.get(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}`, { params: { overview: "false" }, timeout: 15e3 });
+    const r = data?.routes?.[0];
+    if (r) {
+      const m = Math.round(r.duration / 60);
+      rute = { jarak_km: +(r.distance / 1e3).toFixed(1), durasi_menit: m, durasi: `${Math.floor(m / 60)} jam ${m % 60} menit` };
+    }
+  } catch {
+  }
+  return ok2(res, { dari: a, ke: b, jarak_lurus_km: +hav(a, b).toFixed(1), rute_mobil: rute, peta: `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${a.lat},${a.lon};${b.lat},${b.lon}` });
+});
+var searchExtraRoutes = { gempa, jarak };
+
+// router/stalker/extra.ts
+import axios21 from "axios";
+var need8 = (req, ...n) => {
+  const v = q(req, ...n);
+  if (!v) throw bad(`Parameter '${n[0]}' wajib diisi`);
+  return v;
+};
+var npm = wrap(async (req, res) => {
+  const name = need8(req, "package", "q", "username").toLowerCase();
+  const { data: d } = await axios21.get("https://registry.npmjs.org/" + name.replace("/", "%2F"), { timeout: 15e3 }).catch((e) => {
+    if (e.response?.status === 404) throw bad(`Package '${name}' tidak ditemukan`);
+    throw e;
+  });
+  let dl = null;
+  try {
+    dl = (await axios21.get("https://api.npmjs.org/downloads/point/last-week/" + name, { timeout: 1e4 })).data.downloads;
+  } catch {
+  }
+  const latest = d["dist-tags"]?.latest, v = d.versions?.[latest] || {};
+  return ok2(res, { nama: d.name, deskripsi: d.description, versi_terbaru: latest, total_versi: Object.keys(d.versions || {}).length, lisensi: d.license || v.license, author: d.author?.name || v.author?.name || null, maintainers: (d.maintainers || []).map((m) => m.name), keywords: d.keywords || [], homepage: d.homepage || null, repository: d.repository?.url || null, dibuat: d.time?.created, diperbarui: d.time?.modified, download_mingguan: dl, dependencies: Object.keys(v.dependencies || {}), url: "https://www.npmjs.com/package/" + d.name });
+});
+var repo = wrap(async (req, res) => {
+  let r = need8(req, "repo", "q", "url").replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").split("/").slice(0, 2).join("/");
+  if (!/^[\w.-]+\/[\w.-]+$/.test(r)) throw bad("Format 'repo' harus owner/nama, contoh: axios/axios");
+  const H2 = { "User-Agent": UA15, Accept: "application/vnd.github+json" };
+  const { data: d } = await axios21.get("https://api.github.com/repos/" + r, { timeout: 15e3, headers: H2 }).catch((e) => {
+    if (e.response?.status === 404) throw bad(`Repo '${r}' tidak ditemukan`);
+    throw e;
+  });
+  return ok2(res, { nama: d.full_name, deskripsi: d.description, owner: d.owner?.login, avatar: d.owner?.avatar_url, url: d.html_url, bahasa: d.language, topik: d.topics || [], stars: d.stargazers_count, forks: d.forks_count, watchers: d.subscribers_count, issues_terbuka: d.open_issues_count, lisensi: d.license?.spdx_id || null, branch_default: d.default_branch, ukuran_kb: d.size, fork: d.fork, arsip: d.archived, dibuat: d.created_at, diperbarui: d.updated_at, push_terakhir: d.pushed_at, clone: d.clone_url });
+});
+var roblox = wrap(async (req, res) => {
+  const username = need8(req, "username", "q");
+  const { data: u } = await axios21.post("https://users.roblox.com/v1/usernames/users", { usernames: [username], excludeBannedUsers: false }, { timeout: 15e3 });
+  const id = u?.data?.[0]?.id;
+  if (!id) throw bad(`User Roblox '${username}' tidak ditemukan`);
+  const get3 = (url) => axios21.get(url, { timeout: 15e3 }).then((r) => r.data).catch(() => null);
+  const [info, fr, fo, fg, av] = await Promise.all([
+    get3(`https://users.roblox.com/v1/users/${id}`),
+    get3(`https://friends.roblox.com/v1/users/${id}/friends/count`),
+    get3(`https://friends.roblox.com/v1/users/${id}/followers/count`),
+    get3(`https://friends.roblox.com/v1/users/${id}/followings/count`),
+    get3(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=420x420&format=Png`)
+  ]);
+  return ok2(res, { id, username: info?.name, display_name: info?.displayName, deskripsi: info?.description, dibuat: info?.created, banned: info?.isBanned, verified: info?.hasVerifiedBadge, teman: fr?.count ?? null, followers: fo?.count ?? null, following: fg?.count ?? null, avatar: av?.data?.[0]?.imageUrl || null, profil: `https://www.roblox.com/users/${id}/profile` });
+});
+var genshin = wrap(async (req, res) => {
+  const uid = need8(req, "uid", "id").replace(/\D/g, "");
+  if (uid.length < 9) throw bad("Parameter 'uid' tidak valid (9-10 digit)");
+  const { data } = await axios21.get(`https://enka.network/api/uid/${uid}?info`, { timeout: 2e4, headers: { "User-Agent": "AyakaSync-RestApi/1.0" } }).catch((e) => {
+    if (e.response?.status === 404 || e.response?.status === 400) throw bad(`UID ${uid} tidak ditemukan`);
+    throw e;
+  });
+  const p = data.playerInfo || {};
+  return ok2(res, { uid: data.uid, nickname: p.nickname, level: p.level, world_level: p.worldLevel, signature: p.signature || "", achievement: p.finishAchievementNum, spiral_abyss: p.towerFloorIndex ? `${p.towerFloorIndex}-${p.towerLevelIndex}` : null, namecard_id: p.nameCardId, avatar_id: p.profilePicture?.avatarId || null, showcase: (p.showAvatarInfoList || []).map((a) => ({ avatar_id: a.avatarId, level: a.level })), region: data.region || null, profil: `https://enka.network/u/${uid}` });
+});
+var stalkerExtraRoutes = { npm, repo, roblox, genshin };
+
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
@@ -11452,6 +12777,17 @@ var routers = {
   ...prefixed("ai", aiRoutes),
   ...prefixed("search", searchRoutes),
   ...prefixed("random", randomRoutes),
+  ...prefixed("game", gameExtraRoutes),
+  ...prefixed("news", newsRoutes),
+  ...prefixed("random", randomKataRoutes),
+  ...prefixed("random", wallpaperRoutes),
+  ...prefixed("primbon", primbonRoutes),
+  ...prefixed("emoji", emojiRoutes),
+  ...prefixed("tools", toolsExtraRoutes),
+  ...prefixed("islamic", islamicExtraRoutes),
+  ...prefixed("search", searchExtraRoutes),
+  ...prefixed("stalker", stalkerExtraRoutes),
+  //@@SPREADS@@
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,
   "download/facebook": facebookHandler,

@@ -293,5 +293,165 @@
         ]
       }
     }
+  },
+  {
+    "name": "Random bacot",
+    "endpoint": "/api/v1/random/bacot",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random bijak",
+    "endpoint": "/api/v1/random/bijak",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random katabucin",
+    "endpoint": "/api/v1/random/katabucin",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random katadilan",
+    "endpoint": "/api/v1/random/katadilan",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random katasenja",
+    "endpoint": "/api/v1/random/katasenja",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random motivasi",
+    "endpoint": "/api/v1/random/motivasi",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random ngawur",
+    "endpoint": "/api/v1/random/ngawur",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random nyindir",
+    "endpoint": "/api/v1/random/nyindir",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random quotes",
+    "endpoint": "/api/v1/random/quotes",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random quotesjawa",
+    "endpoint": "/api/v1/random/quotesjawa",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random sunda",
+    "endpoint": "/api/v1/random/sunda",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random batak",
+    "endpoint": "/api/v1/random/batak",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random aceh",
+    "endpoint": "/api/v1/random/aceh",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random minangkabau",
+    "endpoint": "/api/v1/random/minangkabau",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random china",
+    "endpoint": "/api/v1/random/china",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random taugasih",
+    "endpoint": "/api/v1/random/taugasih",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random quotesanime",
+    "endpoint": "/api/v1/random/quotesanime",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random wallhp",
+    "endpoint": "/api/v1/random/wallhp",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random wallhp2",
+    "endpoint": "/api/v1/random/wallhp2",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Random darkjokes",
+    "endpoint": "/api/v1/random/darkjokes",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
   }
 ]

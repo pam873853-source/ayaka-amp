@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Berita CNN Indonesia",
+    "endpoint": "/api/v1/news/cnn",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita CNBC Indonesia",
+    "endpoint": "/api/v1/news/cnbc",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Detik News",
+    "endpoint": "/api/v1/news/detik",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Antara News",
+    "endpoint": "/api/v1/news/antara",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Tempo",
+    "endpoint": "/api/v1/news/tempo",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Republika",
+    "endpoint": "/api/v1/news/republika",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Okezone",
+    "endpoint": "/api/v1/news/okezone",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita SINDOnews",
+    "endpoint": "/api/v1/news/sindonews",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita iNews",
+    "endpoint": "/api/v1/news/inews",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Indozone",
+    "endpoint": "/api/v1/news/indozone",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Koran Fajar",
+    "endpoint": "/api/v1/news/koranfajar",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Berita Berita Harian",
+    "endpoint": "/api/v1/news/daily",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah berita (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json"
+  }
+]

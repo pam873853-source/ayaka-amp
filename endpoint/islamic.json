@@ -1,401 +1,477 @@
 [
-    {
-        "name": "Bismillah",
-        "endpoint": "/api/v1/islamic/bismillah",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan basmalah.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
-            "latin": "Bismillaahir-rahmaanir-rahiim",
-            "arti": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."
-        }
-    },
-    {
-        "name": "Istighfar",
-        "endpoint": "/api/v1/islamic/istighfar",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan istighfar.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Astaghfirullahal'adzim",
-            "arab": "أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ",
-            "jumlah": 33,
-            "arti": "Aku memohon ampun kepada Allah Yang Maha Agung."
-        }
-    },
-    {
-        "name": "Tasbih",
-        "endpoint": "/api/v1/islamic/tasbih",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan tasbih.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Subhanallah",
-            "arab": "سُبْحَانَ اللّٰهِ",
-            "jumlah": 33,
-            "arti": "Maha Suci Allah."
-        }
-    },
-    {
-        "name": "Tahmid",
-        "endpoint": "/api/v1/islamic/tahmid",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan tahmid.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Alhamdulillah",
-            "arab": "اَلْحَمْدُ لِلّٰهِ",
-            "jumlah": 33,
-            "arti": "Segala puji bagi Allah."
-        }
-    },
-    {
-        "name": "Takbir",
-        "endpoint": "/api/v1/islamic/takbir",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan takbir.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Allahu Akbar",
-            "arab": "اَللّٰهُ أَكْبَرُ",
-            "jumlah": 33,
-            "arti": "Allah Maha Besar."
-        }
-    },
-    {
-        "name": "Tahlil",
-        "endpoint": "/api/v1/islamic/tahlil",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan tahlil.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Laa ilaaha illallah",
-            "arab": "لَا إِلٰهَ إِلَّا اللّٰهُ",
-            "jumlah": 33,
-            "arti": "Tiada Tuhan selain Allah."
-        }
-    },
-    {
-        "name": "Tahlilan",
-        "endpoint": "/api/v1/islamic/tahlilan",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Bacaan tahlilan.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "bacaan": "Laa ilaaha illallah",
-            "arab": "لا إله إلا الله",
-            "jumlah": 100,
-            "arti": "Tiada Tuhan selain Allah."
-        }
-    },
-    {
-        "name": "Dzikir",
-        "endpoint": "/api/v1/islamic/dzikir",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Urutan dzikir pagi/petang.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "judul": "Dzikir Pagi/Petang",
-            "bacaan": [
-                {
-                    "urutan": 1,
-                    "bacaan": "Ayat Kursi",
-                    "jumlah": 1
-                },
-                {
-                    "urutan": 2,
-                    "bacaan": "Al-Ikhlas, Al-Falaq, An-Nas",
-                    "jumlah": 3
-                },
-                {
-                    "urutan": 3,
-                    "bacaan": "Subhanallah",
-                    "jumlah": 33
-                }
-            ]
-        }
-    },
-    {
-        "name": "Wirid",
-        "endpoint": "/api/v1/islamic/wirid",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Urutan wirid setelah sholat.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "judul": "Wirid Setelah Sholat",
-            "bacaan": [
-                {
-                    "urutan": 1,
-                    "bacaan": "Istighfar",
-                    "jumlah": 3
-                },
-                {
-                    "urutan": 2,
-                    "bacaan": "Allahumma antas salam wa minkas salam tabarakta ya dzal jalali wal ikram",
-                    "jumlah": 1
-                },
-                {
-                    "urutan": 3,
-                    "bacaan": "Ayat Kursi",
-                    "jumlah": 1
-                }
-            ]
-        }
-    },
-    {
-        "name": "Hadist",
-        "endpoint": "/api/v1/islamic/hadist",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Hadist pendek acak.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "hadist": "Muslim yang baik adalah yang selamat muslim lainnya dari lisan dan tangannya.",
-            "riwayat": "Bukhari-Muslim"
-        }
-    },
-    {
-        "name": "Asmaul Husna",
-        "endpoint": "/api/v1/islamic/asmaulhusna",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "nomor",
-                "required": false,
-                "description": "Nomor 1-99",
-                "example": "1"
-            }
-        ],
-        "response": "json",
-        "description": "Asmaul Husna acak atau berdasarkan nomor.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "nomor": 1,
-            "nama": "Ar-Rahman",
-            "arti": "Yang Maha Pengasih"
-        }
-    },
-    {
-        "name": "Doa Singkat",
-        "endpoint": "/api/v1/islamic/doa",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Doa singkat acak.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "nama": "Doa sebelum makan",
-            "bacaan": "Allahumma barik lana fima razaqtana wa qina adzabannar"
-        }
-    },
-    {
-        "name": "Doa Harian",
-        "endpoint": "/api/v1/islamic/doaharian",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "q",
-                "required": false,
-                "description": "Kata kunci doa",
-                "example": "makan"
-            }
-        ],
-        "response": "json",
-        "description": "Doa harian lengkap (arab, latin, arti). Cari dengan q.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "total": 2,
-            "list": [
-                {
-                    "nama": "Sebelum Makan",
-                    "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
-                    "latin": "Bismillaahir-rahmaanir-rahiim",
-                    "arti": "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang."
-                },
-                {
-                    "nama": "Setelah Makan",
-                    "arab": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ",
-                    "latin": "Alhamdulillaahil-ladzii ath'amanaa wa saqaanaa wa ja'alanaa muslimiin",
-                    "arti": "Segala puji bagi Allah yang telah memberi kami makan dan minum, serta menjadikan kami sebagai orang muslim."
-                }
-            ]
-        }
-    },
-    {
-        "name": "Niat Sholat",
-        "endpoint": "/api/v1/islamic/niatsholat",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "sholat",
-                "required": false,
-                "description": "subuh / dzuhur / ashar / maghrib / isya",
-                "example": "subuh"
-            }
-        ],
-        "response": "json",
-        "description": "Niat sholat fardhu.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "nama": "Subuh",
-            "arab": "اُصَلِّى فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالَى",
-            "latin": "Ushallii fardhash-shubhi rak'ataini mustaqbilal qiblati adaa-an lillaahi ta'aalaa",
-            "arti": "Aku niat melakukan sholat fardhu Subuh 2 rakaat, sambil menghadap qiblat, saat ini, karena Allah ta'ala."
-        }
-    },
-    {
-        "name": "Surah Al-Quran",
-        "endpoint": "/api/v1/islamic/surah",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "surah",
-                "required": true,
-                "description": "Nomor atau nama surah",
-                "example": "1"
-            },
-            {
-                "name": "ayat",
-                "required": false,
-                "description": "Nomor ayat tertentu",
-                "example": "1"
-            }
-        ],
-        "response": "json",
-        "description": "Isi surah Al-Quran (equran.id).",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "nomor": 1,
-            "nama": "الفاتحة",
-            "nama_latin": "Al-Fatihah",
-            "arti": "Pembukaan",
-            "jumlah_ayat": 7,
-            "tempat_turun": "Mekah",
-            "deskripsi": "Surat Al Faatihah (Pembukaan) yang diturunkan di Mekah dan terdiri dari 7 ayat adalah surat yang pertama-tama diturunkan dengan lengkap  diantara surat-surat...",
-            "audio_full": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLWZ1bGwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxLm1wMyJ9.KldxZkMUE...",
-            "ayat": [
-                {
-                    "nomor": 1,
-                    "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
-                    "latin": "Bismillāhir-raḥmānir-raḥīm(i). ",
-                    "arti": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.",
-                    "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxMDAxLm1wMyJ9.K..."
-                }
-            ]
-        }
-    },
-    {
-        "name": "Random Ayat",
-        "endpoint": "/api/v1/islamic/randomayat",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [],
-        "response": "json",
-        "description": "Ayat Al-Quran acak.",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "surah": "Al-Qasas",
-            "nomor_surah": 28,
-            "ayat": 33,
-            "arab": "قَالَ رَبِّ اِنِّيْ قَتَلْتُ مِنْهُمْ نَفْسًا فَاَخَافُ اَنْ يَّقْتُلُوْنِ ",
-            "latin": "Qāla rabbi innī qataltu minhum nafsan fa'akhāfu ay yaqtulūn(i).",
-            "arti": "(Musa) berkata, “Ya Tuhanku, sesungguhnya aku telah membunuh seseorang dari mereka sehingga aku takut mereka akan membunuhku.",
-            "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDI4MDMzLm1wMyJ9.-..."
-        }
-    },
-    {
-        "name": "Jadwal Sholat",
-        "endpoint": "/api/v1/islamic/jadwalsholat",
-        "filename": "scrape",
-        "method": "GET",
-        "params": [
-            {
-                "name": "kota",
-                "required": true,
-                "description": "Nama kota",
-                "example": "denpasar"
-            },
-            {
-                "name": "tanggal",
-                "required": false,
-                "description": "YYYY-MM-DD",
-                "example": "2026-12-20"
-            }
-        ],
-        "response": "json",
-        "description": "Jadwal sholat kota di Indonesia (myquran.com).",
-        "sample": {
-            "creator": "AyakaSync",
-            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-            "kota": "KOTA DENPASAR",
-            "daerah": "BALI",
-            "id": "1709",
-            "jadwal": {
-                "tanggal": "Minggu, 20/12/2026",
-                "imsak": "04:24",
-                "subuh": "04:34",
-                "terbit": "05:54",
-                "dhuha": "06:24",
-                "dzuhur": "12:20",
-                "ashar": "15:46",
-                "maghrib": "18:39",
-                "isya": "19:55",
-                "date": "2026-12-20"
-            },
-            "lokasi_lain": [
-                "KOTA DENPASAR"
-            ]
-        }
+  {
+    "name": "Bismillah",
+    "endpoint": "/api/v1/islamic/bismillah",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan basmalah.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
+      "latin": "Bismillaahir-rahmaanir-rahiim",
+      "arti": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."
     }
+  },
+  {
+    "name": "Istighfar",
+    "endpoint": "/api/v1/islamic/istighfar",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan istighfar.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Astaghfirullahal'adzim",
+      "arab": "أَسْتَغْفِرُ اللّٰهَ الْعَظِيْمَ",
+      "jumlah": 33,
+      "arti": "Aku memohon ampun kepada Allah Yang Maha Agung."
+    }
+  },
+  {
+    "name": "Tasbih",
+    "endpoint": "/api/v1/islamic/tasbih",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan tasbih.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Subhanallah",
+      "arab": "سُبْحَانَ اللّٰهِ",
+      "jumlah": 33,
+      "arti": "Maha Suci Allah."
+    }
+  },
+  {
+    "name": "Tahmid",
+    "endpoint": "/api/v1/islamic/tahmid",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan tahmid.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Alhamdulillah",
+      "arab": "اَلْحَمْدُ لِلّٰهِ",
+      "jumlah": 33,
+      "arti": "Segala puji bagi Allah."
+    }
+  },
+  {
+    "name": "Takbir",
+    "endpoint": "/api/v1/islamic/takbir",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan takbir.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Allahu Akbar",
+      "arab": "اَللّٰهُ أَكْبَرُ",
+      "jumlah": 33,
+      "arti": "Allah Maha Besar."
+    }
+  },
+  {
+    "name": "Tahlil",
+    "endpoint": "/api/v1/islamic/tahlil",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan tahlil.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Laa ilaaha illallah",
+      "arab": "لَا إِلٰهَ إِلَّا اللّٰهُ",
+      "jumlah": 33,
+      "arti": "Tiada Tuhan selain Allah."
+    }
+  },
+  {
+    "name": "Tahlilan",
+    "endpoint": "/api/v1/islamic/tahlilan",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Bacaan tahlilan.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "bacaan": "Laa ilaaha illallah",
+      "arab": "لا إله إلا الله",
+      "jumlah": 100,
+      "arti": "Tiada Tuhan selain Allah."
+    }
+  },
+  {
+    "name": "Dzikir",
+    "endpoint": "/api/v1/islamic/dzikir",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Urutan dzikir pagi/petang.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "judul": "Dzikir Pagi/Petang",
+      "bacaan": [
+        {
+          "urutan": 1,
+          "bacaan": "Ayat Kursi",
+          "jumlah": 1
+        },
+        {
+          "urutan": 2,
+          "bacaan": "Al-Ikhlas, Al-Falaq, An-Nas",
+          "jumlah": 3
+        },
+        {
+          "urutan": 3,
+          "bacaan": "Subhanallah",
+          "jumlah": 33
+        }
+      ]
+    }
+  },
+  {
+    "name": "Wirid",
+    "endpoint": "/api/v1/islamic/wirid",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Urutan wirid setelah sholat.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "judul": "Wirid Setelah Sholat",
+      "bacaan": [
+        {
+          "urutan": 1,
+          "bacaan": "Istighfar",
+          "jumlah": 3
+        },
+        {
+          "urutan": 2,
+          "bacaan": "Allahumma antas salam wa minkas salam tabarakta ya dzal jalali wal ikram",
+          "jumlah": 1
+        },
+        {
+          "urutan": 3,
+          "bacaan": "Ayat Kursi",
+          "jumlah": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "Hadist",
+    "endpoint": "/api/v1/islamic/hadist",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Hadist pendek acak.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "hadist": "Muslim yang baik adalah yang selamat muslim lainnya dari lisan dan tangannya.",
+      "riwayat": "Bukhari-Muslim"
+    }
+  },
+  {
+    "name": "Asmaul Husna",
+    "endpoint": "/api/v1/islamic/asmaulhusna",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nomor",
+        "required": false,
+        "description": "Nomor 1-99",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Asmaul Husna acak atau berdasarkan nomor.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "nomor": 1,
+      "nama": "Ar-Rahman",
+      "arti": "Yang Maha Pengasih"
+    }
+  },
+  {
+    "name": "Doa Singkat",
+    "endpoint": "/api/v1/islamic/doa",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Doa singkat acak.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "nama": "Doa sebelum makan",
+      "bacaan": "Allahumma barik lana fima razaqtana wa qina adzabannar"
+    }
+  },
+  {
+    "name": "Doa Harian",
+    "endpoint": "/api/v1/islamic/doaharian",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": false,
+        "description": "Kata kunci doa",
+        "example": "makan"
+      }
+    ],
+    "response": "json",
+    "description": "Doa harian lengkap (arab, latin, arti). Cari dengan q.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "total": 2,
+      "list": [
+        {
+          "nama": "Sebelum Makan",
+          "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
+          "latin": "Bismillaahir-rahmaanir-rahiim",
+          "arti": "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang."
+        },
+        {
+          "nama": "Setelah Makan",
+          "arab": "اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ",
+          "latin": "Alhamdulillaahil-ladzii ath'amanaa wa saqaanaa wa ja'alanaa muslimiin",
+          "arti": "Segala puji bagi Allah yang telah memberi kami makan dan minum, serta menjadikan kami sebagai orang muslim."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Niat Sholat",
+    "endpoint": "/api/v1/islamic/niatsholat",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "sholat",
+        "required": false,
+        "description": "subuh / dzuhur / ashar / maghrib / isya",
+        "example": "subuh"
+      }
+    ],
+    "response": "json",
+    "description": "Niat sholat fardhu.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "nama": "Subuh",
+      "arab": "اُصَلِّى فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ اَدَاءً لِلّٰهِ تَعَالَى",
+      "latin": "Ushallii fardhash-shubhi rak'ataini mustaqbilal qiblati adaa-an lillaahi ta'aalaa",
+      "arti": "Aku niat melakukan sholat fardhu Subuh 2 rakaat, sambil menghadap qiblat, saat ini, karena Allah ta'ala."
+    }
+  },
+  {
+    "name": "Surah Al-Quran",
+    "endpoint": "/api/v1/islamic/surah",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "surah",
+        "required": true,
+        "description": "Nomor atau nama surah",
+        "example": "1"
+      },
+      {
+        "name": "ayat",
+        "required": false,
+        "description": "Nomor ayat tertentu",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Isi surah Al-Quran (equran.id).",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "nomor": 1,
+      "nama": "الفاتحة",
+      "nama_latin": "Al-Fatihah",
+      "arti": "Pembukaan",
+      "jumlah_ayat": 7,
+      "tempat_turun": "Mekah",
+      "deskripsi": "Surat Al Faatihah (Pembukaan) yang diturunkan di Mekah dan terdiri dari 7 ayat adalah surat yang pertama-tama diturunkan dengan lengkap  diantara surat-surat...",
+      "audio_full": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLWZ1bGwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxLm1wMyJ9.KldxZkMUE...",
+      "ayat": [
+        {
+          "nomor": 1,
+          "arab": "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ",
+          "latin": "Bismillāhir-raḥmānir-raḥīm(i). ",
+          "arti": "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang.",
+          "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDAxMDAxLm1wMyJ9.K..."
+        }
+      ]
+    }
+  },
+  {
+    "name": "Random Ayat",
+    "endpoint": "/api/v1/islamic/randomayat",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Ayat Al-Quran acak.",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "surah": "Al-Qasas",
+      "nomor_surah": 28,
+      "ayat": 33,
+      "arab": "قَالَ رَبِّ اِنِّيْ قَتَلْتُ مِنْهُمْ نَفْسًا فَاَخَافُ اَنْ يَّقْتُلُوْنِ ",
+      "latin": "Qāla rabbi innī qataltu minhum nafsan fa'akhāfu ay yaqtulūn(i).",
+      "arti": "(Musa) berkata, “Ya Tuhanku, sesungguhnya aku telah membunuh seseorang dari mereka sehingga aku takut mereka akan membunuhku.",
+      "audio": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9jZG4uZXF1cmFuLmlkL2F1ZGlvLXBhcnRpYWwvTWlzeWFyaS1SYXN5aWQtQWwtQWZhc2kvMDI4MDMzLm1wMyJ9.-..."
+    }
+  },
+  {
+    "name": "Jadwal Sholat",
+    "endpoint": "/api/v1/islamic/jadwalsholat",
+    "filename": "scrape",
+    "method": "GET",
+    "params": [
+      {
+        "name": "kota",
+        "required": true,
+        "description": "Nama kota",
+        "example": "denpasar"
+      },
+      {
+        "name": "tanggal",
+        "required": false,
+        "description": "YYYY-MM-DD",
+        "example": "2026-12-20"
+      }
+    ],
+    "response": "json",
+    "description": "Jadwal sholat kota di Indonesia (myquran.com).",
+    "sample": {
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "kota": "KOTA DENPASAR",
+      "daerah": "BALI",
+      "id": "1709",
+      "jadwal": {
+        "tanggal": "Minggu, 20/12/2026",
+        "imsak": "04:24",
+        "subuh": "04:34",
+        "terbit": "05:54",
+        "dhuha": "06:24",
+        "dzuhur": "12:20",
+        "ashar": "15:46",
+        "maghrib": "18:39",
+        "isya": "19:55",
+        "date": "2026-12-20"
+      },
+      "lokasi_lain": [
+        "KOTA DENPASAR"
+      ]
+    }
+  },
+  {
+    "name": "Kisah Nabi",
+    "endpoint": "/api/v1/islamic/kisahnabi",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "nabi",
+        "required": false,
+        "description": "Nama nabi (kosong = acak)",
+        "example": "Musa"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Tafsir Surah",
+    "endpoint": "/api/v1/islamic/tafsirsurah",
+    "filename": "extra",
+    "method": "GET",
+    "params": [
+      {
+        "name": "surah",
+        "required": true,
+        "description": "Nomor surah 1-114",
+        "example": "1"
+      },
+      {
+        "name": "ayat",
+        "required": false,
+        "description": "Nomor ayat",
+        "example": "2"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Niat Sholat Subuh",
+    "endpoint": "/api/v1/islamic/niatshubuh",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Niat Sholat Dzuhur",
+    "endpoint": "/api/v1/islamic/niatdzuhur",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Niat Sholat Ashar",
+    "endpoint": "/api/v1/islamic/niatashar",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Niat Sholat Maghrib",
+    "endpoint": "/api/v1/islamic/niatmaghrib",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Niat Sholat Isya",
+    "endpoint": "/api/v1/islamic/niatisya",
+    "filename": "extra",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  }
 ]
