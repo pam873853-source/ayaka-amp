@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=plan1">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -825,10 +825,21 @@
             </div>
         </section>
 
-        <!-- KARTU PAKET PLAN -->
-        <div class="space-y-3">
+        <!-- KARTU PAKET PLAN (slide horizontal) -->
+        <section class="plan-slider-wrap" aria-label="Pilihan paket plan">
+            <div class="plan-slider-head">
+                <div>
+                    <span class="mono-label">Paket</span>
+                    <h3 class="text-base font-black">Pilih Plan Kamu</h3>
+                </div>
+                <div class="plan-slider-nav">
+                    <button type="button" class="plan-nav-btn" data-plan-prev aria-label="Plan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" class="plan-nav-btn" data-plan-next aria-label="Plan berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="plan-slider" id="plan-slider" tabindex="0">
             <!-- PLAN FREE -->
-            <div class="neo-card p-4 bg-white space-y-2.5">
+            <div class="plan-slide neo-card p-4 bg-white space-y-2.5" data-plan-name="Free">
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black uppercase bg-zinc-200 px-2 py-0.5 border border-black rounded">STARTER</span>
@@ -852,7 +863,7 @@
             </div>
 
             <!-- PLAN PRO -->
-            <div class="neo-card-yellow p-4 space-y-2.5">
+            <div class="plan-slide neo-card-yellow p-4 space-y-2.5" data-plan-name="Pro">
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black uppercase bg-black text-yellow-400 px-2 py-0.5 rounded">POPULER</span>
@@ -889,7 +900,7 @@
             </div>
 
             <!-- PLAN ENTERPRISE -->
-            <div class="neo-card p-4 bg-white space-y-2.5 border-4">
+            <div class="plan-slide neo-card p-4 bg-white space-y-2.5 border-4" data-plan-name="Enterprise">
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-black uppercase bg-emerald-400 px-2 py-0.5 border border-black rounded">UNLIMITED POWER</span>
@@ -925,7 +936,9 @@
                     </button>
                 </div>
             </div>
-        </div>
+            </div>
+            <div class="plan-dots" id="plan-dots" role="tablist" aria-label="Navigasi plan"></div>
+        </section>
 
         <!-- PESANAN SAYA -->
         <section class="neo-card p-4 space-y-3" id="my-orders-section">
@@ -1605,6 +1618,7 @@
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
     <script src="/js/scroll-anim.js"></script>
     <script src="/js/flow-anim.js"></script>
+    <script src="/js/plan-slider.js?v=1"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>

@@ -1022,3 +1022,23 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 @keyframes statWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
 @keyframes statRipple { to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .stat-tap, .stat-tap * { animation: none !important; transition: none !important; } .stat-ripple { display: none; } }
+
+/* ---------- Plan: slide horizontal (Free / Pro / Enterprise) ---------- */
+.plan-slider-wrap { position: relative; }
+.plan-slider-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.plan-slider-nav { display: flex; gap: 6px; }
+.plan-nav-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line2); background: var(--paper); color: var(--ink); display: grid; place-items: center; font-size: 12px; box-shadow: var(--shs); transition: transform .25s var(--E), background-color .2s, opacity .2s; }
+.plan-nav-btn:hover:not(:disabled) { background: var(--ink); color: var(--on-ink); transform: translateY(-1px); }
+.plan-nav-btn:disabled { opacity: .35; cursor: default; }
+.plan-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4%; padding: 6px 10% 14px; margin: 0 -4%; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; outline: none; }
+.plan-slider::-webkit-scrollbar { display: none; }
+.plan-slide { flex: 0 0 80%; max-width: 420px; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; transition: transform .45s var(--E), opacity .45s var(--E), box-shadow .45s var(--E); transform: scale(.94); opacity: .55; }
+.plan-slide.is-active { transform: scale(1); opacity: 1; box-shadow: var(--sh); }
+.plan-slide > .grid:last-child, .plan-slide > button:last-child { margin-top: auto !important; }
+.plan-dots { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 2px; }
+.plan-dot { height: 8px; width: 8px; border-radius: 999px; background: var(--line2); border: 0; padding: 0; transition: width .35s var(--E), background-color .25s; }
+.plan-dot.is-active { width: 26px; background: var(--ink); }
+.plan-dot-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); margin-left: 6px; min-width: 84px; }
+@media (min-width: 900px) { .plan-slide { flex-basis: 46%; } }
+@media (prefers-reduced-motion: reduce) { .plan-slide, .plan-dot, .plan-nav-btn { transition: none; } }
+.plan-slide .text-right .text-lg { white-space: nowrap; }
