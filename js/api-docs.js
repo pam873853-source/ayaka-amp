@@ -286,7 +286,7 @@ const GROUPS = [
 // ---------- Ayaka Motion Rest Api: endpoint dari folder /endpoint/*.json ----------
 const REST_FOLDERS = [
     ['ai', 'AI'], ['download', 'Download'], ['maker', 'Maker'],
-    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['amfinder', 'AM Finder'],
+    ['random', 'Random'], ['search', 'Search'], ['tools', 'Tools'], ['image', 'Image'], ['amfinder', 'AM Finder'],
     // scrapr (github.com/coflyn/scrapr, MIT)
     ['resolver', 'Resolver'], ['comic', 'Komik'], ['anime', 'Anime'],
     // AyakaSync (github.com/pam873853-source/Scrape)

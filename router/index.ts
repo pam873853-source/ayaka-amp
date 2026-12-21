@@ -64,6 +64,7 @@ import { searchExtraRoutes } from './search/extra';
 import { stalkerExtraRoutes } from './stalker/extra';
 import { convertRoutes } from './tools/freeconvert';
 import { imageRoutes } from './tools/imagetools';
+import { ezRoutes } from './image/ezmaker';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -83,6 +84,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('tools', toolsExtraRoutes),
     ...prefixed('tools', convertRoutes),
     ...prefixed('tools', imageRoutes),
+    ...prefixed('image', ezRoutes),
     ...prefixed('islamic', islamicExtraRoutes),
     ...prefixed('search', searchExtraRoutes),
     ...prefixed('stalker', stalkerExtraRoutes),

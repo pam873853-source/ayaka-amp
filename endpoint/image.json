@@ -1,0 +1,218 @@
+[
+  {
+    "name": "Remove Background",
+    "endpoint": "/api/v1/image/removebg",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Photo Enhancer",
+    "endpoint": "/api/v1/image/enhance",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "creative",
+        "required": false,
+        "description": "Tingkat kreativitas AI 0.01 - 1 (default 0.35)",
+        "example": "0.35"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Upscaler",
+    "endpoint": "/api/v1/image/upscale",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "scale",
+        "required": false,
+        "description": "Perbesar 2, 3, atau 4 kali (default 2)",
+        "example": "2"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Remove Watermark",
+    "endpoint": "/api/v1/image/remove-watermark",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": "Jenis watermark: auto, mark, text, logo, emoji, objects (default auto)",
+        "example": "auto"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Magic Eraser",
+    "endpoint": "/api/v1/image/magic-eraser",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "area",
+        "required": false,
+        "description": "Area objek yang dihapus: x,y,lebar,tinggi (pixel gambar asli), banyak area pisahkan ';'. Wajib isi area atau mask",
+        "example": "930,80,180,180"
+      },
+      {
+        "name": "mask",
+        "required": false,
+        "description": "Link gambar mask (putih = dihapus, hitam = dibiarkan). Alternatif dari area",
+        "example": ""
+      },
+      {
+        "name": "prompt",
+        "required": false,
+        "description": "Nama objek yang dihapus (opsional, bahasa Inggris)",
+        "example": "red ball"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Object Remover",
+    "endpoint": "/api/v1/image/remove-object",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "area",
+        "required": false,
+        "description": "Area objek yang dihapus: x,y,lebar,tinggi (pixel gambar asli), banyak area pisahkan ';'. Wajib isi area atau mask",
+        "example": "930,80,180,180"
+      },
+      {
+        "name": "mask",
+        "required": false,
+        "description": "Link gambar mask (putih = dihapus, hitam = dibiarkan). Alternatif dari area",
+        "example": ""
+      },
+      {
+        "name": "prompt",
+        "required": false,
+        "description": "Nama objek yang dihapus (opsional, bahasa Inggris)",
+        "example": "red ball"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Photo Colorizer",
+    "endpoint": "/api/v1/image/colorize",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link gambar (JPG, PNG, WEBP, GIF, AVIF, TIFF)",
+        "example": "https://picsum.photos/id/237/1200/800.jpg"
+      },
+      {
+        "name": "json",
+        "required": false,
+        "description": "true = balikan JSON berisi link download (default: langsung gambar PNG)",
+        "example": "false"
+      }
+    ],
+    "response": "image"
+  },
+  {
+    "name": "Image Download",
+    "endpoint": "/api/v1/image/download",
+    "filename": "ezmaker",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID hasil dari response json=true",
+        "example": ""
+      }
+    ],
+    "response": "image"
+  }
+]
