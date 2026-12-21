@@ -89,6 +89,10 @@
                     <div class="flex items-center gap-3"><i class="fa-solid fa-crown text-base w-5 text-center text-yellow-500"></i><span>Pricing</span></div>
                     <span id="sidebar-plan-badge" class="text-[9px] font-black bg-zinc-200 border border-black px-1.5 py-0.5 rounded uppercase">FREE</span>
                 </button>
+                <button type="button" id="side-nav-redeem" onclick="setActiveTab('redeem'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-gift text-base w-5 text-center text-pink-600"></i><span>Redeem Code</span></div>
+                    <span class="text-[9px] font-black bg-pink-300 border border-black px-1.5 py-0.5 rounded">KODE</span>
+                </button>
                 <button type="button" id="side-nav-profil" onclick="setActiveTab('profil'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
                     <div class="flex items-center gap-3"><i class="fa-solid fa-user-shield text-base w-5 text-center text-blue-600"></i><span>Profil & Sesi</span></div>
                     <span id="sidebar-session-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black"></span>
@@ -759,47 +763,6 @@
             <p class="text-xs font-semibold text-gray-600">Tingkatkan kapasitas limit aktivasi Anda dan buka fitur eksklusif Bulk Akun.</p>
         </section>
 
-        <!-- STATUS LIMIT SAAT INI -->
-        <section class="neo-card p-4 bg-zinc-900 text-white space-y-2">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase text-yellow-400">PLAN AKTIF SAAT INI</span>
-                <span id="plan-current-name" class="text-xs font-black bg-yellow-400 text-black px-2.5 py-0.5 rounded uppercase">BELUM LOGIN</span>
-            </div>
-            <div class="flex items-baseline justify-between pt-1">
-                <span class="text-2xl font-black font-mono" id="plan-current-remaining">0</span>
-                <span class="text-xs font-bold text-gray-300">dari total <b id="plan-current-max">0</b> limit</span>
-            </div>
-            <p id="plan-limit-extra" class="hidden text-[10px] font-bold text-sky-300"></p>
-            <div class="w-full h-3 bg-zinc-700 rounded-full overflow-hidden border border-white/20">
-                <div id="plan-progress-bar" class="h-full bg-yellow-400 transition-all duration-300" style="width: 0%;"></div>
-            </div>
-            <p class="text-[10px] text-amber-300 font-semibold pt-1">
-                ⚠️ Wajib login akun terlebih dahulu untuk mendapatkan Plan Free (20 limit permanen, tanpa reset jika habis). Plan Pro (1 bulan) dapat 500 limit/hari dan Enterprise (1 tahun) 1000 limit/hari, reset otomatis tiap 00.00 WIB. Lewat masa aktif, limit otomatis hangus & akun kembali ke Free.
-            </p>
-        </section>
-
-        <!-- MASA AKTIF & BILLING -->
-        <section class="neo-card p-4 bg-white space-y-2.5" id="billing-summary">
-            <div class="flex items-center justify-between">
-                <span class="mono-label">Masa Aktif &amp; Billing</span>
-                <span id="billing-plan-duration" class="text-[10px] font-black uppercase bg-yellow-300 px-2 py-0.5 border border-black rounded">-</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <div class="p-2.5 bg-zinc-100 border-2 border-black rounded-xl"><span class="text-[10px] font-bold text-gray-500 block">MULAI</span><b id="billing-start">-</b></div>
-                <div class="p-2.5 bg-zinc-100 border-2 border-black rounded-xl"><span class="text-[10px] font-bold text-gray-500 block">BERAKHIR</span><b id="billing-end">-</b></div>
-            </div>
-            <div id="billing-countdown-wrap" class="space-y-1.5 hidden">
-                <div class="flex items-baseline justify-between">
-                    <span class="text-[10px] font-black uppercase text-gray-500">Sisa masa aktif</span>
-                    <span id="billing-days-left" class="text-[10px] font-black">-</span>
-                </div>
-                <div id="billing-countdown" class="text-xl font-black font-mono">--</div>
-                <div class="w-full h-2.5 bg-zinc-200 rounded-full overflow-hidden border border-black"><div id="billing-time-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width:0%"></div></div>
-                <p class="text-[10px] font-semibold text-gray-500">Saat waktu habis, plan otomatis turun ke Free dan sisa limit menjadi 0 (dicek langsung oleh server).</p>
-            </div>
-            <p id="billing-free-note" class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat masa aktif &amp; bill.</p>
-        </section>
-
         <!-- FORM KODE DISKON -->
         <section class="neo-card-yellow p-4 space-y-2">
             <div class="flex items-center gap-2">
@@ -1001,6 +964,72 @@
                 <button type="button" onclick="loadMyBills()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
             </div>
             <div id="my-bills-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p></div>
+        </section>
+    </main>
+
+    <!-- ============ REDEEM CODE VIEW ============ -->
+    <main id="view-redeem" class="space-y-4 flex-1 hidden transition-all pt-2">
+        <section class="neo-card p-4 space-y-1 bg-white">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-pink-300 px-2 py-0.5 border border-black rounded">REDEEM CODE</span>
+            <h1 class="text-xl font-black mt-1">Redeem Code</h1>
+            <p class="text-xs font-semibold text-gray-600">Cek plan aktif, masa aktif &amp; billing, lalu aktifkan plan memakai kode voucher / lisensi dari admin.</p>
+        </section>
+
+        <!-- STATUS LIMIT SAAT INI -->
+        <section class="neo-card p-4 bg-zinc-900 text-white space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase text-yellow-400">PLAN AKTIF SAAT INI</span>
+                <span id="plan-current-name" class="text-xs font-black bg-yellow-400 text-black px-2.5 py-0.5 rounded uppercase">BELUM LOGIN</span>
+            </div>
+            <div class="flex items-baseline justify-between pt-1">
+                <span class="text-2xl font-black font-mono" id="plan-current-remaining">0</span>
+                <span class="text-xs font-bold text-gray-300">dari total <b id="plan-current-max">0</b> limit</span>
+            </div>
+            <p id="plan-limit-extra" class="hidden text-[10px] font-bold text-sky-300"></p>
+            <div class="w-full h-3 bg-zinc-700 rounded-full overflow-hidden border border-white/20">
+                <div id="plan-progress-bar" class="h-full bg-yellow-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p class="text-[10px] text-amber-300 font-semibold pt-1">
+                ⚠️ Wajib login akun terlebih dahulu untuk mendapatkan Plan Free (20 limit permanen, tanpa reset jika habis). Plan Pro (1 bulan) dapat 500 limit/hari dan Enterprise (1 tahun) 1000 limit/hari, reset otomatis tiap 00.00 WIB. Lewat masa aktif, limit otomatis hangus & akun kembali ke Free.
+            </p>
+        </section>
+
+        <!-- MASA AKTIF & BILLING -->
+        <section class="neo-card p-4 bg-white space-y-2.5" id="billing-summary">
+            <div class="flex items-center justify-between">
+                <span class="mono-label">Masa Aktif &amp; Billing</span>
+                <span id="billing-plan-duration" class="text-[10px] font-black uppercase bg-yellow-300 px-2 py-0.5 border border-black rounded">-</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="p-2.5 bg-zinc-100 border-2 border-black rounded-xl"><span class="text-[10px] font-bold text-gray-500 block">MULAI</span><b id="billing-start">-</b></div>
+                <div class="p-2.5 bg-zinc-100 border-2 border-black rounded-xl"><span class="text-[10px] font-bold text-gray-500 block">BERAKHIR</span><b id="billing-end">-</b></div>
+            </div>
+            <div id="billing-countdown-wrap" class="space-y-1.5 hidden">
+                <div class="flex items-baseline justify-between">
+                    <span class="text-[10px] font-black uppercase text-gray-500">Sisa masa aktif</span>
+                    <span id="billing-days-left" class="text-[10px] font-black">-</span>
+                </div>
+                <div id="billing-countdown" class="text-xl font-black font-mono">--</div>
+                <div class="w-full h-2.5 bg-zinc-200 rounded-full overflow-hidden border border-black"><div id="billing-time-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width:0%"></div></div>
+                <p class="text-[10px] font-semibold text-gray-500">Saat waktu habis, plan otomatis turun ke Free dan sisa limit menjadi 0 (dicek langsung oleh server).</p>
+            </div>
+            <p id="billing-free-note" class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat masa aktif &amp; bill.</p>
+        </section>
+
+        <!-- FORM REDEEM CODE -->
+        <section class="neo-card-yellow p-4 space-y-3" id="redeem-code-section">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-key text-xl"></i>
+                <div>
+                    <h3 class="text-sm font-black uppercase">Kode Voucher / Lisensi</h3>
+                    <p id="redeem-target-label" class="text-[10px] font-bold text-black/70">Masukkan kode dari admin untuk mengaktifkan Plan Pro, Enterprise, atau Tambah Limit.</p>
+                </div>
+            </div>
+            <input type="text" id="redeem-code-input" placeholder="Masukkan kode voucher..." onkeydown="if(event.key==='Enter'){handleRedeemPlanCode()}" class="w-full neo-input px-3.5 py-3 text-xs uppercase font-mono tracking-widest">
+            <button type="button" id="btn-redeem-code" onclick="handleRedeemPlanCode()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle text-yellow-400"></i> Konfirmasi &amp; Aktifkan Plan
+            </button>
+            <p class="text-[10px] font-semibold text-black/70">Jenis plan &amp; masa aktif mengikuti kode voucher. Belum punya kode? Beli plan di menu <button type="button" onclick="setActiveTab('plan')" class="underline font-black">Pricing</button>.</p>
         </section>
     </main>
 
@@ -1395,25 +1424,6 @@
                 <div id="pay-status-actions" class="grid gap-2"></div>
                 <p id="pay-status-poll" class="pay-wait hidden"><i class="fa-solid fa-rotate animate-spin"></i><span>Status dicek otomatis tiap 5 detik</span></p>
             </div>
-        </div>
-    </div>
-
-    <!-- ============ MODAL REDEEM VOUCHER ============ -->
-    <div id="redeem-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
-        <div class="neo-card p-5 bg-white w-full max-w-sm space-y-4 relative transform scale-95 transition-transform duration-200" id="redeem-modal-content">
-            <button type="button" onclick="closeRedeemModal()" class="absolute -top-3 -right-3 w-8 h-8 neo-btn-yellow flex items-center justify-center font-black text-sm">✕</button>
-            <div class="space-y-1">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 px-2 py-0.5 border border-black rounded">AKTIVASI PLAN</span>
-                <h3 class="text-lg font-black" id="redeem-modal-title">Upgrade ke Plan Pro</h3>
-                <p class="text-[11px] font-semibold text-gray-600">Masukkan kode lisensi / voucher dari admin untuk mengaktifkan plan dan menambah limit Anda.</p>
-            </div>
-            <div>
-                <label class="block text-xs font-black uppercase mb-1">Kode Voucher / Lisensi</label>
-                <input type="text" id="redeem-code-input" placeholder="Masukkan kode voucher..." class="w-full neo-input px-3.5 py-3 text-xs uppercase font-mono">
-            </div>
-            <button type="button" onclick="handleRedeemPlanCode()" class="w-full neo-btn-dark py-3 text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check-circle text-yellow-400"></i> Konfirmasi & Aktifkan Plan
-            </button>
         </div>
     </div>
 

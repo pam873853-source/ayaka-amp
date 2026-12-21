@@ -429,7 +429,7 @@ document.addEventListener('click', e => {
 });
 
 // =======================================================
-// MODAL REDEEM VOUCHER
+// REDEEM CODE (menu sidebar) — tombol "Aktivasi Kode" di Pricing diarahkan ke sini
 // =======================================================
 window.openRedeemModal = function(planType) {
     if (!userAccountState.isLoggedIn) {
@@ -437,38 +437,24 @@ window.openRedeemModal = function(planType) {
         window.setActiveTab('profil');
         return;
     }
-
-    targetUpgradePlan = planType;
-    const modal = document.getElementById('redeem-modal');
-    const content = document.getElementById('redeem-modal-content');
-    const title = document.getElementById('redeem-modal-title');
-    const input = document.getElementById('redeem-code-input');
-
-    if (title) {
-        title.textContent = planType === 'addon'
-            ? 'Tambah Limit (+50 Limit · 24 Jam)'
+    targetUpgradePlan = planType || 'pro';
+    const label = document.getElementById('redeem-target-label');
+    if (label && planType) {
+        label.textContent = planType === 'addon'
+            ? 'Tambah Limit (+50 Limit · 24 Jam) — masukkan kode dari admin.'
             : planType === 'enterprise'
-            ? 'Upgrade ke Plan Enterprise (1000 Limit/Hari · 1 Tahun)'
-            : 'Upgrade ke Plan Pro (500 Limit/Hari · 1 Bulan)';
+            ? 'Upgrade ke Plan Enterprise (1000 Limit/Hari · 1 Tahun) — masukkan kode dari admin.'
+            : 'Upgrade ke Plan Pro (500 Limit/Hari · 1 Bulan) — masukkan kode dari admin.';
     }
-    if (input) input.value = '';
-
-    if (modal && content) {
-        modal.classList.remove('opacity-0', 'pointer-events-none');
-        content.classList.remove('scale-95');
-        content.classList.add('scale-100');
-    }
+    window.setActiveTab('redeem');
+    setTimeout(() => {
+        const input = document.getElementById('redeem-code-input');
+        if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus({ preventScroll: true }); }
+    }, 350);
 };
 
-window.closeRedeemModal = function() {
-    const modal = document.getElementById('redeem-modal');
-    const content = document.getElementById('redeem-modal-content');
-    if (modal && content) {
-        modal.classList.add('opacity-0', 'pointer-events-none');
-        content.classList.remove('scale-100');
-        content.classList.add('scale-95');
-    }
-};
+// Modal sudah dipindah ke menu Redeem Code; dipertahankan agar pemanggilan lama tidak error
+window.closeRedeemModal = function() {};
 
 // =======================================================
 // REDEEM VOUCHER → Validasi ke tabel `vouchers`
@@ -488,7 +474,7 @@ window.handleRedeemPlanCode = async function() {
         return;
     }
 
-    const btn = document.querySelector('#redeem-modal-content button[onclick="handleRedeemPlanCode()"]');
+    const btn = document.getElementById('btn-redeem-code');
     const originalBtnText = btn?.innerHTML;
     if (btn) {
         btn.disabled = true;
