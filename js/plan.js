@@ -522,7 +522,7 @@ window.loadMyBills = async function() {
     if (!userAccountState.isLoggedIn) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p>'; return; }
     try {
         const rows = await neonDb.myBills();
-        if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada bill. Bill Free 3 hari dibuat otomatis saat login, bill Pro / Enterprise setelah pembayaran lunas.</p>'; return; }
+        if (!rows.length) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Belum ada bill. Bill Free 3 hari dibuat saat kamu klaim Starter di Profil, bill Pro / Enterprise setelah pembayaran lunas.</p>'; return; }
         // Kelompokkan per invoice
         const groups = [];
         const byInv = {};
@@ -538,7 +538,7 @@ window.loadMyBills = async function() {
             const lim = items.reduce((t, b) => t + b.limit, 0);
             const active = last.periodEnd > now && first.periodStart <= now && g.status !== 'expired';
             const cur = items.find(b => b.phase === 'current');
-            return `<details class="bill-card" ${active ? 'open' : ''}>
+            return `<details class="bill-card${g.planKey === 'free' ? ' bill-single' : ''}" ${active ? 'open' : ''}>
                 <summary>
                     <div class="min-w-0">
                         <b class="font-mono text-[11px] block truncate">${esc(g.invoiceId)}</b>
@@ -547,7 +547,7 @@ window.loadMyBills = async function() {
                     </div>
                     <span class="order-chip ${active ? 'st-paid' : 'st-cancelled'}">${active ? (g.planKey === 'free' ? 'Aktif 3 Hari' : cur ? `Bulan ${cur.cycleIndex}/${cur.cycleTotal}` : 'Aktif') : (first.periodStart > now ? 'Antre' : 'Berakhir')}</span>
                 </summary>
-                <div class="bill-months">
+                ${g.planKey === 'free' ? '' : `<div class="bill-months">
                     ${items.map(b => `<div class="bill-month ph-${b.phase}">
                         <span class="bm-idx">${b.cycleIndex}</span>
                         <div class="min-w-0 flex-1"><b class="text-[11px] block">${esc(b.periodLabel || '')}</b>
@@ -556,7 +556,7 @@ window.loadMyBills = async function() {
                         <span class="order-chip ${b.phase === 'current' ? 'st-paid' : b.phase === 'done' ? 'st-cancelled' : ''}">${PHASE_TEXT[b.phase]}</span>
                     </div>`).join('')}
                     ${g.orderId ? `<p class="text-[10px] font-semibold text-gray-500 pt-1">Order: <span class="font-mono">${esc(g.orderId)}</span></p>` : ''}
-                </div>
+                </div>`}
             </details>`;
         }).join('');
     } catch (e) {

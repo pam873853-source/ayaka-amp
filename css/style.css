@@ -736,6 +736,7 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 .bill-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
 .bill-card > summary::-webkit-details-marker { display: none; }
 .bill-card[open] > summary { border-bottom: 2px dashed rgba(0,0,0,.18); }
+.bill-card.bill-single > summary { border-bottom: 0; cursor: default; }
 .bill-months { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
 .bill-month { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; background: #f4f4f5; }
 .bill-month.ph-current { background: #dcfce7; outline: 2px solid #16a34a; }
