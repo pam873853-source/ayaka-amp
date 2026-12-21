@@ -86,7 +86,7 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 ## 🎨 Fitur
 
 - ✅ Magic Link activation flow (kirim + verifikasi)
-- ✅ Plan / Limit system (Free 20 permanen, Pro 500 / 1 bulan, Enterprise 1000 / 1 tahun)
+- ✅ Plan / Limit system (Free 10 permanen, Pro 500 / 1 bulan, Enterprise 1000 / 1 tahun)
 - ✅ Sistem bill bulanan + hitung mundur masa aktif (otomatis turun ke Free saat habis)
 - ✅ Sesi login real-time di server (cookie HttpOnly, heartbeat 5 dtk, daftar & keluarkan perangkat)
 - ✅ Bulk Account Generator (Pro & Enterprise only)
@@ -107,7 +107,7 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 
 ## 📝 Notes
 
-- Login dulu di tab **Profil & Sesi** sebelum aktivasi (dapat Plan Free 20 limit)
+- Login dulu di tab **Profil & Sesi** sebelum aktivasi (dapat Plan Free 10 limit)
 - Data user (plan, limit, masa aktif) disimpan di Neon (`users`); `localStorage` hanya cache tampilan (`ayaka_user_account_v3`)
 - Semua laporan & aktivasi tersimpan di Neon Postgres
 - Firestore digunakan untuk realtime listeners (optional, fallback ke Neon)
@@ -133,7 +133,7 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 
 | Plan | Limit | Durasi | Bill |
 |------|-------|--------|------|
-| Free | 20 | Permanen | - |
+| Free | 10 | Permanen | - |
 | Pro | 500 | 1 bulan | 1 bill |
 | Enterprise | 1000 | 1 tahun | 12 bill bulanan |
 

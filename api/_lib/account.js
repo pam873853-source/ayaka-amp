@@ -28,7 +28,7 @@ export const nextWibMidnight = (ts = Date.now()) => (Math.floor((ts + WIB_OFFSET
 export const ORDER_PREFIX_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 
 export const PLAN_DEF = {
-    free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0, days: 3 },
+    free:       { key: 'free',       label: 'Plan Free',       limit: 10,   months: 0,  price: 0, days: 3 },
     pro:        { key: 'pro',        label: 'Plan Pro',        limit: DAILY_LIMITS.pro, daily: true, months: 1,  price: 10000 },
     enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: DAILY_LIMITS.enterprise, daily: true, months: 12, price: 15000 },
     addon:      { key: 'addon',      label: 'Tambah Limit',    limit: ADDON_LIMIT, months: 0, hours: 24, price: 1000 }
@@ -295,7 +295,7 @@ export async function login(sql, req, res, data) {
     let user = rows[0];
     let isNew = false;
     if (!user) {
-        // Akun baru → otomatis Plan Free 20 limit
+        // Akun baru → otomatis Plan Free 10 limit
         const r = await sql`INSERT INTO users (user_id, username, email, plan, remaining_limit, max_limit, has_claimed_free, created_at, updated_at)
             VALUES (${crypto.randomUUID()}, ${username}, ${email}, 'free', ${PLAN_DEF.free.limit}, ${PLAN_DEF.free.limit}, TRUE, ${now}, ${now})
             RETURNING *`;
