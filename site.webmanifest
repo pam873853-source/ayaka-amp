@@ -1,0 +1,13 @@
+{
+    "name": "Ayaka Motion - Activation Console",
+    "short_name": "Ayaka Motion",
+    "icons": [
+        { "src": "/images/favicon-48x48.png", "sizes": "48x48", "type": "image/png" },
+        { "src": "/images/favicon-96x96.png", "sizes": "96x96", "type": "image/png" },
+        { "src": "/images/favicon-192x192.png", "sizes": "192x192", "type": "image/png" }
+    ],
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#ffffff"
+}
