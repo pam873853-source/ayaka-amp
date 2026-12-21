@@ -1162,3 +1162,29 @@ html.auth-open { overflow: hidden; }
 .dist-fail span i { color: #f43f5e; }
 .dist-ok .dist-badge { background: rgba(16,185,129,.12); color: #10b981; }
 .dist-fail .dist-badge { background: rgba(244,63,94,.12); color: #f43f5e; }
+
+/* ---------- Pull-to-refresh kustom (matikan refresh bawaan browser) ---------- */
+html, body { overscroll-behavior-y: none; }
+#ptr {
+    position: fixed; top: 0; left: 50%; z-index: 120;
+    transform: translate(-50%, -60px); opacity: 0;
+    pointer-events: none; will-change: transform, opacity;
+    padding-top: env(safe-area-inset-top, 0px);
+}
+#ptr.ptr-anim { transition: transform .3s var(--E), opacity .3s var(--E); }
+#ptr .ptr-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px 8px 8px; border-radius: 999px;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line); box-shadow: var(--sh);
+    font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+#ptr .ptr-icon {
+    width: 26px; height: 26px; border-radius: 999px;
+    display: grid; place-items: center; font-size: 12px;
+    background: var(--ink); color: var(--on-ink);
+    transition: transform .25s var(--E);
+}
+#ptr.is-ready .ptr-icon { transform: rotate(180deg); }
+#ptr.is-loading .ptr-icon i { animation: ptr-spin .8s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
