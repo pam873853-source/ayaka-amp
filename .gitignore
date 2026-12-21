@@ -34,4 +34,5 @@ build/
 .cache/
 
 # Images (upload manual via dashboard or repo)
-# images/*.png.test/
+# images/*.png
+.test/
