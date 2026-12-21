@@ -262,8 +262,9 @@ export const FREE_TRIAL_MS = STARTER_MS;
 export async function ensureFreeTrial(sql, email) {
     const e = String(email || '').trim().toLowerCase();
     if (!e) return { start: 0, end: 0 };
+    // Hanya bill hasil klaim Starter (bill lama 'free-trial' otomatis saat login tidak dihitung)
     const rows = await sql`SELECT period_start, period_end FROM bills WHERE lower(user_email) = ${e} AND plan_key = 'free'
-        ORDER BY period_start DESC LIMIT 1`;
+        AND COALESCE(source, '') <> 'free-trial' ORDER BY period_start DESC LIMIT 1`;
     if (!rows.length) return { start: 0, end: 0, unclaimed: true };
     return { start: Number(rows[0].period_start), end: Number(rows[0].period_end) };
 }
@@ -582,7 +583,9 @@ export async function myBills(sql, req) {
     if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
     await enforceExpiry(sql, s.user);
     const now = Date.now();
-    const rows = await sql`SELECT * FROM bills WHERE user_id = ${s.user.user_id} OR lower(user_email) = ${String(s.user.email).toLowerCase()}
+    // Bill Free lama (otomatis saat login, sebelum ada Claim Starter) tidak ditampilkan
+    const rows = await sql`SELECT * FROM bills WHERE (user_id = ${s.user.user_id} OR lower(user_email) = ${String(s.user.email).toLowerCase()})
+        AND NOT (plan_key = 'free' AND COALESCE(source, '') = 'free-trial')
         ORDER BY created_at DESC, cycle_index ASC LIMIT 60`;
     return { status: 200, body: { success: true, serverTime: now, rows: rows.map(b => billRow(b, now)) } };
 }
