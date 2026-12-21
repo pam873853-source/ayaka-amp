@@ -1102,6 +1102,44 @@
                 <p id="coid-note" class="text-[10px] font-semibold text-gray-500">Fitur ini khusus akun yang sudah membeli akses atau limit (Tambah Limit, Plan Pro, atau Plan Enterprise). Akun member biasa memakai Order ID default.</p>
             </div>
 
+            <div id="profile-login-form" class="space-y-2 pt-1 border-t-2 border-dashed border-black/20">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">MASUK / DAFTAR AKUN</span>
+                <p class="text-[11px] font-semibold text-gray-500">Login dengan email &amp; sandi, Google, atau GitHub. Sesi tersinkron real-time di semua perangkat.</p>
+                <button type="button" onclick="openAuthModal('login')" class="w-full neo-btn-yellow py-3 text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Login / Daftar
+                </button>
+            </div>
+
+        </section>
+
+        <section id="doc-apikey" class="ak-card scroll-mt-48" data-anim>
+            <h3 class="ak-title"><i class="fa-solid fa-key"></i> API Key</h3>
+            <p class="ak-desc">Kirim sebagai header <code>X-API-Key</code>. Jangan dibagikan &mdash; siapa pun yang punya key bisa memakai kuota harianmu.</p>
+            <div class="ak-row">
+                <input id="api-key-field" type="password" class="ak-field" value="" placeholder="Belum ada API key" readonly spellcheck="false" autocomplete="off">
+                <button type="button" id="btn-api-eye" class="ak-icon" title="Lihat / sembunyikan key" aria-label="Lihat key"><i class="fa-regular fa-eye"></i></button>
+                <button type="button" id="btn-api-copy" class="ak-icon" title="Salin key" aria-label="Salin key"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <p id="api-key-plan" class="ak-note hidden"></p>
+            <div class="ak-row">
+                <input id="api-key-custom" type="text" class="ak-field" placeholder="Tulis API key sendiri (8-64 karakter)" maxlength="64" spellcheck="false" autocomplete="off" aria-label="API key sendiri">
+                <button type="button" id="btn-api-custom" class="ak-btn" style="height:48px" title="Ganti dengan API key sendiri"><i class="fa-solid fa-pen"></i> Ganti</button>
+            </div>
+            <div class="ak-actions">
+                <button type="button" id="btn-api-generate" class="ak-btn ak-btn-main"><i class="fa-solid fa-rotate"></i> Buat Key Baru</button>
+                <button type="button" onclick="setActiveTab('endpoint')" class="ak-btn">Docs</button>
+            </div>
+            <div id="api-key-lock" class="ak-lock hidden">
+                <i class="fa-solid fa-lock"></i>
+                <span id="api-key-lock-text">Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi.</span>
+            </div>
+            <button type="button" id="api-key-pricing" onclick="setActiveTab('plan')" class="ak-btn ak-btn-main hidden"><i class="fa-solid fa-cart-shopping"></i> Lihat Pricing</button>
+            <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>
+        </section>
+
+        <!-- SESI LOGIN (dipindah ke paling bawah Profil) -->
+        <section id="profile-session-card" class="neo-card p-5 bg-white space-y-4">
+            <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">INFO SESI LOGIN</span>
             <div class="p-3 bg-zinc-100 border-2 border-black rounded-xl space-y-1.5 text-[11px] font-mono">
                 <div class="flex justify-between">
                     <span class="text-gray-500 font-bold">SESSION ID:</span>
@@ -1129,14 +1167,6 @@
                 </div>
             </div>
 
-            <div id="profile-login-form" class="space-y-2 pt-1 border-t-2 border-dashed border-black/20">
-                <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">MASUK / DAFTAR AKUN</span>
-                <p class="text-[11px] font-semibold text-gray-500">Login dengan email &amp; sandi, Google, atau GitHub. Sesi tersinkron real-time di semua perangkat.</p>
-                <button type="button" onclick="openAuthModal('login')" class="w-full neo-btn-yellow py-3 text-xs flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-user-plus"></i> Login / Daftar
-                </button>
-            </div>
-
             <div id="profile-session-tools" class="space-y-2 pt-1 border-t-2 border-dashed border-black/20 hidden">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-black uppercase tracking-wider text-gray-500">SESI AKTIF DI PERANGKAT</span>
@@ -1149,31 +1179,6 @@
             <button type="button" id="btn-logout-session" onclick="handleRealTimeLogout()" class="w-full neo-btn bg-red-400 hover:bg-red-500 py-2.5 text-xs hidden items-center justify-center gap-2">
                 <i class="fa-solid fa-right-from-bracket"></i> Keluar Sesi (Logout)
             </button>
-        </section>
-
-        <section id="doc-apikey" class="ak-card scroll-mt-48" data-anim>
-            <h3 class="ak-title"><i class="fa-solid fa-key"></i> API Key</h3>
-            <p class="ak-desc">Kirim sebagai header <code>X-API-Key</code>. Jangan dibagikan &mdash; siapa pun yang punya key bisa memakai kuota harianmu.</p>
-            <div class="ak-row">
-                <input id="api-key-field" type="password" class="ak-field" value="" placeholder="Belum ada API key" readonly spellcheck="false" autocomplete="off">
-                <button type="button" id="btn-api-eye" class="ak-icon" title="Lihat / sembunyikan key" aria-label="Lihat key"><i class="fa-regular fa-eye"></i></button>
-                <button type="button" id="btn-api-copy" class="ak-icon" title="Salin key" aria-label="Salin key"><i class="fa-regular fa-copy"></i></button>
-            </div>
-            <p id="api-key-plan" class="ak-note hidden"></p>
-            <div class="ak-row">
-                <input id="api-key-custom" type="text" class="ak-field" placeholder="Tulis API key sendiri (8-64 karakter)" maxlength="64" spellcheck="false" autocomplete="off" aria-label="API key sendiri">
-                <button type="button" id="btn-api-custom" class="ak-btn" style="height:48px" title="Ganti dengan API key sendiri"><i class="fa-solid fa-pen"></i> Ganti</button>
-            </div>
-            <div class="ak-actions">
-                <button type="button" id="btn-api-generate" class="ak-btn ak-btn-main"><i class="fa-solid fa-rotate"></i> Buat Key Baru</button>
-                <button type="button" onclick="setActiveTab('endpoint')" class="ak-btn">Docs</button>
-            </div>
-            <div id="api-key-lock" class="ak-lock hidden">
-                <i class="fa-solid fa-lock"></i>
-                <span id="api-key-lock-text">Bill Plan Free 3 hari sudah habis. API key tidak bisa dipakai, dibuat, atau diganti lagi.</span>
-            </div>
-            <button type="button" id="api-key-pricing" onclick="setActiveTab('plan')" class="ak-btn ak-btn-main hidden"><i class="fa-solid fa-cart-shopping"></i> Lihat Pricing</button>
-            <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>
         </section>
     </main>
 

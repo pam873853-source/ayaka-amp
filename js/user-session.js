@@ -329,6 +329,7 @@ export function refreshPlanAndProfileUI() {
     }
     $('profile-login-form')?.classList.toggle('hidden', userAccountState.isLoggedIn);
     $('profile-session-tools')?.classList.toggle('hidden', !userAccountState.isLoggedIn);
+    $('profile-session-card')?.classList.toggle('hidden', !userAccountState.isLoggedIn);
     const btnLogout = $('btn-logout-session');
     if (btnLogout) {
         btnLogout.classList.toggle('hidden', !userAccountState.isLoggedIn);
