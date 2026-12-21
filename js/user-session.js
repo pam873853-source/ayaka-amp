@@ -5,8 +5,8 @@ import { neonDb } from './neon-client.js';
 export const PLAN_CONFIG = {
     none: { name: 'BELUM LOGIN', maxLimit: 0, canBulk: false, months: 0, durationLabel: '-' },
     free: { name: 'FREE', maxLimit: 20, canBulk: false, months: 0, days: 3, durationLabel: '3 Hari (API key)' },
-    pro: { name: 'PRO', maxLimit: 100, daily: true, canBulk: true, months: 1, durationLabel: '1 Bulan' },
-    enterprise: { name: 'ENTERPRISE', maxLimit: 100, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
+    pro: { name: 'PRO', maxLimit: 500, daily: true, canBulk: true, months: 1, durationLabel: '1 Bulan' },
+    enterprise: { name: 'ENTERPRISE', maxLimit: 1000, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
     addon: { name: 'TAMBAH LIMIT', maxLimit: 50, canBulk: false, months: 0, durationLabel: '24 Jam' }
 };
 

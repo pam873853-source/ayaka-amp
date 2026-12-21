@@ -6,7 +6,7 @@
 // - Plan, sisa limit & masa aktif selalu dibaca dari DB (bukan localStorage).
 // - Plan Pro = 1 bulan, Plan Enterprise = 1 tahun (12 bill bulanan).
 //   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
-// - Pro & Enterprise: limit 100 / hari, reset otomatis tiap 00.00 WIB.
+// - Pro 500 / hari, Enterprise 1000 / hari, reset otomatis tiap 00.00 WIB.
 // - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
 //   Selama aktif membuka fitur Custom Order ID di Profil.
 // =====================================================================
@@ -18,7 +18,8 @@ export const ONLINE_WINDOW_MS = 30 * 1000;      // dianggap online bila heartbea
 const WITA_OFFSET_MS = 8 * 3600 * 1000;
 const WIB_OFFSET_MS = 7 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
-export const DAILY_LIMIT = 100;          // limit harian Pro & Enterprise
+export const DAILY_LIMITS = { pro: 500, enterprise: 1000 }; // limit harian, reset 00.00 WIB
+export const dailyLimitOf = (plan) => DAILY_LIMITS[plan] || 0;
 export const ADDON_LIMIT = 50;           // Tambah Limit
 export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
 // Tanggal kalender WIB (YYYY-MM-DD) & jam 00.00 WIB berikutnya
@@ -28,8 +29,8 @@ export const ORDER_PREFIX_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 
 export const PLAN_DEF = {
     free:       { key: 'free',       label: 'Plan Free',       limit: 20,   months: 0,  price: 0, days: 3 },
-    pro:        { key: 'pro',        label: 'Plan Pro',        limit: DAILY_LIMIT, daily: true, months: 1,  price: 10000 },
-    enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: DAILY_LIMIT, daily: true, months: 12, price: 15000 },
+    pro:        { key: 'pro',        label: 'Plan Pro',        limit: DAILY_LIMITS.pro, daily: true, months: 1,  price: 10000 },
+    enterprise: { key: 'enterprise', label: 'Plan Enterprise', limit: DAILY_LIMITS.enterprise, daily: true, months: 12, price: 15000 },
     addon:      { key: 'addon',      label: 'Tambah Limit',    limit: ADDON_LIMIT, months: 0, hours: 24, price: 1000 }
 };
 const PAID = ['pro', 'enterprise'];
@@ -142,7 +143,7 @@ export function publicUser(u) {
         remainingLimit: base + addon, maxLimit: baseMax + addonTotal,
         baseLimit: base, baseMaxLimit: baseMax,
         addonLimit: addon, addonTotal, addonExpiresAt: on ? Number(u.addon_expires_at) : null,
-        dailyLimit: paid ? DAILY_LIMIT : null, nextResetAt: paid ? nextWibMidnight(now) : null,
+        dailyLimit: paid ? dailyLimitOf(u.plan) : null, nextResetAt: paid ? nextWibMidnight(now) : null,
         customOrderId: u.custom_order_id || null, customOrderIdAllowed: canCustomOrderId(u, now),
         hasClaimedFree: Boolean(u.has_claimed_free),
         // Foto tidak dikirim di setiap heartbeat; cukup versinya. Klien ambil via getAvatar bila berubah.
@@ -161,12 +162,13 @@ export async function enforceExpiry(sql, user) {
     return res;
 }
 
-// Reset harian Pro/Enterprise (00.00 WIB → 100 limit) + hanguskan Tambah Limit yang lewat 24 jam
+// Reset harian Pro/Enterprise (00.00 WIB → 500 / 1000 limit) + hanguskan Tambah Limit yang lewat 24 jam
 async function refreshDaily(sql, user) {
     if (!user) return user;
     const now = Date.now();
     if (Number(user.addon_limit || 0) > 0 || user.addon_expires_at != null) {
         if (Number(user.addon_expires_at || 0) <= now) {
+            const D = dailyLimitOf(user.plan);
             const r = await sql`UPDATE users SET addon_limit = 0, addon_total = 0, addon_expires_at = NULL, updated_at = ${now}
                 WHERE user_id = ${user.user_id} AND (addon_expires_at IS NULL OR addon_expires_at <= ${now}) RETURNING *`;
             if (r[0]) user = r[0];
@@ -176,9 +178,10 @@ async function refreshDaily(sql, user) {
         const today = wibDay(now);
         if (user.daily_reset_day !== today) {
             // Data lama (belum pernah reset): sisa hari ini tidak dikurangi bila masih di atas 100
+            const D = dailyLimitOf(user.plan);
             const r = await sql`UPDATE users SET
-                    remaining_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${DAILY_LIMIT}) ELSE ${DAILY_LIMIT} END,
-                    max_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${DAILY_LIMIT}) ELSE ${DAILY_LIMIT} END,
+                    remaining_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${D}) ELSE ${D} END,
+                    max_limit = CASE WHEN daily_reset_day IS NULL THEN GREATEST(remaining_limit, ${D}) ELSE ${D} END,
                     daily_reset_day = ${today}, updated_at = ${now}
                 WHERE user_id = ${user.user_id} AND daily_reset_day IS DISTINCT FROM ${today} RETURNING *`;
             if (r[0]) user = r[0];
@@ -416,9 +419,10 @@ export async function applyPlan(sql, user, planKey, { orderId = null, amountNum 
     const renewing = user.plan === planKey && user.plan_expires_at && Number(user.plan_expires_at) > now;
     const start = renewing ? Number(user.plan_expires_at) : now;
     const end = addMonths(start, def.months);
-    // 100 limit / hari. Perpanjang: sisa hari ini tetap, masa aktif disambung.
-    const remaining = renewing ? Math.max(Number(user.remaining_limit || 0), 0) : DAILY_LIMIT;
-    const maxL = renewing ? Math.max(Number(user.max_limit || 0), DAILY_LIMIT) : DAILY_LIMIT;
+    // 500 (Pro) / 1000 (Enterprise) limit per hari. Perpanjang: sisa hari ini tetap, masa aktif disambung.
+    const D = dailyLimitOf(planKey);
+    const remaining = renewing ? Math.max(Number(user.remaining_limit || 0), 0) : D;
+    const maxL = renewing ? Math.max(Number(user.max_limit || 0), D) : D;
     const planStarted = renewing ? Number(user.plan_started_at || now) : now;
 
     const r = await sql`UPDATE users SET plan = ${planKey}, max_limit = ${maxL}, remaining_limit = ${remaining},
