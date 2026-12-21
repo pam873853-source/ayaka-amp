@@ -332,5 +332,168 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "File Converter",
+    "endpoint": "/api/v1/tools/convert",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link file publik (video, audio, gambar, dokumen, ebook, arsip). Bisa juga POST JSON { file: base64, filename }",
+        "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+      },
+      {
+        "name": "to",
+        "required": true,
+        "description": "Format tujuan, cek daftar di /tools/convert/formats",
+        "example": "jpg"
+      },
+      {
+        "name": "from",
+        "required": false,
+        "description": "Format asal (otomatis dari nama file)"
+      },
+      {
+        "name": "filename",
+        "required": false,
+        "description": "Nama file asal, contoh foto.png"
+      },
+      {
+        "name": "options",
+        "required": false,
+        "description": "Opsi lanjutan JSON, lihat /tools/convert/options",
+        "example": "{\"image_custom_width\":200}"
+      },
+      {
+        "name": "direct",
+        "required": false,
+        "description": "true = langsung kirim file hasil, bukan JSON"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Converter Format List",
+    "endpoint": "/api/v1/tools/convert/formats",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "from",
+        "required": false,
+        "description": "Format asal. Kosongkan untuk semua format tujuan",
+        "example": "png"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Converter Advanced Options",
+    "endpoint": "/api/v1/tools/convert/options",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "from",
+        "required": true,
+        "description": "Format asal",
+        "example": "png"
+      },
+      {
+        "name": "to",
+        "required": true,
+        "description": "Format tujuan",
+        "example": "jpg"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Converter Limits",
+    "endpoint": "/api/v1/tools/convert/limits",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [],
+    "response": "json"
+  },
+  {
+    "name": "Converter Download File",
+    "endpoint": "/api/v1/tools/convert/download",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID dari download_url hasil /tools/convert, /tools/compress, atau /tools/merge-pdf"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "description": "Nama file hasil",
+        "example": "ayakasync-file.jpg"
+      }
+    ],
+    "response": "file"
+  },
+  {
+    "name": "Compress File",
+    "endpoint": "/api/v1/tools/compress",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link file publik (PDF, JPG, PNG, GIF, MP3, WAV, video)",
+        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      },
+      {
+        "name": "level",
+        "required": false,
+        "description": "Level kompres PDF: screen (paling kecil), ebook, printer, prepress",
+        "example": "screen"
+      },
+      {
+        "name": "options",
+        "required": false,
+        "description": "Opsi lanjutan JSON"
+      },
+      {
+        "name": "direct",
+        "required": false,
+        "description": "true = langsung kirim file hasil"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "Merge PDF",
+    "endpoint": "/api/v1/tools/merge-pdf",
+    "filename": "freeconvert",
+    "method": "GET",
+    "params": [
+      {
+        "name": "urls",
+        "required": true,
+        "description": "2-15 link PDF dipisah koma. Bisa juga POST JSON { files: [{ file: base64, filename }] }",
+        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf,https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      },
+      {
+        "name": "filename",
+        "required": false,
+        "description": "Nama file hasil",
+        "example": "gabungan.pdf"
+      },
+      {
+        "name": "direct",
+        "required": false,
+        "description": "true = langsung kirim file hasil"
+      }
+    ],
+    "response": "json"
   }
 ]

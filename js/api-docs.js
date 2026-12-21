@@ -331,6 +331,7 @@ const REST_DESC = {
     'amfinder/preset': 'Cari link preset Alight Motion dari video TikTok / YouTube (deskripsi, bio, komentar, link in bio), plus video tanpa watermark.',
     'amfinder/preset/video': 'Download video TikTok dari hasil AM Preset Finder lewat server Ayaka (respon berupa video MP4). Link ini sudah ada di field "video" hasil AM Preset Finder.',
     'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.',
+    'tools/convert': { creator: 'AyakaSync', operation: 'convert', from: 'png', to: 'jpg', filename: 'googlelogo_color_272x92dp.jpg', mimetype: 'image/jpeg', source: 'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png', download_url: 'https://ayakasync-am.my.id/api/v1/tools/convert/download?id=...&name=googlelogo_color_272x92dp.jpg&apikey=amk_xxx', expired: 'Link download berlaku ±2 jam' },
     'tools/ytcomment': 'Ambil 20 komentar teratas dari video YouTube (link biasa, youtu.be, shorts, live, atau video ID), lengkap dengan author, like, dan jumlah balasan.'
 };
 const REST_SAMPLE = {
