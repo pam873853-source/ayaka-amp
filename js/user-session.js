@@ -375,11 +375,14 @@ setInterval(tickLive, 1000);
 // ---------------- Login / Logout ----------------
 window.handleRealTimeLogin = async function(e) {
     if (e) e.preventDefault();
-    const nameEl = $('login-username-input'), emailEl = $('login-email-input');
+    // Dipakai oleh form di Profil & form Sesi Login Real-Time di Beranda
+    const form = (e && e.target && e.target.closest) ? e.target.closest('form') : $('profile-login-form');
+    const nameEl = form?.querySelector('input[type="text"]') || $('login-username-input');
+    const emailEl = form?.querySelector('input[type="email"]') || $('login-email-input');
     const nameVal = nameEl.value.trim();
     const emailVal = emailEl.value.trim();
     if (!nameVal || !emailVal) return;
-    const btn = document.querySelector('#profile-login-form button[type="submit"]');
+    const btn = form?.querySelector('button[type="submit"]');
     const old = btn?.innerHTML;
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat sesi di server...'; }
     try {
@@ -452,3 +455,53 @@ setInterval(() => {
     const v = $('view-profil');
     if (userAccountState.isLoggedIn && v && !v.classList.contains('hidden') && document.visibilityState === 'visible') window.loadMySessions();
 }, 10000);
+
+// ---------------- Kartu Sesi Login Real-Time di Beranda ----------------
+function renderLandingLogin(st = userAccountState) {
+    const card = $('ld-login'), done = $('ld-login-done');
+    if (!card || !done) return;
+    card.classList.toggle('hidden', !!st.isLoggedIn);
+    done.classList.toggle('hidden', !st.isLoggedIn);
+    if (st.isLoggedIn) {
+        if ($('ld-login-user')) $('ld-login-user').textContent = `${st.username} (${st.email})`;
+        if ($('ld-login-plan')) $('ld-login-plan').textContent = `Plan ${String(st.plan || 'free').toUpperCase()} · sisa ${st.remainingLimit ?? 0} limit · tersinkron real-time`;
+    }
+}
+onAccountChange(renderLandingLogin);
+document.addEventListener('DOMContentLoaded', () => renderLandingLogin());
+renderLandingLogin();
+
+// ---------------- Login dengan Google / GitHub (OAuth) ----------------
+let oauthOn = { google: true, github: true };
+fetch('/api/config').then(r => r.json()).then(c => { if (c && c.oauth) oauthOn = c.oauth; markOauth(); }).catch(() => {});
+function markOauth() {
+    document.querySelectorAll('[data-oauth]').forEach(a => a.classList.toggle('is-off', !oauthOn[a.dataset.oauth]));
+}
+document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-oauth]');
+    if (!a) return;
+    const prov = a.dataset.oauth;
+    if (!oauthOn[prov]) {
+        e.preventDefault();
+        showToast(`Login dengan ${prov === 'google' ? 'Google' : 'GitHub'} belum diaktifkan admin. Pakai nama & email dulu.`, 'warn');
+        return;
+    }
+    a.classList.add('is-off');
+    a.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Menghubungkan ${prov === 'google' ? 'Google' : 'GitHub'}...`;
+});
+// Hasil kembali dari /api/auth/{provider}/callback
+(function handleOauthReturn() {
+    const q = new URLSearchParams(location.search);
+    const ok = q.get('login'), err = q.get('login_error'), isNew = q.get('new') === '1';
+    if (!ok && !err) return;
+    ['login', 'login_error', 'new'].forEach(k => q.delete(k));
+    history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+    if (err) { setTimeout(() => showToast(err, 'error', { title: 'Login gagal' }), 400); return; }
+    const label = ok === 'github' ? 'GitHub' : 'Google';
+    refreshSessionNow().then(() => {
+        const lim = `${userAccountState.remainingLimit} limit`;
+        appendTerminalLog(`Login dengan ${label} berhasil: ${userAccountState.username} (${userAccountState.email}).`, 'success');
+        showToast(isNew ? `Akun baru dibuat via ${label}. Plan FREE aktif (${lim}).` : `Login dengan ${label} berhasil. Plan ${String(userAccountState.plan).toUpperCase()} aktif (${lim}).`, 'success', { title: 'Sesi live' });
+        window.loadMyOrders?.(); window.loadMyBills?.(); window.loadMySessions?.();
+    });
+})();

@@ -1053,3 +1053,22 @@ html[data-theme="dark"] .ak-btn { border-color: rgba(0,0,0,.2); }
 .api-live-box .api-live { padding-right: 54px; }
 .api-copy-live { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; z-index: 1; }
 .api-copy-live:active { transform: scale(.94); }
+
+/* ---------- Sesi login real-time di landing (bawah Mulai Aktivasi) ---------- */
+.ld-login { margin-top: 18px; max-width: 490px; border: 1px solid var(--line); border-radius: 20px; padding: 18px; background: var(--paper); display: grid; gap: 14px; }
+.ld-login.hidden { display: none; }
+.ld-login-head { display: flex; gap: 12px; align-items: flex-start; }
+.ld-login-head b { display: block; font-size: 15px; font-weight: 800; }
+.ld-login-head small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--t2); }
+.ld-login-dot { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--t3); }
+.ld-login-dot.on { background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); animation: ldPulse 1.6s ease-in-out infinite; }
+.ld-login-form { display: grid; gap: 10px; }
+.ld-login-form input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft2, transparent); color: var(--ink); font-size: 14px; font-weight: 600; outline: none; }
+.ld-login-form input:focus { border-color: var(--ink); }
+.ld-login-form .ld-btn, .ld-login-oauth .ld-btn { width: 100%; }
+.ld-login-or { display: flex; align-items: center; gap: 10px; font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--t3); }
+.ld-login-or::before, .ld-login-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.ld-login-oauth { display: grid; gap: 10px; }
+@media (min-width: 520px) { .ld-login-oauth { grid-template-columns: 1fr 1fr; } }
+.ld-oauth { height: 48px; font-size: 13.5px; }
+.ld-oauth.is-off { opacity: .55; }

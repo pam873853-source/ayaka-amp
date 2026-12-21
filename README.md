@@ -161,3 +161,18 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 - `endpoint/<folder>.json` : daftar endpoint per kategori (dipakai menu Endpoint di website).
 - Semua endpoint jalan di `https://ayakasync-am.my.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
 - Setelah mengubah file di `router/`, jalankan `npm install` lalu `npm run build:routers` (menghasilkan `api/_lib/routers.js`), kemudian commit.
+
+## Login dengan Google & GitHub
+
+Kartu **Sesi Login Real-Time** di Beranda (di bawah tombol Mulai Aktivasi) mendukung login nama + email, Google, dan GitHub. Agar tombol Google / GitHub aktif, isi env di Vercel:
+
+| Env | Keterangan |
+|-----|------------|
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application) |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub → Settings → Developer settings → OAuth Apps |
+| `PUBLIC_URL` (opsional) | Contoh `https://ayakasync-am.my.id` |
+
+Redirect / callback URL yang didaftarkan:
+
+- Google: `https://ayakasync-am.my.id/api/auth/google/callback`
+- GitHub: `https://ayakasync-am.my.id/api/auth/github/callback`
