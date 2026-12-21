@@ -412,7 +412,7 @@ window.loadAdminOrders = async function() {
 window.adminSetOrder = async function(orderId, status) {
     const cred = adminCred(); if (!cred) return showToast('Login admin dulu.', 'warn');
     const ok = await window.showConfirm(status === 'paid'
-        ? `Tandai ${orderId} LUNAS? Plan user akan aktif saat user menekan Cek Status.`
+        ? `Tandai ${orderId} LUNAS? Plan langsung aktif di akun pembeli.`
         : `Tolak pembayaran ${orderId}?`, { title: status === 'paid' ? 'Konfirmasi lunas' : 'Tolak pembayaran', okText: status === 'paid' ? 'Ya, lunas' : 'Tolak', danger: status !== 'paid' });
     if (!ok) return;
     try {

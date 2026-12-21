@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, getStat, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
-import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter } from './_lib/account.js';
+import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter, claimPaidOrders } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -541,7 +541,11 @@ export default async function handler(req, res) {
             case 'getOrder': {
                 const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} LIMIT 1`;
                 if (!r.length) return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
-                return res.status(200).json({ success: true, order: orderRow(r[0]) });
+                // Lunas → plan langsung aktif di akun pembeli (tidak perlu menunggu pembeli menekan Cek Status)
+                let activated = 0;
+                if (st === 'paid') { try { activated = await claimPaidOrders(sql, r[0].user_email); } catch (e) { console.error('auto-apply', e); } }
+                const fresh = await sql`SELECT * FROM payments WHERE order_id = ${r[0].order_id} LIMIT 1`;
+                return res.status(200).json({ success: true, activated: activated > 0, order: orderRow(fresh[0] || r[0]) });
             }
             case 'getMyOrders': {
                 const r = await sql`SELECT * FROM payments WHERE lower(user_email) = ${String(data.email || '').toLowerCase()} AND order_id IS NOT NULL AND user_hidden = FALSE ORDER BY timestamp DESC LIMIT 20`;

@@ -303,9 +303,40 @@ export async function claimStarter(sql, req) {
 }
 
 // Hak akses REST API untuk pemilik API key (berdasarkan email)
+// Pesanan QRIS yang sudah ditandai LUNAS oleh admin tapi belum diterapkan → terapkan otomatis ke akun pembeli.
+// Dipanggil saat admin menekan Lunas, saat cek akun (me) dan saat API key dipakai, jadi plan tidak
+// lagi menunggu pembeli menekan "Cek Status".
+export async function claimPaidOrders(sql, email) {
+    const e = String(email || '').trim().toLowerCase();
+    if (!e) return 0;
+    let rows = [];
+    try { rows = await sql`SELECT order_id FROM payments WHERE lower(user_email) = ${e} AND status = 'paid' AND applied = FALSE ORDER BY timestamp`; }
+    catch (er) { return 0; }
+    let n = 0;
+    for (const { order_id } of rows) {
+        const r = await sql`UPDATE payments SET applied = TRUE, updated_at = ${Date.now()}
+            WHERE order_id = ${order_id} AND status = 'paid' AND applied = FALSE RETURNING *`;
+        const o = r[0]; if (!o) continue;
+        try {
+            const u = await sql`SELECT * FROM users WHERE lower(email) = ${e}
+                ORDER BY CASE plan WHEN 'ultimate' THEN 0 WHEN 'max' THEN 1 WHEN 'enterprise' THEN 2 WHEN 'pro' THEN 3 ELSE 4 END, updated_at DESC LIMIT 1`;
+            if (!u[0]) throw new Error('Akun pembeli belum terdaftar');
+            await applyPlan(sql, u[0], o.plan_key, { orderId: o.order_id, amountNum: o.amount_num == null ? null : Number(o.amount_num),
+                limit: o.plan_limit == null ? null : Number(o.plan_limit), source: 'qris' });
+            n++;
+        } catch (er) {
+            // gagal diterapkan → kembalikan supaya bisa diklaim ulang
+            await sql`UPDATE payments SET applied = FALSE WHERE order_id = ${order_id}`;
+            console.error('claimPaidOrders', order_id, er?.message);
+        }
+    }
+    return n;
+}
+
 export async function apiAccess(sql, email) {
     await ensureAccountTables(sql);
     const e = String(email || '').trim().toLowerCase();
+    try { await claimPaidOrders(sql, e); } catch (er) { /* lanjut cek plan */ }
     const now = Date.now();
     let rows = [];
     try { rows = await sql`SELECT * FROM users WHERE lower(email) = ${e}
@@ -451,6 +482,7 @@ export async function me(sql, req, res) {
     if (s.ended) { clearSessionCookie(res); return { status: 200, body: { success: true, loggedIn: false, ended: true, reason: s.reason, serverTime: Date.now() } }; }
     const now = Date.now();
     await sql`UPDATE sessions SET last_seen = ${now} WHERE session_id = ${s.sessionId}`;
+    try { if (await claimPaidOrders(sql, s.user.email)) { const u = await sql`SELECT * FROM users WHERE user_id = ${s.user.user_id} LIMIT 1`; if (u[0]) s.user = u[0]; } } catch (er) { }
     const exp = await enforceExpiry(sql, s.user);
     return { status: 200, body: { success: true, expired: exp.expired, expiredPlan: exp.expiredPlan || null, ...(await sessionPayload(sql, s, exp.user)) } };
 }
