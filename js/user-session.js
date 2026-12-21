@@ -406,6 +406,8 @@ async function setupAuthTurnstile() {
             slot.innerHTML = '';
             authUi.widget = ts.render(slot, {
                 sitekey: authUi.siteKey, action: 'user-login',
+                // Layar HP sempit (< 340 px): widget compact agar tidak keluar dari pop-up
+                size: (slot.clientWidth || window.innerWidth) < 300 ? 'compact' : 'normal',
                 theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
                 callback: (tok) => { authUi.token = tok; tsMsg('Terverifikasi Cloudflare', 'ok'); syncSubmit(); },
                 'expired-callback': () => { authUi.token = ''; tsMsg('Verifikasi kedaluwarsa, centang lagi.', 'bad'); syncSubmit(); },
@@ -425,6 +427,7 @@ window.setAuthMode = function(mode) {
     if ($('auth-sub')) $('auth-sub').textContent = reg ? 'Akun baru langsung dapat Plan Free. Sesi tersinkron real-time.' : 'Lanjutkan sesi kamu, tersinkron real-time di semua perangkat.';
     const sb = $('auth-submit')?.querySelector('span'); if (sb) sb.textContent = reg ? 'Daftar & Masuk' : 'Masuk';
     const pw = $('auth-password'); if (pw) pw.autocomplete = reg ? 'new-password' : 'current-password';
+    if (pw && pw.type === 'text') window.toggleAuthPassword();
 };
 window.openAuthModal = function(mode = 'login') {
     if (userAccountState.isLoggedIn) { showToast(`Kamu sudah login sebagai ${userAccountState.username}.`, 'success'); return; }
@@ -443,7 +446,10 @@ window.closeAuthModal = function() {
 window.toggleAuthPassword = function() {
     const pw = $('auth-password'), ic = $('auth-eye-icon'); if (!pw) return;
     const show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
-    if (ic) ic.className = show ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+    if (ic) ic.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    if ($('auth-eye-text')) $('auth-eye-text').textContent = show ? 'Tutup' : 'Lihat';
+    $('auth-eye')?.setAttribute('aria-pressed', String(show));
+    $('auth-eye')?.setAttribute('aria-label', show ? 'Sembunyikan sandi' : 'Lihat sandi');
 };
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-auth-tab]'); if (t) window.setAuthMode(t.dataset.authTab); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('auth-modal')?.classList.contains('open')) window.closeAuthModal(); });
