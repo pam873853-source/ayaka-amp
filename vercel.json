@@ -22,6 +22,10 @@
     ],
     "rewrites": [
         {
+            "source": "/health",
+            "destination": "/api/v1?__route=health"
+        },
+        {
             "source": "/api/auth/:provider/callback",
             "destination": "/api/auth?provider=:provider&step=callback"
         },

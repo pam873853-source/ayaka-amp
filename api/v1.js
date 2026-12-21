@@ -258,7 +258,29 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync-am.my.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'POST /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                server_time: new Date().toISOString()
+            }
+        });
+    }
+
+    // ---------- HEALTH CHECK (publik): /health & /api/v1/health ----------
+    if (route === 'health') {
+        res.setHeader('Cache-Control', 'no-store');
+        const db = { configured: !!sql, status: 'down', latency_ms: null };
+        if (sql) {
+            const d0 = Date.now();
+            try { await sql`SELECT 1`; db.status = 'up'; } catch (e) { db.error = String(e.message || e).slice(0, 160); }
+            db.latency_ms = Date.now() - d0;
+        }
+        const ok = db.status === 'up';
+        return send(res, ok ? 200 : 503, {
+            message: ok ? 'Server sehat' : 'Server bermasalah (database tidak terhubung)',
+            result: {
+                status: ok ? 'ok' : 'degraded', name: 'Ayaka Sync API', version: VERSION,
+                uptime_s: Math.round(process.uptime()), node: process.version,
+                region: process.env.VERCEL_REGION || null,
+                database: db, response_ms: Date.now() - t0,
                 server_time: new Date().toISOString()
             }
         });
