@@ -1,6 +1,6 @@
 // =======================================================
 // GSAP ScrollTrigger + Lenis smooth scrolling
-// Animasi muncul saat scroll ke bawah DAN saat scroll ke atas
+// Animasi muncul saat scroll ke bawah DAN saat scroll ke atas (landing: dua arah penuh)
 // =======================================================
 (function () {
     if (!window.gsap || !window.ScrollTrigger) return;
@@ -65,6 +65,28 @@
             });
     }
 
+    // ---------- Reveal dua arah (landing) ----------
+    // Scroll ke bawah: muncul dari bawah. Scroll ke atas: muncul dari atas.
+    // Elemen yang keluar layar disembunyikan lagi supaya animasi selalu terlihat di kedua arah.
+    function reveal2(el, opts = {}) {
+        if (!el || el.dataset.gsapBound) return;
+        el.dataset.gsapBound = '1';
+        const dy = opts.y ?? 32;
+        const dur = opts.duration ?? 0.7;
+        const delay = opts.delay ?? 0;
+        gsap.set(el, { autoAlpha: 0, y: dy });
+        const show = (fromY) => gsap.fromTo(el, { autoAlpha: 0, y: fromY }, { autoAlpha: 1, y: 0, duration: dur, delay, ease: 'power3.out', overwrite: true, force3D: true });
+        const hide = (toY) => gsap.to(el, { autoAlpha: 0, y: toY, duration: 0.3, ease: 'power1.in', overwrite: true });
+        ScrollTrigger.create({
+            trigger: el, scroller: opts.scroller || window,
+            start: 'top 92%', end: 'bottom 8%',
+            onEnter: () => show(dy),
+            onEnterBack: () => show(-dy),
+            onLeave: () => hide(-dy),
+            onLeaveBack: () => hide(dy)
+        });
+    }
+
     // ---------- LANDING ----------
     if (landing) {
         const S = landing;
@@ -85,11 +107,11 @@
         const track = S.querySelector('.ld-track');
         if (track) gsap.to(track, { x: -220, ease: 'none', scrollTrigger: { trigger: '.ld-marquee', scroller: S, start: 'top bottom', end: 'bottom top', scrub: 1 } });
 
-        S.querySelectorAll('.ld-kicker, .ld-sec h2').forEach(el => reveal(el, { scroller: S, y: 30 }));
+        S.querySelectorAll('.ld-kicker, .ld-sec h2').forEach(el => reveal2(el, { scroller: S, y: 30 }));
         S.querySelectorAll('.ld-grid, .ld-steps, .ld-price').forEach(group => {
-            [...group.children].forEach((el, i) => reveal(el, { scroller: S, delay: (i % 3) * 0.08 }));
+            [...group.children].forEach((el, i) => reveal2(el, { scroller: S, delay: (i % 3) * 0.08 }));
         });
-        S.querySelectorAll('.ld-faq details, .ld-qris').forEach(el => reveal(el, { scroller: S, y: 28 }));
+        S.querySelectorAll('.ld-faq details, .ld-qris').forEach(el => reveal2(el, { scroller: S, y: 28 }));
         const final = S.querySelector('.ld-final');
         if (final) gsap.fromTo(final, { scale: 0.92, borderRadius: 48 }, { scale: 1, borderRadius: 28, ease: 'none', scrollTrigger: { trigger: final, scroller: S, start: 'top bottom', end: 'center center', scrub: true } });
     }
