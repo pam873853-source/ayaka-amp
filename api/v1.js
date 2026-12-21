@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
-import { apiAccess, orderPrefixOf } from './_lib/account.js';
+import { apiAccess, orderPrefixOf, getSession } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
 import { routers as REST_ROUTERS } from './_lib/routers.js';
 
@@ -302,6 +302,10 @@ export default async function handler(req, res) {
             const { email, label } = getBody(req);
             if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
             const owner = email.trim().toLowerCase();
+            // Dari website (ada sesi login): key wajib dibuat untuk email akun yang sedang login
+            let sess = null; try { sess = await getSession(sql, req); } catch (e) { sess = null; }
+            const sessEmail = sess && !sess.ended ? String(sess.user?.email || '').toLowerCase() : '';
+            if (sessEmail && sessEmail !== owner) return fail(res, 403, `Kamu sedang login sebagai ${sessEmail}. API key hanya bisa dibuat untuk email akun yang login.`, { result: { login_email: sessEmail, requested_email: owner } });
             const acc = await apiAccess(sql, owner);
             if (!acc.ok) return blocked(res, acc, owner);
             const cnt = await sql`SELECT COUNT(*)::int AS n FROM api_keys WHERE owner_email = ${owner} AND is_active = TRUE`;

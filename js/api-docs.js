@@ -7,6 +7,7 @@ const BASE = 'https://ayakasync-am.my.id/api/v1';
 const CREATOR = 'ayakaapi';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
 const KEY_STORE = 'ayaka-api-key';
+const KEY_OWNER_STORE = 'ayaka-api-key-owner'; // email pemilik key yang tersimpan di browser
 const PLACEHOLDER_KEY = 'amk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 
 const state = {
@@ -643,7 +644,7 @@ function bind() {
                     img.style.cssText = 'display:block;max-width:100%;max-height:320px;margin-top:8px;border:2px solid #000;border-radius:10px;';
                     out.parentElement.after(img);
                 }
-                if (ep.id === 'keys' && r.data?.result?.api_key) setKey(r.data.result.api_key, true);
+                if (ep.id === 'keys' && r.data?.result?.api_key) setKey(r.data.result.api_key, true, r.data.result.owner);
                 if (ep.id === 'revoke' && r.data?.status) setKey('', false);
             } catch (er) {
                 out.parentElement.classList.remove('hidden');
@@ -689,7 +690,7 @@ function bind() {
         btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat...';
         try {
             const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys'), { email: u.email, label: 'profil' });
-            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); toast('API key berhasil dibuat'); }
+            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true, r.data.result.owner || u.email); toast('API key berhasil dibuat'); }
             else toast(r.data?.message || 'Gagal membuat API key');
         } catch (er) { toast(er.message); }
         finally { btn.disabled = false; btn.innerHTML = old; }
@@ -707,7 +708,7 @@ function bind() {
         btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Mengganti...';
         try {
             const r = await apiFetch(ENDPOINTS.find(x => x.id === 'keys-set'), { new_key: nk });
-            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true); if (inp) inp.value = ''; toast('API key berhasil diganti'); }
+            if (r.data?.status && r.data.result?.api_key) { setKey(r.data.result.api_key, true, r.data.result.owner || u.email); if (inp) inp.value = ''; toast('API key berhasil diganti'); }
             else toast(r.data?.message || 'Gagal mengganti API key');
         } catch (er) { toast(er.message); }
         finally { btn.disabled = false; btn.innerHTML = old; }
@@ -725,9 +726,11 @@ function bind() {
     });
 }
 
-function setKey(k, reveal) {
+function setKey(k, reveal, owner) {
     state.key = k;
     if (k) localStorage.setItem(KEY_STORE, k); else localStorage.removeItem(KEY_STORE);
+    if (k && owner) localStorage.setItem(KEY_OWNER_STORE, String(owner).toLowerCase());
+    else if (!k) localStorage.removeItem(KEY_OWNER_STORE);
     const note = document.getElementById('api-key-note');
     if (note) note.classList.toggle('hidden', !(reveal && k));
     const f = document.getElementById('api-key-field');
@@ -773,10 +776,33 @@ function applyGate(u = userAccountState) {
     if (sig !== applyGate.last) { applyGate.last = sig; relayout(); }
 }
 
+// API key di browser harus milik akun yang sedang login. Key milik email lain (mis. akun lama) dibuang
+// supaya playground tidak memakai plan akun lain.
+async function syncKeyOwner(u = userAccountState) {
+    if (!state.key || !u?.isLoggedIn || !u.email) return;
+    const me = String(u.email).toLowerCase();
+    let owner = localStorage.getItem(KEY_OWNER_STORE) || '';
+    if (!owner) {
+        if (syncKeyOwner.busy) return; syncKeyOwner.busy = true;
+        try {
+            const r = await fetch(BASE + '/me', { headers: { 'X-API-Key': state.key }, cache: 'no-store' });
+            const j = await r.json().catch(() => ({}));
+            owner = String(j?.result?.owner || (String(j?.message || '').match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [''])[0]).toLowerCase();
+            if (r.status === 401) owner = '-'; // key sudah tidak ada / tidak valid
+            if (owner) localStorage.setItem(KEY_OWNER_STORE, owner);
+        } catch (e) { return; } finally { syncKeyOwner.busy = false; }
+    }
+    if (owner && owner !== me) {
+        setKey('', false);
+        const f = document.getElementById('api-key-field'); if (f) f.value = '';
+        toast(owner === '-' ? 'API key lama tidak valid dan sudah dihapus. Buat API key baru.' : `API key lama milik ${owner} dihapus dari browser. Buat API key baru untuk ${me}.`);
+    }
+}
+
 function init() {
     render(); bind(); refreshCodes();
     loadRestEndpoints().then(n => { if (n) { render(); refreshCodes(); relayout(); } });
-    applyGate(); onAccountChange(applyGate); setInterval(applyGate, 5000);
+    applyGate(); onAccountChange(u => { applyGate(u); syncKeyOwner(u); }); setInterval(applyGate, 5000); syncKeyOwner();
     window.dispatchEvent(new Event('apidocs:ready'));
 }
 
