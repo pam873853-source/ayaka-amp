@@ -1069,18 +1069,6 @@
             </div>
             <div id="my-orders-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Belum ada pesanan.</p></div>
         </section>
-
-        <!-- BILL SAYA -->
-        <section class="neo-card p-4 space-y-3" id="my-bills-section">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="mono-label">Billing</span>
-                    <h3 class="text-base font-black">Bill Saya</h3>
-                </div>
-                <button type="button" onclick="loadMyBills()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
-            </div>
-            <div id="my-bills-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p></div>
-        </section>
     </main>
 
     <!-- ============ REDEEM CODE VIEW ============ -->
@@ -1130,6 +1118,18 @@
                 <p class="text-[10px] font-semibold text-gray-500">Saat waktu habis, plan otomatis turun ke Free dan sisa limit menjadi 0 (dicek langsung oleh server).</p>
             </div>
             <p id="billing-free-note" class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat masa aktif &amp; bill.</p>
+        </section>
+
+        <!-- BILL SAYA -->
+        <section class="neo-card p-4 space-y-3" id="my-bills-section">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="mono-label">Billing</span>
+                    <h3 class="text-base font-black">Bill Saya</h3>
+                </div>
+                <button type="button" onclick="loadMyBills()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+            </div>
+            <div id="my-bills-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p></div>
         </section>
 
         <!-- FORM KODE DISKON -->

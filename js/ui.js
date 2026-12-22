@@ -90,7 +90,6 @@ window.setActiveTab = function(tab) {
         }
     });
     if (tab === 'plan' && window.loadMyOrders) window.loadMyOrders();
-    if (tab === 'plan' && window.loadMyBills) window.loadMyBills();
     if (tab === 'redeem' && window.loadMyBills) window.loadMyBills();
     if (tab === 'profil' && window.loadMySessions) window.loadMySessions();
     if (tab === 'statistik') { window.startStats && window.startStats(); setTimeout(() => window.refreshStats && window.refreshStats(), 80); }
