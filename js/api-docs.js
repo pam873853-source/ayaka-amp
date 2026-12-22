@@ -331,6 +331,7 @@ const REST_DESC = {
     'amfinder/preset': 'Cari link preset Alight Motion dari video TikTok / YouTube (deskripsi, bio, komentar, link in bio), plus video tanpa watermark.',
     'amfinder/preset/video': 'Download video TikTok dari hasil AM Preset Finder lewat server Ayaka (respon berupa video MP4). Link ini sudah ada di field "video" hasil AM Preset Finder.',
     'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.',
+    'download/playch': 'Cari lagu YouTube (judul atau link), diproses server Ayaka jadi voice note OGG Opus mono 48 kHz + waveform 64 titik. Kirim ke channel/chat WhatsApp sebagai PTT: audio dari audio_url, waveform dari waveform_base64. Maks 15 menit. direct=true untuk langsung menerima file .ogg.',
     'tools/cdn': 'Upload file ke CDN (DropToCDN, Cloudflare edge) lewat server Ayaka, langsung dapat link publik. Pakai url (maks 50 MB) atau POST JSON { file: base64, filename } (maks 4 MB). File tersimpan 1, 3, atau 7 hari.',
     'tools/cdn/page': 'Publish kode HTML jadi halaman web publik dengan link CDN.',
     'tools/cdn/info': 'Lihat metadata file CDN (ukuran, tipe, masa berlaku) berdasarkan id.',
@@ -340,6 +341,7 @@ const REST_DESC = {
     'tools/ytcomment': 'Ambil 20 komentar teratas dari video YouTube (link biasa, youtu.be, shorts, live, atau video ID), lengkap dengan author, like, dan jumlah balasan.'
 };
 const REST_SAMPLE = {
+    'download/playch': { title: '.Feast - Nina (Official Lyric Video)', author: '.Feast', duration: 283, duration_text: '4:43', views: 158941278, thumbnail: 'https://i.ytimg.com/vi/iQo-8wx0l0Y/hq720.jpg', video_url: 'https://www.youtube.com/watch?v=iQo-8wx0l0Y', mimetype: 'audio/ogg; codecs=opus', ptt: true, size: 2241595, waveform: [39, 39, 45, 58, 60, 59, 66, 61, '...'], waveform_base64: 'JyctOjw7Qj1CRmRkZGRkV0dXU0ZKRUFCQGJk...', audio_url: 'https://cdn.droptocdn.com/files/14169439-.../.Feast_-_Nina_Official_Lyric_Video.ogg', audio_expires_at: '2026-12-23T01:57:52.452Z', download_url: 'https://ayakasync-am.my.id/api/v1/download/playch?query=...&direct=true&apikey=amk_xxx' },
     'tools/cdn': { creator: 'AyakaSync', id: '104ccfc1-9ec7-4f4a-9f52-dc0773d30467', url: 'https://cdn.droptocdn.com/files/104ccfc1-9ec7-4f4a-9f52-dc0773d30467/googlelogo_color_272x92dp.png', filename: 'googlelogo_color_272x92dp.png', size: 13504, mimetype: 'image/png', expires_at: '2026-12-22T19:37:00.000Z', retention_days: 1 },
     'ai/duckai': { prompt: 'scraper itu apa sih', response: 'Scraper itu program yang otomatis mengambil data dari situs web, misalnya judul artikel atau harga produk...', title: 'Pengambil data otomatis', model: 'gpt-6-luna', attempt: 1, duration_ms: 3376, timestamp: '2026-12-19T11:02:38.000Z' },
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },

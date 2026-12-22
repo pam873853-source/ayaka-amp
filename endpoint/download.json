@@ -881,5 +881,25 @@
     ],
     "response": "file",
     "description": "Semua link video, audio, gambar & file di hasil endpoint Media, Resolver, Komik, dan Anime otomatis lewat endpoint ini (server Ayaka sendiri + API key kamu). File di-stream langsung, halaman web di-redirect."
+  },
+  {
+    "name": "Play Channel (PTT)",
+    "endpoint": "/api/v1/download/playch",
+    "filename": "playch",
+    "method": "GET",
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Judul lagu atau link YouTube. Hasil: voice note OGG Opus (mono 48 kHz) + waveform, siap dikirim bot sebagai PTT ke channel / chat WhatsApp",
+        "example": "nina feast"
+      },
+      {
+        "name": "direct",
+        "required": false,
+        "description": "true = langsung kirim file audio .ogg (waveform base64 di header X-Waveform)"
+      }
+    ],
+    "response": "json"
   }
 ]
