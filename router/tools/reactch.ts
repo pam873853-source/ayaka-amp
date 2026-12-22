@@ -11,9 +11,10 @@
  *
  * Endpoint:
  *   GET /api/v1/tools/reactch     ?url=<link postingan>&emoji=👍,🔥  (v2, plan Free ke atas di upstream)
- *   GET /api/v1/tools/reactch-v3  ?url=...&emoji=...                  (v3, butuh key upstream Enterprise)
- *   GET /api/v1/tools/reactch-v4  ?url=...&emoji=...                  (v4, butuh key upstream Pro ke atas)
- *   Parameter alias: link (= url), reaction (= emoji). Opsional: version=v2|v3|v4 di /tools/reactch
+ *   GET /api/v1/tools/reactch-v3  ?url=...&emoji=...                  (v3, Plan Pro Ayaka)
+ *   GET /api/v1/tools/reactch-v4  ?url=...&emoji=...                  (v4, Plan Pro Ayaka)
+ *   v3 & v4 khusus Plan Pro & Enterprise Ayaka (dicek di api/v1.js -> PRO_ROUTES).
+ *   Parameter alias: link (= url), reaction (= emoji).
  */
 import { Request, Response } from '../_types';
 
@@ -87,7 +88,7 @@ function makeHandler(fixedVersion?: string): Handler {
 
         const key = upstreamKey();
         if (version !== 'v2' && !key) {
-            return fail(res, 503, `Endpoint ${version} butuh APICLOUD_API_KEY plan ${VERSIONS[version].plan} di server Ayaka (belum diatur). Pakai /tools/reactch (v2).`);
+            return fail(res, 503, `Endpoint ${version} belum aktif: APICLOUD_API_KEY belum diatur di server Ayaka.`);
         }
 
         const info = VERSIONS[version];
@@ -150,7 +151,7 @@ function makeHandler(fixedVersion?: string): Handler {
 }
 
 export const reactchRoutes: Record<string, Handler> = {
-    'reactch': makeHandler(),
+    'reactch': makeHandler('v2'),
     'reactch-v3': makeHandler('v3'),
     'reactch-v4': makeHandler('v4')
 };

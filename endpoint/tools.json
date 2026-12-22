@@ -1286,12 +1286,6 @@
         "required": false,
         "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
         "example": "👍,🔥,❤️"
-      },
-      {
-        "name": "version",
-        "required": false,
-        "description": "Versi: v2 (default), v3, v4",
-        "example": "v2"
       }
     ],
     "response": "json"
@@ -1315,7 +1309,8 @@
         "example": "👍,🔥,❤️"
       }
     ],
-    "response": "json"
+    "response": "json",
+    "plan": "PRO"
   },
   {
     "name": "React Channel WhatsApp V4",
@@ -1336,6 +1331,7 @@
         "example": "👍,🔥,❤️"
       }
     ],
-    "response": "json"
+    "response": "json",
+    "plan": "PRO"
   }
 ]

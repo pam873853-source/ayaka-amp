@@ -135,7 +135,8 @@ function blocked(res, acc, email) {
 // Endpoint khusus Plan Pro & Enterprise:
 // - Alight Motion (magic-link, activate, bulk)
 // - Kategori REST: ai, maker, sticker, stalker, amfinder
-const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk'];
+// - React Channel WhatsApp v3 & v4 (tools/reactch-v3, tools/reactch-v4)
+const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk', 'tools/reactch-v3', 'tools/reactch-v4'];
 const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
 export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]);
 function requirePro(key, res) {

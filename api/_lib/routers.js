@@ -13656,7 +13656,7 @@ function makeHandler(fixedVersion) {
     const emojiText = emojis.join(",");
     const key = upstreamKey();
     if (version !== "v2" && !key) {
-      return fail21(res, 503, `Endpoint ${version} butuh APICLOUD_API_KEY plan ${VERSIONS[version].plan} di server Ayaka (belum diatur). Pakai /tools/reactch (v2).`);
+      return fail21(res, 503, `Endpoint ${version} belum aktif: APICLOUD_API_KEY belum diatur di server Ayaka.`);
     }
     const info3 = VERSIONS[version];
     const u = new URL(info3.endpoint, UPSTREAM);
@@ -13705,7 +13705,7 @@ function makeHandler(fixedVersion) {
   };
 }
 var reactchRoutes = {
-  "reactch": makeHandler(),
+  "reactch": makeHandler("v2"),
   "reactch-v3": makeHandler("v3"),
   "reactch-v4": makeHandler("v4")
 };
