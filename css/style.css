@@ -325,6 +325,13 @@ html.landing-open, html.landing-open body { overflow: hidden; }
 @keyframes ldPulse { 50% { opacity: .25; } }
 .ld-hero h1 { margin-top: 22px; font-weight: 800; font-size: clamp(38px, 9vw, 76px); line-height: 1.02; letter-spacing: -.035em; }
 .ld-outline { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+/* Judul hero gaya blok: teks polos, blok hitam, kotak putih bergaris + bayangan */
+.ld-hero h1.ld-h1-box { font-family: 'Archivo Black', 'Plus Jakarta Sans', sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 7vw, 74px); line-height: 1.1; letter-spacing: -.02em; }
+.ld-hero h1.ld-h1-box .ld-hl { display: inline-block; max-width: 100%; padding: .06em .26em .1em; margin: .1em 0 .04em; border-radius: 6px; transform: rotate(-1.2deg); }
+.ld-hero h1.ld-h1-box .ld-hl-dark { background: #0a0a0a; color: #fff; box-shadow: 4px 4px 0 rgba(10,10,10,.18); }
+.ld-hero h1.ld-h1-box .ld-hl-light { background: #fff; color: #0a0a0a; border: 3px solid #0a0a0a; box-shadow: 6px 6px 0 #0a0a0a; transform: rotate(.6deg); margin-top: .16em; }
+html[data-theme="dark"] .ld-hero h1.ld-h1-box .ld-hl-dark { border: 3px solid #fff; }
+html[data-theme="dark"] .ld-hero h1.ld-h1-box .ld-hl-light { box-shadow: 6px 6px 0 rgba(255,255,255,.35); }
 .ld-hero p { margin-top: 18px; max-width: 560px; font-size: clamp(15px, 2.2vw, 17px); line-height: 1.65; color: var(--t2); }
 .ld-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .ld-cta .ld-btn { flex: 1 1 140px; max-width: 240px; }
