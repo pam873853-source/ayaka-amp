@@ -579,11 +579,11 @@ var require_direct = __commonJS({
           throw new Error("Failed to parse Instagram media JSON tree.");
         }
         const rawJson = unescaped.slice(start, end);
-        const media2 = JSON.parse(rawJson);
-        const caption = media2.edge_media_to_caption?.edges?.[0]?.node?.text || `Instagram ${media2.is_video ? "Video" : "Photo"} (${shortcode})`;
+        const media3 = JSON.parse(rawJson);
+        const caption = media3.edge_media_to_caption?.edges?.[0]?.node?.text || `Instagram ${media3.is_video ? "Video" : "Photo"} (${shortcode})`;
         const downloads = [];
-        if (media2.edge_sidecar_to_children?.edges?.length) {
-          media2.edge_sidecar_to_children.edges.forEach((edge, i) => {
+        if (media3.edge_sidecar_to_children?.edges?.length) {
+          media3.edge_sidecar_to_children.edges.forEach((edge, i) => {
             const n = edge.node;
             const mediaUrl = n.video_url || n.display_url;
             if (mediaUrl) {
@@ -595,10 +595,10 @@ var require_direct = __commonJS({
             }
           });
         } else {
-          const mediaUrl = media2.video_url || media2.display_url;
+          const mediaUrl = media3.video_url || media3.display_url;
           if (mediaUrl) {
             downloads.push({
-              type: media2.is_video ? "video" : "image",
+              type: media3.is_video ? "video" : "image",
               quality: "HD",
               url: mediaUrl
             });
@@ -607,16 +607,16 @@ var require_direct = __commonJS({
         if (downloads.length === 0) {
           throw new Error("No download links found from Instagram media.");
         }
-        const thumbnail = media2.display_url || downloads[0].url;
+        const thumbnail = media3.display_url || downloads[0].url;
         return {
           status: true,
           result: {
             title: caption.slice(0, 90),
             thumbnail,
-            type: media2.is_video ? "video" : "image",
+            type: media3.is_video ? "video" : "image",
             author: {
-              name: media2.owner?.full_name || media2.owner?.username || "Instagram Creator",
-              username: media2.owner?.username ? `@${media2.owner.username}` : ""
+              name: media3.owner?.full_name || media3.owner?.username || "Instagram Creator",
+              username: media3.owner?.username ? `@${media3.owner.username}` : ""
             },
             downloads
           }
@@ -1776,12 +1776,12 @@ var require_spotidown = __commonJS({
           }
           const container = $(form).closest(".grid-container, .row, .spotidown-downloader, div");
           const name = meta2.name || meta2.title || container.find("h1, h2, h3").first().text().trim() || "Spotify Track";
-          const artist = meta2.artist || meta2.singer || container.find("p").first().text().trim() || "";
+          const artist2 = meta2.artist || meta2.singer || container.find("p").first().text().trim() || "";
           const thumbnail = meta2.cover || $(form).closest(".grid-container").find("img").attr("src") || $(".spotidown-downloader-left img").attr("src") || "";
           tracks.push({
             index: i + 1,
             title: name,
-            artist,
+            artist: artist2,
             album: meta2.album || void 0,
             duration: meta2.duration || void 0,
             thumbnail,
@@ -1945,7 +1945,7 @@ var require_spotisaver = __commonJS({
         const first = rawTracks[0];
         const isMultiTrack = type !== "track" || rawTracks.length > 1;
         const title = first.name || info3.name || "Spotify Track";
-        const artist = first.artists && first.artists.length > 0 ? first.artists.join(", ") : info3.owner || "";
+        const artist2 = first.artists && first.artists.length > 0 ? first.artists.join(", ") : info3.owner || "";
         const thumbnail = first.image?.url || info3.images && info3.images[0]?.url || "";
         const downloads = [
           {
@@ -1971,8 +1971,8 @@ var require_spotisaver = __commonJS({
           thumbnail: t.image?.url || t.thumb_image?.url || thumbnail
         }));
         const result = {
-          title: isMultiTrack ? `${artist ? artist + " - " : ""}${info3.name || title} (${tracks.length} tracks)` : artist ? `${artist} - ${title}` : title,
-          artist: artist || void 0,
+          title: isMultiTrack ? `${artist2 ? artist2 + " - " : ""}${info3.name || title} (${tracks.length} tracks)` : artist2 ? `${artist2} - ${title}` : title,
+          artist: artist2 || void 0,
           album: first.album || (type === "album" ? info3.name : void 0),
           thumbnail,
           type: isMultiTrack ? "playlist" : "audio",
@@ -2107,7 +2107,7 @@ var require_aplmate = __commonJS({
         }
         const $2 = cheerio9.load(finalHtml);
         const title = firstMeta?.name || $2(".hover-underline").first().text().trim() || $2("h3").first().text().trim() || "Apple Music Content";
-        const artist = firstMeta?.artist || $2("p").first().text().trim() || "";
+        const artist2 = firstMeta?.artist || $2("p").first().text().trim() || "";
         const thumbnail = firstMeta?.cover || $2("img").first().attr("src") || null;
         const downloads = [];
         $2("a").each((i, el) => {
@@ -2125,7 +2125,7 @@ var require_aplmate = __commonJS({
             url: firstMeta?.cover || thumbnail
           });
         }
-        return { status: true, result: { title: artist ? `${artist} - ${title}` : title, thumbnail, type: "audio", downloads } };
+        return { status: true, result: { title: artist2 ? `${artist2} - ${title}` : title, thumbnail, type: "audio", downloads } };
       } catch (error) {
         return { status: false, message: error.message };
       }
@@ -2424,14 +2424,14 @@ var require_direct4 = __commonJS({
           throw new Error("Could not find track metadata in Bandcamp page.");
         }
         const data = JSON.parse(tralbumRaw);
-        const artist = data.artist || $("meta[property='og:site_name']").attr("content") || "Bandcamp Artist";
+        const artist2 = data.artist || $("meta[property='og:site_name']").attr("content") || "Bandcamp Artist";
         let cover = $("link[rel='image_src']").attr("href") || $("meta[property='og:image']").attr("content") || "";
         if (cover && cover.includes("_16.")) {
           cover = cover.replace("_16.", "_10.");
         }
         const title = data.current?.title || $("meta[property='og:title']").attr("content") || "Bandcamp Track";
         const releaseYear = data.current?.publish_date ? new Date(data.current.publish_date).getFullYear().toString() : null;
-        const album = data.current?.type === "album" ? title : null;
+        const album2 = data.current?.type === "album" ? title : null;
         const isAlbum = data.current?.type === "album" || Array.isArray(data.trackinfo) && data.trackinfo.length > 1;
         const tracks = (data.trackinfo || []).map((t, idx) => {
           const streamUrl2 = t.file ? t.file["mp3-128"] || Object.values(t.file)[0] : null;
@@ -2453,16 +2453,16 @@ var require_direct4 = __commonJS({
           return {
             index: t.track_num || idx + 1,
             title: t.title,
-            artist: t.artist || artist,
-            album: album || null,
+            artist: t.artist || artist2,
+            album: album2 || null,
             cover: cover || null,
             releaseYear: releaseYear || null,
             downloads: dlLinks
           };
         });
         const downloads = [];
-        for (const track of tracks) {
-          for (const dl of track.downloads) {
+        for (const track2 of tracks) {
+          for (const dl of track2.downloads) {
             if (!downloads.some((d) => d.url === dl.url)) {
               downloads.push(dl);
             }
@@ -2472,8 +2472,8 @@ var require_direct4 = __commonJS({
           status: true,
           result: {
             title,
-            artist,
-            album,
+            artist: artist2,
+            album: album2,
             cover,
             releaseYear,
             type: isAlbum ? "album" : "track",
@@ -2609,10 +2609,10 @@ ${v}\r
           });
         });
         const downloads = [];
-        for (const track of tracks) {
+        for (const track2 of tracks) {
           try {
             const trackMp = createMultipartBody({
-              ...track.fields,
+              ...track2.fields,
               type: quality,
               csrf_token: csrfToken
             });
@@ -2632,12 +2632,12 @@ ${v}\r
             );
             if (r3.data.error) {
               downloads.push({
-                index: track.index,
-                title: track.title,
-                artist: track.artist,
-                album: track.album,
-                cover: track.cover,
-                releaseYear: track.releaseYear,
+                index: track2.index,
+                title: track2.title,
+                artist: track2.artist,
+                album: track2.album,
+                cover: track2.cover,
+                releaseYear: track2.releaseYear,
                 error: r3.data.message || "Download failed"
               });
               continue;
@@ -2656,19 +2656,19 @@ ${v}\r
               }
             });
             downloads.push({
-              index: track.index,
-              title: track.title,
-              artist: track.artist,
-              album: track.album,
-              cover: track.cover,
-              releaseYear: track.releaseYear,
+              index: track2.index,
+              title: track2.title,
+              artist: track2.artist,
+              album: track2.album,
+              cover: track2.cover,
+              releaseYear: track2.releaseYear,
               downloads: dlLinks
             });
           } catch (trackErr) {
             downloads.push({
-              index: track.index,
-              title: track.title,
-              artist: track.artist,
+              index: track2.index,
+              title: track2.title,
+              artist: track2.artist,
               error: trackErr.message
             });
           }
@@ -5164,7 +5164,7 @@ var require_asurascans = __commonJS({
         };
       }
     }
-    async function search4(query) {
+    async function search5(query) {
       try {
         if (!query || typeof query !== "string") {
           throw new Error("Query is required.");
@@ -5263,7 +5263,7 @@ var require_asurascans = __commonJS({
     scrape.scrape = scrape;
     scrape.direct = scrape;
     scrape.api = scrape;
-    scrape.search = search4;
+    scrape.search = search5;
     scrape.getChapters = getChapters;
     module.exports = scrape;
   }
@@ -5866,7 +5866,7 @@ var require_gogoanime = __commonJS({
         };
       }
     }
-    async function search4(query) {
+    async function search5(query) {
       try {
         if (!query || typeof query !== "string") {
           throw new Error("Query is required.");
@@ -5984,7 +5984,7 @@ var require_gogoanime = __commonJS({
     }
     scrape.scrape = scrape;
     scrape.direct = scrape;
-    scrape.search = search4;
+    scrape.search = search5;
     scrape.getEpisodes = getEpisodes;
     module.exports = scrape;
   }
@@ -6674,7 +6674,7 @@ function fmtDuration(d) {
   }
   return "";
 }
-function fileNameFrom(headers3, artist, title) {
+function fileNameFrom(headers3, artist2, title) {
   const cd = headers3.get("content-disposition") || "";
   const u = /filename\*=UTF-8''([^;]+)/i.exec(cd);
   const f = /filename="?([^";]+)"?/i.exec(cd);
@@ -6683,7 +6683,7 @@ function fileNameFrom(headers3, artist, title) {
     n = decodeURIComponent(n);
   } catch {
   }
-  if (!n) n = (artist ? artist + " - " : "") + (title || "track") + ".mp3";
+  if (!n) n = (artist2 ? artist2 + " - " : "") + (title || "track") + ".mp3";
   return n.replace(/[\\/:*?"<>|]/g, "_");
 }
 async function uploadUguu(buffer, filename) {
@@ -7113,8 +7113,8 @@ async function callApi(endpoint, url, cookie, retries = 2) {
   }
   throw last || new Error("Gagal menghubungi igexport");
 }
-function normalize(media2) {
-  const list2 = Array.isArray(media2?.items) ? media2.items : media2?.videoUrl ? [{ type: "video", url: media2.videoUrl, thumbnailUrl: media2.thumbnailUrl, filename: media2.filename }] : [];
+function normalize(media3) {
+  const list2 = Array.isArray(media3?.items) ? media3.items : media3?.videoUrl ? [{ type: "video", url: media3.videoUrl, thumbnailUrl: media3.thumbnailUrl, filename: media3.filename }] : [];
   return list2.filter((i) => i?.url).map((i) => ({
     type: i.type === "image" ? "image" : i.type || "video",
     url: i.url,
@@ -7152,8 +7152,8 @@ async function instagramV2(req, res) {
       errors.push(`${endpoint}: ${e?.message || String(e)}`);
     }
   }
-  const notFound2 = errors.every((e) => /tidak ditemukan/.test(e));
-  return fail6(res, notFound2 ? 404 : 502, "Gagal mengambil media Instagram: " + errors.join(" | "));
+  const notFound3 = errors.every((e) => /tidak ditemukan/.test(e));
+  return fail6(res, notFound3 ? 404 : 502, "Gagal mengambil media Instagram: " + errors.join(" | "));
 }
 
 // router/download/bilibili.ts
@@ -7270,8 +7270,8 @@ async function bilibiliStream(req, res) {
     if (!MEDIA_RE.test(direct)) return fail7(res, 400, "src harus direct link dari bilivideo.com");
     if (!res.stream) return fail7(res, 500, "Streaming tidak didukung server");
     const range = String(req.headers?.range || "");
-    const media2 = await fetch(direct, { headers: { ...MEDIA_HEADERS, ...range ? { Range: range } : {} } });
-    if (!media2.ok) return fail7(res, 502, `Media HTTP ${media2.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
+    const media3 = await fetch(direct, { headers: { ...MEDIA_HEADERS, ...range ? { Range: range } : {} } });
+    if (!media3.ok) return fail7(res, 502, `Media HTTP ${media3.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
     const ext = type === "audio" ? "m4a" : "mp4";
     const h = {
       "Content-Type": type === "audio" ? "audio/mp4" : "video/mp4",
@@ -7279,10 +7279,10 @@ async function bilibiliStream(req, res) {
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media2.headers.get(k);
+      const v = media3.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media2.body, media2.status, h);
+    return await res.stream(media3.body, media3.status, h);
   } catch (e) {
     return fail7(res, 500, e?.message || "Gagal streaming video Bilibili");
   }
@@ -7507,8 +7507,8 @@ async function anichinDownload(req, res) {
   if (!isAnichin(url)) return fail9(res, 400, "URL harus link Anichin (contoh: https://anichin.moe/...)");
   try {
     const html2 = await getHtml(url);
-    const detail2 = parseDetail(html2, url);
-    return res.json({ status: true, result: { ...detail2, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
+    const detail3 = parseDetail(html2, url);
+    return res.json({ status: true, result: { ...detail3, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
     return fail9(res, 500, e?.message || "Gagal mengambil detail Anichin");
   }
@@ -7683,18 +7683,18 @@ async function meloloStream(req, res) {
     if (!isMelolo(direct) || !/\.mp4(?:\?|$)/i.test(direct)) return fail10(res, 400, "src harus direct .mp4 dari melolo.com");
     if (!res.stream) return fail10(res, 500, "Streaming tidak didukung server");
     const range = String(req.headers?.range || "");
-    const media2 = await fetch(direct, { headers: { ...MEDIA_HEADERS2, ...range ? { Range: range } : {} } });
-    if (!media2.ok) return fail10(res, 502, `Media HTTP ${media2.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
+    const media3 = await fetch(direct, { headers: { ...MEDIA_HEADERS2, ...range ? { Range: range } : {} } });
+    if (!media3.ok) return fail10(res, 502, `Media HTTP ${media3.status} (link mungkin sudah kedaluwarsa, ambil ulang dari endpoint download)`);
     const h = {
-      "Content-Type": media2.headers.get("content-type") || "video/mp4",
+      "Content-Type": media3.headers.get("content-type") || "video/mp4",
       "Content-Disposition": `attachment; filename="melolo-episode-${episode}.mp4"`,
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media2.headers.get(k);
+      const v = media3.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media2.body, media2.status, h);
+    return await res.stream(media3.body, media3.status, h);
   } catch (e) {
     return fail10(res, 500, e?.message || "Gagal streaming video Melolo");
   }
@@ -8230,14 +8230,14 @@ async function doSearch(query, type = "all") {
           if ((subRuns[0]?.text || "") === "Video") continue;
           const videoId = r?.playlistItemData?.videoId || "";
           if (!videoId) continue;
-          let artist = "", artistId = "", album = "", albumId = "", duration = "";
+          let artist2 = "", artistId = "", album2 = "", albumId = "", duration = "";
           for (const run3 of subRuns) {
             const bid = run3?.navigationEndpoint?.browseEndpoint?.browseId || "";
             if (bid.startsWith("UC")) {
-              artist = run3.text;
+              artist2 = run3.text;
               artistId = bid;
             } else if (bid.startsWith("MPRE")) {
-              album = run3.text;
+              album2 = run3.text;
               albumId = bid;
             }
           }
@@ -8249,7 +8249,7 @@ async function doSearch(query, type = "all") {
             if (lr) duration = lr.replace(":", ".");
           }
           const thumbs = r?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails || [];
-          songs.push({ title, videoId, thumbnail: toHDThumb(thumbs.at(-1)?.url, videoId), url: `https://music.youtube.com/watch?v=${videoId}`, artist: artist || subRuns[1]?.text || "", artistId, album, albumId, duration });
+          songs.push({ title, videoId, thumbnail: toHDThumb(thumbs.at(-1)?.url, videoId), url: `https://music.youtube.com/watch?v=${videoId}`, artist: artist2 || subRuns[1]?.text || "", artistId, album: album2, albumId, duration });
         }
       }
     }
@@ -8397,8 +8397,8 @@ async function translateLines(lines, tl = "id") {
   }
   return out;
 }
-async function doLyrics(title, artist, translate) {
-  const q2 = cleanTitle(`${title} ${artist}`.trim());
+async function doLyrics(title, artist2, translate) {
+  const q2 = cleanTitle(`${title} ${artist2}`.trim());
   const list2 = await getJson(`https://lrclib.net/api/search?q=${encodeURIComponent(q2)}`, 1e4);
   if (!Array.isArray(list2) || !list2.length) return null;
   const pick7 = list2.find((x) => x.syncedLyrics) || list2.find((x) => x.plainLyrics) || list2[0];
@@ -8453,12 +8453,12 @@ async function ytmusicArtist(req, res) {
 }
 async function ytmusicLyrics(req, res) {
   const title = String(req.query.title || req.query.q || req.body?.title || "").trim();
-  const artist = String(req.query.artist || req.body?.artist || "").trim();
+  const artist2 = String(req.query.artist || req.body?.artist || "").trim();
   const translate = String(req.query.translate || req.body?.translate || "").trim().toLowerCase();
   if (!title) return fail13(res, 400, "Parameter 'title' diperlukan.");
   if (translate && !/^[a-z]{2}(-[a-z]{2})?$/i.test(translate)) return fail13(res, 400, "Parameter 'translate' harus kode bahasa, contoh: id, en, ja");
   try {
-    const r = await doLyrics(title, artist, translate);
+    const r = await doLyrics(title, artist2, translate);
     if (!r) return fail13(res, 404, "Lirik tidak ditemukan");
     return res.json({ status: true, result: r });
   } catch (e) {
@@ -8868,13 +8868,13 @@ async function amfinderVideo(req, res) {
   try {
     const range = String(req.headers?.range || "");
     const fromAmf = src.startsWith(BASE6);
-    const media2 = await fetch(src, {
+    const media3 = await fetch(src, {
       headers: { ...fromAmf ? { ...BROWSER, Accept: "*/*" } : { "User-Agent": UA13, Referer: "https://www.tiktok.com/" }, ...range ? { Range: range } : {} },
       signal: AbortSignal.timeout(5e4)
     });
-    const ct = String(media2.headers.get("content-type") || "");
-    if (!media2.ok || ct.includes("json") || ct.includes("html")) {
-      return res.status(502).json({ status: false, message: `Video HTTP ${media2.status} (link mungkin sudah kedaluwarsa, cari ulang presetnya)` });
+    const ct = String(media3.headers.get("content-type") || "");
+    if (!media3.ok || ct.includes("json") || ct.includes("html")) {
+      return res.status(502).json({ status: false, message: `Video HTTP ${media3.status} (link mungkin sudah kedaluwarsa, cari ulang presetnya)` });
     }
     const id = (/\/video\/(\d+)/.exec(src) || [])[1] || String(Date.now());
     const h = {
@@ -8883,10 +8883,10 @@ async function amfinderVideo(req, res) {
       "Accept-Ranges": "bytes"
     };
     for (const k of ["content-length", "content-range"]) {
-      const v = media2.headers.get(k);
+      const v = media3.headers.get(k);
       if (v) h[k] = v;
     }
-    return await res.stream(media2.body, media2.status, h);
+    return await res.stream(media3.body, media3.status, h);
   } catch (e) {
     return res.status(500).json({ status: false, message: e?.message || "Gagal streaming video" });
   }
@@ -10188,10 +10188,10 @@ var makerFakecall = png(async (req) => {
 });
 var makerApplemusic = png(async (req) => {
   const title = need2(q(req, "title", "judul"), "title", "Glimpse of Us");
-  const artist = need2(q(req, "artist", "artis"), "artist", "Joji");
+  const artist2 = need2(q(req, "artist", "artis"), "artist", "Joji");
   const image2 = need2(imgParam(req), "image", "https://example.com/cover.jpg");
   const cover = await toDataUri(await getBuffer(image2), 720);
-  const t = cut(title, 30), a = cut(artist, 30);
+  const t = cut(title, 30), a = cut(artist2, 30);
   const ts = t.length > 26 ? 24 : t.length > 20 ? 28 : 34;
   const svg = `<svg width="720" height="1280" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1c1c1e" stop-opacity="0.3"/><stop offset="40%" stop-color="#0a0a0a" stop-opacity="0.85"/><stop offset="100%" stop-color="#000000" stop-opacity="1"/></linearGradient>
@@ -10782,9 +10782,9 @@ var canvasFakebankjago = image(async (req) => {
 });
 var canvasApplemusic = image(async (req) => {
   const title = need3(q(req, "title", "judul"), "title", "Glimpse of Us");
-  const artist = need3(q(req, "artist", "artis"), "artist", "Joji");
+  const artist2 = need3(q(req, "artist", "artis"), "artist", "Joji");
   const cover = needUrl(req);
-  return fetchImage(`${IZUKA}/apple-music?title=${E(title)}&artist=${E(artist)}&coverUrl=${E(cover)}`);
+  return fetchImage(`${IZUKA}/apple-music?title=${E(title)}&artist=${E(artist2)}&coverUrl=${E(cover)}`);
 });
 var canvasTiktokchat = image(async (req) => {
   const username = need3(q(req, "username", "nama"), "username", "Zann");
@@ -11270,7 +11270,6 @@ var searchRoutes = {
   searchthatsong: searchThatsong,
   nerdfont: searchNerdfont,
   lyrics: nexSearch("/search/lyrics", "someone like you"),
-  applemusic: nexSearch("/search/applemusic", "about you"),
   spotify: nexSearch("/search/spotify", "serana")
 };
 
@@ -12961,12 +12960,12 @@ var readBody = async (response) => {
   }
 };
 var apiError = (stage, response, data) => {
-  const detail2 = sanitize(data?.errors?.[0]?.message || data?.message || data?.error || "");
-  if (/captcha|recaptcha|challenge/i.test(detail2)) fail18("FREECONVERT_CAPTCHA", `Converter meminta captcha saat ${stage}`, { status: response.status });
-  if (response.status === 402 || /limit exceeded|daily operations/i.test(detail2)) fail18("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { status: response.status });
+  const detail3 = sanitize(data?.errors?.[0]?.message || data?.message || data?.error || "");
+  if (/captcha|recaptcha|challenge/i.test(detail3)) fail18("FREECONVERT_CAPTCHA", `Converter meminta captcha saat ${stage}`, { status: response.status });
+  if (response.status === 402 || /limit exceeded|daily operations/i.test(detail3)) fail18("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { status: response.status });
   if (response.status === 429) fail18("FREECONVERT_RATE_LIMITED", `Converter sedang dibatasi (rate limit) saat ${stage}`, { status: 429 });
-  if (response.status === 401 || response.status === 403) fail18("FREECONVERT_NOT_LIVE", `Akses guest ditolak saat ${stage} (${response.status})${detail2 ? `: ${detail2}` : ""}`, { status: response.status });
-  fail18(`FREECONVERT_${stage.toUpperCase()}_FAILED`, `Proses ${stage} gagal (${response.status})${detail2 ? `: ${detail2}` : ""}`, { status: response.status });
+  if (response.status === 401 || response.status === 403) fail18("FREECONVERT_NOT_LIVE", `Akses guest ditolak saat ${stage} (${response.status})${detail3 ? `: ${detail3}` : ""}`, { status: response.status });
+  fail18(`FREECONVERT_${stage.toUpperCase()}_FAILED`, `Proses ${stage} gagal (${response.status})${detail3 ? `: ${detail3}` : ""}`, { status: response.status });
 };
 var request = async (stage, url, init = {}, retries = 3) => {
   let lastError = null;
@@ -13089,13 +13088,13 @@ var runJob = async (tasks, uploads, options2) => {
   if (current.status !== "completed") {
     const failedTask = (current.tasks || []).find((item) => item.status === "failed");
     const code = sanitize(failedTask?.result?.errorCode || "");
-    const detail2 = sanitize(failedTask?.result?.msg || failedTask?.result?.message || "");
+    const detail3 = sanitize(failedTask?.result?.msg || failedTask?.result?.message || "");
     if (/out_of_conversion_minutes|daily_operations/i.test(code)) fail18("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { errorCode: code });
-    if (/captcha/i.test(`${code} ${detail2}`)) fail18("FREECONVERT_CAPTCHA", "Converter meminta captcha", { errorCode: code });
+    if (/captcha/i.test(`${code} ${detail3}`)) fail18("FREECONVERT_CAPTCHA", "Converter meminta captcha", { errorCode: code });
     if (!current.status || current.status === "processing" || current.status === "created") {
       fail18("FREECONVERT_TIMEOUT", "Konversi terlalu lama (melebihi batas waktu server). Coba file yang lebih kecil.", { jobId: job.id });
     }
-    fail18("FREECONVERT_JOB_FAILED", `Konversi ${current.status}${code ? ` (${code})` : ""}${detail2 ? `: ${detail2}` : ""}`, { errorCode: code || null, status: current.status || null });
+    fail18("FREECONVERT_JOB_FAILED", `Konversi ${current.status}${code ? ` (${code})` : ""}${detail3 ? `: ${detail3}` : ""}`, { errorCode: code || null, status: current.status || null });
   }
   const exportTask = (current.tasks || []).find((item) => item.operation === "export/url") || (current.tasks || []).at(-1);
   const url = exportTask?.result?.url || exportTask?.output?.url;
@@ -14335,13 +14334,13 @@ ${bodyText}`);
     this._requireInbox();
     if (includeExisting) {
       for (const summary of await this.listMessages()) {
-        const detail2 = await this.getMessage(summary.id);
-        if (detail2.otp) {
+        const detail3 = await this.getMessage(summary.id);
+        if (detail3.otp) {
           return {
             email: this.email,
-            otp: detail2.otp,
-            otps: detail2.otps,
-            message: detail2
+            otp: detail3.otp,
+            otps: detail3.otps,
+            message: detail3
           };
         }
       }
@@ -14358,13 +14357,13 @@ ${bodyText}`);
       for (const summary of [...summaries].reverse()) {
         if (seen.has(summary.id)) continue;
         seen.add(summary.id);
-        const detail2 = await this.getMessage(summary.id);
-        if (detail2.otp) {
+        const detail3 = await this.getMessage(summary.id);
+        if (detail3.otp) {
           return {
             email: this.email,
-            otp: detail2.otp,
-            otps: detail2.otps,
-            message: detail2
+            otp: detail3.otp,
+            otps: detail3.otps,
+            message: detail3
           };
         }
       }
@@ -14377,8 +14376,8 @@ ${bodyText}`);
     }
   }
   async downloadAttachment(msgId, index = 1, outDir = ".") {
-    const detail2 = await this.getMessage(msgId);
-    const atts = detail2.attachments;
+    const detail3 = await this.getMessage(msgId);
+    const atts = detail3.attachments;
     if (index < 1 || index > atts.length) {
       throw new RangeError(`Pesan ${msgId} hanya punya ${atts.length} attachment`);
     }
@@ -15804,11 +15803,11 @@ var lirikSuggest = w(async (req, res) => {
   });
 });
 var lirikOvh = w(async (req, res) => {
-  const artist = need9(q(req, "artist", "artis"), "artist");
+  const artist2 = need9(q(req, "artist", "artis"), "artist");
   const title = need9(q(req, "title", "judul"), "title");
-  const data = await upstream3("/api/ext?a=lyrics_ovh&artist=" + encodeURIComponent(artist) + "&title=" + encodeURIComponent(title));
+  const data = await upstream3("/api/ext?a=lyrics_ovh&artist=" + encodeURIComponent(artist2) + "&title=" + encodeURIComponent(title));
   if (!data.lyrics) throw bad("Lirik tidak ditemukan");
-  return ok2(res, { artist, title, lyrics: data.lyrics });
+  return ok2(res, { artist: artist2, title, lyrics: data.lyrics });
 });
 var currencies = w(async (_req, res) => {
   const data = await upstream3("/api/ext?a=fx_currencies");
@@ -16188,6 +16187,247 @@ var ebookRoutes = {
   "ebook/detail": detail
 };
 
+// router/search/applemusic.ts
+var SOURCE = "https://music.apple.com/";
+var SEARCH_URL = "https://itunes.apple.com/search";
+var LOOKUP_URL = "https://itunes.apple.com/lookup";
+var LYRICS_URL = "https://lrclib.net/api/search";
+var notFound2 = (msg) => {
+  const e = new Error(msg);
+  e.notFound = true;
+  return e;
+};
+var wrap8 = (fn) => wrap(async (req, res) => {
+  try {
+    return await fn(req, res);
+  } catch (e) {
+    if (e?.notFound) return fail17(res, 404, e.message);
+    throw e;
+  }
+});
+function artwork(url) {
+  if (!url) return null;
+  const t = String(url);
+  return /\d+x\d+bb/i.test(t) ? t.replace(/\d+x\d+bb/i, "600x600bb") : t.replace("100x100", "600x600");
+}
+var media2 = (req, u, name) => u ? proxy(req, u, SOURCE, name) : null;
+function numericId(raw) {
+  const c = String(raw || "").trim().replace(/^id/i, "");
+  if (!/^\d+$/.test(c)) return null;
+  const n = Number(c);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+var country = (c, fb = "ID") => {
+  const x = String(c || fb).trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(x) ? x : fb;
+};
+var mapSong = (req, i) => ({
+  type: "song",
+  id: i.trackId || null,
+  title: i.trackName || "",
+  artist: i.artistName || "",
+  artist_id: i.artistId || null,
+  album: i.collectionName || "",
+  album_id: i.collectionId || null,
+  genre: i.primaryGenreName || "",
+  release_date: i.releaseDate || null,
+  duration_ms: i.trackTimeMillis || 0,
+  track_number: i.trackNumber || null,
+  disc_number: i.discNumber || null,
+  explicit: i.trackExplicitness === "explicit",
+  artwork: media2(req, artwork(i.artworkUrl100), "artwork.jpg"),
+  preview_url: media2(req, i.previewUrl, "preview.m4a"),
+  url: i.trackViewUrl || null,
+  artist_url: i.artistViewUrl || null,
+  album_url: i.collectionViewUrl || null
+});
+var mapAlbum = (req, i) => ({
+  type: "album",
+  id: i.collectionId || null,
+  title: i.collectionName || "",
+  artist: i.artistName || "",
+  artist_id: i.artistId || null,
+  genre: i.primaryGenreName || "",
+  release_date: i.releaseDate || null,
+  track_count: i.trackCount || 0,
+  explicit: i.collectionExplicitness === "explicit",
+  artwork: media2(req, artwork(i.artworkUrl100), "artwork.jpg"),
+  url: i.collectionViewUrl || null,
+  artist_url: i.artistViewUrl || null
+});
+var mapArtist = (i) => ({
+  type: "artist",
+  id: i.artistId || null,
+  name: i.artistName || "",
+  genre: i.primaryGenreName || "",
+  url: i.artistViewUrl || null
+});
+function mapItem(req, i) {
+  if (!i || typeof i !== "object") return null;
+  if (i.wrapperType === "track") return i.kind && i.kind !== "song" ? null : mapSong(req, i);
+  if (i.wrapperType === "collection") return mapAlbum(req, i);
+  if (i.wrapperType === "artist") return mapArtist(i);
+  return null;
+}
+async function getJson3(url, timeout = 15e3, tries = 3) {
+  let last;
+  for (let n = 0; n < tries; n++) {
+    try {
+      const r = await fetch(String(url), { headers: { Accept: "application/json", "User-Agent": UA15 }, signal: AbortSignal.timeout(timeout) });
+      if (r.ok) return r.json();
+      last = Object.assign(new Error(`Server sumber gagal (HTTP ${r.status})`), { response: { status: r.status } });
+      if (r.status < 500 && r.status !== 429) throw last;
+    } catch (e) {
+      if (e === last && e.response.status < 500 && e.response.status !== 429) throw e;
+      last = e?.response ? e : Object.assign(new Error("Server sumber tidak merespons, coba lagi"), { response: { status: 504 } });
+    }
+    await new Promise((ok6) => setTimeout(ok6, 400 * (n + 1)));
+  }
+  throw last;
+}
+async function lookup(id, entity, opt2 = {}) {
+  const n = numericId(id);
+  if (!n) throw bad("ID tidak valid (harus angka)");
+  const u = new URL(LOOKUP_URL);
+  u.searchParams.set("id", String(n));
+  u.searchParams.set("country", country(opt2.country));
+  if (entity) u.searchParams.set("entity", entity);
+  const l = Number(opt2.limit);
+  if (Number.isFinite(l) && l > 0) u.searchParams.set("limit", String(Math.min(Math.floor(l), 200)));
+  const j = await getJson3(u);
+  if (!Array.isArray(j.results) || !j.results.length) throw notFound2("Data tidak ditemukan");
+  return j.results;
+}
+async function getTrack(req, id, c) {
+  const s = (await lookup(id, null, { country: c })).find((i) => i.wrapperType === "track");
+  if (!s) throw notFound2("Track tidak ditemukan");
+  return mapSong(req, s);
+}
+async function getAlbum(req, id, c) {
+  const r = await lookup(id, "song", { country: c });
+  const a = r.find((i) => i.wrapperType === "collection");
+  if (!a) throw notFound2("Album tidak ditemukan");
+  return { ...mapAlbum(req, a), tracks: r.filter((i) => i.wrapperType === "track").map((i) => mapSong(req, i)) };
+}
+async function getArtist(req, id, c, songLimit = 25) {
+  const [albums, songs] = await Promise.all([lookup(id, "album", { country: c }), lookup(id, "song", { country: c, limit: songLimit || 25 })]);
+  const a = albums.find((i) => i.wrapperType === "artist");
+  if (!a) throw notFound2("Artist tidak ditemukan");
+  return {
+    ...mapArtist(a),
+    albums: albums.filter((i) => i.wrapperType === "collection").map((i) => mapAlbum(req, i)),
+    top_songs: songs.filter((i) => i.wrapperType === "track").map((i) => mapSong(req, i))
+  };
+}
+function parseUrl(input) {
+  let u;
+  try {
+    u = new URL(String(input || "").trim());
+  } catch {
+    throw bad("URL Apple Music tidak valid");
+  }
+  if (!/(^|\.)music\.apple\.com$/i.test(u.hostname)) throw bad("URL harus berasal dari music.apple.com");
+  const parts = u.pathname.split("/").filter(Boolean);
+  const c = parts.length && /^[a-z]{2}$/i.test(parts[0]) ? parts[0].toUpperCase() : void 0;
+  const ti = u.searchParams.get("i");
+  if (ti) {
+    const id2 = numericId(ti);
+    if (!id2) throw bad("ID track pada URL tidak valid");
+    return { type: "song", id: id2, country: c };
+  }
+  if (parts.includes("playlist")) throw bad("URL playlist Apple Music belum didukung");
+  const type = parts.includes("album") ? "album" : parts.includes("artist") ? "artist" : parts.includes("song") ? "song" : null;
+  if (!type) throw bad("URL Apple Music tidak dikenali (gunakan link song / album / artist)");
+  let id = null;
+  for (let i = parts.length - 1; i >= 0; i--) if (/^(?:id)?\d+$/i.test(parts[i])) {
+    id = numericId(parts[i]);
+    break;
+  }
+  if (!id) throw bad("ID pada URL Apple Music tidak ditemukan");
+  return { type, id, country: c };
+}
+async function lrclib(params) {
+  const u = new URL(LYRICS_URL);
+  for (const [k, v] of Object.entries(params)) if (v) u.searchParams.set(k, v);
+  const j = await getJson3(u);
+  return Array.isArray(j) ? j : [];
+}
+var search4 = wrap8(async (req, res) => {
+  const query = q(req, "q", "query", "text");
+  if (!query) throw bad('Parameter "q" wajib diisi. Contoh: about you');
+  const type = (q(req, "type") || "song").toLowerCase();
+  const entities = { song: "song", track: "song", album: "album", artist: "musicArtist", all: "song,album,musicArtist" };
+  if (!entities[type]) throw bad('Parameter "type" harus song, album, artist, atau all');
+  const limit = Math.max(1, Math.min(Math.floor(Number(q(req, "limit")) || 10), 50));
+  const c = country(q(req, "country"));
+  const u = new URL(SEARCH_URL);
+  u.searchParams.set("term", query);
+  u.searchParams.set("media", "music");
+  u.searchParams.set("entity", entities[type]);
+  u.searchParams.set("limit", String(limit));
+  u.searchParams.set("country", c);
+  const j = await getJson3(u);
+  const results = (Array.isArray(j.results) ? j.results : []).map((i) => mapItem(req, i)).filter(Boolean).slice(0, limit);
+  return ok2(res, { query, type, country: c, total: results.length, results }, results.length ? "Sukses" : "Tidak ada hasil");
+});
+var detail2 = wrap8(async (req, res) => {
+  const url = q(req, "url", "link");
+  if (!url) throw bad('Parameter "url" wajib diisi (link song / album / artist Apple Music)');
+  const p = parseUrl(url);
+  const c = q(req, "country") || p.country || "ID";
+  const result = p.type === "song" ? await getTrack(req, p.id, c) : p.type === "album" ? await getAlbum(req, p.id, c) : await getArtist(req, p.id, c, q(req, "limit"));
+  return ok2(res, result);
+});
+var track = wrap8(async (req, res) => {
+  const id = q(req, "id", "track_id");
+  if (!id) throw bad('Parameter "id" (Track ID) wajib diisi');
+  return ok2(res, await getTrack(req, id, q(req, "country")));
+});
+var album = wrap8(async (req, res) => {
+  const id = q(req, "id", "album_id");
+  if (!id) throw bad('Parameter "id" (Album ID) wajib diisi');
+  return ok2(res, await getAlbum(req, id, q(req, "country")));
+});
+var artist = wrap8(async (req, res) => {
+  const id = q(req, "id", "artist_id");
+  if (!id) throw bad('Parameter "id" (Artist ID) wajib diisi');
+  return ok2(res, await getArtist(req, id, q(req, "country"), q(req, "limit")));
+});
+var lyrics = wrap8(async (req, res) => {
+  const raw = q(req, "q", "query", "title");
+  if (!raw) throw bad('Parameter "q" wajib diisi. Format: Judul - Artis (atau judul saja)');
+  const parts = raw.split(/\s+[-–—]\s+/).map((s) => s.trim()).filter(Boolean);
+  let title = raw, by = "", list2 = [];
+  if (parts.length >= 2) {
+    title = parts[0];
+    by = parts.slice(1).join(" - ");
+    list2 = await lrclib({ track_name: title, artist_name: by });
+    if (!list2.length) list2 = await lrclib({ track_name: by, artist_name: title });
+    if (!list2.length) list2 = await lrclib({ q: raw });
+  } else list2 = await lrclib({ q: raw });
+  const it = list2.find((e) => e?.syncedLyrics) || list2.find((e) => e?.plainLyrics) || list2[0];
+  if (!it) throw notFound2("Lirik tidak ditemukan");
+  return ok2(res, {
+    id: it.id || null,
+    title: it.trackName || title,
+    artist: it.artistName || by,
+    album: it.albumName || "",
+    duration: it.duration || 0,
+    instrumental: Boolean(it.instrumental),
+    mode: it.syncedLyrics ? "synced" : it.plainLyrics ? "plain" : "instrumental",
+    plain_lyrics: it.plainLyrics || "",
+    synced_lyrics: it.syncedLyrics || ""
+  });
+});
+var applemusicRoutes = {
+  "applemusic": search4,
+  "applemusic/detail": detail2,
+  "applemusic/track": track,
+  "applemusic/album": album,
+  "applemusic/artist": artist,
+  "applemusic/lyrics": lyrics
+};
+
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
@@ -16216,6 +16456,7 @@ var routers = {
   ...prefixed("berita", beritaRoutes),
   ...prefixed("stalker", galaxyArenaRoutes),
   ...prefixed("search", ebookRoutes),
+  ...prefixed("search", applemusicRoutes),
   //@@SPREADS@@
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,

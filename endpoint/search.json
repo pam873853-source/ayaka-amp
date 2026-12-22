@@ -673,51 +673,414 @@
     {
         "name": "Apple Music Search",
         "endpoint": "/api/v1/search/applemusic",
-        "filename": "scrape",
+        "filename": "applemusic",
         "method": "GET",
         "params": [
             {
                 "name": "q",
                 "required": true,
-                "description": "Kata kunci",
+                "description": "Kata kunci (judul / artis / album)",
                 "example": "about you"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "song, album, artist, atau all (default song)",
+                "example": "song"
             },
             {
                 "name": "limit",
                 "required": false,
-                "description": "Jumlah hasil",
+                "description": "Jumlah hasil (maks 50, default 10)",
                 "example": "10"
+            },
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
             }
         ],
         "response": "json",
-        "description": "Cari lagu di Apple Music",
+        "description": "Cari lagu, album, atau artis di Apple Music. Hasil berisi judul, artis, genre, tanggal rilis, durasi, artwork, preview audio & link Apple Music.",
         "sample": {
             "status": true,
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
             "result": {
                 "query": "about you",
-                "total": 6,
+                "type": "song",
+                "country": "ID",
+                "total": 2,
                 "results": [
                     {
+                        "type": "song",
+                        "id": 1850019038,
                         "title": "About You",
-                        "subtitle": "Song · The 1975",
-                        "link": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpYzIyMS92NC8xZi9jNy85OC8xZmM3OTg4ZS0wYT..."
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "album": "Being Funny In A Foreign Language",
+                        "album_id": 1850018862,
+                        "genre": "Alternative",
+                        "release_date": "2022-10-14T12:00:00Z",
+                        "duration_ms": 326491,
+                        "track_number": 9,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                        "album_url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4"
                     },
                     {
-                        "title": "The 1975",
-                        "subtitle": "Artist",
-                        "link": "https://music.apple.com/id/artist/the-1975/542640016",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9GZWF0dXJlczEyNi92NC8xNC9iYS8yNC8xNGJhMjRhMy..."
-                    },
-                    {
-                        "title": "Being Funny In A Foreign Language",
-                        "subtitle": "Album · The 1975",
-                        "link": "https://music.apple.com/id/album/being-funny-in-a-foreign-language/1850018862",
-                        "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpYzIyMS92NC8xZi9jNy85OC8xZmM3OTg4ZS0wYT..."
+                        "type": "song",
+                        "id": 6850173975,
+                        "title": "Crazy About You",
+                        "artist": "NiExshadow",
+                        "artist_id": 1749066647,
+                        "album": "Stay by My Side",
+                        "album_id": 6850173957,
+                        "genre": "Pop",
+                        "release_date": "2026-12-19T08:00:00Z",
+                        "duration_ms": 151971,
+                        "track_number": 3,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/crazy-about-you/6850173957?i=6850173975&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/niexshadow/1749066647?uo=4",
+                        "album_url": "https://music.apple.com/id/album/crazy-about-you/6850173957?i=6850173975&uo=4"
                     }
                 ]
+            }
+        }
+    },
+    {
+        "name": "Apple Music Detail (URL)",
+        "endpoint": "/api/v1/search/applemusic/detail",
+        "filename": "applemusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link song / album / artist Apple Music",
+                "example": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038"
+            },
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json",
+        "description": "Detail otomatis dari link Apple Music: track, album + daftar lagu, atau profil artis.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "type": "song",
+                "id": 1850019038,
+                "title": "About You",
+                "artist": "The 1975",
+                "artist_id": 542640016,
+                "album": "Being Funny In A Foreign Language",
+                "album_id": 1850018862,
+                "genre": "Alternative",
+                "release_date": "2022-10-14T12:00:00Z",
+                "duration_ms": 326491,
+                "track_number": 9,
+                "disc_number": 1,
+                "explicit": false,
+                "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                "url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4",
+                "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                "album_url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4"
+            }
+        }
+    },
+    {
+        "name": "Apple Music Track",
+        "endpoint": "/api/v1/search/applemusic/track",
+        "filename": "applemusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "Track ID (dari hasil pencarian)",
+                "example": "1850019038"
+            },
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json",
+        "description": "Detail satu lagu: album, genre, durasi, nomor track, artwork & preview audio.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "type": "song",
+                "id": 1850019038,
+                "title": "About You",
+                "artist": "The 1975",
+                "artist_id": 542640016,
+                "album": "Being Funny In A Foreign Language",
+                "album_id": 1850018862,
+                "genre": "Alternative",
+                "release_date": "2022-10-14T12:00:00Z",
+                "duration_ms": 326491,
+                "track_number": 9,
+                "disc_number": 1,
+                "explicit": false,
+                "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                "url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4",
+                "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                "album_url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4"
+            }
+        }
+    },
+    {
+        "name": "Apple Music Album",
+        "endpoint": "/api/v1/search/applemusic/album",
+        "filename": "applemusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "Album ID",
+                "example": "1850018862"
+            },
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json",
+        "description": "Info album beserta daftar semua lagunya.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "type": "album",
+                "id": 1850018862,
+                "title": "Being Funny In A Foreign Language",
+                "artist": "The 1975",
+                "artist_id": 542640016,
+                "genre": "Alternative",
+                "release_date": "2022-10-14T07:00:00Z",
+                "track_count": 10,
+                "explicit": true,
+                "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                "url": "https://music.apple.com/id/album/being-funny-in-a-foreign-language/1850018862?uo=4",
+                "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                "tracks": [
+                    {
+                        "type": "song",
+                        "id": 1850018866,
+                        "title": "The 1975",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "album": "Being Funny In A Foreign Language",
+                        "album_id": 1850018862,
+                        "genre": "Alternative",
+                        "release_date": "2022-10-14T12:00:00Z",
+                        "duration_ms": 250900,
+                        "track_number": 1,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/the-1975/1850018862?i=1850018866&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                        "album_url": "https://music.apple.com/id/album/the-1975/1850018862?i=1850018866&uo=4"
+                    },
+                    {
+                        "type": "song",
+                        "id": 1850018867,
+                        "title": "Happiness",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "album": "Being Funny In A Foreign Language",
+                        "album_id": 1850018862,
+                        "genre": "Alternative",
+                        "release_date": "2022-08-03T07:00:00Z",
+                        "duration_ms": 303904,
+                        "track_number": 2,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/happiness/1850018862?i=1850018867&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                        "album_url": "https://music.apple.com/id/album/happiness/1850018862?i=1850018867&uo=4"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Apple Music Artist",
+        "endpoint": "/api/v1/search/applemusic/artist",
+        "filename": "applemusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "Artist ID",
+                "example": "542640016"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah top songs (maks 200, default 25)",
+                "example": "25"
+            },
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json",
+        "description": "Profil artis, daftar album, dan top songs.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "type": "artist",
+                "id": 542640016,
+                "name": "The 1975",
+                "genre": "Alternative",
+                "url": null,
+                "albums": [
+                    {
+                        "type": "album",
+                        "id": 1435546528,
+                        "title": "A Brief Inquiry Into Online Relationships",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "genre": "Alternative",
+                        "release_date": "2018-11-30T08:00:00Z",
+                        "track_count": 15,
+                        "explicit": true,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "url": "https://music.apple.com/id/album/a-brief-inquiry-into-online-relationships/1435546528?uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4"
+                    },
+                    {
+                        "type": "album",
+                        "id": 1473599936,
+                        "title": "Notes On A Conditional Form",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "genre": "Alternative",
+                        "release_date": "2020-05-22T07:00:00Z",
+                        "track_count": 22,
+                        "explicit": true,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "url": "https://music.apple.com/id/album/notes-on-a-conditional-form/1473599936?uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4"
+                    }
+                ],
+                "top_songs": [
+                    {
+                        "type": "song",
+                        "id": 1850019038,
+                        "title": "About You",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "album": "Being Funny In A Foreign Language",
+                        "album_id": 1850018862,
+                        "genre": "Alternative",
+                        "release_date": "2022-10-14T12:00:00Z",
+                        "duration_ms": 326491,
+                        "track_number": 9,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                        "album_url": "https://music.apple.com/id/album/about-you/1850018862?i=1850019038&uo=4"
+                    },
+                    {
+                        "type": "song",
+                        "id": 1435546686,
+                        "title": "It's Not Living (If It's Not With You)",
+                        "artist": "The 1975",
+                        "artist_id": 542640016,
+                        "album": "A Brief Inquiry Into Online Relationships",
+                        "album_id": 1435546528,
+                        "genre": "Alternative",
+                        "release_date": "2018-10-17T07:00:00Z",
+                        "duration_ms": 248336,
+                        "track_number": 11,
+                        "disc_number": 1,
+                        "explicit": false,
+                        "artwork": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pczEtc3NsLm16c3RhdGljLmNvbS9pbWFnZS90aHVtYi9NdXNpY...",
+                        "preview_url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdWRpby1zc2wuaXR1bmVzLmFwcGxlLmNvbS9pdHVuZXMtYXNzZ...",
+                        "url": "https://music.apple.com/id/album/its-not-living-if-its-not-with-you/1435546528?i=1435546686&uo=4",
+                        "artist_url": "https://music.apple.com/id/artist/the-1975/542640016?uo=4",
+                        "album_url": "https://music.apple.com/id/album/its-not-living-if-its-not-with-you/1435546528?i=1435546686&uo=4"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Apple Music Lyrics",
+        "endpoint": "/api/v1/search/applemusic/lyrics",
+        "filename": "applemusic",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Format: Judul - Artis (atau judul saja)",
+                "example": "About You - The 1975"
+            }
+        ],
+        "response": "json",
+        "description": "Lirik lagu tersinkronisasi (synced, format LRC) atau teks biasa dari LRCLIB.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "id": 7217384,
+                "title": "About You",
+                "artist": "The 1975",
+                "album": "Songs to fall in love",
+                "duration": 326,
+                "instrumental": false,
+                "mode": "synced",
+                "plain_lyrics": "I know a place\nIt's somewhere I go when I need to remember your face\nWe get married in our heads\nSomething to do while we try to recall how we met\n\nDo you think I have forgotten?\nDo you think I have forgotten?\nDo you thi...",
+                "synced_lyrics": "[00:44.69] I know a place\n[00:54.52] It's somewhere I go when I need to remember your face\n[01:04.03] We get married in our heads\n[01:11.87] \n[01:14.58] Something to do while we try to recall how we met\n[01:21.94] \n[01:2..."
             }
         }
     },

@@ -180,6 +180,5 @@ export const searchRoutes: Record<string, Handler> = {
     searchthatsong: searchThatsong,
     nerdfont: searchNerdfont,
     lyrics: nexSearch('/search/lyrics', 'someone like you'),
-    applemusic: nexSearch('/search/applemusic', 'about you'),
     spotify: nexSearch('/search/spotify', 'serana')
 };
