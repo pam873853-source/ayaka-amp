@@ -1,166 +1,287 @@
 [
-  {
-    "name": "GitHub Stalk",
-    "endpoint": "/api/v1/stalker/github",
-    "filename": "scrape",
-    "method": "GET",
-    "params": [
-      {
-        "name": "username",
-        "required": true,
-        "description": "Username GitHub",
-        "example": "torvalds"
-      }
-    ],
-    "response": "json",
-    "description": "Info profil & repo terbaru user GitHub.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "username": "torvalds",
-      "id": 1024025,
-      "name": "Linus Torvalds",
-      "bio": null,
-      "company": "Linux Foundation",
-      "location": "Portland, OR",
-      "blog": "",
-      "email": null,
-      "twitter": null,
-      "type": "User",
-      "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.q92V5Q0kudmgJVWya4jCCN&api...",
-      "url": "https://github.com/torvalds",
-      "public_repos": 13,
-      "public_gists": 1,
-      "followers": 334337,
-      "following": 0,
-      "created_at": "2011-09-03T15:26:22Z",
-      "updated_at": "2026-11-01T20:12:14Z",
-      "recent_repos": [
-        {
-          "name": "linux",
-          "description": "Linux kernel source tree",
-          "language": "C",
-          "stars": 257294,
-          "forks": 66704,
-          "url": "https://github.com/torvalds/linux",
-          "updated_at": "2026-12-19T16:10:34Z"
-        },
-        {
-          "name": "uemacs",
-          "description": "Random version of microemacs with my private modificatons",
-          "language": "C",
-          "stars": 2223,
-          "forks": 337,
-          "url": "https://github.com/torvalds/uemacs",
-          "updated_at": "2026-12-19T16:07:58Z"
-        },
-        {
-          "name": "AudioNoise",
-          "description": "Random digital audio effects",
-          "language": "C",
-          "stars": 4548,
-          "forks": 234,
-          "url": "https://github.com/torvalds/AudioNoise",
-          "updated_at": "2026-12-19T12:57:22Z"
+    {
+        "name": "GitHub Stalk",
+        "endpoint": "/api/v1/stalker/github",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username GitHub",
+                "example": "torvalds"
+            }
+        ],
+        "response": "json",
+        "description": "Info profil & repo terbaru user GitHub.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "username": "torvalds",
+            "id": 1024025,
+            "name": "Linus Torvalds",
+            "bio": null,
+            "company": "Linux Foundation",
+            "location": "Portland, OR",
+            "blog": "",
+            "email": null,
+            "twitter": null,
+            "type": "User",
+            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.q92V5Q0kudmgJVWya4jCCN&api...",
+            "url": "https://github.com/torvalds",
+            "public_repos": 13,
+            "public_gists": 1,
+            "followers": 334337,
+            "following": 0,
+            "created_at": "2011-09-03T15:26:22Z",
+            "updated_at": "2026-11-01T20:12:14Z",
+            "recent_repos": [
+                {
+                    "name": "linux",
+                    "description": "Linux kernel source tree",
+                    "language": "C",
+                    "stars": 257294,
+                    "forks": 66704,
+                    "url": "https://github.com/torvalds/linux",
+                    "updated_at": "2026-12-19T16:10:34Z"
+                },
+                {
+                    "name": "uemacs",
+                    "description": "Random version of microemacs with my private modificatons",
+                    "language": "C",
+                    "stars": 2223,
+                    "forks": 337,
+                    "url": "https://github.com/torvalds/uemacs",
+                    "updated_at": "2026-12-19T16:07:58Z"
+                },
+                {
+                    "name": "AudioNoise",
+                    "description": "Random digital audio effects",
+                    "language": "C",
+                    "stars": 4548,
+                    "forks": 234,
+                    "url": "https://github.com/torvalds/AudioNoise",
+                    "updated_at": "2026-12-19T12:57:22Z"
+                }
+            ]
         }
-      ]
+    },
+    {
+        "name": "TikTok Stalk",
+        "endpoint": "/api/v1/stalker/tiktok",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username TikTok",
+                "example": "tiktok"
+            }
+        ],
+        "response": "json",
+        "description": "Info profil TikTok (followers, likes, video).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "id": "107955",
+            "username": "tiktok",
+            "nickname": "TikTok",
+            "bio": "Your next discovery is waiting on TikTok.",
+            "verified": true,
+            "private": false,
+            "region": "",
+            "language": "en",
+            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMTktY29tbW9uLXNpZ24udGlrdG9rY2RuLXVzLmNvbS90b3MtdXNlYXN0NS1hdnQtMDA2OC10eC9iYTY3YjExZG...",
+            "bio_link": "",
+            "created_at": "2015-02-28T17:22:29.000Z",
+            "followers": 98100000,
+            "following": 2,
+            "likes": 473100000,
+            "videos": 1527,
+            "friends": 2,
+            "url": "https://www.tiktok.com/@tiktok"
+        }
+    },
+    {
+        "name": "Stalk NPM Package",
+        "endpoint": "/api/v1/stalker/npm",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "package",
+                "required": true,
+                "description": "Nama package",
+                "example": "axios"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Stalk Repo GitHub",
+        "endpoint": "/api/v1/stalker/repo",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "repo",
+                "required": true,
+                "description": "owner/nama",
+                "example": "axios/axios"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Stalk Roblox",
+        "endpoint": "/api/v1/stalker/roblox",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username",
+                "example": "Roblox"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Stalk Genshin Impact",
+        "endpoint": "/api/v1/stalker/genshin",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "uid",
+                "required": true,
+                "description": "UID",
+                "example": "800000000"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Galaxy Arena Stalk",
+        "endpoint": "/api/v1/stalker/galaxy-arena",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama tampilan persis (atau pakai id)",
+                "example": "ALIEN969"
+            },
+            {
+                "name": "id",
+                "required": false,
+                "description": "PlayFab ID",
+                "example": "BF1610692AC235F"
+            }
+        ],
+        "response": "json",
+        "description": "Profil pemain Galaxy Arena: avatar, tanggal dibuat, peringkat & nilai ArenaScore/Level/Victories."
+    },
+    {
+        "name": "Galaxy Arena Cari Pemain",
+        "endpoint": "/api/v1/stalker/galaxy-arena/search",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama tampilan persis",
+                "example": "Odin"
+            }
+        ],
+        "response": "json",
+        "description": "Cari PlayFab ID dari nama tampilan (harus persis)."
+    },
+    {
+        "name": "Galaxy Arena Leaderboard",
+        "endpoint": "/api/v1/stalker/galaxy-arena/leaderboard",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [
+            {
+                "name": "stat",
+                "required": false,
+                "description": "ArenaScore / Level / Victories",
+                "example": "ArenaScore"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah (maks 100)",
+                "example": "20"
+            },
+            {
+                "name": "start",
+                "required": false,
+                "description": "Mulai dari peringkat ke-",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Leaderboard global Galaxy Arena."
+    },
+    {
+        "name": "Galaxy Arena Sekitar Pemain",
+        "endpoint": "/api/v1/stalker/galaxy-arena/around",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "PlayFab ID",
+                "example": "BF1610692AC235F"
+            },
+            {
+                "name": "stat",
+                "required": false,
+                "description": "ArenaScore / Level / Victories",
+                "example": "Level"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah (maks 100)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Peringkat di sekitar pemain tertentu."
+    },
+    {
+        "name": "Galaxy Arena Katalog",
+        "endpoint": "/api/v1/stalker/galaxy-arena/catalog",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Daftar item katalog toko Galaxy Arena."
+    },
+    {
+        "name": "Galaxy Arena Title Data",
+        "endpoint": "/api/v1/stalker/galaxy-arena/title-data",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Daftar key title data game."
+    },
+    {
+        "name": "Galaxy Arena Waktu Server",
+        "endpoint": "/api/v1/stalker/galaxy-arena/time",
+        "filename": "galaxy_arena",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Waktu server PlayFab Galaxy Arena."
     }
-  },
-  {
-    "name": "TikTok Stalk",
-    "endpoint": "/api/v1/stalker/tiktok",
-    "filename": "scrape",
-    "method": "GET",
-    "params": [
-      {
-        "name": "username",
-        "required": true,
-        "description": "Username TikTok",
-        "example": "tiktok"
-      }
-    ],
-    "response": "json",
-    "description": "Info profil TikTok (followers, likes, video).",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "id": "107955",
-      "username": "tiktok",
-      "nickname": "TikTok",
-      "bio": "Your next discovery is waiting on TikTok.",
-      "verified": true,
-      "private": false,
-      "region": "",
-      "language": "en",
-      "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMTktY29tbW9uLXNpZ24udGlrdG9rY2RuLXVzLmNvbS90b3MtdXNlYXN0NS1hdnQtMDA2OC10eC9iYTY3YjExZG...",
-      "bio_link": "",
-      "created_at": "2015-02-28T17:22:29.000Z",
-      "followers": 98100000,
-      "following": 2,
-      "likes": 473100000,
-      "videos": 1527,
-      "friends": 2,
-      "url": "https://www.tiktok.com/@tiktok"
-    }
-  },
-  {
-    "name": "Stalk NPM Package",
-    "endpoint": "/api/v1/stalker/npm",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "package",
-        "required": true,
-        "description": "Nama package",
-        "example": "axios"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Stalk Repo GitHub",
-    "endpoint": "/api/v1/stalker/repo",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "repo",
-        "required": true,
-        "description": "owner/nama",
-        "example": "axios/axios"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Stalk Roblox",
-    "endpoint": "/api/v1/stalker/roblox",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "username",
-        "required": true,
-        "description": "Username",
-        "example": "Roblox"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Stalk Genshin Impact",
-    "endpoint": "/api/v1/stalker/genshin",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "uid",
-        "required": true,
-        "description": "UID",
-        "example": "800000000"
-      }
-    ],
-    "response": "json"
-  }
 ]

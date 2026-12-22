@@ -1338,9 +1338,9 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE13 = "https://spotimate.app";
+        const BASE14 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios23.get(BASE13 + "/en1", {
+        const r1 = await axios23.get(BASE14 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
@@ -1348,15 +1348,15 @@ ${v}\r
         let token = "";
         try {
           const vRes = await axios23.post(
-            BASE13 + "/api/userverify",
+            BASE14 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE13 + "/en1",
-                Origin: BASE13,
+                Referer: BASE14 + "/en1",
+                Origin: BASE14,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1369,14 +1369,14 @@ ${v}\r
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
         const { data: actRes, headers: actHeaders } = await axios23.post(
-          BASE13 + "/action",
+          BASE14 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE13 + "/en1",
-              Origin: BASE13,
+              Referer: BASE14 + "/en1",
+              Origin: BASE14,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1433,14 +1433,14 @@ ${v}\r
               token: firstTrack.trackToken
             });
             const { data: dlRes } = await axios23.post(
-              BASE13 + "/action/track",
+              BASE14 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE13 + "/en1",
-                  Origin: BASE13,
+                  Referer: BASE14 + "/en1",
+                  Origin: BASE14,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1473,7 +1473,7 @@ ${v}\r
               type: "mp3",
               title: label,
               trackIndex: i + 1,
-              url: BASE13 + "/action"
+              url: BASE14 + "/action"
             });
           });
         }
@@ -1537,9 +1537,9 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE13 = "https://spotimate.app";
+        const BASE14 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios23.get(BASE13 + "/en1", {
+        const r1 = await axios23.get(BASE14 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
@@ -1547,15 +1547,15 @@ ${v}\r
         let token = "";
         try {
           const vRes = await axios23.post(
-            BASE13 + "/api/userverify",
+            BASE14 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE13 + "/en1",
-                Origin: BASE13,
+                Referer: BASE14 + "/en1",
+                Origin: BASE14,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1568,14 +1568,14 @@ ${v}\r
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
         const { data: actRes, headers: actHeaders } = await axios23.post(
-          BASE13 + "/action",
+          BASE14 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE13 + "/en1",
-              Origin: BASE13,
+              Referer: BASE14 + "/en1",
+              Origin: BASE14,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1629,14 +1629,14 @@ ${v}\r
               token: firstTrack.trackToken
             });
             const { data: dlRes } = await axios23.post(
-              BASE13 + "/action/track",
+              BASE14 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE13 + "/en1",
-                  Origin: BASE13,
+                  Referer: BASE14 + "/en1",
+                  Origin: BASE14,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1669,7 +1669,7 @@ ${v}\r
               type: "audio",
               title: label,
               trackIndex: i + 1,
-              url: BASE13 + "/action"
+              url: BASE14 + "/action"
             });
           });
         }
@@ -1866,8 +1866,8 @@ var require_spotidown = __commonJS({
 var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
     var axios23 = __require("axios");
-    var BASE13 = "https://spotisaver.net";
-    var UA23 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var BASE14 = "https://spotisaver.net";
+    var UA24 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
       try {
@@ -1876,8 +1876,8 @@ var require_spotisaver = __commonJS({
         const type = match[1];
         const id = match[2];
         const lang = "en";
-        const r1 = await axios23.get(BASE13 + "/en1", {
-          headers: { "User-Agent": UA23 },
+        const r1 = await axios23.get(BASE14 + "/en1", {
+          headers: { "User-Agent": UA24 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
@@ -1902,12 +1902,12 @@ var require_spotisaver = __commonJS({
         sigParams.set(wire.action_param, wire.actions["get_playlist"]);
         sigParams.set(wire.ctx_param, b64);
         const rSig = await axios23.get(
-          BASE13 + sigConfig.endpoint + "?" + sigParams.toString(),
+          BASE14 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
-              "User-Agent": UA23,
+              "User-Agent": UA24,
               Accept: "application/json",
-              Referer: BASE13 + "/en1",
+              Referer: BASE14 + "/en1",
               Cookie: cookies
             },
             timeout: 1e4
@@ -1917,15 +1917,15 @@ var require_spotisaver = __commonJS({
           throw new Error("Failed to obtain request signature from Spotisaver.");
         }
         const reqHeaders = {
-          "User-Agent": UA23,
+          "User-Agent": UA24,
           Accept: "application/json",
-          Referer: BASE13 + "/en1",
+          Referer: BASE14 + "/en1",
           Cookie: cookies
         };
         reqHeaders[wire.sig_header] = rSig.data.token;
         reqHeaders[wire.exp_header] = String(rSig.data.exp);
         const rPlay = await axios23.get(
-          BASE13 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
+          BASE14 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
           {
             headers: reqHeaders,
             timeout: 15e3
@@ -1951,7 +1951,7 @@ var require_spotisaver = __commonJS({
           {
             type: "audio",
             quality: "320kbps",
-            url: `${BASE13}/api/download_track.php?id=${first.id}`
+            url: `${BASE14}/api/download_track.php?id=${first.id}`
           }
         ];
         if (thumbnail) {
@@ -1996,27 +1996,27 @@ var require_spotisaver = __commonJS({
           dlSigParams.set(wire.action_param, wire.actions["download_track"]);
           dlSigParams.set(wire.ctx_param, b64Dl);
           const rDlSig = await axios23.get(
-            BASE13 + sigConfig.endpoint + "?" + dlSigParams.toString(),
+            BASE14 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
-                "User-Agent": UA23,
+                "User-Agent": UA24,
                 Accept: "application/json",
-                Referer: BASE13 + "/en1",
+                Referer: BASE14 + "/en1",
                 Cookie: cookies
               },
               timeout: 1e4
             }
           );
           const dlHeaders = {
-            "User-Agent": UA23,
+            "User-Agent": UA24,
             "Content-Type": "application/json",
-            Referer: BASE13 + "/en1",
+            Referer: BASE14 + "/en1",
             Cookie: cookies
           };
           dlHeaders[wire.sig_header] = rDlSig.data.token;
           dlHeaders[wire.exp_header] = String(rDlSig.data.exp);
           const rDl = await axios23.post(
-            BASE13 + "/api/download_track.php",
+            BASE14 + "/api/download_track.php",
             {
               track: target,
               download_dir: "downloads",
@@ -5164,7 +5164,7 @@ var require_asurascans = __commonJS({
         };
       }
     }
-    async function search2(query) {
+    async function search3(query) {
       try {
         if (!query || typeof query !== "string") {
           throw new Error("Query is required.");
@@ -5263,7 +5263,7 @@ var require_asurascans = __commonJS({
     scrape.scrape = scrape;
     scrape.direct = scrape;
     scrape.api = scrape;
-    scrape.search = search2;
+    scrape.search = search3;
     scrape.getChapters = getChapters;
     module.exports = scrape;
   }
@@ -5444,7 +5444,7 @@ var require_mangabats = __commonJS({
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
     var axios23 = __require("axios");
-    var UA23 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    var UA24 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5461,7 +5461,7 @@ var require_mangadex = __commonJS({
         if (cleanUrl.includes("/title/")) {
           const listRes = await axios23.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
-            { headers: { "User-Agent": UA23 }, timeout: 1e4 }
+            { headers: { "User-Agent": UA24 }, timeout: 1e4 }
           );
           const latestCh = listRes.data?.data?.[0];
           if (!latestCh) {
@@ -5471,7 +5471,7 @@ var require_mangadex = __commonJS({
         }
         const chRes = await axios23.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
-          { headers: { "User-Agent": UA23 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA24 }, timeout: 1e4 }
         );
         const chData = chRes.data?.data;
         if (!chData) {
@@ -5496,7 +5496,7 @@ var require_mangadex = __commonJS({
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
         const atHomeRes = await axios23.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
-          { headers: { "User-Agent": UA23 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA24 }, timeout: 1e4 }
         );
         const atHome = atHomeRes.data;
         if (!atHome?.baseUrl || !atHome?.chapter?.data) {
@@ -5866,7 +5866,7 @@ var require_gogoanime = __commonJS({
         };
       }
     }
-    async function search2(query) {
+    async function search3(query) {
       try {
         if (!query || typeof query !== "string") {
           throw new Error("Query is required.");
@@ -5984,7 +5984,7 @@ var require_gogoanime = __commonJS({
     }
     scrape.scrape = scrape;
     scrape.direct = scrape;
-    scrape.search = search2;
+    scrape.search = search3;
     scrape.getEpisodes = getEpisodes;
     module.exports = scrape;
   }
@@ -6286,7 +6286,7 @@ async function ayakaHandler(req, res) {
   const q2 = String(
     req.query.q || req.body?.q || ""
   );
-  const session2 = String(
+  const session3 = String(
     req.query.session || req.body?.session || ""
   );
   if (!q2) {
@@ -6299,7 +6299,7 @@ async function ayakaHandler(req, res) {
     const result = await chatWithGemini(
       q2,
       defaultPrompt,
-      session2 || null
+      session3 || null
     );
     return res.json(result);
   } catch (error) {
@@ -6343,14 +6343,14 @@ async function askInPage({ prompt, model }) {
   const ch = st.headers.get("x-vqd-hash-1");
   if (!ch) return { status: st.status, text: "ERR_NO_CHALLENGE" };
   const t0 = Date.now();
-  const w2 = window;
+  const w3 = window;
   const ifr = document.createElement("iframe");
   ifr.style.display = "none";
   document.body.appendChild(ifr);
   const a = await new Promise((resolve, reject) => {
-    w2.__jsaCallbacks = w2.__jsaCallbacks || {};
+    w3.__jsaCallbacks = w3.__jsaCallbacks || {};
     const id = Date.now();
-    w2.__jsaCallbacks[id] = (e, r2) => e ? reject(e) : resolve(r2);
+    w3.__jsaCallbacks[id] = (e, r2) => e ? reject(e) : resolve(r2);
     const s = ifr.contentDocument.createElement("script");
     s.textContent = `try{window.parent.__jsaCallbacks[${id}](null, ${atob(ch)})}catch(e){window.parent.__jsaCallbacks[${id}](e,null)}`;
     ifr.contentDocument.body.appendChild(s);
@@ -7318,10 +7318,10 @@ async function viaTwmate(url) {
     const link = td.eq(2).find("a").attr("href");
     if (!link) return;
     const quality = td.eq(0).text().trim();
-    const [w2, h] = quality.split("x").map((n) => parseInt(n, 10));
+    const [w3, h] = quality.split("x").map((n) => parseInt(n, 10));
     medias.push({
       quality,
-      width: Number.isFinite(w2) ? w2 : null,
+      width: Number.isFinite(w3) ? w3 : null,
       height: Number.isFinite(h) ? h : null,
       type: td.eq(1).text().trim() || "mp4",
       url: link.startsWith("/") ? BASE5 + link : link
@@ -7440,10 +7440,10 @@ function parseDetail(html2, url) {
   const title = clean($("h1.entry-title, h1").first().text()) || clean($("title").text());
   const poster = absoluteUrl($('.thumb img, .bigcover img, .poster img, img[itemprop="image"]').first().attr("src") || "", url);
   const downloads = [];
-  $(".soraurlx").each((_, row) => {
-    const resolution = clean($(row).find("strong").first().text()) || "unknown";
+  $(".soraurlx").each((_, row2) => {
+    const resolution = clean($(row2).find("strong").first().text()) || "unknown";
     const links = [];
-    $(row).find("a[href]").each((__, a) => {
+    $(row2).find("a[href]").each((__, a) => {
       const href = absoluteUrl($(a).attr("href"), url);
       const label = clean($(a).text());
       if (href && label && !links.some((item) => item.url === href)) links.push({ label, url: href });
@@ -9325,19 +9325,19 @@ function wrapLines(text, maxChars, maxLines = 12) {
   const words = String(text).split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = "";
-  for (let w2 of words) {
-    while (w2.length > maxChars) {
+  for (let w3 of words) {
+    while (w3.length > maxChars) {
       if (cur) {
         lines.push(cur);
         cur = "";
       }
-      lines.push(w2.slice(0, maxChars));
-      w2 = w2.slice(maxChars);
+      lines.push(w3.slice(0, maxChars));
+      w3 = w3.slice(maxChars);
     }
-    const t = cur ? cur + " " + w2 : w2;
+    const t = cur ? cur + " " + w3 : w3;
     if (t.length > maxChars && cur) {
       lines.push(cur);
-      cur = w2;
+      cur = w3;
     } else cur = t;
   }
   if (cur) lines.push(cur);
@@ -10154,13 +10154,13 @@ var makerFakenotif = png(async (req) => {
   const message = need2(q(req, "message", "text"), "message", "Halo, lagi dimana?");
   const key = app === "whatsapp" ? "wa" : app === "instagram" ? "ig" : app === "telegram" ? "tg" : app;
   const [label, icon] = ICONS[key] || [cut(q(req, "app"), 20), `<rect width="24" height="24" rx="5.5" fill="#555555"/><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#fff"/>`];
-  const time = q(req, "time") || timeWIB();
+  const time2 = q(req, "time") || timeWIB();
   const svg = `<svg width="600" height="300" xmlns="http://www.w3.org/2000/svg">
         <rect width="100%" height="100%" fill="#000000"/><circle cx="300" cy="150" r="300" fill="#1c1c1e" opacity="0.5"/>
         <rect x="25" y="100" width="550" height="86" rx="22" fill="#1c1c1e" stroke="#2c2c2e" stroke-width="1"/>
         <svg x="40" y="122" width="42" height="42" viewBox="0 0 24 24">${icon}</svg>
         <text x="98" y="132" ${F} font-size="13" fill="#8e8e93" font-weight="bold">${esc(label)}</text>
-        <text x="555" y="132" ${F} font-size="13" fill="#8e8e93" text-anchor="end">${esc(time)}</text>
+        <text x="555" y="132" ${F} font-size="13" fill="#8e8e93" text-anchor="end">${esc(time2)}</text>
         <text x="98" y="153" ${F} font-size="15" fill="#ffffff" font-weight="bold">${esc(cut(sender, 40))}</text>
         <text x="98" y="173" ${F} font-size="15" fill="#ffffff">${esc(cut(message, 50))}</text>
     </svg>`;
@@ -10288,7 +10288,7 @@ var makerIgprofile = png(async (req) => {
 var makerIqc = png(async (req) => {
   const text = need2(q(req, "text"), "text", "Halo dunia");
   const theme = (q(req, "theme") || "dark").toLowerCase() === "light" ? "light" : "dark";
-  const time = q(req, "time") || timeWIB();
+  const time2 = q(req, "time") || timeWIB();
   const name = q(req, "name") || "";
   const dark = theme === "dark";
   const c = dark ? { bg: "#000000", bubble: "#262628", text: "#FFFFFF", sub: "#8E8E93", bar: "#1C1C1E" } : { bg: "#FFFFFF", bubble: "#E9E9EB", text: "#000000", sub: "#8E8E93", bar: "#F6F6F6" };
@@ -10311,7 +10311,7 @@ var makerIqc = png(async (req) => {
   const svg = `<svg width="${W}" height="${H2}" xmlns="http://www.w3.org/2000/svg">
         <defs><clipPath id="av"><circle cx="85" cy="${by + bh - 40}" r="40"/></clipPath><clipPath id="hd"><circle cx="${W / 2}" cy="185" r="45"/></clipPath></defs>
         <rect width="${W}" height="${H2}" fill="${c.bg}"/>
-        <text x="90" y="80" ${F} font-size="40" font-weight="bold" fill="${c.text}">${esc(time)}</text>
+        <text x="90" y="80" ${F} font-size="40" font-weight="bold" fill="${c.text}">${esc(time2)}</text>
         <rect x="${W - 200}" y="52" width="70" height="34" rx="9" fill="none" stroke="${c.text}" stroke-width="3" opacity="0.6"/><rect x="${W - 195}" y="57" width="52" height="24" rx="5" fill="${c.text}"/>
         <rect x="0" y="120" width="${W}" height="170" fill="${c.bar}"/>
         <path d="M 60 170 L 35 200 L 60 230" fill="none" stroke="#0A84FF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -10321,7 +10321,7 @@ var makerIqc = png(async (req) => {
         ${av ? `<image href="${av}" x="45" y="${by + bh - 80}" width="80" height="80" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="85" cy="${by + bh - 40}" r="40" fill="#8E8E93"/>`}
         <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="44" fill="${c.bubble}"/>
         ${lines.map((l, i) => `<text x="${bx + pad + 6}" y="${by + pad + 40 + i * lh}" ${F} font-size="42" fill="${c.text}">${esc(l)}</text>`).join("")}
-        <text x="${bx + bw - 24}" y="${by + bh + 40}" ${F} font-size="26" fill="${c.sub}" text-anchor="end">${esc(time)}</text>
+        <text x="${bx + bw - 24}" y="${by + bh + 40}" ${F} font-size="26" fill="${c.sub}" text-anchor="end">${esc(time2)}</text>
         <rect x="40" y="${H2 - 150}" width="${W - 80}" height="90" rx="45" fill="none" stroke="${c.sub}" stroke-width="3"/>
         <text x="90" y="${H2 - 93}" ${F} font-size="34" fill="${c.sub}">iMessage</text>
     </svg>`;
@@ -10479,18 +10479,18 @@ function addExif(webp, exif) {
   const out = chunks.filter((c) => c.id !== "EXIF");
   let vp8x = out.find((c) => c.id === "VP8X");
   if (!vp8x) {
-    let w2 = 512, h = 512;
+    let w3 = 512, h = 512;
     const v = out.find((c) => c.id === "VP8 " || c.id === "VP8L");
     if (v?.id === "VP8 ") {
-      w2 = v.data.readUInt16LE(6) & 16383;
+      w3 = v.data.readUInt16LE(6) & 16383;
       h = v.data.readUInt16LE(8) & 16383;
     } else if (v?.id === "VP8L") {
       const b = v.data.readUInt32LE(1);
-      w2 = (b & 16383) + 1;
+      w3 = (b & 16383) + 1;
       h = (b >> 14 & 16383) + 1;
     }
     const d = Buffer.alloc(10);
-    d.writeUIntLE(w2 - 1, 4, 3);
+    d.writeUIntLE(w3 - 1, 4, 3);
     d.writeUIntLE(h - 1, 7, 3);
     if (out.some((c) => c.id === "ALPH") || v?.id === "VP8L") d[0] |= 16;
     vp8x = { id: "VP8X", data: d };
@@ -10807,9 +10807,9 @@ var canvasTopixel = image(async (req) => {
   const sharp5 = (await import("sharp")).default;
   const src = sharp5(await getBuffer(needUrl(req))).rotate();
   const meta2 = await src.metadata();
-  const w2 = Math.min(meta2.width || 512, 1200), h = Math.round((meta2.height || 512) * w2 / (meta2.width || 512));
-  const small = await sharp5(await src.resize(w2, h).toBuffer()).resize(Math.max(1, Math.round(w2 / block)), Math.max(1, Math.round(h / block)), { kernel: "nearest" }).toBuffer();
-  return sharp5(small).resize(w2, h, { kernel: "nearest" }).png().toBuffer();
+  const w3 = Math.min(meta2.width || 512, 1200), h = Math.round((meta2.height || 512) * w3 / (meta2.width || 512));
+  const small = await sharp5(await src.resize(w3, h).toBuffer()).resize(Math.max(1, Math.round(w3 / block)), Math.max(1, Math.round(h / block)), { kernel: "nearest" }).toBuffer();
+  return sharp5(small).resize(w3, h, { kernel: "nearest" }).png().toBuffer();
 });
 var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -11011,12 +11011,12 @@ var aiSologo = wrap(async (req, res) => {
 });
 var aiOktzimagine = wrap(async (req, res) => {
   const prompt = need4(q(req, "prompt", "text", "q"), "prompt", "kucing lucu pakai jaket, anime style");
-  const w2 = Math.min(1536, Math.max(256, parseInt(q(req, "width")) || 1024));
+  const w3 = Math.min(1536, Math.max(256, parseInt(q(req, "width")) || 1024));
   const h = Math.min(1536, Math.max(256, parseInt(q(req, "height")) || 1024));
   const seed = parseInt(q(req, "seed")) || Math.floor(Math.random() * 1e9);
   const model = q(req, "model") || "flux";
   const get3 = () => axios12.get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`, {
-    params: { width: w2, height: h, seed, model, nologo: true, enhance: q(req, "enhance") === "true" },
+    params: { width: w3, height: h, seed, model, nologo: true, enhance: q(req, "enhance") === "true" },
     responseType: "arraybuffer",
     timeout: 28e3,
     validateStatus: () => true,
@@ -14941,7 +14941,7 @@ var decodePng = (input) => {
   const bytesPerPixel = channels * (bitDepth / 8), stride = width * bytesPerPixel;
   const raw = inflateSync(Buffer.concat(idat)), rows = Buffer.alloc(height * stride);
   for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)], row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), out = rows.subarray(y * stride, (y + 1) * stride), prev = y ? rows.subarray((y - 1) * stride, y * stride) : null;
+    const filter = raw[y * (stride + 1)], row2 = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), out = rows.subarray(y * stride, (y + 1) * stride), prev = y ? rows.subarray((y - 1) * stride, y * stride) : null;
     for (let x = 0; x < stride; x++) {
       const left = x >= bytesPerPixel ? out[x - bytesPerPixel] : 0, up = prev ? prev[x] : 0, upLeft = prev && x >= bytesPerPixel ? prev[x - bytesPerPixel] : 0;
       let predictor = 0;
@@ -14952,7 +14952,7 @@ var decodePng = (input) => {
         const p = left + up - upLeft, pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - upLeft);
         predictor = pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
       }
-      out[x] = row[x] + predictor & 255;
+      out[x] = row2[x] + predictor & 255;
     }
   }
   const pixels = new Uint8ClampedArray(width * height * 4), step = bitDepth / 8;
@@ -15050,7 +15050,7 @@ var resize = (input, width, height) => {
 };
 var crop = (input, { x = 0, y = 0, width, height } = {}) => {
   const source = decodePng(input), cropWidth = width || source.width - x, cropHeight = height || source.height - y, pixels = new Uint8ClampedArray(cropWidth * cropHeight * 4);
-  for (let row = 0; row < cropHeight; row++) pixels.set(source.pixels.subarray(((y + row) * source.width + x) * 4, ((y + row) * source.width + x + cropWidth) * 4), row * cropWidth * 4);
+  for (let row2 = 0; row2 < cropHeight; row2++) pixels.set(source.pixels.subarray(((y + row2) * source.width + x) * 4, ((y + row2) * source.width + x + cropWidth) * 4), row2 * cropWidth * 4);
   return encodePng({ width: cropWidth, height: cropHeight, pixels });
 };
 var flip = (input, horizontal = true) => {
@@ -15243,11 +15243,11 @@ async function inputPng(req, opts2 = {}) {
   }
   let img = sharp3(buf, { animated: false, limitInputPixels: 1e8 }).rotate();
   const meta2 = await sharp3(buf, { animated: false }).metadata();
-  let w2 = meta2.width || 0, h = meta2.height || 0;
-  if (meta2.orientation && meta2.orientation >= 5) [w2, h] = [h, w2];
-  let scale = Math.min(1, MAX_SIDE / Math.max(w2, h, 1));
-  if (opts2.maxPixels && w2 * h * scale * scale > opts2.maxPixels) scale = Math.sqrt(opts2.maxPixels / (w2 * h));
-  if (scale < 1) img = img.resize(Math.max(1, Math.round(w2 * scale)), Math.max(1, Math.round(h * scale)));
+  let w3 = meta2.width || 0, h = meta2.height || 0;
+  if (meta2.orientation && meta2.orientation >= 5) [w3, h] = [h, w3];
+  let scale = Math.min(1, MAX_SIDE / Math.max(w3, h, 1));
+  if (opts2.maxPixels && w3 * h * scale * scale > opts2.maxPixels) scale = Math.sqrt(opts2.maxPixels / (w3 * h));
+  if (scale < 1) img = img.resize(Math.max(1, Math.round(w3 * scale)), Math.max(1, Math.round(h * scale)));
   if (opts2.flatten) img = img.flatten({ background: "#ffffff" });
   return img.ensureAlpha().png({ compressionLevel: 1 }).toBuffer();
 }
@@ -15576,7 +15576,7 @@ async function paintMask(buffer, req, origW, outW, outH) {
   const k = outW / origW;
   const layers = [];
   if (area) {
-    const rects = parseAreas(area).map(([x, y, w2, h]) => `<rect x="${Math.round(x * k)}" y="${Math.round(y * k)}" width="${Math.max(1, Math.round(w2 * k))}" height="${Math.max(1, Math.round(h * k))}" rx="${Math.round(Math.min(w2, h) * k * 0.15)}" fill="#ffffff"/>`).join("");
+    const rects = parseAreas(area).map(([x, y, w3, h]) => `<rect x="${Math.round(x * k)}" y="${Math.round(y * k)}" width="${Math.max(1, Math.round(w3 * k))}" height="${Math.max(1, Math.round(h * k))}" rx="${Math.round(Math.min(w3, h) * k * 0.15)}" fill="#ffffff"/>`).join("");
     layers.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${outW}" height="${outH}">${rects}</svg>`) });
   }
   if (maskUrl) {
@@ -15959,6 +15959,143 @@ var finzRoutes = {
   gdrive
 };
 
+// router/stalker/galaxy_arena.ts
+var TITLE_ID = "F69AF";
+var BASE13 = `https://${TITLE_ID}.playfabapi.com`;
+var STATISTICS = ["ArenaScore", "Level", "Victories"];
+var UA23 = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
+var DEVICE_ID = () => process.env.GALAXY_ARENA_DEVICE_ID || "ayakasync-galaxyarena-server";
+var session2 = null;
+var PfError = class extends Error {
+  pf;
+  status;
+  constructor(pf, status, msg) {
+    super(msg);
+    this.pf = pf;
+    this.status = status;
+  }
+};
+async function call2(path4, body, ticket2) {
+  const headers3 = { "content-type": "application/json", "user-agent": UA23 };
+  if (ticket2) headers3["x-authorization"] = ticket2;
+  const r = await fetch(BASE13 + path4, { method: "POST", headers: headers3, body: JSON.stringify(body), signal: AbortSignal.timeout(2e4) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.code !== 200) throw new PfError(d.error || "PlayFabError", r.status, d.errorMessage || d.error || `PlayFab HTTP ${r.status}`);
+  return d.data || {};
+}
+async function ticket(force = false) {
+  if (!force && session2 && Date.now() - session2.at < 12 * 36e5) return session2.ticket;
+  const d = await call2("/Client/LoginWithAndroidDeviceID", { TitleId: TITLE_ID, AndroidDeviceId: DEVICE_ID(), CreateAccount: true });
+  session2 = { ticket: d.SessionTicket, at: Date.now() };
+  return session2.ticket;
+}
+async function authed(path4, body) {
+  try {
+    return await call2(path4, body, await ticket());
+  } catch (e) {
+    if (e instanceof PfError && (e.status === 401 || /NotAuthenticated|SessionTicket/i.test(e.pf))) return call2(path4, body, await ticket(true));
+    throw e;
+  }
+}
+var PROFILE = { ShowDisplayName: true };
+var row = (x) => ({ position: x.Position + 1, playFabId: x.PlayFabId, displayName: x.DisplayName || x.Profile?.DisplayName || null, value: x.StatValue });
+var stat = (s, def) => {
+  const v = s || def;
+  const m = STATISTICS.find((x) => x.toLowerCase() === v.toLowerCase());
+  if (!m) throw bad(`Parameter "stat" harus salah satu: ${STATISTICS.join(", ")}`);
+  return m;
+};
+var lim2 = (v, def) => Math.max(1, Math.min(Number(v) || def, 100));
+var w2 = (fn) => wrap(async (req, res) => {
+  try {
+    return await fn(req, res);
+  } catch (e) {
+    if (e instanceof PfError) {
+      if (e.pf === "AccountNotFound") return fail17(res, 404, "Pemain tidak ditemukan");
+      if (e.pf === "InvalidParams" || e.status === 400) return fail17(res, 400, e.message);
+      return fail17(res, 502, "Server Galaxy Arena error: " + e.message);
+    }
+    throw e;
+  }
+});
+async function findByName(name) {
+  const d = await authed("/Client/GetAccountInfo", { TitleDisplayName: name });
+  return d.AccountInfo || {};
+}
+async function profileOf(playFabId) {
+  const [acc, prof, ...boards] = await Promise.all([
+    authed("/Client/GetAccountInfo", { PlayFabId: playFabId }),
+    authed("/Client/GetPlayerProfile", { PlayFabId: playFabId, ProfileConstraints: PROFILE }),
+    ...STATISTICS.map((s) => authed("/Client/GetLeaderboardAroundPlayer", { StatisticName: s, PlayFabId: playFabId, MaxResultsCount: 1, ProfileConstraints: PROFILE }).catch(() => ({ Leaderboard: [] })))
+  ]);
+  const info3 = acc.AccountInfo || {};
+  const statistics = {};
+  STATISTICS.forEach((s, i) => {
+    const r = (boards[i].Leaderboard || []).find((x) => x.PlayFabId === playFabId);
+    statistics[s] = r ? { rank: r.Position + 1, value: r.StatValue } : null;
+  });
+  return {
+    playFabId,
+    displayName: prof.PlayerProfile?.DisplayName || info3.TitleInfo?.DisplayName || null,
+    avatar: info3.TitleInfo?.AvatarUrl || null,
+    created: info3.Created || info3.TitleInfo?.Created || null,
+    statistics
+  };
+}
+var isId2 = (s) => /^[0-9A-F]{14,16}$/i.test(s);
+var stalk = w2(async (req, res) => {
+  let id = q(req, "id", "playfabid");
+  const name = q(req, "name", "username", "nama");
+  if (!id && !name) throw bad('Isi parameter "id" (PlayFab ID) atau "name" (nama tampilan persis)');
+  if (!id && isId2(name)) id = name.toUpperCase();
+  if (!id) id = (await findByName(name)).PlayFabId;
+  if (!id) return fail17(res, 404, "Pemain tidak ditemukan");
+  return ok2(res, await profileOf(id.toUpperCase()));
+});
+var search2 = w2(async (req, res) => {
+  const name = q(req, "name", "username", "nama", "q");
+  if (!name) throw bad('Parameter "name" wajib diisi (nama tampilan persis)');
+  try {
+    const info3 = await findByName(name);
+    return ok2(res, { found: true, playFabId: info3.PlayFabId, displayName: info3.TitleInfo?.DisplayName || name, avatar: info3.TitleInfo?.AvatarUrl || null, created: info3.Created || null });
+  } catch (e) {
+    if (e instanceof PfError && e.pf === "AccountNotFound") return ok2(res, { found: false, displayName: name }, "Pemain tidak ditemukan");
+    throw e;
+  }
+});
+var leaderboard = w2(async (req, res) => {
+  const s = stat(q(req, "stat", "statistic"), "ArenaScore");
+  const start = Math.max(0, (Number(q(req, "start")) || 1) - 1);
+  const d = await authed("/Client/GetLeaderboard", { StatisticName: s, StartPosition: start, MaxResultsCount: lim2(q(req, "limit"), 20), ProfileConstraints: PROFILE });
+  return ok2(res, { statistic: s, entries: (d.Leaderboard || []).map(row) });
+});
+var around = w2(async (req, res) => {
+  const id = q(req, "id", "playfabid");
+  if (!id) throw bad('Parameter "id" (PlayFab ID) wajib diisi');
+  const s = stat(q(req, "stat", "statistic"), "Level");
+  const d = await authed("/Client/GetLeaderboardAroundPlayer", { StatisticName: s, PlayFabId: id.toUpperCase(), MaxResultsCount: lim2(q(req, "limit"), 10), ProfileConstraints: PROFILE });
+  return ok2(res, { statistic: s, playFabId: id.toUpperCase(), entries: (d.Leaderboard || []).map(row) });
+});
+var catalog4 = w2(async (req, res) => {
+  const d = await authed("/Client/GetCatalogItems", { CatalogVersion: q(req, "version") || "1" });
+  const items = (d.Catalog || []).map((x) => ({ itemId: x.ItemId, displayName: x.DisplayName || null, itemClass: x.ItemClass || null, description: x.Description || null, prices: x.VirtualCurrencyPrices || {} }));
+  return ok2(res, { total: items.length, items });
+});
+var titleData = w2(async (_req, res) => {
+  const d = await authed("/Client/GetTitleData", {});
+  return ok2(res, { keys: Object.keys(d.Data || {}) });
+});
+var time = w2(async (_req, res) => ok2(res, { time: (await authed("/Client/GetTime", {})).Time || null }));
+var galaxyArenaRoutes = {
+  "galaxy-arena": stalk,
+  "galaxy-arena/search": search2,
+  "galaxy-arena/leaderboard": leaderboard,
+  "galaxy-arena/around": around,
+  "galaxy-arena/catalog": catalog4,
+  "galaxy-arena/title-data": titleData,
+  "galaxy-arena/time": time
+};
+
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
@@ -15985,6 +16122,7 @@ var routers = {
   ...prefixed("search", searchExtraRoutes),
   ...prefixed("stalker", stalkerExtraRoutes),
   ...prefixed("finz", finzRoutes),
+  ...prefixed("stalker", galaxyArenaRoutes),
   //@@SPREADS@@
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,

@@ -71,6 +71,8 @@ import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
 // AyakaSync — kategori Finz (diadaptasi dari Finz Tools Scraper oleh IzzXd)
 import { finzRoutes } from './finz/scrape';
+// AyakaSync — Galaxy Arena (PlayFab)
+import { galaxyArenaRoutes } from './stalker/galaxy_arena';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -99,6 +101,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('search', searchExtraRoutes),
     ...prefixed('stalker', stalkerExtraRoutes),
     ...prefixed('finz', finzRoutes),
+    ...prefixed('stalker', galaxyArenaRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
