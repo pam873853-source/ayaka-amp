@@ -8002,6 +8002,7 @@ async function capcutSearch(req, res) {
 var fail12 = (res, code, message) => res.status(code).json({ status: false, message });
 var GETDL = "https://getdl.space";
 var TIKWM = "https://www.tikwm.com";
+var NEXRAY = "https://api.nexray.eu.cc";
 var HEADERS2 = {
   "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36",
   "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -8059,6 +8060,28 @@ async function searchTikwm(query, count, region) {
   }));
   return { source: "tikwm", total: videos.length, has_more: !!j.data.hasMore, videos };
 }
+function nexrayTime(t) {
+  const m = String(t || "").match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/);
+  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) : null;
+}
+async function searchNexray(query, count, _region) {
+  const r = await fetch(`${NEXRAY}/search/tiktok?q=${encodeURIComponent(query)}`, {
+    headers: { "User-Agent": HEADERS2["User-Agent"], Accept: "application/json" },
+    signal: AbortSignal.timeout(3e4)
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.status || !Array.isArray(j.result)) throw new Error(`nexray gagal (HTTP ${r.status})`);
+  const videos = j.result.map((v) => ({
+    id: v.id ? String(v.id) : null,
+    title: v.title || "",
+    author: v.author?.nickname || v.author?.unique_id || null,
+    duration: num2(String(v.duration || "").replace(/\D+/g, "")),
+    play_url: v.data || null,
+    cover_url: v.cover || null,
+    created_at: nexrayTime(v.taken_at)
+  }));
+  return { source: "nexray", total: videos.length, has_more: videos.length >= count, videos };
+}
 async function tiktokSearch(req, res) {
   const q2 = String(req.query.q || req.query.query || req.body?.q || req.body?.query || "").trim();
   if (!q2) return fail12(res, 400, "Parameter q (kata kunci) wajib diisi");
@@ -8066,7 +8089,7 @@ async function tiktokSearch(req, res) {
   const region = String(req.query.region || req.body?.region || "ID").toUpperCase();
   let data = null;
   const errors = [];
-  for (const fn of [searchGetdl, searchTikwm]) {
+  for (const fn of [searchGetdl, searchTikwm, searchNexray]) {
     try {
       const d = await fn(q2, count, region);
       if (d.videos.length) {

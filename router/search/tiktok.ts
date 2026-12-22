@@ -5,7 +5,7 @@
  * Creator: t.me/AyakaSync
  * RestApis: ayakasync-am.my.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * Note: Cari video TikTok berdasarkan kata kunci (sumber getdl.space, cadangan tikwm)
+ * Note: Cari video TikTok berdasarkan kata kunci (sumber getdl.space, cadangan tikwm & nexray)
  */
 import { Request, Response } from '../_types';
 
@@ -13,6 +13,7 @@ const fail = (res: Response, code: number, message: string) => res.status(code).
 
 const GETDL = 'https://getdl.space';
 const TIKWM = 'https://www.tikwm.com';
+const NEXRAY = 'https://api.nexray.eu.cc';
 const HEADERS: Record<string, string> = {
     'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36',
     'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
@@ -89,6 +90,30 @@ async function searchTikwm(query: string, count: number, region: string) {
     return { source: 'tikwm', total: videos.length, has_more: !!j.data.hasMore, videos };
 }
 
+// Cadangan ke-2: nexray (getdl kini wajib fingerprint browser & tikwm diblokir Cloudflare untuk IP server)
+function nexrayTime(t: any) {
+    const m = String(t || '').match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/);
+    return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) : null;
+}
+async function searchNexray(query: string, count: number, _region: string) {
+    const r = await fetch(`${NEXRAY}/search/tiktok?q=${encodeURIComponent(query)}`, {
+        headers: { 'User-Agent': HEADERS['User-Agent'], Accept: 'application/json' },
+        signal: AbortSignal.timeout(30000),
+    });
+    const j: any = await r.json().catch(() => null);
+    if (!r.ok || !j?.status || !Array.isArray(j.result)) throw new Error(`nexray gagal (HTTP ${r.status})`);
+    const videos: Video[] = j.result.map((v: any) => ({
+        id: v.id ? String(v.id) : null,
+        title: v.title || '',
+        author: v.author?.nickname || v.author?.unique_id || null,
+        duration: num(String(v.duration || '').replace(/\D+/g, '')),
+        play_url: v.data || null,
+        cover_url: v.cover || null,
+        created_at: nexrayTime(v.taken_at),
+    }));
+    return { source: 'nexray', total: videos.length, has_more: videos.length >= count, videos };
+}
+
 export default async function tiktokSearch(req: Request, res: Response) {
     const q = String(req.query.q || req.query.query || req.body?.q || req.body?.query || '').trim();
     if (!q) return fail(res, 400, 'Parameter q (kata kunci) wajib diisi');
@@ -98,7 +123,7 @@ export default async function tiktokSearch(req: Request, res: Response) {
 
     let data: Awaited<ReturnType<typeof searchGetdl>> | null = null;
     const errors: string[] = [];
-    for (const fn of [searchGetdl, searchTikwm]) {
+    for (const fn of [searchGetdl, searchTikwm, searchNexray]) {
         try {
             const d = await fn(q, count, region);
             if (d.videos.length) { data = d; break; }
