@@ -1,7 +1,7 @@
 [
     {
         "name": "Berita Terkini",
-        "endpoint": "/api/v1/finz/berita",
+        "endpoint": "/api/v1/berita/berita",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -17,7 +17,7 @@
     },
     {
         "name": "Cuaca",
-        "endpoint": "/api/v1/finz/cuaca",
+        "endpoint": "/api/v1/berita/cuaca",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -33,7 +33,7 @@
     },
     {
         "name": "Cari Kota",
-        "endpoint": "/api/v1/finz/kota",
+        "endpoint": "/api/v1/berita/kota",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -49,7 +49,7 @@
     },
     {
         "name": "Lirik Lagu",
-        "endpoint": "/api/v1/finz/lirik",
+        "endpoint": "/api/v1/berita/lirik",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -71,7 +71,7 @@
     },
     {
         "name": "Saran Lirik",
-        "endpoint": "/api/v1/finz/lirik-suggest",
+        "endpoint": "/api/v1/berita/lirik-suggest",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -93,7 +93,7 @@
     },
     {
         "name": "Lirik OVH",
-        "endpoint": "/api/v1/finz/lirik-ovh",
+        "endpoint": "/api/v1/berita/lirik-ovh",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -115,7 +115,7 @@
     },
     {
         "name": "Daftar Mata Uang",
-        "endpoint": "/api/v1/finz/currencies",
+        "endpoint": "/api/v1/berita/currencies",
         "filename": "scrape",
         "method": "GET",
         "params": [],
@@ -124,7 +124,7 @@
     },
     {
         "name": "Kurs Mata Uang",
-        "endpoint": "/api/v1/finz/kurs",
+        "endpoint": "/api/v1/berita/kurs",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -152,7 +152,7 @@
     },
     {
         "name": "Semua Kurs",
-        "endpoint": "/api/v1/finz/kurs-all",
+        "endpoint": "/api/v1/berita/kurs-all",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -168,7 +168,7 @@
     },
     {
         "name": "Jadwal Shalat",
-        "endpoint": "/api/v1/finz/jadwal-shalat",
+        "endpoint": "/api/v1/berita/jadwal-shalat",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -190,7 +190,7 @@
     },
     {
         "name": "Jadwal Bola",
-        "endpoint": "/api/v1/finz/bola",
+        "endpoint": "/api/v1/berita/bola",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -212,7 +212,7 @@
     },
     {
         "name": "Brat",
-        "endpoint": "/api/v1/finz/brat",
+        "endpoint": "/api/v1/berita/brat",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -228,7 +228,7 @@
     },
     {
         "name": "Brat Video",
-        "endpoint": "/api/v1/finz/bratvid",
+        "endpoint": "/api/v1/berita/bratvid",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -243,8 +243,8 @@
         "description": "Brat animasi (GIF)."
     },
     {
-        "name": "Downloader Finz",
-        "endpoint": "/api/v1/finz/download",
+        "name": "Downloader",
+        "endpoint": "/api/v1/berita/download",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -262,20 +262,20 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Downloader multi-platform."
+        "description": "(butuh BERITA_TOKEN di server) Downloader multi-platform."
     },
     {
         "name": "Info Gempa",
-        "endpoint": "/api/v1/finz/gempa",
+        "endpoint": "/api/v1/berita/gempa",
         "filename": "scrape",
         "method": "GET",
         "params": [],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Info gempa terkini."
+        "description": "(butuh BERITA_TOKEN di server) Info gempa terkini."
     },
     {
         "name": "Kode Pos",
-        "endpoint": "/api/v1/finz/kodepos",
+        "endpoint": "/api/v1/berita/kodepos",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -287,11 +287,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Cari kode pos."
+        "description": "(butuh BERITA_TOKEN di server) Cari kode pos."
     },
     {
         "name": "Whois Domain",
-        "endpoint": "/api/v1/finz/whois",
+        "endpoint": "/api/v1/berita/whois",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -303,11 +303,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Cek data whois domain."
+        "description": "(butuh BERITA_TOKEN di server) Cek data whois domain."
     },
     {
         "name": "Text to Speech",
-        "endpoint": "/api/v1/finz/tts",
+        "endpoint": "/api/v1/berita/tts",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -325,11 +325,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Ubah teks jadi suara."
+        "description": "(butuh BERITA_TOKEN di server) Ubah teks jadi suara."
     },
     {
         "name": "Chord Gitar",
-        "endpoint": "/api/v1/finz/chord",
+        "endpoint": "/api/v1/berita/chord",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -341,11 +341,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Cari chord lagu."
+        "description": "(butuh BERITA_TOKEN di server) Cari chord lagu."
     },
     {
         "name": "Spotify Search",
-        "endpoint": "/api/v1/finz/spotify-search",
+        "endpoint": "/api/v1/berita/spotify-search",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -357,11 +357,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Cari lagu Spotify."
+        "description": "(butuh BERITA_TOKEN di server) Cari lagu Spotify."
     },
     {
         "name": "TikTok User Finder",
-        "endpoint": "/api/v1/finz/tiktokfinder",
+        "endpoint": "/api/v1/berita/tiktokfinder",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -373,11 +373,11 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Cari info user TikTok."
+        "description": "(butuh BERITA_TOKEN di server) Cari info user TikTok."
     },
     {
         "name": "Google Drive",
-        "endpoint": "/api/v1/finz/gdrive",
+        "endpoint": "/api/v1/berita/gdrive",
         "filename": "scrape",
         "method": "GET",
         "params": [
@@ -389,6 +389,6 @@
             }
         ],
         "response": "json",
-        "description": "(butuh FINZ_TOKEN di server) Link unduh Google Drive."
+        "description": "(butuh BERITA_TOKEN di server) Link unduh Google Drive."
     }
 ]

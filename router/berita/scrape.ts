@@ -3,14 +3,14 @@
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * Kategori "Finz" — endpoint tools (berita, cuaca, lirik, kurs, jadwal shalat, bola, brat, dll.)
- * Semua diakses lewat server Ayaka: <baseUrl>/finz/<nama>?apikey=amk_xxx
+ * Kategori "Berita" — endpoint tools (berita, cuaca, lirik, kurs, jadwal shalat, bola, brat, dll.)
+ * Semua diakses lewat server Ayaka: <baseUrl>/berita/<nama>?apikey=amk_xxx
  *
  * Kredit sumber: diadaptasi dari "Finz Tools Scraper" oleh IzzXd
  * (base https://www.finz.web.id, saluran https://whatsapp.com/channel/0029VbDyL6d9RZAh3JjEM325).
  *
- * Fitur login Finz (gempa, kodepos, whois, tts, chord, downloader, dll.) butuh env FINZ_TOKEN
- * (token akun finz.web.id). Bila kosong, endpoint tsb membalas 503 dengan pesan jelas.
+ * Fitur login (gempa, kodepos, whois, tts, chord, downloader, dll.) butuh env BERITA_TOKEN
+ * (token akun finz.web.id; FINZ_TOKEN lama tetap dibaca). Bila kosong, endpoint tsb membalas 503 dengan pesan jelas.
  */
 import axios from 'axios';
 import { ok, fail, q, wrap, bad, Handler, UA, sendImage } from '../_ayaka';
@@ -18,11 +18,11 @@ import { ok, fail, q, wrap, bad, Handler, UA, sendImage } from '../_ayaka';
 const BASE = 'https://www.finz.web.id';
 const HEADERS = { 'User-Agent': UA, Accept: 'application/json', Referer: BASE + '/' };
 
-async function finz(path: string, opt: { login?: boolean; method?: string; body?: any } = {}) {
+async function upstream(path: string, opt: { login?: boolean; method?: string; body?: any } = {}) {
     const headers: Record<string, string> = { ...HEADERS };
     if (opt.login) {
-        const token = process.env.FINZ_TOKEN || '';
-        if (!token) { const e: any = new Error('Fitur ini belum aktif di server (FINZ_TOKEN belum diisi)'); e.code = 503; throw e; }
+        const token = process.env.BERITA_TOKEN || process.env.FINZ_TOKEN || '';
+        if (!token) { const e: any = new Error('Fitur ini belum aktif di server (token belum diisi)'); e.code = 503; throw e; }
         headers.Authorization = 'Bearer ' + token;
     }
     if (opt.body) headers['Content-Type'] = 'application/json';
@@ -55,15 +55,15 @@ const w = (fn: Handler): Handler => wrap(async (req, res) => {
     }
 });
 
-// ---------- fitur tamu (tanpa login Finz) ----------
+// ---------- fitur tamu (tanpa login) ----------
 const berita = w(async (req, res) => {
-    const data = await finz('/api/news');
+    const data = await upstream('/api/news');
     const items = Array.isArray(data.items) ? data.items : [];
     return ok(res, { total: items.length, results: items.slice(0, clamp(q(req, 'limit'), 10, 50)) });
 });
 
 async function geo(name: string) {
-    const data = await finz('/api/ext?a=geo&name=' + encodeURIComponent(name));
+    const data = await upstream('/api/ext?a=geo&name=' + encodeURIComponent(name));
     return Array.isArray(data.results) ? data.results : [];
 }
 
@@ -84,7 +84,7 @@ const cuaca = w(async (req, res) => {
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
         forecast_days: '7', timezone: place.timezone || 'auto'
     });
-    const f = await finz('/api/ext?a=forecast&' + qs.toString());
+    const f = await upstream('/api/ext?a=forecast&' + qs.toString());
     return ok(res, {
         city: place.name, region: place.admin1 || '', country: place.country || '',
         latitude: place.latitude, longitude: place.longitude, timezone: f.timezone || place.timezone || '',
@@ -94,7 +94,7 @@ const cuaca = w(async (req, res) => {
 
 const lirik = w(async (req, res) => {
     const query = need(q(req, 'q', 'query', 'judul'), 'q');
-    const data = await finz('/api/ext?a=lrclib&q=' + encodeURIComponent(query));
+    const data = await upstream('/api/ext?a=lrclib&q=' + encodeURIComponent(query));
     const items = Array.isArray(data) ? data : [];
     return ok(res, {
         query, total: items.length,
@@ -108,7 +108,7 @@ const lirik = w(async (req, res) => {
 
 const lirikSuggest = w(async (req, res) => {
     const query = need(q(req, 'q', 'query'), 'q');
-    const data = await finz('/api/ext?a=ovh_suggest&q=' + encodeURIComponent(query));
+    const data = await upstream('/api/ext?a=ovh_suggest&q=' + encodeURIComponent(query));
     const items = Array.isArray(data.data) ? data.data : [];
     return ok(res, {
         query, total: items.length,
@@ -122,13 +122,13 @@ const lirikSuggest = w(async (req, res) => {
 const lirikOvh = w(async (req, res) => {
     const artist = need(q(req, 'artist', 'artis'), 'artist');
     const title = need(q(req, 'title', 'judul'), 'title');
-    const data = await finz('/api/ext?a=lyrics_ovh&artist=' + encodeURIComponent(artist) + '&title=' + encodeURIComponent(title));
+    const data = await upstream('/api/ext?a=lyrics_ovh&artist=' + encodeURIComponent(artist) + '&title=' + encodeURIComponent(title));
     if (!data.lyrics) throw bad('Lirik tidak ditemukan');
     return ok(res, { artist, title, lyrics: data.lyrics });
 });
 
 const currencies = w(async (_req, res) => {
-    const data = await finz('/api/ext?a=fx_currencies');
+    const data = await upstream('/api/ext?a=fx_currencies');
     return ok(res, { total: Object.keys(data).length, results: data });
 });
 
@@ -136,7 +136,7 @@ const kurs = w(async (req, res) => {
     const from = need(q(req, 'from', 'dari'), 'from').toUpperCase();
     const to = need(q(req, 'to', 'ke'), 'to').toUpperCase();
     const amount = Number(q(req, 'amount', 'jumlah')) || 1;
-    const data = await finz('/api/ext?a=fx_latest&base=' + encodeURIComponent(from) + '&symbols=' + encodeURIComponent(to));
+    const data = await upstream('/api/ext?a=fx_latest&base=' + encodeURIComponent(from) + '&symbols=' + encodeURIComponent(to));
     const rate = data.rates?.[to];
     if (rate == null) throw bad('Kurs tidak ditemukan');
     return ok(res, { from, to, amount, rate, converted: amount * rate, date: data.date || '' });
@@ -144,7 +144,7 @@ const kurs = w(async (req, res) => {
 
 const kursAll = w(async (req, res) => {
     const base = (q(req, 'base') || 'USD').toUpperCase();
-    const data = await finz('/api/ext?a=er_latest&base=' + encodeURIComponent(base));
+    const data = await upstream('/api/ext?a=er_latest&base=' + encodeURIComponent(base));
     return ok(res, { base: data.base_code || base, updated: data.time_last_update_utc || '', rates: data.rates || {} });
 });
 
@@ -152,7 +152,7 @@ const jadwalShalat = w(async (req, res) => {
     const city = need(q(req, 'kota', 'city'), 'kota');
     const day = q(req, 'tanggal', 'date') || todayJkt('dmy');
     if (!/^\d{2}-\d{2}-\d{4}$/.test(day)) throw bad('Format tanggal harus dd-mm-yyyy');
-    const data = await finz('/api/ext?a=prayer&p=timingsByCity/' + encodeURIComponent(day) + '&city=' + encodeURIComponent(city) + '&country=Indonesia&method=20');
+    const data = await upstream('/api/ext?a=prayer&p=timingsByCity/' + encodeURIComponent(day) + '&city=' + encodeURIComponent(city) + '&country=Indonesia&method=20');
     const d = data.data || {};
     return ok(res, { city, date: day, readableDate: d.date?.readable || '', hijri: d.date?.hijri?.date || '', timings: d.timings || {}, timezone: d.meta?.timezone || '' });
 });
@@ -161,9 +161,9 @@ const bola = w(async (req, res) => {
     const day = q(req, 'tanggal', 'date') || todayJkt('ymd');
     if (!/^\d{8}$/.test(day)) throw bad('Format tanggal harus yyyymmdd');
     let data: any;
-    try { data = await finz('/api/ext?a=espn&league=all&dates=' + day + '&limit=200'); }
+    try { data = await upstream('/api/ext?a=espn&league=all&dates=' + day + '&limit=200'); }
     catch {
-        // cadangan: ESPN langsung (proxy Finz kadang diblokir ESPN)
+        // cadangan: ESPN langsung (sumber utama kadang diblokir ESPN)
         data = (await axios.get(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${day}&limit=200`, { timeout: 20000, headers: { 'User-Agent': UA } })).data;
     }
     const events = Array.isArray(data?.events) ? data.events : [];
@@ -190,7 +190,7 @@ const bratImg = (video: boolean): Handler => w(async (req, res) => {
     return sendImage(res, buf, String(r.headers['content-type'] || (video ? 'image/gif' : 'image/png')));
 });
 
-// ---------- fitur login Finz (butuh env FINZ_TOKEN) ----------
+// ---------- fitur login (butuh env BERITA_TOKEN) ----------
 const DOWNLOADERS: Record<string, string> = {
     youtube: '/api/youtube', tiktok: '/api/ext?a=tiktok', instagram: '/api/instagram', facebook: '/api/facebook',
     twitter: '/api/twitter', snackvideo: '/api/snackvideo', applemusic: '/api/applemusic', spotify: '/api/spotify',
@@ -205,41 +205,41 @@ const download = w(async (req, res) => {
     if (!DOWNLOADERS[platform]) throw bad('Platform harus: ' + Object.keys(DOWNLOADERS).join(', '));
     let path = DOWNLOADERS[platform] + (DOWNLOADERS[platform].includes('?') ? '&url=' : '?url=') + encodeURIComponent(url);
     if (platform === 'youtube') path += '&info=1';
-    return ok(res, { platform, data: strip(await finz(path, { login: true })) });
+    return ok(res, { platform, data: strip(await upstream(path, { login: true })) });
 });
-const gempa = w(async (_req, res) => ok(res, strip(await finz('/api/chess?route=gempa', { login: true }))));
+const gempa = w(async (_req, res) => ok(res, strip(await upstream('/api/chess?route=gempa', { login: true }))));
 const kodepos = w(async (req, res) => {
     const query = need(q(req, 'q', 'query'), 'q');
-    const d = await finz('/api/chess?route=kodepos&q=' + encodeURIComponent(query), { login: true });
+    const d = await upstream('/api/chess?route=kodepos&q=' + encodeURIComponent(query), { login: true });
     return ok(res, { query, total: d.total ?? (d.results || []).length, results: d.results || [] });
 });
 const whois = w(async (req, res) => {
     const domain = need(q(req, 'domain'), 'domain');
-    return ok(res, { domain, data: strip(await finz('/api/whois', { login: true, method: 'POST', body: { domain } })) });
+    return ok(res, { domain, data: strip(await upstream('/api/whois', { login: true, method: 'POST', body: { domain } })) });
 });
 const tts = w(async (req, res) => {
     const text = need(q(req, 'text', 'teks'), 'text');
     const lang = q(req, 'lang') || 'id';
-    return ok(res, { text, lang, data: strip(await finz('/api/tts', { login: true, method: 'POST', body: { text, lang, slow: false } })) });
+    return ok(res, { text, lang, data: strip(await upstream('/api/tts', { login: true, method: 'POST', body: { text, lang, slow: false } })) });
 });
 const chord = w(async (req, res) => {
     const query = need(q(req, 'q', 'query'), 'q');
-    return ok(res, { query, data: strip(await finz('/api/chord?q=' + encodeURIComponent(query), { login: true })) });
+    return ok(res, { query, data: strip(await upstream('/api/chord?q=' + encodeURIComponent(query), { login: true })) });
 });
 const spotifySearch = w(async (req, res) => {
     const query = need(q(req, 'q', 'query'), 'q');
-    return ok(res, { query, data: strip(await finz('/api/spotify?action=search&q=' + encodeURIComponent(query), { login: true })) });
+    return ok(res, { query, data: strip(await upstream('/api/spotify?action=search&q=' + encodeURIComponent(query), { login: true })) });
 });
 const tiktokFinder = w(async (req, res) => {
     const username = need(q(req, 'username', 'user'), 'username').replace(/^@/, '');
-    return ok(res, { username, data: strip(await finz('/api/tiktokfinder', { login: true, method: 'POST', body: { username } })) });
+    return ok(res, { username, data: strip(await upstream('/api/tiktokfinder', { login: true, method: 'POST', body: { username } })) });
 });
 const gdrive = w(async (req, res) => {
     const url = need(q(req, 'url'), 'url');
-    return ok(res, { url, data: strip(await finz('/api/chess?route=gdrive&url=' + encodeURIComponent(url), { login: true })) });
+    return ok(res, { url, data: strip(await upstream('/api/chess?route=gdrive&url=' + encodeURIComponent(url), { login: true })) });
 });
 
-export const finzRoutes: Record<string, Handler> = {
+export const beritaRoutes: Record<string, Handler> = {
     berita, cuaca, kota, lirik, 'lirik-suggest': lirikSuggest, 'lirik-ovh': lirikOvh,
     currencies, kurs, 'kurs-all': kursAll, 'jadwal-shalat': jadwalShalat, bola,
     brat: bratImg(false), bratvid: bratImg(true),

@@ -69,8 +69,8 @@ import { mailRoutes } from './mail/mail';
 import { playchRoutes } from './download/playch';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
-// AyakaSync — kategori Finz (diadaptasi dari Finz Tools Scraper oleh IzzXd)
-import { finzRoutes } from './finz/scrape';
+// AyakaSync — kategori Berita (berita, cuaca, lirik, kurs, jadwal shalat, bola, brat, dll.)
+import { beritaRoutes } from './berita/scrape';
 // AyakaSync — Galaxy Arena (PlayFab)
 import { galaxyArenaRoutes } from './stalker/galaxy_arena';
 // AyakaSync — Ebook BacaGratis (bacagratis.my.id)
@@ -102,7 +102,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('islamic', islamicExtraRoutes),
     ...prefixed('search', searchExtraRoutes),
     ...prefixed('stalker', stalkerExtraRoutes),
-    ...prefixed('finz', finzRoutes),
+    ...prefixed('berita', beritaRoutes),
     ...prefixed('stalker', galaxyArenaRoutes),
     ...prefixed('search', ebookRoutes),
     //@@SPREADS@@

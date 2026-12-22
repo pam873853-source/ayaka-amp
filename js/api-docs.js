@@ -296,8 +296,8 @@ const REST_FOLDERS = [
     ['cek', 'Cek'], ['canvas', 'Canvas'],
     // AyakaSync (padanan endpoint BetaBotz-MD2, diproses server sendiri)
     ['news', 'News'], ['primbon', 'Primbon'], ['emoji', 'Emoji'],
-    // AyakaSync (kategori Finz)
-    ['finz', 'Finz']
+    // AyakaSync (kategori Berita)
+    ['berita', 'Berita']
 ];
 const REST_DESC = {
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
