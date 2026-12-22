@@ -29,7 +29,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=hero3">
+    <link rel="stylesheet" href="/css/style.css?v=hero4">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -1733,7 +1733,7 @@
 
         <header id="ld-top" class="ld-wrap ld-hero">
             <span class="ld-pill"><span class="ld-dot"></span> Server online · aktivasi otomatis 24 jam</span>
-            <h1 class="ld-h1-box">AYAKA REST API.<br><span class="ld-hl ld-hl-dark">RATUSAN ENDPOINT</span><br><span class="ld-hl ld-hl-light">TANPA RIBET.</span></h1>
+            <h1 class="ld-h1-box">AYAKA REST API.<br><span class="ld-hl ld-hl-dark">ENDPOINT SIAP PAKAI</span><br><span class="ld-hl ld-hl-light">TANPA RIBET.</span></h1>
             <p>Aktivasi premium 1 tahun cukup pakai Gmail. Kirim magic link, tempel, beres. Tanpa kata sandi, tanpa install aplikasi tambahan.</p>
             <div class="ld-cta">
                 <button type="button" onclick="enterApp('aktivasi')" class="ld-btn ld-btn-p">Mulai Aktivasi <span class="ld-arr">→</span></button>
@@ -1841,6 +1841,8 @@
                 });
             }
             walk(h1);
+            // Blok hitam / putih muncul bareng huruf pertamanya
+            Array.prototype.forEach.call(h1.querySelectorAll('.ld-hl'), function(b){ var c=b.querySelector('.ld-ch'); if(c) b.style.setProperty('--i', c.style.getPropertyValue('--i')); });
             window.__playHeroTitle=function(){ h1.classList.remove('ld-h1-play','ld-h1-out'); void h1.offsetWidth; h1.classList.add('ld-h1-play'); };
             // Ulangi animasi setiap judul masuk layar lagi (scroll ke bawah / ke atas)
             if('IntersectionObserver' in window){
