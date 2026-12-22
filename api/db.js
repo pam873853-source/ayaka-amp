@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, getStat, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
 import { fluxpayEnabled, createQrisCharge, getTransaction, cancelTransaction, mapStatus } from './_lib/fluxpay.js';
-import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter, claimPaidOrders } from './_lib/account.js';
+import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter, claimPaidOrders, sweepIdleFree } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
@@ -234,7 +234,24 @@ async function syncFluxpayOrder(row) {
 }
 export { syncFluxpayOrder };
 
+// Cron harian Vercel (GET /api/db?action=cronIdleSweep) → Auto Account Cleaner.
+// Bila env CRON_SECRET diisi, Vercel mengirim header Authorization: Bearer <CRON_SECRET>.
+async function handleCron(req, res) {
+    const secret = process.env.CRON_SECRET;
+    const auth = String(req.headers?.authorization || '');
+    const ua = String(req.headers?.['user-agent'] || '');
+    const okAuth = secret ? auth === `Bearer ${secret}` : ua.startsWith('vercel-cron');
+    if (!okAuth) return res.status(401).json({ success: false, error: 'Unauthorized' });
+    if (!sql) return res.status(503).json({ error: 'Database not configured' });
+    try {
+        await ensureTables(); await ensureSiteTables();
+        const r = await sweepIdleFree(sql, { force: !!secret });
+        return res.status(200).json({ success: true, ...r });
+    } catch (e) { return res.status(500).json({ success: false, error: e.message }); }
+}
+
 export default async function handler(req, res) {
+    if (req.method === 'GET' && String(req.query?.action || '') === 'cronIdleSweep') return handleCron(req, res);
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     if (!sql) return res.status(503).json({ error: 'Database not configured' });
 
@@ -245,6 +262,8 @@ export default async function handler(req, res) {
 
     // ---------- Status situs, maintenance & verifikasi ----------
     try { await ensureSiteTables(); } catch (e) { return res.status(500).json({ error: 'Site table init failed', detail: e.message }); }
+    // Auto Account Cleaner cadangan (selain cron): jalan maksimal 1x / 6 jam, tidak menggagalkan request
+    if (action === 'getSiteStatus' || action === 'getActivationFeed') { try { await sweepIdleFree(sql); } catch (e) { console.error('idle sweep', e.message); } }
     const PUBLIC_ACTIONS = ['getSiteStatus', 'leavePresence', 'updatePresence', 'getActiveVisitors', 'recordUptime', 'getUptimeStats'];
     const admin = isAdmin(data);
     if (!admin && !PUBLIC_ACTIONS.includes(action) && !action?.startsWith('admin')) {
@@ -295,7 +314,7 @@ export default async function handler(req, res) {
                 const r = await authWithPassword(sql, req, res, data);
                 return res.status(r.status).json(r.body);
             }
-            case 'me':            { res.setHeader('Cache-Control', 'no-store'); const r = await me(sql, req, res); return res.status(r.status).json(r.body); }
+            case 'me':            { res.setHeader('Cache-Control', 'no-store'); const r = await me(sql, req, res); try { await sweepIdleFree(sql); } catch (e) { console.error('idle sweep', e.message); } return res.status(r.status).json(r.body); }
             case 'logout':        { const r = await logout(sql, req, res, data); return res.status(r.status).json(r.body); }
             case 'mySessions':    { res.setHeader('Cache-Control', 'no-store'); const r = await mySessions(sql, req); return res.status(r.status).json(r.body); }
             case 'revokeSession': { const r = await revokeSession(sql, req, data); return res.status(r.status).json(r.body); }

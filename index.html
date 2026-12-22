@@ -29,7 +29,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=community1">
+    <link rel="stylesheet" href="/css/style.css?v=cleaner1">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -1324,6 +1324,34 @@
             <p id="api-key-note" class="ak-note hidden">Key baru hanya ditampilkan sekali dan tersimpan di browser ini. Simpan di tempat aman.</p>
         </section>
 
+        <!-- AUTO ACCOUNT CLEANER: akun Free yang menganggur 7 hari dihapus otomatis -->
+        <section id="idle-cleaner" class="ic-card" aria-labelledby="ic-title">
+            <span class="ic-shine" aria-hidden="true"></span>
+            <div class="ic-head">
+                <div class="ic-icon" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></div>
+                <div class="ic-head-txt">
+                    <span class="ic-label"><span class="ic-dot"></span>AUTO ACCOUNT CLEANER</span>
+                    <h3 id="ic-title" class="ic-title">Akun free yang nganggur dibersihin</h3>
+                </div>
+                <span id="ic-badge" class="ic-badge">Hari ke-0</span>
+            </div>
+            <p class="ic-desc">Server juga butuh ruang lega. Akun <b>FREE</b> yang udah lama ngilang tanpa kabar bakal disapu bersih otomatis. Tenang, cukup pakai apikey kamu sesekali biar tetep aman. Akun dianggap pasif kalau:</p>
+            <div class="ic-sim">
+                <div class="ic-sim-head"><span>SIMULASI HITUNGAN</span><span>1 MINGGU</span></div>
+                <div id="ic-days" class="ic-days">
+                    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                </div>
+                <span id="ic-pill" class="ic-pill">Hitungan jalan</span>
+                <p id="ic-caption" class="ic-caption" aria-live="polite">Akun free lagi anteng, hitungan jalan&hellip;</p>
+            </div>
+            <ul class="ic-rules">
+                <li><i class="fa-solid fa-check"></i> Masih di paket Free</li>
+                <li><i class="fa-solid fa-check"></i> Gak ada hit API, login, atau aktivasi sama sekali selama 1 minggu</li>
+            </ul>
+            <p id="ic-status" class="ic-status hidden"></p>
+            <p class="ic-foot">*Akun Pro, Enterprise, Max, Ultimate, dan Admin aman dari penghapusan.</p>
+        </section>
+
         <!-- SESI LOGIN (dipindah ke paling bawah Profil) -->
         <section id="profile-session-card" class="neo-card p-5 bg-white space-y-4">
             <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">INFO SESI LOGIN</span>
@@ -1924,6 +1952,7 @@
     <script src="/js/activation-feed.js?v=1"></script>
     <script src="/js/dist-status.js?v=1"></script>
     <script src="/js/pull-refresh.js?v=1"></script>
+    <script src="/js/idle-cleaner.js?v=1"></script>
 
     <!-- ============ INLINE FALLBACK SCRIPT (LOGIKA ADMIN & DISKON) ============ -->
     <script>

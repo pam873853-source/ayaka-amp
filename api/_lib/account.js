@@ -662,3 +662,76 @@ export async function getAvatar(sql, req) {
     if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
     return { status: 200, body: { success: true, avatar: s.user.avatar || null, avatarVer: s.user.avatar_updated_at == null ? 0 : Number(s.user.avatar_updated_at) } };
 }
+
+// ---------------- Auto Account Cleaner ----------------
+// Akun FREE yang menganggur 7 hari dihapus otomatis.
+// Aktivitas = hit API key, login / buka web (heartbeat sesi), aktivasi, klaim Starter, atau tanggal daftar.
+// Aman dari penghapusan: Plan berbayar aktif (Pro, Enterprise, Max, Ultimate), Tambah Limit aktif,
+// pesanan yang masih diproses / lunas belum diterapkan, dan email di env PROTECTED_EMAILS (admin).
+export const IDLE_DELETE_MS = 7 * DAY_MS;
+const IDLE_SWEEP_EVERY_MS = 6 * 3600 * 1000;
+
+export async function sweepIdleFree(sql, { force = false, dryRun = false } = {}) {
+    const now = Date.now();
+    if (!force && !dryRun) {
+        // Throttle lintas instance: maksimal 1x tiap 6 jam
+        await sql`INSERT INTO site_settings (key, value, updated_at) VALUES ('idle_sweep_at', '0', 0) ON CONFLICT (key) DO NOTHING`;
+        const lock = await sql`UPDATE site_settings SET value = ${String(now)}, updated_at = ${now}
+            WHERE key = 'idle_sweep_at' AND COALESCE(NULLIF(value, '')::bigint, 0) < ${now - IDLE_SWEEP_EVERY_MS} RETURNING key`;
+        if (!lock.length) return { skipped: true, deleted: 0 };
+    }
+    const cutoff = now - IDLE_DELETE_MS;
+    const protectedEmails = String(process.env.PROTECTED_EMAILS || process.env.ADMIN_EMAILS || '')
+        .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const reg = await sql`SELECT to_regclass('public.api_keys') AS k, to_regclass('public.payments') AS p`;
+    const hasKeys = !!reg[0]?.k, hasPay = !!reg[0]?.p;
+    // Kandidat: tidak berbayar aktif & aktivitas terakhir sebelum batas
+    const rows = await sql`SELECT u.user_id, lower(u.email) AS email, u.created_at, u.starter_claimed_at,
+            (SELECT MAX(s.last_seen) FROM sessions s WHERE s.user_id = u.user_id) AS sess_t,
+            (SELECT MAX(a.timestamp) FROM activations a WHERE a.user_id = u.user_id OR lower(a.user_email) = lower(u.email)) AS act_t
+        FROM users u
+        WHERE NOT (u.plan IN ('pro', 'enterprise', 'max', 'ultimate') AND COALESCE(u.plan_expires_at, 0) > ${now})
+          AND COALESCE(u.addon_expires_at, 0) <= ${now}
+          AND u.created_at < ${cutoff}
+          AND COALESCE(u.starter_claimed_at, 0) < ${cutoff}
+          AND u.updated_at < ${cutoff}
+        ORDER BY u.updated_at ASC LIMIT 1000`;
+    const victims = [];
+    for (const r of rows) {
+        if (protectedEmails.includes(r.email)) continue;
+        if (Number(r.sess_t || 0) >= cutoff || Number(r.act_t || 0) >= cutoff) continue;
+        if (hasKeys) {
+            const k = await sql`SELECT MAX(COALESCE(last_used_at, created_at)) AS t FROM api_keys WHERE lower(owner_email) = ${r.email}`;
+            if (Number(k[0]?.t || 0) >= cutoff) continue;
+        }
+        if (hasPay) {
+            const p = await sql`SELECT 1 FROM payments WHERE lower(user_email) = ${r.email}
+                AND (status IN ('pending', 'waiting') OR (status = 'paid' AND applied = FALSE)
+                     OR COALESCE(updated_at, timestamp) >= ${cutoff}) LIMIT 1`;
+            if (p.length) continue;
+        }
+        victims.push(r);
+    }
+    if (dryRun) return { dryRun: true, candidates: victims.length };
+    let deleted = 0;
+    for (const v of victims) {
+        try {
+            // Hapus ulang dengan syarat yang sama (atomik terhadap login / upgrade yang baru terjadi)
+            const d = await sql`DELETE FROM users WHERE user_id = ${v.user_id}
+                AND NOT (plan IN ('pro', 'enterprise', 'max', 'ultimate') AND COALESCE(plan_expires_at, 0) > ${now})
+                AND COALESCE(addon_expires_at, 0) <= ${now} AND updated_at < ${cutoff}
+                AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = ${v.user_id} AND s.last_seen >= ${cutoff})
+                RETURNING user_id`;
+            if (!d.length) continue;
+            deleted++;
+            await sql`DELETE FROM sessions WHERE user_id IS NULL AND lower(email) = ${v.email}`;
+            const left = await sql`SELECT 1 FROM users WHERE lower(email) = ${v.email} LIMIT 1`;
+            if (!left.length && hasKeys) await sql`DELETE FROM api_keys WHERE lower(owner_email) = ${v.email}`;
+        } catch (e) { console.error('idle sweep', v.user_id, e.message); }
+    }
+    if (deleted) {
+        await sql`INSERT INTO site_stats (key, value, updated_at) VALUES ('idle_accounts_deleted', ${deleted}, ${now})
+            ON CONFLICT (key) DO UPDATE SET value = site_stats.value + ${deleted}, updated_at = ${now}`;
+    }
+    return { deleted, checked: rows.length };
+}

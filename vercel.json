@@ -43,5 +43,11 @@
             "maxDuration": 60,
             "includeFiles": "{node_modules/@sparticuz/chromium/bin/**,assets/fonts/**}"
         }
-    }
+    },
+    "crons": [
+        {
+            "path": "/api/db?action=cronIdleSweep",
+            "schedule": "0 19 * * *"
+        }
+    ]
 }
