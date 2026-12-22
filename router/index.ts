@@ -69,6 +69,8 @@ import { mailRoutes } from './mail/mail';
 import { playchRoutes } from './download/playch';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
+// AyakaSync — kategori Finz (diadaptasi dari Finz Tools Scraper oleh IzzXd)
+import { finzRoutes } from './finz/scrape';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -96,6 +98,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('islamic', islamicExtraRoutes),
     ...prefixed('search', searchExtraRoutes),
     ...prefixed('stalker', stalkerExtraRoutes),
+    ...prefixed('finz', finzRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,

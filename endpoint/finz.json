@@ -1,0 +1,394 @@
+[
+    {
+        "name": "Berita Terkini",
+        "endpoint": "/api/v1/finz/berita",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah berita (maks 50)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Berita terkini Indonesia."
+    },
+    {
+        "name": "Cuaca",
+        "endpoint": "/api/v1/finz/cuaca",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "kota",
+                "required": true,
+                "description": "Nama kota",
+                "example": "Denpasar"
+            }
+        ],
+        "response": "json",
+        "description": "Cuaca sekarang + prakiraan 7 hari."
+    },
+    {
+        "name": "Cari Kota",
+        "endpoint": "/api/v1/finz/kota",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Nama kota",
+                "example": "Denpasar"
+            }
+        ],
+        "response": "json",
+        "description": "Cari koordinat & zona waktu kota."
+    },
+    {
+        "name": "Lirik Lagu",
+        "endpoint": "/api/v1/finz/lirik",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul / artis",
+                "example": "separuh aku"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil (maks 10)",
+                "example": "3"
+            }
+        ],
+        "response": "json",
+        "description": "Lirik biasa + lirik tersinkron (LRC)."
+    },
+    {
+        "name": "Saran Lirik",
+        "endpoint": "/api/v1/finz/lirik-suggest",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "noah"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil (maks 25)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Saran lagu (judul, artis, album, cover, preview)."
+    },
+    {
+        "name": "Lirik OVH",
+        "endpoint": "/api/v1/finz/lirik-ovh",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "artist",
+                "required": true,
+                "description": "Nama artis",
+                "example": "Coldplay"
+            },
+            {
+                "name": "title",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "Yellow"
+            }
+        ],
+        "response": "json",
+        "description": "Lirik dari lyrics.ovh."
+    },
+    {
+        "name": "Daftar Mata Uang",
+        "endpoint": "/api/v1/finz/currencies",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Daftar kode mata uang."
+    },
+    {
+        "name": "Kurs Mata Uang",
+        "endpoint": "/api/v1/finz/kurs",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "from",
+                "required": true,
+                "description": "Kode asal",
+                "example": "USD"
+            },
+            {
+                "name": "to",
+                "required": true,
+                "description": "Kode tujuan",
+                "example": "IDR"
+            },
+            {
+                "name": "amount",
+                "required": false,
+                "description": "Jumlah",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Konversi mata uang."
+    },
+    {
+        "name": "Semua Kurs",
+        "endpoint": "/api/v1/finz/kurs-all",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "base",
+                "required": false,
+                "description": "Mata uang dasar",
+                "example": "USD"
+            }
+        ],
+        "response": "json",
+        "description": "Semua kurs terhadap mata uang dasar."
+    },
+    {
+        "name": "Jadwal Shalat",
+        "endpoint": "/api/v1/finz/jadwal-shalat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "kota",
+                "required": true,
+                "description": "Nama kota",
+                "example": "Denpasar"
+            },
+            {
+                "name": "tanggal",
+                "required": false,
+                "description": "dd-mm-yyyy (default hari ini)",
+                "example": "22-12-2026"
+            }
+        ],
+        "response": "json",
+        "description": "Jadwal shalat (metode Kemenag)."
+    },
+    {
+        "name": "Jadwal Bola",
+        "endpoint": "/api/v1/finz/bola",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "tanggal",
+                "required": false,
+                "description": "yyyymmdd (default hari ini)",
+                "example": "20261220"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah (maks 100)",
+                "example": "20"
+            }
+        ],
+        "response": "json",
+        "description": "Jadwal & skor sepak bola semua liga."
+    },
+    {
+        "name": "Brat",
+        "endpoint": "/api/v1/finz/brat",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "halo ayaka"
+            }
+        ],
+        "response": "image",
+        "description": "Gambar brat (PNG)."
+    },
+    {
+        "name": "Brat Video",
+        "endpoint": "/api/v1/finz/bratvid",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "halo ayaka"
+            }
+        ],
+        "response": "image",
+        "description": "Brat animasi (GIF)."
+    },
+    {
+        "name": "Downloader Finz",
+        "endpoint": "/api/v1/finz/download",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "platform",
+                "required": true,
+                "description": "youtube/tiktok/instagram/facebook/twitter/snackvideo/applemusic/spotify/mediafire/sfile/pinterest/soundcloud",
+                "example": "tiktok"
+            },
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL media",
+                "example": "https://vt.tiktok.com/xxxx"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Downloader multi-platform."
+    },
+    {
+        "name": "Info Gempa",
+        "endpoint": "/api/v1/finz/gempa",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Info gempa terkini."
+    },
+    {
+        "name": "Kode Pos",
+        "endpoint": "/api/v1/finz/kodepos",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Nama daerah",
+                "example": "denpasar"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Cari kode pos."
+    },
+    {
+        "name": "Whois Domain",
+        "endpoint": "/api/v1/finz/whois",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "domain",
+                "required": true,
+                "description": "Domain",
+                "example": "google.com"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Cek data whois domain."
+    },
+    {
+        "name": "Text to Speech",
+        "endpoint": "/api/v1/finz/tts",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "halo semua"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Kode bahasa",
+                "example": "id"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Ubah teks jadi suara."
+    },
+    {
+        "name": "Chord Gitar",
+        "endpoint": "/api/v1/finz/chord",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul lagu",
+                "example": "separuh aku"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Cari chord lagu."
+    },
+    {
+        "name": "Spotify Search",
+        "endpoint": "/api/v1/finz/spotify-search",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "noah"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Cari lagu Spotify."
+    },
+    {
+        "name": "TikTok User Finder",
+        "endpoint": "/api/v1/finz/tiktokfinder",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username TikTok",
+                "example": "tiktok"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Cari info user TikTok."
+    },
+    {
+        "name": "Google Drive",
+        "endpoint": "/api/v1/finz/gdrive",
+        "filename": "scrape",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL Google Drive",
+                "example": "https://drive.google.com/file/d/xxx/view"
+            }
+        ],
+        "response": "json",
+        "description": "(butuh FINZ_TOKEN di server) Link unduh Google Drive."
+    }
+]
