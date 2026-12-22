@@ -73,6 +73,8 @@ import { ezRoutes } from './image/ezmaker';
 import { finzRoutes } from './finz/scrape';
 // AyakaSync — Galaxy Arena (PlayFab)
 import { galaxyArenaRoutes } from './stalker/galaxy_arena';
+// AyakaSync — Ebook BacaGratis (bacagratis.my.id)
+import { ebookRoutes } from './search/ebook';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -102,6 +104,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('stalker', stalkerExtraRoutes),
     ...prefixed('finz', finzRoutes),
     ...prefixed('stalker', galaxyArenaRoutes),
+    ...prefixed('search', ebookRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
