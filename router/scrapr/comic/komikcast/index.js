@@ -35,6 +35,11 @@ async function scrape(url) {
     });
 
     const $ = cheerio.load(res.data);
+    // Komikcast ditutup permanen oleh pemiliknya: semua halaman dialihkan ke /maaf
+    const finalUrl = String(res.request?.res?.responseUrl || "");
+    if (/\/maaf(\b|$)/.test(finalUrl) || /permanently closed/i.test($("title").text())) {
+      throw new Error("Komikcast sudah ditutup permanen oleh pemiliknya, chapter tidak bisa diambil lagi.");
+    }
     const dataPageRaw = $("#app").attr("data-page");
 
     if (dataPageRaw) {

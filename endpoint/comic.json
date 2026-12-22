@@ -46,7 +46,7 @@
       }
     ],
     "response": "json",
-    "description": "Baca chapter Komikcast: ambil semua gambar halaman chapter beserta judul & navigasi.",
+    "description": "Baca chapter Komikcast: ambil semua gambar halaman chapter beserta judul & navigasi. Catatan: situs Komikcast sudah ditutup permanen oleh pemiliknya, jadi endpoint ini sementara tidak bisa mengambil chapter.",
     "sample": {
       "creator": "AyakaSync",
       "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",

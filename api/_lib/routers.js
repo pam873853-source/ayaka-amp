@@ -5302,6 +5302,10 @@ var require_komikcast = __commonJS({
           timeout: 15e3
         });
         const $ = cheerio9.load(res.data);
+        const finalUrl = String(res.request?.res?.responseUrl || "");
+        if (/\/maaf(\b|$)/.test(finalUrl) || /permanently closed/i.test($("title").text())) {
+          throw new Error("Komikcast sudah ditutup permanen oleh pemiliknya, chapter tidak bisa diambil lagi.");
+        }
         const dataPageRaw = $("#app").attr("data-page");
         if (dataPageRaw) {
           try {
@@ -15982,11 +15986,20 @@ async function call2(path4, body, ticket2) {
   if (!r.ok || d.code !== 200) throw new PfError(d.error || "PlayFabError", r.status, d.errorMessage || d.error || `PlayFab HTTP ${r.status}`);
   return d.data || {};
 }
+var pending = null;
 async function ticket(force = false) {
   if (!force && session2 && Date.now() - session2.at < 12 * 36e5) return session2.ticket;
-  const d = await call2("/Client/LoginWithAndroidDeviceID", { TitleId: TITLE_ID, AndroidDeviceId: DEVICE_ID(), CreateAccount: true });
-  session2 = { ticket: d.SessionTicket, at: Date.now() };
-  return session2.ticket;
+  if (pending) return pending;
+  pending = (async () => {
+    try {
+      const d = await call2("/Client/LoginWithAndroidDeviceID", { TitleId: TITLE_ID, AndroidDeviceId: DEVICE_ID(), CreateAccount: true });
+      session2 = { ticket: d.SessionTicket, at: Date.now() };
+      return session2.ticket;
+    } finally {
+      pending = null;
+    }
+  })();
+  return pending;
 }
 async function authed(path4, body) {
   try {

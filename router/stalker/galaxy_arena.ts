@@ -29,12 +29,22 @@ async function call(path: string, body: any, ticket?: string) {
     return d.data || {};
 }
 
+// Login yang sedang berjalan dibagi ke semua request paralel, supaya tidak ada beberapa
+// LoginWithAndroidDeviceID bersamaan untuk device id yang sama (PlayFab membalas "conflict").
+let pending: Promise<string> | null = null;
+
 async function ticket(force = false) {
     // ticket PlayFab berlaku 24 jam; perbarui tiap 12 jam
     if (!force && session && Date.now() - session.at < 12 * 3600e3) return session.ticket;
-    const d = await call('/Client/LoginWithAndroidDeviceID', { TitleId: TITLE_ID, AndroidDeviceId: DEVICE_ID(), CreateAccount: true });
-    session = { ticket: d.SessionTicket, at: Date.now() };
-    return session.ticket;
+    if (pending) return pending;
+    pending = (async () => {
+        try {
+            const d = await call('/Client/LoginWithAndroidDeviceID', { TitleId: TITLE_ID, AndroidDeviceId: DEVICE_ID(), CreateAccount: true });
+            session = { ticket: d.SessionTicket, at: Date.now() };
+            return session.ticket;
+        } finally { pending = null; }
+    })();
+    return pending;
 }
 
 async function authed(path: string, body: any) {
