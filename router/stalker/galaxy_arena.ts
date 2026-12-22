@@ -70,7 +70,7 @@ const w = (fn: Handler): Handler => wrap(async (req, res) => {
     try { return await fn(req, res); } catch (e: any) {
         if (e instanceof PfError) {
             if (e.pf === 'AccountNotFound') return fail(res, 404, 'Pemain tidak ditemukan');
-            if (e.pf === 'InvalidParams' || e.status === 400) return fail(res, 400, e.message);
+            if (e.pf === 'InvalidParams' || e.status === 400) return fail(res, 400, e.pf === 'InvalidParams' ? 'Parameter tidak valid: ' + e.message : e.message);
             return fail(res, 502, 'Server Galaxy Arena error: ' + e.message);
         }
         throw e;
@@ -110,6 +110,11 @@ const stalk = w(async (req, res) => {
     let id = q(req, 'id', 'playfabid');
     const name = q(req, 'name', 'username', 'nama');
     if (!id && !name) throw bad('Isi parameter "id" (PlayFab ID) atau "name" (nama tampilan persis)');
+    // PlayFab ID tidak valid (mis. teks "ID" / asal ketik): pakai nama bila ada, kalau tidak beri pesan jelas
+    if (id && !isId(id)) {
+        if (!name) throw bad('Parameter "id" bukan PlayFab ID yang valid (14-16 karakter hex, contoh BF1610692AC235F)');
+        id = '';
+    }
     if (!id && isId(name)) id = name.toUpperCase();
     if (!id) id = (await findByName(name)).PlayFabId;
     if (!id) return fail(res, 404, 'Pemain tidak ditemukan');
