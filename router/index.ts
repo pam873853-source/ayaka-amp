@@ -65,6 +65,7 @@ import { stalkerExtraRoutes } from './stalker/extra';
 import { convertRoutes } from './tools/freeconvert';
 import { cdnRoutes } from './tools/cdn';
 import { reactchRoutes } from './tools/reactch';
+import { amMailRoutes } from './am/mail';
 import { playchRoutes } from './download/playch';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
@@ -88,6 +89,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('tools', convertRoutes),
     ...prefixed('tools', cdnRoutes),
     ...prefixed('tools', reactchRoutes),
+    ...prefixed('am', amMailRoutes),
     ...prefixed('download', playchRoutes),
     ...prefixed('tools', imageRoutes),
     ...prefixed('image', ezRoutes),

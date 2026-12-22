@@ -178,7 +178,7 @@ async function getStats(minutes = 60) {
     const categories = {};
     for (const r of routes) { const c = r.split('/')[0]; categories[c] = (categories[c] || 0) + 1; }
     categories.core = CORE_ENDPOINTS.length;
-    categories.am = AM_ENDPOINTS.length;
+    categories.am = (categories.am || 0) + AM_ENDPOINTS.length;
     return {
         total_endpoints: routes.length + CORE_ENDPOINTS.length + AM_ENDPOINTS.length,
         categories,
