@@ -1,7 +1,7 @@
 [
   {
     "name": "Email Generator - Daftar Domain",
-    "endpoint": "/api/v1/am/mail/domains",
+    "endpoint": "/api/v1/mail/domains",
     "filename": "mail",
     "method": "GET",
     "params": [],
@@ -9,7 +9,7 @@
   },
   {
     "name": "Email Generator - Buat Email",
-    "endpoint": "/api/v1/am/mail/new",
+    "endpoint": "/api/v1/mail/new",
     "filename": "mail",
     "method": "GET",
     "params": [
@@ -22,7 +22,7 @@
       {
         "name": "domain",
         "required": false,
-        "description": "Domain dari /am/mail/domains. Kosong = random",
+        "description": "Domain dari /mail/domains. Kosong = random",
         "example": "phmail.us"
       }
     ],
@@ -30,14 +30,14 @@
   },
   {
     "name": "Email Generator - Inbox",
-    "endpoint": "/api/v1/am/mail/inbox",
+    "endpoint": "/api/v1/mail/inbox",
     "filename": "mail",
     "method": "GET",
     "params": [
       {
         "name": "email",
         "required": true,
-        "description": "Alamat email dari /am/mail/new",
+        "description": "Alamat email dari /mail/new",
         "example": "ayaka123@phmail.us"
       },
       {
@@ -51,20 +51,20 @@
   },
   {
     "name": "Email Generator - Baca Pesan",
-    "endpoint": "/api/v1/am/mail/read",
+    "endpoint": "/api/v1/mail/read",
     "filename": "mail",
     "method": "GET",
     "params": [
       {
         "name": "email",
         "required": true,
-        "description": "Alamat email dari /am/mail/new",
+        "description": "Alamat email dari /mail/new",
         "example": "ayaka123@phmail.us"
       },
       {
         "name": "id",
         "required": true,
-        "description": "ID pesan dari /am/mail/inbox",
+        "description": "ID pesan dari /mail/inbox",
         "example": "723438939eb1280777661466284adf38"
       }
     ],
@@ -72,14 +72,14 @@
   },
   {
     "name": "Email Generator - Ambil OTP / Magic Link",
-    "endpoint": "/api/v1/am/mail/otp",
+    "endpoint": "/api/v1/mail/otp",
     "filename": "mail",
     "method": "GET",
     "params": [
       {
         "name": "email",
         "required": true,
-        "description": "Alamat email dari /am/mail/new",
+        "description": "Alamat email dari /mail/new",
         "example": "ayaka123@phmail.us"
       },
       {
@@ -93,20 +93,20 @@
   },
   {
     "name": "Email Generator - Hapus Pesan",
-    "endpoint": "/api/v1/am/mail/delete",
+    "endpoint": "/api/v1/mail/delete",
     "filename": "mail",
     "method": "GET",
     "params": [
       {
         "name": "email",
         "required": true,
-        "description": "Alamat email dari /am/mail/new",
+        "description": "Alamat email dari /mail/new",
         "example": "ayaka123@phmail.us"
       },
       {
         "name": "id",
         "required": true,
-        "description": "ID pesan dari /am/mail/inbox",
+        "description": "ID pesan dari /mail/inbox",
         "example": "723438939eb1280777661466284adf38"
       }
     ],

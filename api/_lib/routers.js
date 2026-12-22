@@ -13711,7 +13711,7 @@ var reactchRoutes = {
 };
 var reactch_default = reactchRoutes.reactch;
 
-// router/am/_genmail.js
+// router/mail/_genmail.js
 import crypto6 from "node:crypto";
 import fs2 from "node:fs";
 import os from "node:os";
@@ -14457,11 +14457,12 @@ ${bodyText}`);
   }
 };
 
-// router/am/mail.ts
+// router/mail/mail.ts
 var CREATOR7 = "AyakaSync";
 var CHANNEL7 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var EMAIL_RE = /^[a-z0-9][a-z0-9._+-]{0,24}@[a-z0-9.-]+\.[a-z0-9-]{2,}$/i;
 var ID_RE2 = /^[A-Za-z0-9_-]{6,80}$/;
+var PUBLIC_DOMAINS = /^(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|gmx|mail|yandex|zoho)\.[a-z.]+$/i;
 var MAX_WAIT = 50;
 var fail22 = (res, code, message, extra = {}) => res.status(code).json({ status: false, creator: CREATOR7, channel: CHANNEL7, message, ...extra });
 var ok5 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR7, channel: CHANNEL7, message, result });
@@ -14493,12 +14494,12 @@ function needEmail(req) {
 }
 function needId(req) {
   const id = pick5(req, "id", "msg_id", "message_id").split("/").pop() || "";
-  if (!id) throw err2(400, "Parameter 'id' diperlukan (id pesan dari /am/mail/inbox)");
+  if (!id) throw err2(400, "Parameter 'id' diperlukan (id pesan dari /mail/inbox)");
   if (!ID_RE2.test(id)) throw err2(400, "Parameter 'id' tidak valid");
   return id;
 }
-function magicLink(links = []) {
-  const hit = links.find((l) => /alightmotion|alight\.link|oobCode=|__\/auth\/action|firebaseapp\.com|page\.link/i.test(l.url));
+function verifyLink(links = []) {
+  const hit = links.find((l) => /oobCode=|__\/auth\/action|verif|confirm|activate|magic|token=|code=/i.test(l.url));
   return hit ? hit.url : null;
 }
 var slim = (m) => ({
@@ -14509,28 +14510,29 @@ var slim = (m) => ({
   date: m.date,
   otp: m.otp,
   otps: m.otps,
-  magic_link: magicLink(m.links),
+  verify_link: verifyLink(m.links),
   body_text: m.body_text,
   body_html: m.body_html,
   links: m.links,
   attachments: m.attachments
 });
-var amMailRoutes = {
-  "mail/domains": wrap4(async (_req, res) => {
+var mailRoutes = {
+  "domains": wrap4(async (_req, res) => {
     const d = await client().domains();
     return ok5(res, "Daftar domain email", { count: d.length, domains: d.map((x) => x.ascii) });
   }),
-  "mail/new": wrap4(async (req, res) => {
+  "new": wrap4(async (req, res) => {
     const user2 = pick5(req, "user", "username").toLowerCase() || null;
     const domain = pick5(req, "domain").toLowerCase().replace(/^@+/, "") || null;
     if (user2 && !/^[a-z0-9][a-z0-9._+-]{0,24}$/.test(user2)) throw err2(400, "Parameter 'user' hanya huruf kecil/angka/._+- (maks 25, diawali huruf/angka)");
     if (domain && !/^[a-z0-9.-]+\.[a-z0-9-]{2,}$/.test(domain)) throw err2(400, "Parameter 'domain' tidak valid");
+    if (domain && PUBLIC_DOMAINS.test(domain)) throw err2(400, `Domain '${domain}' tidak bisa dipakai. Pilih domain dari /mail/domains`);
     const gm = client();
     const email = await gm.newInbox(user2, domain);
     const messages = await gm.listMessages();
     return ok5(res, "Email berhasil dibuat", { email, user: gm.user, domain: gm.domain, count: messages.length, messages });
   }),
-  "mail/inbox": wrap4(async (req, res) => {
+  "inbox": wrap4(async (req, res) => {
     const email = needEmail(req);
     const page2 = Math.max(1, Math.min(50, Number(pick5(req, "page")) || 1));
     const gm = client();
@@ -14538,14 +14540,14 @@ var amMailRoutes = {
     const messages = await gm.listMessages(page2);
     return ok5(res, messages.length ? "Inbox" : "Inbox kosong", { email, page: page2, count: messages.length, messages });
   }),
-  "mail/read": wrap4(async (req, res) => {
+  "read": wrap4(async (req, res) => {
     const email = needEmail(req);
     const id = needId(req);
     const gm = client();
     await gm.setInbox(email);
     return ok5(res, "Isi pesan", slim(await gm.getMessage(id)));
   }),
-  "mail/otp": wrap4(async (req, res) => {
+  "otp": wrap4(async (req, res) => {
     const email = needEmail(req);
     const wait = Math.max(0, Math.min(MAX_WAIT, Number(pick5(req, "wait")) || 0));
     const gm = client();
@@ -14558,21 +14560,21 @@ var amMailRoutes = {
           if (seen.has(s.id)) continue;
           seen.add(s.id);
           const d = await gm.getMessage(s.id);
-          const link = magicLink(d.links);
-          if (d.otp || link) return ok5(res, "OTP / magic link ditemukan", { email, found: true, otp: d.otp, otps: d.otps, magic_link: link, message: slim(d) });
+          const link = verifyLink(d.links);
+          if (d.otp || link) return ok5(res, "OTP / link verifikasi ditemukan", { email, found: true, otp: d.otp, otps: d.otps, verify_link: link, message: slim(d) });
         }
-        if (Date.now() >= deadline) return ok5(res, `Belum ada email baru dalam ${wait} detik`, { email, found: false, otp: null, magic_link: null });
+        if (Date.now() >= deadline) return ok5(res, `Belum ada email baru dalam ${wait} detik`, { email, found: false, otp: null, verify_link: null });
         await new Promise((r) => setTimeout(r, 2500));
       }
     }
     for (const s of (await gm.listMessages()).slice(0, 5)) {
       const d = await gm.getMessage(s.id);
-      const link = magicLink(d.links);
-      if (d.otp || link) return ok5(res, "OTP / magic link ditemukan", { email, found: true, otp: d.otp, otps: d.otps, magic_link: link, message: slim(d) });
+      const link = verifyLink(d.links);
+      if (d.otp || link) return ok5(res, "OTP / link verifikasi ditemukan", { email, found: true, otp: d.otp, otps: d.otps, verify_link: link, message: slim(d) });
     }
-    return ok5(res, "Belum ada OTP / magic link di inbox", { email, found: false, otp: null, magic_link: null });
+    return ok5(res, "Belum ada OTP / link verifikasi di inbox", { email, found: false, otp: null, verify_link: null });
   }),
-  "mail/delete": wrap4(async (req, res) => {
+  "delete": wrap4(async (req, res) => {
     const email = needEmail(req);
     const id = needId(req);
     const gm = client();
@@ -15684,7 +15686,7 @@ var routers = {
   ...prefixed("tools", convertRoutes),
   ...prefixed("tools", cdnRoutes),
   ...prefixed("tools", reactchRoutes),
-  ...prefixed("am", amMailRoutes),
+  ...prefixed("mail", mailRoutes),
   ...prefixed("download", playchRoutes),
   ...prefixed("tools", imageRoutes),
   ...prefixed("image", ezRoutes),

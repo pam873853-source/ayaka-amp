@@ -278,7 +278,7 @@ ${json}
 }
 
 const GROUPS = [
-    ['am', 'Alight Motion'],
+    ['mail', 'Email Generator'],
     ['apikey', 'API Key'],
     ['server', 'Server']
 ];
@@ -333,12 +333,12 @@ const REST_DESC = {
     'amfinder/preset/video': 'Download video TikTok dari hasil AM Preset Finder lewat server Ayaka (respon berupa video MP4). Link ini sudah ada di field "video" hasil AM Preset Finder.',
     'tools/shorturl': 'Perpendek URL panjang (TinyURL), bisa pakai custom alias.',
     'download/playch': 'Cari lagu YouTube (judul atau link), diproses server Ayaka jadi voice note OGG Opus mono 48 kHz + waveform 64 titik. Kirim ke channel/chat WhatsApp sebagai PTT: audio dari audio_url, waveform dari waveform_base64. Maks 15 menit. direct=true untuk langsung menerima file .ogg.',
-    'am/mail/domains': 'Daftar domain email sementara yang aktif untuk Email Generator.',
-    'am/mail/new': 'Buat email sementara baru (random atau custom user / domain). Cocok untuk daftar akun Alight Motion lalu terima magic link.',
-    'am/mail/inbox': 'Lihat daftar pesan masuk di email sementara (pengirim, subjek, waktu, status belum dibaca).',
-    'am/mail/read': 'Baca isi pesan: teks, HTML, daftar link, attachment, kode OTP, dan magic link Alight Motion bila ada.',
-    'am/mail/otp': 'Ambil kode OTP / magic link terbaru dari inbox. Isi wait (maks 50 detik) untuk menunggu email baru masuk.',
-    'am/mail/delete': 'Hapus satu pesan dari inbox email sementara.',
+    'mail/domains': 'Daftar domain email sementara yang aktif untuk Email Generator.',
+    'mail/new': 'Buat email sementara baru (random atau custom user / domain).',
+    'mail/inbox': 'Lihat daftar pesan masuk di email sementara (pengirim, subjek, waktu, status belum dibaca).',
+    'mail/read': 'Baca isi pesan: teks, HTML, daftar link, attachment, kode OTP, dan link verifikasi bila ada.',
+    'mail/otp': 'Ambil kode OTP / link verifikasi terbaru dari inbox. Isi wait (maks 50 detik) untuk menunggu email baru masuk.',
+    'mail/delete': 'Hapus satu pesan dari inbox email sementara.',
     'tools/reactch': 'Kirim reaksi emoji ke postingan WhatsApp Channel lewat server Ayaka. Isi url postingan channel dan emoji (pisah koma, maks 10). Hasil berisi total, sukses, dan gagal.',
     'tools/reactch-v3': 'React postingan WhatsApp Channel versi v3. Khusus Plan Pro & Enterprise. Parameter sama: url dan emoji (pisah koma, maks 10).',
     'tools/reactch-v4': 'React postingan WhatsApp Channel versi v4. Khusus Plan Pro & Enterprise. Parameter sama: url dan emoji (pisah koma, maks 10).',
