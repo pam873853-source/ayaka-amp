@@ -1268,5 +1268,74 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "React Channel WhatsApp",
+    "endpoint": "/api/v1/tools/reactch",
+    "filename": "reactch",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+      },
+      {
+        "name": "emoji",
+        "required": false,
+        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+        "example": "👍,🔥,❤️"
+      },
+      {
+        "name": "version",
+        "required": false,
+        "description": "Versi: v2 (default), v3, v4",
+        "example": "v2"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "React Channel WhatsApp V3",
+    "endpoint": "/api/v1/tools/reactch-v3",
+    "filename": "reactch",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+      },
+      {
+        "name": "emoji",
+        "required": false,
+        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+        "example": "👍,🔥,❤️"
+      }
+    ],
+    "response": "json"
+  },
+  {
+    "name": "React Channel WhatsApp V4",
+    "endpoint": "/api/v1/tools/reactch-v4",
+    "filename": "reactch",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+      },
+      {
+        "name": "emoji",
+        "required": false,
+        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+        "example": "👍,🔥,❤️"
+      }
+    ],
+    "response": "json"
   }
 ]
