@@ -621,7 +621,8 @@ export async function myBills(sql, req) {
     const rows = await sql`SELECT * FROM bills WHERE (user_id = ${s.user.user_id} OR lower(user_email) = ${String(s.user.email).toLowerCase()})
         AND NOT (plan_key = 'free' AND COALESCE(source, '') = 'free-trial')
         ORDER BY created_at DESC, cycle_index ASC LIMIT 60`;
-    return { status: 200, body: { success: true, serverTime: now, rows: rows.map(b => billRow(b, now)) } };
+    return { status: 200, body: { success: true, serverTime: now, rows: rows.map(b => billRow(b, now)).filter(b => b.phase !== 'upcoming') } };
+    // Bulan prabayar 'Akan datang' disembunyikan dari respon (data bill tetap utuh di database)
 }
 
 // ---------------- Profil (nama + foto) ----------------

@@ -6,7 +6,7 @@ import { initUI } from './ui.js';
 import { neonDb } from './neon-client.js';
 
 import './utils.js';
-import './plan.js';
+import './plan.js?v=2';
 import './profile.js';
 import './amp-api.js';
 import './bulk.js';
