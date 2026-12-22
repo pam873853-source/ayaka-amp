@@ -275,6 +275,14 @@ body .qris-box .neo-btn-dark { background: #0a0a0a !important; color: #fff !impo
 .doc-steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: var(--ink); color: var(--on-ink); font: 700 11px 'JetBrains Mono', monospace; }
 .doc-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--soft2); font-size: 11px; font-weight: 600; color: var(--t2); line-height: 1.5; }
 .doc-note i { margin-top: 2px; color: var(--ink); }
+.doc-community { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.doc-comm-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft2); color: var(--t2); transition: border-color .2s, transform .2s; }
+.doc-comm-item:hover { border-color: var(--ink); transform: translateY(-1px); }
+.doc-comm-item > i:first-child { width: 22px; text-align: center; font-size: 18px; color: var(--ink); }
+.doc-comm-item span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.doc-comm-item b { font-size: 12px; font-weight: 800; color: var(--ink); }
+.doc-comm-item small { font-size: 10.5px; font-weight: 600; color: var(--t2); }
+.doc-comm-go { font-size: 11px; opacity: .5; }
 .doc-table { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .doc-tr { display: grid; grid-template-columns: 1.2fr 1fr 1fr; padding: 9px 12px; font-size: 12px; font-weight: 600; border-top: 1px solid var(--line); }
 .doc-tr:first-child { border-top: 0; }
