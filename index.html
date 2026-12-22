@@ -388,7 +388,7 @@
             <ul class="dash-tips">
                 <li><i class="fa-solid fa-envelope-open-text"></i>Magic link belum masuk? Cek folder Spam atau Promosi di Gmail.</li>
                 <li><i class="fa-solid fa-link-slash"></i>Link verifikasi hanya bisa dipakai sekali dan punya batas waktu.</li>
-                <li><i class="fa-solid fa-qrcode"></i>QRIS berlaku 2 menit. Jangan bayar memakai QR yang sudah kedaluwarsa.</li>
+                <li><i class="fa-solid fa-qrcode"></i>QRIS berlaku 30 menit. Jangan bayar memakai QR yang sudah kedaluwarsa.</li>
                 <li><i class="fa-solid fa-user-lock"></i>Jangan bagikan email login ke orang lain. Kamu bisa keluarkan perangkat lain dari menu Profil.</li>
             </ul>
         </section>
@@ -429,7 +429,7 @@
             <div class="neo-card p-2 bg-emerald-100 border-2 border-black flex items-center justify-center overflow-hidden">
                 <img src="/images/ayaka-store.png" alt="AYAKA STORE QR Code" class="w-full h-auto rounded-lg object-contain border border-black" loading="lazy">
             </div>
-            <p class="text-[11px] font-bold text-center text-gray-600">Scan QRIS, bayar, tekan Cek Status lalu kirim bukti ke WA admin. Plan aktif setelah admin verifikasi.</p>
+            <p class="text-[11px] font-bold text-center text-gray-600">Scan QRIS lalu bayar. Status dicek otomatis dan plan langsung aktif begitu pembayaran masuk.</p>
             <button onclick="closeQrModal()" class="w-full neo-btn-dark py-2.5 text-xs">Tutup Pop-up</button>
         </div>
     </div>
@@ -640,13 +640,13 @@
 
         <section id="doc-bayar" class="neo-card p-5 space-y-3 scroll-mt-48">
             <span class="mono-label">04 — Pembayaran</span>
-            <h3 class="text-base font-black">Bayar pakai QRIS dinamis</h3>
+            <h3 class="text-base font-black">Bayar pakai QRIS FluxPay</h3>
             <ol class="doc-steps">
                 <li>Di halaman <b>Pricing</b>, tekan <b>Bayar QR</b> pada plan yang dipilih.</li>
-                <li>Sistem membuat <b>QRIS dinamis</b> khusus pesananmu, lengkap dengan nominal dan Order ID. Merchant: <b>OLPI STORE</b>.</li>
+                <li>Sistem membuat <b>QRIS</b> khusus pesananmu lewat payment gateway <b>FluxPay</b>, lengkap dengan nominal dan Order ID.</li>
                 <li>Scan pakai DANA, GoPay, OVO, ShopeePay, m-banking, atau aplikasi berlogo QRIS lainnya. Nominal sudah terisi otomatis.</li>
-                <li>QR <b>berlaku 2 menit</b>. Kalau waktu habis, tekan <b>Buat QR Baru</b>.</li>
-                <li>Setelah bayar, tekan <b>Cek Status</b> lalu <b>Kirim Bukti ke WA Admin</b>. Plan aktif otomatis setelah admin menandai lunas. Pesanan bisa dipantau di bagian Pesanan Saya.</li>
+                <li>QR <b>berlaku 30 menit</b>. Kalau waktu habis, tekan <b>Buat Pesanan Baru</b>.</li>
+                <li>Setelah bayar, status dicek otomatis oleh sistem. Plan langsung aktif begitu pembayaran masuk, tanpa kirim bukti ke admin. Pesanan bisa dipantau di bagian Pesanan Saya.</li>
             </ol>
             <div class="doc-note"><i class="fa-solid fa-triangle-exclamation"></i><span>Jangan bayar memakai QR yang sudah kedaluwarsa. Pastikan nominal di aplikasi sama dengan Total Bayar.</span></div>
         </section>
@@ -1498,33 +1498,33 @@
         <div class="neo-card p-4 bg-white w-full max-w-sm space-y-3 relative transform scale-95 transition-transform duration-200 my-auto" id="plan-qr-modal-content">
             <button type="button" onclick="closePlanPaymentModal()" class="absolute -top-3 -right-3 w-8 h-8 neo-btn-yellow flex items-center justify-center font-black text-sm">✕</button>
             <div class="flex items-center justify-between pr-6">
-                <span class="text-[10px] font-black uppercase bg-zinc-100 border border-black px-2 py-0.5 rounded">QRIS Dinamis</span>
+                <span class="text-[10px] font-black uppercase bg-zinc-100 border border-black px-2 py-0.5 rounded">QRIS FluxPay</span>
                 <span id="pay-modal-price" class="text-xs font-black bg-yellow-300 border border-black px-2 py-0.5 rounded">Rp 0</span>
             </div>
             <div id="pay-view-qr" class="space-y-3">
             <div>
                 <h3 id="pay-modal-title" class="text-base font-black">Pembayaran Plan</h3>
-                <p class="text-[11px] font-semibold text-gray-600">Scan QRIS di bawah pakai e-wallet / m-banking apa saja. Nominal sudah otomatis terisi. QR hanya berlaku <b>2 menit</b>.</p>
+                <p class="text-[11px] font-semibold text-gray-600">Scan QRIS di bawah pakai e-wallet / m-banking apa saja. Nominal sudah otomatis terisi. QR berlaku <b>30 menit</b> dan status dicek otomatis.</p>
             </div>
             <div class="neo-card p-3 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <div class="leading-tight">
-                        <span class="mono-label block">Merchant</span>
-                        <span class="text-xs font-black">OLPI STORE</span>
-                        <span class="text-[10px] font-semibold text-gray-500 block font-mono">NMID ID1026559688191</span>
+                        <span class="mono-label block">Payment Gateway</span>
+                        <span class="text-xs font-black">FluxPay QRIS</span>
+                        <span class="text-[10px] font-semibold text-gray-500 block">Verifikasi otomatis</span>
                     </div>
                     <div class="text-right leading-tight">
                         <span class="mono-label block">Berlaku</span>
-                        <span id="qris-timer" class="text-lg font-black font-mono">02:00</span>
+                        <span id="qris-timer" class="text-lg font-black font-mono">30:00</span>
                     </div>
                 </div>
                 <div class="h-1 w-full rounded-full bg-zinc-100 overflow-hidden"><div id="qris-timer-bar" class="h-full qris-bar" style="width:100%"></div></div>
                 <div class="qris-box relative flex items-center justify-center rounded-xl p-2 border border-black">
-                    <img id="qris-image" src="" alt="QRIS Dinamis Pembayaran" class="w-52 h-52 object-contain transition-all duration-300" style="image-rendering:pixelated">
+                    <img id="qris-image" src="" alt="QRIS Pembayaran" class="w-52 h-52 object-contain transition-all duration-300" style="image-rendering:pixelated">
                     <div id="qris-expired-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 text-center p-4">
                         <i class="fa-solid fa-clock text-2xl text-black"></i>
                         <span class="text-xs font-black text-black">QR sudah kedaluwarsa</span>
-                        <button type="button" onclick="generateDynamicQris()" class="neo-btn-dark px-4 py-2 text-[11px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Buat QR Baru</button>
+                        <button type="button" onclick="generateDynamicQris()" class="neo-btn-dark px-4 py-2 text-[11px] flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Buat Pesanan Baru</button>
                     </div>
                 </div>
                 <p id="qris-error" class="hidden text-[11px] font-bold text-red-600"></p>
@@ -1543,7 +1543,7 @@
             <div class="pay-steps">
                 <div class="pay-step done"><i>1</i><span>Scan QRIS di atas pakai e-wallet / m-banking</span></div>
                 <div class="pay-step"><i>2</i><span>Bayar sesuai nominal sampai transaksi berhasil</span></div>
-                <div class="pay-step"><i>3</i><span>Tekan <b>Cek Status</b>, lalu kirim bukti ke WA admin</span></div>
+                <div class="pay-step"><i>3</i><span>Status dicek otomatis, plan aktif begitu pembayaran masuk</span></div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" onclick="closePlanPaymentModal()" class="btn-cancel-pay"><i class="fa-solid fa-xmark"></i> Tutup</button>
@@ -1767,7 +1767,7 @@
             <div class="ld-grid">
                 <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-bolt"></i></span><h3>Aktivasi instan</h3><p>Proses otomatis lewat magic link Gmail. Hitungan detik, langsung premium.</p></div>
                 <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-shield-halved"></i></span><h3>Garansi 365 hari</h3><p>Premium 1 tahun penuh. Ada kendala? Lapor dari menu Bantuan.</p></div>
-                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-qrcode"></i></span><h3>QRIS dinamis</h3><p>Nominal otomatis, Order ID unik, berlaku 2 menit. Bisa dibayar dari semua e-wallet & m-banking.</p></div>
+                <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-qrcode"></i></span><h3>QRIS FluxPay</h3><p>Nominal otomatis, Order ID unik, berlaku 30 menit, verifikasi otomatis. Bisa dibayar dari semua e-wallet & m-banking.</p></div>
                 <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-layer-group"></i></span><h3>Bulk akun</h3><p>Generate akun premium massal untuk reseller dan toko digital.</p></div>
                 <div class="ld-card"><span class="ld-ic ld-ic-img"><img src="/images/ayaka-logo.webp" alt="Ayaka"></span><h3>Ayaka CS (AI)</h3><p>Customer service yang ramah untuk bantu aktivasi, plan, pembayaran, dan kendala akun.</p></div>
                 <div class="ld-card"><span class="ld-ic"><i class="fa-solid fa-terminal"></i></span><h3>Terminal real-time</h3><p>Pantau setiap langkah aktivasi secara live dan transparan.</p></div>
@@ -1789,7 +1789,7 @@
             <h2>Pilih plan sesuai kebutuhan.</h2>
             <div class="ld-price">
                 <div class="ld-card"><span class="ld-tag">Starter</span><h3>Free</h3><div class="ld-amt">Rp 0</div><ul><li>10 aktivasi</li><li>Aktivasi magic link</li><li>Ayaka AI</li></ul><button type="button" onclick="enterApp('profil')" class="ld-btn w-full">Login gratis</button></div>
-                <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000<small> / 1 bulan</small></div><ul><li>100 aktivasi/hari selama 1 bulan</li><li>Reset 00.00 WIB ke 100 limit</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS dinamis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
+                <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000<small> / 1 bulan</small></div><ul><li>100 aktivasi/hari selama 1 bulan</li><li>Reset 00.00 WIB ke 100 limit</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS otomatis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
                 <div class="ld-card"><span class="ld-tag">Unlimited power</span><h3>Enterprise</h3><div class="ld-amt">Rp 15.000<small> / 1 tahun</small></div><ul><li>200 aktivasi/hari selama 1 tahun</li><li>Reset 00.00 WIB ke 200 limit</li><li>Semua benefit Pro</li><li>Cocok untuk reseller</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Pilih Enterprise</button></div>
                 <div class="ld-card"><span class="ld-tag">Add-on</span><h3>Tambah Limit</h3><div class="ld-amt">Rp 1.000<small> / 24 jam</small></div><ul><li>Tambah 50 limit · berlaku 24 jam</li><li>Aktif otomatis setelah bayar</li><li>Buka Custom Order ID</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Tambah Limit</button></div>
             </div>
@@ -1802,7 +1802,7 @@
             <div class="ld-faq">
                 <details class="doc-faq"><summary>Apakah aman? Perlu kasih password?</summary><p>Tidak perlu password. Aktivasi memakai magic link resmi yang dikirim ke Gmail kamu sendiri.</p></details>
                 <details class="doc-faq"><summary>Berapa lama prosesnya?</summary><p>Biasanya kurang dari 1 menit setelah link diverifikasi.</p></details>
-                <details class="doc-faq"><summary>Kenapa QR pembayaran cuma 2 menit?</summary><p>QRIS dinamis dibuat per pesanan dengan nominal pasti, jadi pembayaran lebih aman dan tidak tertukar. Kalau habis, buat QR baru dengan satu tombol.</p></details>
+                <details class="doc-faq"><summary>Berapa lama QR pembayaran berlaku?</summary><p>QRIS dibuat per pesanan lewat FluxPay dengan nominal pasti dan berlaku 30 menit. Begitu pembayaran masuk, plan aktif otomatis tanpa kirim bukti. Kalau habis, buat pesanan baru dengan satu tombol.</p></details>
                 <details class="doc-faq"><summary>Bisa untuk jualan / reseller?</summary><p>Bisa. Plan Pro dan Enterprise membuka fitur Bulk Akun untuk generate akun massal.</p></details>
             </div>
         </section>

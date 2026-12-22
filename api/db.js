@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, getStat, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
+import { fluxpayEnabled, createQrisCharge, getTransaction, cancelTransaction, mapStatus } from './_lib/fluxpay.js';
 import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter, claimPaidOrders } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
@@ -137,6 +138,11 @@ async function ensureTables() {
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_code TEXT`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS discount_amount INTEGER`;
     await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS user_hidden BOOLEAN NOT NULL DEFAULT FALSE`;
+    // Payment gateway FluxPay (QRIS dinamis dari server)
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS gateway TEXT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS gateway_trx_id TEXT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS qr_string TEXT`;
+    await sql`ALTER TABLE payments ADD COLUMN IF NOT EXISTS paid_at BIGINT`;
     // Kode AYK-E3ZN8P: berlaku 2 hari (sampai Minggu 20 Des 2026 22:22 WITA)
     await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at)
         VALUES ('AYK-E3ZN8P', 5000, 1797603720000, 1797776520000)
@@ -207,9 +213,26 @@ function orderRow(r) {
         limit: r.plan_limit == null ? null : Number(r.plan_limit), status: r.status,
         applied: Boolean(r.applied), createdAt: Number(r.timestamp), expiresAt: r.expires_at == null ? null : Number(r.expires_at),
         updatedAt: r.updated_at == null ? null : Number(r.updated_at), dateString: r.date_string, notes: r.notes,
-        discountCode: r.discount_code || null, discountAmount: r.discount_amount == null ? null : Number(r.discount_amount)
+        discountCode: r.discount_code || null, discountAmount: r.discount_amount == null ? null : Number(r.discount_amount),
+        gateway: r.gateway || null, qrString: r.qr_string || null, paidAt: r.paid_at == null ? null : Number(r.paid_at)
     };
 }
+
+// Sinkron status pesanan FluxPay (cek langsung ke gateway). Lunas hanya bila nominal cocok.
+async function syncFluxpayOrder(row) {
+    if (!row || row.gateway !== 'fluxpay' || !row.gateway_trx_id || !['pending', 'waiting'].includes(row.status) || !fluxpayEnabled()) return row;
+    let trx;
+    try { trx = await getTransaction(row.gateway_trx_id); } catch (e) { console.error('fluxpay status', row.order_id, e.message); return row; }
+    let st = mapStatus(trx?.status);
+    if (st === 'paid' && Number(trx.amount) !== Number(row.amount_num)) { console.error('fluxpay amount mismatch', row.order_id, trx.amount, row.amount_num); return row; }
+    if (st === row.status || st === 'pending') return row;
+    const now = Date.now();
+    const paidAt = st === 'paid' ? (Date.parse(trx.paid_at || '') || now) : null;
+    const r = await sql`UPDATE payments SET status = ${st}, updated_at = ${now}, paid_at = COALESCE(paid_at, ${paidAt})
+        WHERE order_id = ${row.order_id} AND status IN ('pending', 'waiting') RETURNING *`;
+    return r[0] || row;
+}
+export { syncFluxpayOrder };
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -459,10 +482,37 @@ export default async function handler(req, res) {
                     ON CONFLICT (order_id) WHERE order_id IS NOT NULL DO NOTHING`;
                 // QR lama milik user yang belum dibayar & belum dikirim bukti → expired
                 if (data.replaceOrderId) {
-                    await sql`UPDATE payments SET status = 'expired', updated_at = ${now}
-                        WHERE order_id = ${String(data.replaceOrderId).toUpperCase()} AND user_email = ${data.userEmail} AND status = 'pending'`;
+                    const old = await sql`UPDATE payments SET status = 'expired', updated_at = ${now}
+                        WHERE order_id = ${String(data.replaceOrderId).toUpperCase()} AND user_email = ${data.userEmail} AND status = 'pending'
+                        RETURNING gateway, gateway_trx_id`;
+                    if (old[0]?.gateway === 'fluxpay' && old[0].gateway_trx_id) cancelTransaction(old[0].gateway_trx_id).catch(() => {});
                 }
-                return res.status(200).json({ success: true, orderId: id, amountNum, amount: amountStr, discountCode: dCode, discountAmount: dAmount });
+                // Tagihan QRIS dibuat di server lewat FluxPay (bukan QR statis lagi)
+                let charge;
+                try {
+                    charge = await createQrisCharge({
+                        orderId: id, amount: amountNum,
+                        description: `${PLAN_DEF[data.planKey].label} Ayaka Sync · ${id}`,
+                        customer: { name: sess.user.username, email: sess.user.email },
+                        metadata: { order_id: id, plan_key: data.planKey }
+                    });
+                } catch (e) {
+                    // Gagal buat tagihan → batalkan pesanan & lepas kode diskon supaya bisa dipakai lagi
+                    await sql`UPDATE payments SET status = 'cancelled', user_hidden = TRUE, updated_at = ${now} WHERE order_id = ${id}`;
+                    if (dCode) await sql`UPDATE discount_codes SET used = FALSE, used_by = NULL, used_at = NULL, order_id = NULL WHERE code = ${dCode} AND order_id = ${id}`;
+                    console.error('fluxpay charge', id, e.code, e.message);
+                    const msg = e.code === 'not_configured' ? 'Pembayaran sedang tidak tersedia (gateway belum dikonfigurasi). Hubungi admin.'
+                        : e.code === 'amount_not_supported' ? `Nominal ${amountStr} belum didukung QRIS gateway.`
+                        : 'Gagal membuat tagihan QRIS: ' + e.message;
+                    return res.status(e.httpStatus === 503 ? 503 : 502).json({ success: false, error: msg });
+                }
+                const qr = charge?.payment?.qr_string || '';
+                const exp = Date.parse(charge?.expires_at || '') || (now + 30 * 60 * 1000);
+                await sql`UPDATE payments SET gateway = 'fluxpay', gateway_trx_id = ${charge.id}, qr_string = ${qr}, expires_at = ${exp},
+                    notes = ${'QRIS FluxPay' + (dCode ? ` · Diskon ${dCode} -Rp ${dAmount.toLocaleString('id-ID')}` : '')}, updated_at = ${now}
+                    WHERE order_id = ${id}`;
+                return res.status(200).json({ success: true, orderId: id, amountNum, amount: amountStr, discountCode: dCode, discountAmount: dAmount,
+                    gateway: 'fluxpay', qrString: qr, expiresAt: exp, createdAt: now });
             }
             case 'checkDiscount': {
                 const sess = await getSession(sql, req);
@@ -542,8 +592,10 @@ export default async function handler(req, res) {
                 const r = await sql`SELECT * FROM payments WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} LIMIT 1`;
                 if (!r.length) return res.status(404).json({ success: false, error: 'Pesanan tidak ditemukan' });
                 // Lunas → plan langsung aktif di akun pembeli (tidak perlu menunggu pembeli menekan Cek Status)
+                // FluxPay: cek status langsung ke gateway (tanpa perlu webhook)
+                const row = await syncFluxpayOrder(r[0]);
                 let activated = 0;
-                if (st === 'paid') { try { activated = await claimPaidOrders(sql, r[0].user_email); } catch (e) { console.error('auto-apply', e); } }
+                if (row.status === 'paid' && !row.applied) { try { activated = await claimPaidOrders(sql, row.user_email); } catch (e) { console.error('auto-apply', e); } }
                 const fresh = await sql`SELECT * FROM payments WHERE order_id = ${r[0].order_id} LIMIT 1`;
                 return res.status(200).json({ success: true, activated: activated > 0, order: orderRow(fresh[0] || r[0]) });
             }
@@ -563,6 +615,19 @@ export default async function handler(req, res) {
                     WHERE order_id = ${String(data.orderId || '').toUpperCase()} AND lower(user_email) = ${String(data.email || '').toLowerCase()} AND status IN ('pending', 'waiting', 'expired')
                     RETURNING *`;
                 if (!r.length) return res.status(409).json({ success: false, error: 'Pesanan sudah diproses, tidak bisa dibatalkan' });
+                if (r[0].gateway === 'fluxpay' && r[0].gateway_trx_id) {
+                    try { await cancelTransaction(r[0].gateway_trx_id); }
+                    catch (e) {
+                        // Sudah dibayar di gateway → kembalikan & proses sebagai lunas
+                        if (e.code === 'transaction_already_paid') {
+                            await sql`UPDATE payments SET status = 'pending' WHERE order_id = ${r[0].order_id}`;
+                            const row = await syncFluxpayOrder({ ...r[0], status: 'pending' });
+                            if (row.status === 'paid') await claimPaidOrders(sql, row.user_email).catch(() => 0);
+                            const fresh = await sql`SELECT * FROM payments WHERE order_id = ${r[0].order_id} LIMIT 1`;
+                            return res.status(409).json({ success: false, error: 'Pesanan ini sudah dibayar, plan sedang diaktifkan.', order: orderRow(fresh[0]) });
+                        }
+                    }
+                }
                 return res.status(200).json({ success: true, order: orderRow(r[0]) });
             }
             case 'deleteMyOrders': {

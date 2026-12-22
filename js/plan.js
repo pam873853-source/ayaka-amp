@@ -1,14 +1,18 @@
 import { showToast, appendTerminalLog } from './utils.js';
 import { userAccountState, applyServerUser, refreshSessionNow, fmtDate, PLAN_CONFIG, serverNow } from './user-session.js';
 import { neonDb } from './neon-client.js';
-import { buildDynamicQris, renderQrDataUrl, parseRupiah, formatRupiah, QRIS_TTL_MS, QRIS_MERCHANT } from './qris.js';
+import { renderQrDataUrl, parseRupiah, formatRupiah } from './qris.js';
+
+// QRIS dibuat di server lewat payment gateway FluxPay (berlaku 30 menit, status dicek otomatis)
+const DEFAULT_TTL_MS = 30 * 60 * 1000;
 
 const ADMIN_WA = '6282339430604';
 let targetUpgradePlan = 'pro';
 const DAILY_LIMIT = { pro: 100, enterprise: 200, max: 1000, ultimate: 1000 };
 let pendingPaymentPlan = { key: 'pro', label: 'Plan Pro', price: 'Rp 10.000', limit: 100 };
 // Pesanan yang sedang dibuka di modal
-let qrisState = { orderId: '', amount: 0, payload: '', expiresAt: 0, timer: null };
+let qrisState = { orderId: '', amount: 0, payload: '', expiresAt: 0, ttl: DEFAULT_TTL_MS, timer: null };
+const notifiedPaid = new Set();
 let currentOrder = null;
 let pollTimer = null;
 
@@ -44,12 +48,12 @@ function renderQrisTimer() {
     const left = Math.max(0, qrisState.expiresAt - Date.now());
     const sec = Math.ceil(left / 1000);
     if ($('qris-timer')) $('qris-timer').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    if ($('qris-timer-bar')) $('qris-timer-bar').style.width = `${(left / QRIS_TTL_MS) * 100}%`;
+    if ($('qris-timer-bar')) $('qris-timer-bar').style.width = `${Math.min(100, (left / (qrisState.ttl || DEFAULT_TTL_MS)) * 100)}%`;
     if (left <= 0) {
         stopQrisTimer();
         $('qris-expired-overlay')?.classList.remove('hidden');
         $('qris-image')?.classList.add('blur-sm', 'opacity-30');
-        if ($('qris-status')) $('qris-status').textContent = 'QR kedaluwarsa · sudah bayar? tekan Cek Status';
+        if ($('qris-status')) $('qris-status').textContent = 'QR kedaluwarsa · buat pesanan baru';
     }
 }
 
@@ -59,57 +63,65 @@ function paintQr() {
     $('qris-expired-overlay')?.classList.add('hidden');
     if ($('qris-order-id')) $('qris-order-id').textContent = qrisState.orderId;
     if ($('qris-amount')) $('qris-amount').textContent = formatRupiah(qrisState.amount);
-    if ($('qris-status')) $('qris-status').textContent = 'Menunggu pembayaran';
+    if ($('qris-status')) $('qris-status').textContent = 'Menunggu pembayaran · dicek otomatis';
     stopQrisTimer();
     renderQrisTimer();
-    if (!isQrisExpired()) qrisState.timer = setInterval(renderQrisTimer, 250);
+    if (!isQrisExpired()) { qrisState.timer = setInterval(renderQrisTimer, 1000); startPoll(); }
 }
 
-// Buat pesanan baru + QR dinamis 2 menit
+// Buat pesanan baru → server membuat tagihan QRIS FluxPay (nominal sesuai harga Plan)
+let creating = false;
 window.generateDynamicQris = async function() {
+    if (creating) return;
     const errEl = $('qris-error');
     if (errEl) errEl.classList.add('hidden');
     const prev = currentOrder && currentOrder.status === 'pending' ? currentOrder.orderId : null;
+    const amount = parseRupiah(pendingPaymentPlan.price);
+    const orderId = makeOrderId();
+    stopQrisTimer();
+    qrisState = { ...qrisState, orderId, amount, payload: '', expiresAt: 0 };
+    currentOrder = {
+        orderId, planKey: pendingPaymentPlan.key, planLabel: pendingPaymentPlan.label,
+        amount: pendingPaymentPlan.price, amountNum: amount, limit: pendingPaymentPlan.limit,
+        status: 'pending', expiresAt: 0, applied: false
+    };
+    // Tampilan memuat selama tagihan dibuat di gateway
+    const img = $('qris-image');
+    if (img) { img.removeAttribute('src'); img.classList.add('blur-sm', 'opacity-30'); }
+    $('qris-expired-overlay')?.classList.add('hidden');
+    if ($('qris-order-id')) $('qris-order-id').textContent = orderId;
+    if ($('qris-amount')) $('qris-amount').textContent = formatRupiah(amount);
+    if ($('qris-status')) $('qris-status').textContent = 'Membuat tagihan QRIS…';
+    if ($('qris-timer')) $('qris-timer').textContent = '--:--';
+    showPayView('qr');
+    creating = true;
     try {
-        const amount = parseRupiah(pendingPaymentPlan.price);
-        const orderId = makeOrderId();
-        qrisState.orderId = orderId;
-        qrisState.amount = amount;
-        qrisState.payload = buildDynamicQris(amount, orderId);
-        qrisState.expiresAt = Date.now() + QRIS_TTL_MS;
-        currentOrder = {
-            orderId, planKey: pendingPaymentPlan.key, planLabel: pendingPaymentPlan.label,
-            amount: pendingPaymentPlan.price, amountNum: amount, limit: pendingPaymentPlan.limit,
-            status: 'pending', expiresAt: qrisState.expiresAt, applied: false
-        };
-        paintQr();
-        showPayView('qr');
         const r = await neonDb.createOrder({
             orderId, userEmail: userAccountState.email, planKey: currentOrder.planKey, planLabel: currentOrder.planLabel,
-            amount: currentOrder.amount, amountNum: amount, limit: currentOrder.limit, expiresAt: qrisState.expiresAt,
+            amount: currentOrder.amount, amountNum: amount, limit: currentOrder.limit,
             dateString: nowString(), sessionId: userAccountState.sessionId || null, replaceOrderId: prev,
-            discountCode: pendingPaymentPlan.discountCode || null,
-            notes: `QRIS ${QRIS_MERCHANT.name}`
+            discountCode: pendingPaymentPlan.discountCode || null
         });
-        // Nominal final ditentukan server (harga plan - diskon). Samakan QR bila berbeda.
-        if (r && r.amountNum && Number(r.amountNum) !== amount) {
-            qrisState.amount = Number(r.amountNum);
-            qrisState.payload = buildDynamicQris(qrisState.amount, orderId);
-            currentOrder.amount = formatRupiah(qrisState.amount); currentOrder.amountNum = qrisState.amount;
-            pendingPaymentPlan.price = formatRupiah(qrisState.amount);
-            if ($('pay-modal-price')) $('pay-modal-price').textContent = formatRupiah(qrisState.amount);
-            paintQr();
-        }
-        if (currentOrder) { currentOrder.discountCode = r?.discountCode || null; currentOrder.discountAmount = r?.discountAmount || null; }
+        if (!r || !r.qrString) throw new Error('QRIS tidak diterima dari gateway');
+        // Nominal final ditentukan server (harga plan - diskon)
+        const amt = Number(r.amountNum) || amount;
+        const exp = Number(r.expiresAt) || (Date.now() + DEFAULT_TTL_MS);
+        qrisState = { ...qrisState, amount: amt, payload: r.qrString, expiresAt: exp, ttl: Math.max(60000, exp - (Number(r.createdAt) || Date.now())) };
+        currentOrder = { ...currentOrder, amount: formatRupiah(amt), amountNum: amt, expiresAt: exp, qrString: r.qrString,
+            gateway: r.gateway, discountCode: r.discountCode || null, discountAmount: r.discountAmount || null };
+        pendingPaymentPlan.price = formatRupiah(amt);
+        if ($('pay-modal-price')) $('pay-modal-price').textContent = formatRupiah(amt);
+        paintQr();
     } catch (e) {
         console.error('QRIS/order error:', e);
+        currentOrder = null;
+        if ($('qris-status')) $('qris-status').textContent = 'Gagal membuat tagihan';
         if (errEl) { errEl.textContent = 'Gagal membuat pesanan: ' + e.message; errEl.classList.remove('hidden'); }
         if (e.data && e.data.discount === false) {
-            stopQrisTimer();
             if (window.resetDiscountCode) window.resetDiscountCode();
             showToast(e.message + '. Harga kembali normal, tekan Bayar QR lagi.', 'warn');
         }
-    }
+    } finally { creating = false; }
 };
 
 window.downloadDynamicQris = function() {
@@ -118,7 +130,7 @@ window.downloadDynamicQris = function() {
     if (!img || !img.src) return;
     const a = document.createElement('a');
     a.href = img.src;
-    a.download = `QRIS-${QRIS_MERCHANT.name.replace(/\s+/g, '-')}-${qrisState.orderId}.gif`;
+    a.download = `QRIS-AyakaSync-${qrisState.orderId}.gif`;
     document.body.appendChild(a); a.click(); a.remove();
 };
 
@@ -133,7 +145,6 @@ function openModal() {
 function showPayView(which) {
     $('pay-view-qr')?.classList.toggle('hidden', which !== 'qr');
     $('pay-view-status')?.classList.toggle('hidden', which !== 'status');
-    if (which !== 'status') stopPoll();
     const m = $('plan-qr-modal'); if (m) m.scrollTop = 0;
 }
 
@@ -169,7 +180,18 @@ async function fetchOrder(orderId) {
 }
 
 async function applyPaidOrder(o) {
-    if (o.applied) return false;
+    if (o.applied) {
+        // Plan sudah diaktifkan otomatis oleh server (cek gateway / webhook) → segarkan akun sekali
+        if (notifiedPaid.has(o.orderId)) return false;
+        notifiedPaid.add(o.orderId);
+        try { await refreshSessionNow(); } catch (e) { /* abaikan */ }
+        if (o.discountCode && window.resetDiscountCode) window.resetDiscountCode();
+        appendTerminalLog(`Pembayaran ${o.orderId} lunas via QRIS FluxPay. ${o.planLabel} aktif.`, 'success');
+        showToast(`${o.planLabel} sudah aktif di akun kamu.`, 'success', { title: 'Pembayaran lunas', duration: 5000 });
+        window.loadMyBills();
+        return true;
+    }
+    notifiedPaid.add(o.orderId);
     const r = await neonDb.claimOrder(o.orderId, userAccountState.email);
     const claimed = r.order;
     applyServerUser(r.user);
@@ -198,8 +220,8 @@ function renderStatus(o) {
     const st = o.status;
     const ic = $('pay-status-ic');
     const meta = {
-        pending:   ['fa-hourglass-half', '', 'Pembayaran belum terkonfirmasi', 'Sudah scan & bayar QR? Kirim bukti ke WA admin supaya pesanan cepat diverifikasi.'],
-        expired:   ['fa-clock', '', 'QR sudah kedaluwarsa', 'Kalau kamu sudah bayar sebelum QR habis, kirim bukti ke WA admin. Kalau belum, buat QR baru.'],
+        pending:   ['fa-hourglass-half', '', 'Menunggu pembayaran', 'Scan QRIS lalu bayar sesuai nominal. Status dicek otomatis, plan langsung aktif begitu pembayaran masuk.'],
+        expired:   ['fa-clock', '', 'QR sudah kedaluwarsa', 'Batas waktu pembayaran habis. Buat pesanan baru untuk mendapatkan QRIS baru.'],
         waiting:   ['fa-paper-plane', '', 'Bukti terkirim ke admin', 'Admin sedang mencocokkan pembayaran. Plan aktif otomatis begitu admin menandai lunas.'],
         paid:      ['fa-circle-check', 'ok', 'Pembayaran lunas', o.planKey === 'addon'
             ? `Tambah Limit +50 sudah aktif${userAccountState.addonExpiresAt ? ` sampai ${fmtDate(userAccountState.addonExpiresAt, true)}` : ''}. Custom Order ID terbuka di Profil.`
@@ -217,9 +239,8 @@ function renderStatus(o) {
 
     const act = $('pay-status-actions'); act.innerHTML = '';
     const close = btn('<i class="fa-solid fa-xmark"></i> Tutup', 'btn-cancel-pay', () => window.closePlanPaymentModal());
-    if (['pending', 'expired', 'waiting'].includes(st)) {
-        act.appendChild(btn(`<i class="fa-brands fa-whatsapp"></i> ${st === 'waiting' ? 'Kirim Ulang Bukti ke WA Admin' : 'Kirim Bukti ke WA Admin'}`, 'btn-paid btn-wa', () => sendProofToAdmin()));
-        act.appendChild(btn('<i class="fa-solid fa-qrcode"></i> Lihat Pembayaran', 'btn-outline-pay', () => viewPayment()));
+    if (['pending', 'waiting'].includes(st)) {
+        if (o.qrString) act.appendChild(btn('<i class="fa-solid fa-qrcode"></i> Lihat Pembayaran', 'btn-paid', () => viewPayment()));
         act.appendChild(btn('<i class="fa-solid fa-ban"></i> Batalkan Pemesanan', 'btn-danger-pay', () => cancelCurrentOrder()));
         act.appendChild(close);
         $('pay-status-poll')?.classList.remove('hidden');
@@ -227,7 +248,7 @@ function renderStatus(o) {
     } else {
         $('pay-status-poll')?.classList.add('hidden');
         stopPoll();
-        if (['rejected', 'cancelled'].includes(st)) {
+        if (['rejected', 'cancelled', 'expired'].includes(st)) {
             act.appendChild(btn('<i class="fa-solid fa-rotate"></i> Buat Pesanan Baru', 'btn-paid', () => {
                 pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit, discountCode: o.discountCode || null };
                 currentOrder = null; window.generateDynamicQris();
@@ -237,15 +258,21 @@ function renderStatus(o) {
     }
 }
 
+function modalOpen() { const m = $('plan-qr-modal'); return !!m && !m.classList.contains('pointer-events-none'); }
+// Cek status otomatis tiap 5 detik selama modal pembayaran terbuka (QR maupun status)
 function startPoll() {
     if (pollTimer) return;
     pollTimer = setInterval(async () => {
-        if (!currentOrder || $('pay-view-status')?.classList.contains('hidden')) return stopPoll();
+        if (!currentOrder || !currentOrder.orderId || !modalOpen()) return stopPoll();
+        if (!['pending', 'waiting'].includes(currentOrder.status) || !currentOrder.expiresAt) return;
         try {
             const before = currentOrder.status;
             const o = await fetchOrder(currentOrder.orderId);
-            if (o.status === 'paid') { await applyPaidOrder(o).catch(() => {}); renderStatus(currentOrder); window.loadMyOrders(); }
-            else if (o.status !== before) renderStatus(o);
+            if (o.status === 'paid') {
+                stopPoll(); stopQrisTimer();
+                await applyPaidOrder(o).catch(() => {});
+                renderStatus(currentOrder); showPayView('status'); window.loadMyOrders();
+            } else if (o.status !== before) { stopQrisTimer(); renderStatus(o); showPayView('status'); }
         } catch (e) { /* abaikan, coba lagi */ }
     }, 5000);
 }
@@ -259,7 +286,7 @@ window.checkOrderStatus = async function(orderId) {
     try {
         let o = await fetchOrder(id);
         if (o.status === 'pending' && o.expiresAt && Date.now() > o.expiresAt) o = { ...o, status: 'expired' };
-        if (o.status === 'paid' && !o.applied) await applyPaidOrder(o);
+        if (o.status === 'paid') { stopQrisTimer(); await applyPaidOrder(o); }
         renderStatus(currentOrder.status === 'paid' ? currentOrder : o);
         showPayView('status');
     } catch (e) {
@@ -274,8 +301,10 @@ function viewPayment() {
     pendingPaymentPlan = { key: o.planKey, label: o.planLabel, price: o.amountNum ? formatRupiah(o.amountNum) : o.amount, limit: o.limit, discountCode: o.discountCode || null };
     qrisState.orderId = o.orderId;
     qrisState.amount = o.amountNum || parseRupiah(o.amount);
-    qrisState.payload = buildDynamicQris(qrisState.amount, o.orderId);
+    qrisState.payload = o.qrString || '';
     qrisState.expiresAt = o.expiresAt || 0;
+    qrisState.ttl = DEFAULT_TTL_MS;
+    if (!qrisState.payload) { showToast('QRIS pesanan ini tidak tersedia, buat pesanan baru.', 'warn'); return; }
     if ($('pay-modal-title')) $('pay-modal-title').textContent = `Pembayaran ${o.planLabel}`;
     if ($('pay-modal-price')) $('pay-modal-price').textContent = formatRupiah(qrisState.amount);
     paintQr();
@@ -304,7 +333,7 @@ function sendProofToAdmin() {
 
 async function cancelCurrentOrder() {
     const o = currentOrder; if (!o) return;
-    const ok = await window.showConfirm(`Pesanan ${o.orderId} akan dibatalkan. Kalau kamu sudah bayar, jangan batalkan, kirim bukti ke WA admin saja.`,
+    const ok = await window.showConfirm(`Pesanan ${o.orderId} akan dibatalkan. Kalau kamu sudah bayar, jangan batalkan, status akan berubah lunas otomatis.`,
         { title: 'Batalkan pemesanan?', okText: 'Batalkan', cancelText: 'Kembali', danger: true });
     if (!ok) return;
     try {
