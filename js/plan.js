@@ -519,6 +519,7 @@ window.handleRedeemPlanCode = async function() {
 // BILL BULANAN (Pro = 1 bill, Enterprise = 12 bill)
 // =======================================================
 const PHASE_TEXT = { current: 'Berjalan', upcoming: 'Akan datang', done: 'Selesai' };
+// Bulan berikutnya (Prabayar · Akan datang) tidak ditampilkan; data bill tetap utuh di database
 window.loadMyBills = async function() {
     const list = $('my-bills-list'); if (!list) return;
     if (!userAccountState.isLoggedIn) { list.innerHTML = '<p class="text-[11px] font-semibold text-gray-500">Login dulu untuk melihat bill kamu.</p>'; return; }
@@ -550,7 +551,7 @@ window.loadMyBills = async function() {
                     <span class="order-chip ${active ? 'st-paid' : 'st-cancelled'}">${active ? (g.planKey === 'free' ? 'Aktif 3 Hari' : cur ? `Bulan ${cur.cycleIndex}/${cur.cycleTotal}` : 'Aktif') : (first.periodStart > now ? 'Antre' : 'Berakhir')}</span>
                 </summary>
                 ${g.planKey === 'free' ? '' : `<div class="bill-months">
-                    ${items.map(b => `<div class="bill-month ph-${b.phase}">
+                    ${items.filter(b => b.phase !== 'upcoming').map(b => `<div class="bill-month ph-${b.phase}">
                         <span class="bm-idx">${b.cycleIndex}</span>
                         <div class="min-w-0 flex-1"><b class="text-[11px] block">${esc(b.periodLabel || '')}</b>
                             <span class="text-[10px] font-semibold text-gray-500">${esc(fmtDate(b.periodStart))} – ${esc(fmtDate(b.periodEnd))}</span></div>
