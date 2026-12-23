@@ -60,6 +60,22 @@
     "response": "json"
   },
   {
+    "name": "TikTok Downloader (SaveTikTok)",
+    "endpoint": "/api/v1/download/savetiktok",
+    "filename": "savetiktok-id",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video TikTok (tiktok.com, vt.tiktok.com, vm.tiktok.com)",
+        "example": "https://vt.tiktok.com/ZSVyvnTfX/"
+      }
+    ],
+    "response": "json",
+    "description": "Download video TikTok tanpa watermark, dengan watermark, musik MP3 & cover via savetiktok.id. Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
+  },
+  {
     "name": "Spotify Downloader",
     "endpoint": "/api/v1/download/spotify",
     "filename": "spotify",
