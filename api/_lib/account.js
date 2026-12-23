@@ -7,7 +7,7 @@
 // - Plan Pro & Max = 1 bulan, Plan Enterprise & Ultimate = 1 tahun (12 bill bulanan).
 //   Lewat masa aktif → otomatis turun ke Free & sisa limit hangus (0).
 // - Pro 100 / hari, Enterprise 200 / hari, Max & Ultimate 1000 / hari, reset otomatis tiap 00.00 WIB.
-// - Tambah Limit (addon): +50 limit, berlaku 24 jam, dipakai setelah limit utama habis.
+// - Tambah Limit (addon): +15 limit, berlaku 24 jam, dipakai setelah limit utama habis.
 //   Selama aktif membuka fitur Custom Order ID di Profil.
 // - Plan Free TIDAK langsung aktif saat login. User wajib klaim "Starter" di Profil:
 //   1x klaim = 10 limit + akses API key selama 3 hari. Klaim bisa diulang seminggu sekali
@@ -23,7 +23,7 @@ const WIB_OFFSET_MS = 7 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
 export const DAILY_LIMITS = { pro: 100, enterprise: 200, max: 1000, ultimate: 1000 }; // limit harian, reset 00.00 WIB
 export const dailyLimitOf = (plan) => DAILY_LIMITS[plan] || 0;
-export const ADDON_LIMIT = 50;           // Tambah Limit
+export const ADDON_LIMIT = 15;           // Tambah Limit
 export const ADDON_MS = 24 * 3600 * 1000; // berlaku 24 jam
 // Tanggal kalender WIB (YYYY-MM-DD) & jam 00.00 WIB berikutnya
 export const wibDay = (ts = Date.now()) => new Date(ts + WIB_OFFSET_MS).toISOString().slice(0, 10);
@@ -579,7 +579,7 @@ export async function applyPlan(sql, user, planKey, { orderId = null, amountNum 
     return { user: r[0], invoiceId, renewing, periodStart: start, periodEnd: end };
 }
 
-// Tambah Limit: +50 limit selama 24 jam. Beli lagi saat masih aktif → limit ditambah & 24 jam dihitung ulang.
+// Tambah Limit: +15 limit selama 24 jam. Beli lagi saat masih aktif → limit ditambah & 24 jam dihitung ulang.
 export async function applyAddon(sql, user, { orderId = null, amountNum = null, source = 'order' } = {}) {
     const def = PLAN_DEF.addon;
     const now = Date.now();

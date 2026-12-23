@@ -9,7 +9,7 @@ export const PLAN_CONFIG = {
     enterprise: { name: 'ENTERPRISE', maxLimit: 200, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
     max: { name: 'MAX', maxLimit: 1000, daily: true, canBulk: true, months: 1, durationLabel: '1 Bulan' },
     ultimate: { name: 'ULTIMATE', maxLimit: 1000, daily: true, canBulk: true, months: 12, durationLabel: '1 Tahun' },
-    addon: { name: 'TAMBAH LIMIT', maxLimit: 50, canBulk: false, months: 0, durationLabel: '24 Jam' }
+    addon: { name: 'TAMBAH LIMIT', maxLimit: 15, canBulk: false, months: 0, durationLabel: '24 Jam' }
 };
 
 const CACHE_KEY = 'ayaka_user_account_v3';
@@ -280,7 +280,7 @@ export function refreshPlanAndProfileUI() {
         extra.textContent = parts.join(' · ');
         extra.classList.toggle('hidden', !parts.length);
         const note = $('addon-active-note');
-        if (note) { note.textContent = addonOn ? `Aktif: +${userAccountState.addonLimit} limit tersisa. Beli lagi untuk menambah 50 & memperpanjang 24 jam.` : ''; note.classList.toggle('hidden', !addonOn); }
+        if (note) { note.textContent = addonOn ? `Aktif: +${userAccountState.addonLimit} limit tersisa. Beli lagi untuk menambah 15 & memperpanjang 24 jam.` : ''; note.classList.toggle('hidden', !addonOn); }
     }
     window.__ayakaRenderCoid?.();
     if ($('plan-progress-bar')) {

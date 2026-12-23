@@ -361,7 +361,7 @@
                 <div class="dash-plan"><b>FREE</b><strong>Rp 0</strong><small>10 limit · permanen</small><p>Untuk mencoba layanan. Limit tidak reset.</p></div>
                 <div class="dash-plan is-hot"><b>PRO</b><strong>Rp 10.000</strong><small>100 limit/hari · 1 bulan</small><p>Reset otomatis tiap 00.00 WIB ke 100 limit.</p></div>
                 <div class="dash-plan"><b>ENTERPRISE</b><strong>Rp 15.000</strong><small>200 limit/hari · 1 tahun</small><p>Reset otomatis tiap 00.00 WIB ke 200 limit.</p></div>
-                <div class="dash-plan"><b>TAMBAH LIMIT</b><strong>Rp 1.000</strong><small>+50 limit · 24 jam</small><p>Add-on terpisah. Terpakai setelah limit gratis habis.</p></div>
+                <div class="dash-plan"><b>TAMBAH LIMIT</b><strong>Rp 1.000</strong><small>+15 limit · 24 jam</small><p>Add-on terpisah. Terpakai setelah limit gratis habis.</p></div>
             </div>
             <p class="dash-note">Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Pro reset otomatis tiap 00.00 WIB ke 100 limit, Enterprise ke 200 limit. Perpanjang sebelum habis agar masa aktif disambung.</p>
             <button type="button" onclick="setActiveTab('plan')" class="w-full neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-crown text-yellow-400"></i> Lihat Pricing</button>
@@ -666,9 +666,9 @@
                 <div class="doc-tr"><span>Free</span><span>10 (permanen)</span><span>Rp 0</span></div>
                 <div class="doc-tr"><span>Pro</span><span>100/hari · 1 bulan</span><span>Rp 10.000</span></div>
                 <div class="doc-tr"><span>Enterprise</span><span>200/hari · 1 tahun</span><span>Rp 15.000</span></div>
-                <div class="doc-tr"><span>Tambah Limit</span><span>+50 · 24 jam</span><span>Rp 1.000</span></div>
+                <div class="doc-tr"><span>Tambah Limit</span><span>+15 · 24 jam</span><span>Rp 1.000</span></div>
             </div>
-            <p class="text-[11px] font-semibold text-gray-500">Plan berbayar memakai <b>sistem bill</b>: Pro aktif 1 bulan (1 bill), Enterprise aktif 1 tahun (12 bill bulanan). Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Limit Pro reset otomatis tiap 00.00 WIB ke 100 limit, Enterprise ke 200 limit. Perpanjang plan yang sama sebelum habis → masa aktif disambung. <b>Tambah Limit</b> (Rp 1.000) memberi +50 limit selama 24 jam, terpakai setelah limit utama habis, dan membuka fitur Custom Order ID di Profil.</p>
+            <p class="text-[11px] font-semibold text-gray-500">Plan berbayar memakai <b>sistem bill</b>: Pro aktif 1 bulan (1 bill), Enterprise aktif 1 tahun (12 bill bulanan). Saat masa aktif habis, akun otomatis kembali ke Plan Free dan sisa limit hangus. Limit Pro reset otomatis tiap 00.00 WIB ke 100 limit, Enterprise ke 200 limit. Perpanjang plan yang sama sebelum habis → masa aktif disambung. <b>Tambah Limit</b> (Rp 1.000) memberi +15 limit selama 24 jam, terpakai setelah limit utama habis, dan membuka fitur Custom Order ID di Profil.</p>
             <p class="text-[11px] font-semibold text-gray-500">Plan Pro & Enterprise membuka fitur <b>Bulk Akun Generator</b>. Punya kode diskon (format <span class="font-mono">AYK-XXXX</span>)? Masukkan di halaman Pricing sebelum bayar.</p>
         </section>
 
@@ -702,7 +702,7 @@
             <h3 class="text-base font-black pb-1">Pertanyaan umum</h3>
             <details class="doc-faq"><summary>Magic link tidak masuk ke email?</summary><p>Cek folder Spam/Promosi. Pastikan email sama dengan akun Alight Motion, lalu kirim ulang setelah beberapa detik.</p></details>
             <details class="doc-faq"><summary>Sudah bayar tapi QR keburu kedaluwarsa?</summary><p>Kalau pembayaran sudah berhasil, hubungi owner lewat menu Bantuan dengan menyertakan Order ID.</p></details>
-            <details class="doc-faq"><summary>Apakah limit bisa reset?</summary><p>Plan Free tidak reset. Plan Pro reset otomatis tiap 00.00 WIB ke 100 limit dan Enterprise ke 200 limit selama plan aktif. Butuh tambahan cepat? Beli Tambah Limit +50 (Rp 1.000, berlaku 24 jam).</p></details>
+            <details class="doc-faq"><summary>Apakah limit bisa reset?</summary><p>Plan Free tidak reset. Plan Pro reset otomatis tiap 00.00 WIB ke 100 limit dan Enterprise ke 200 limit selama plan aktif. Butuh tambahan cepat? Beli Tambah Limit +15 (Rp 1.000, berlaku 24 jam).</p></details>
             <details class="doc-faq"><summary>Premium tidak muncul di aplikasi?</summary><p>Logout lalu login ulang di Alight Motion, atau tutup paksa aplikasinya. Kalau masih gagal, laporkan di menu Bantuan.</p></details>
             <details class="doc-faq"><summary>Riwayat aktivasi ada di mana?</summary><p>Buka sidebar (tombol MENU) lalu pilih Riwayat.</p></details>
         </section>
@@ -937,10 +937,10 @@
                     <div class="text-right">
                         <div id="price-plan-addon"><span class="text-lg font-black">Rp 1.000</span></div>
                         <span class="text-[10px] font-black block">/ 24 Jam</span>
-                        <span class="text-[10px] font-bold text-gray-500 block">+50 Limit</span>
+                        <span class="text-[10px] font-bold text-gray-500 block">+15 Limit</span>
                     </div>
                 </div>
-                <p class="text-xs font-black border-2 border-black rounded-lg px-2.5 py-1.5">Tambah 50 limit · berlaku 24 jam</p>
+                <p class="text-xs font-black border-2 border-black rounded-lg px-2.5 py-1.5">Tambah 15 limit · berlaku 24 jam</p>
                 <ul class="text-xs font-semibold space-y-1 text-gray-800">
                     <li>✓ Aktif otomatis setelah bayar</li>
                     <li>✓ Buka fitur <b>Custom Order ID</b> di Profil</li>
@@ -949,7 +949,7 @@
                 </ul>
                 <p id="addon-active-note" class="hidden text-[10px] font-bold text-emerald-700"></p>
                 <div class="grid grid-cols-1 gap-2 pt-1">
-                    <button type="button" onclick="handlePlanPayment('addon', 'Tambah Limit', 50, 1000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="handlePlanPayment('addon', 'Tambah Limit', 15, 1000)" class="neo-btn-dark py-2.5 text-[11px] flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-qrcode text-yellow-400"></i> Bayar QR
                     </button>
                 </div>
@@ -1853,7 +1853,7 @@
                 <div class="ld-card"><span class="ld-tag">Starter</span><h3>Free</h3><div class="ld-amt">Rp 0</div><ul><li>10 aktivasi</li><li>Aktivasi magic link</li><li>Ayaka AI</li></ul><button type="button" onclick="enterApp('profil')" class="ld-btn w-full">Login gratis</button></div>
                 <div class="ld-card ld-hot"><span class="ld-tag">Populer</span><h3>Pro</h3><div class="ld-amt">Rp 10.000<small> / 1 bulan</small></div><ul><li>100 aktivasi/hari selama 1 bulan</li><li>Reset 00.00 WIB ke 100 limit</li><li>Bulk Akun Generator</li><li>Prioritas server</li><li>Bayar QRIS otomatis</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn ld-btn-p w-full">Pilih Pro</button></div>
                 <div class="ld-card"><span class="ld-tag">Unlimited power</span><h3>Enterprise</h3><div class="ld-amt">Rp 15.000<small> / 1 tahun</small></div><ul><li>200 aktivasi/hari selama 1 tahun</li><li>Reset 00.00 WIB ke 200 limit</li><li>Semua benefit Pro</li><li>Cocok untuk reseller</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Pilih Enterprise</button></div>
-                <div class="ld-card"><span class="ld-tag">Add-on</span><h3>Tambah Limit</h3><div class="ld-amt">Rp 1.000<small> / 24 jam</small></div><ul><li>Tambah 50 limit · berlaku 24 jam</li><li>Aktif otomatis setelah bayar</li><li>Buka Custom Order ID</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Tambah Limit</button></div>
+                <div class="ld-card"><span class="ld-tag">Add-on</span><h3>Tambah Limit</h3><div class="ld-amt">Rp 1.000<small> / 24 jam</small></div><ul><li>Tambah 15 limit · berlaku 24 jam</li><li>Aktif otomatis setelah bayar</li><li>Buka Custom Order ID</li></ul><button type="button" onclick="enterApp('plan')" class="ld-btn w-full">Tambah Limit</button></div>
             </div>
             <div class="ld-qris"><i class="fa-solid fa-qrcode"></i><div><b>Pembayaran QRIS · OLPI STORE</b><span>DANA, GoPay, OVO, ShopeePay, LinkAja & semua m-banking.</span></div></div>
         </section>
@@ -1938,7 +1938,7 @@
     </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
-    <script type="module" src="/js/app.js?v=2"></script>
+    <script type="module" src="/js/app.js?v=3"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
