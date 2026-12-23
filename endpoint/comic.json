@@ -163,5 +163,843 @@
         }
       ]
     }
+  },
+  {
+    "name": "Hatsu Home",
+    "endpoint": "/api/v1/comic/hatsu/home",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Halaman utama Hatsu: featured, rilis baru, update terbaru, project, dan genre. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "source": "https://new.hatsu.to",
+        "featured": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ],
+        "new": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ],
+        "updated": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ],
+        "project": {
+          "total": 574,
+          "items": [
+            {
+              "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+              "slug": "ticket-hero-s2",
+              "title": "Ticket Hero S2",
+              "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+              "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+              "type": "MANHWA",
+              "status": null,
+              "isAdult": null,
+              "score": 7,
+              "views": 1197142,
+              "genres": [
+                {
+                  "name": "Action",
+                  "slug": "action"
+                }
+              ],
+              "latestChapter": {
+                "id": "...",
+                "number": 361,
+                "title": "Chapter 361",
+                "slug": "chapter-361",
+                "createdAt": "2026-12-23T00:00:00.000Z"
+              },
+              "chaptersCount": 362
+            }
+          ]
+        },
+        "genres": [
+          {
+            "id": "...",
+            "name": "Fantasy",
+            "slug": "fantasy",
+            "count": 5848,
+            "url": "https://new.hatsu.to/genre/fantasy"
+          }
+        ],
+        "totalGenres": 167
+      }
+    }
+  },
+  {
+    "name": "Hatsu Featured",
+    "endpoint": "/api/v1/comic/hatsu/featured",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Komik pilihan (featured) Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "total": 12,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Rilis Baru",
+    "endpoint": "/api/v1/comic/hatsu/new",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Komik yang baru ditambahkan di Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "total": 12,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Update",
+    "endpoint": "/api/v1/comic/hatsu/updated",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Komik dengan chapter terbaru di Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "total": 12,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Project",
+    "endpoint": "/api/v1/comic/hatsu/project",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah item (maks 50)",
+        "example": "12"
+      }
+    ],
+    "response": "json",
+    "description": "Daftar komik project Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "total": 574,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Genres",
+    "endpoint": "/api/v1/comic/hatsu/genres",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Semua genre Hatsu beserta jumlah komik. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "total": 167,
+        "items": [
+          {
+            "id": "...",
+            "name": "Fantasy",
+            "slug": "fantasy",
+            "count": 5848,
+            "url": "https://new.hatsu.to/genre/fantasy"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Quick Search",
+    "endpoint": "/api/v1/comic/hatsu/quicksearch",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Kata kunci (min 3 karakter)",
+        "example": "solo leveling"
+      }
+    ],
+    "response": "json",
+    "description": "Pencarian cepat komik Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "query": "solo leveling",
+        "total": 5,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Search",
+    "endpoint": "/api/v1/comic/hatsu/search",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Kata kunci (min 3 karakter)",
+        "example": "solo"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Halaman",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Cari komik Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "query": "solo",
+        "page": 1,
+        "total": 20,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Katalog",
+    "endpoint": "/api/v1/comic/hatsu/catalog",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": false,
+        "description": "Kata kunci (min 3 karakter)",
+        "example": "hero"
+      },
+      {
+        "name": "genre",
+        "required": false,
+        "description": "Slug/nama genre",
+        "example": "action"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": "MANGA, MANHWA, MANHUA",
+        "example": "manhwa"
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": "ONGOING atau COMPLETED",
+        "example": "ongoing"
+      },
+      {
+        "name": "author",
+        "required": false,
+        "description": "Author",
+        "example": ""
+      },
+      {
+        "name": "artist",
+        "required": false,
+        "description": "Artist",
+        "example": ""
+      },
+      {
+        "name": "yearFrom",
+        "required": false,
+        "description": "Tahun awal",
+        "example": "2020"
+      },
+      {
+        "name": "yearTo",
+        "required": false,
+        "description": "Tahun akhir",
+        "example": "2026"
+      },
+      {
+        "name": "sortBy",
+        "required": false,
+        "description": "Urutkan berdasarkan",
+        "example": ""
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": "Arah urutan",
+        "example": ""
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Halaman",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Katalog/library Hatsu dengan filter. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "page": 1,
+        "total": 1402,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Genre",
+    "endpoint": "/api/v1/comic/hatsu/genre",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "slug",
+        "required": true,
+        "description": "Slug genre",
+        "example": "romance"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Halaman",
+        "example": "1"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah item (maks 50)",
+        "example": "24"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "description": "MANGA, MANHWA, MANHUA",
+        "example": ""
+      },
+      {
+        "name": "status",
+        "required": false,
+        "description": "ONGOING atau COMPLETED",
+        "example": ""
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "description": "Urutan (default popular)",
+        "example": "popular"
+      }
+    ],
+    "response": "json",
+    "description": "Daftar komik per genre Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "genre": {
+          "name": "Romance",
+          "slug": "romance",
+          "description": null
+        },
+        "page": 1,
+        "total": 4872,
+        "totalPages": 975,
+        "items": [
+          {
+            "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+            "slug": "ticket-hero-s2",
+            "title": "Ticket Hero S2",
+            "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+            "type": "MANHWA",
+            "status": null,
+            "isAdult": null,
+            "score": 7,
+            "views": 1197142,
+            "genres": [
+              {
+                "name": "Action",
+                "slug": "action"
+              }
+            ],
+            "latestChapter": {
+              "id": "...",
+              "number": 361,
+              "title": "Chapter 361",
+              "slug": "chapter-361",
+              "createdAt": "2026-12-23T00:00:00.000Z"
+            },
+            "chaptersCount": 362
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Detail",
+    "endpoint": "/api/v1/comic/hatsu/detail",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "slug",
+        "required": true,
+        "description": "Slug atau link komik Hatsu (alias: url)",
+        "example": "https://new.hatsu.to/manga/ticket-hero-s2"
+      }
+    ],
+    "response": "json",
+    "description": "Detail komik Hatsu: sinopsis, genre, author, dan daftar chapter. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "id": "01a0b430-bf8b-73b8-8d8c-afb9283fce71",
+        "slug": "ticket-hero-s2",
+        "title": "Ticket Hero S2",
+        "url": "https://new.hatsu.to/manga/ticket-hero-s2",
+        "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+        "type": "MANHWA",
+        "status": null,
+        "isAdult": null,
+        "score": 7,
+        "views": 1197142,
+        "genres": [
+          {
+            "name": "Action",
+            "slug": "action"
+          }
+        ],
+        "chaptersCount": 362,
+        "synopsis": "Siswa yang lemah ini berubah menjadi kuat ...",
+        "background": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+        "isProject": false,
+        "alternateTitles": [],
+        "authors": [],
+        "artists": [],
+        "rank": null,
+        "firstChapter": {
+          "number": 1
+        },
+        "latestChapter": {
+          "number": 361
+        },
+        "chapters": [
+          {
+            "id": "...",
+            "number": 361,
+            "title": "Chapter 361",
+            "slug": "chapter-361",
+            "createdAt": "..."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Chapters",
+    "endpoint": "/api/v1/comic/hatsu/chapters",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "slug",
+        "required": true,
+        "description": "Slug atau link komik Hatsu (alias: url)",
+        "example": "ticket-hero-s2"
+      }
+    ],
+    "response": "json",
+    "description": "Semua chapter komik Hatsu. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "slug": "ticket-hero-s2",
+        "total": 361,
+        "items": [
+          {
+            "id": "...",
+            "number": 1,
+            "title": "Chapter 1",
+            "slug": "chapter-1",
+            "createdAt": "..."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "Hatsu Baca Chapter",
+    "endpoint": "/api/v1/comic/hatsu/chapter",
+    "filename": "hatsu",
+    "method": "GET",
+    "params": [
+      {
+        "name": "slug",
+        "required": true,
+        "description": "Slug komik, atau isi url chapter lengkap",
+        "example": "ticket-hero-s2"
+      },
+      {
+        "name": "chapter",
+        "required": true,
+        "description": "Nomor chapter (tidak perlu jika url berisi /chapter-N)",
+        "example": "1"
+      },
+      {
+        "name": "url",
+        "required": false,
+        "description": "Link chapter Hatsu",
+        "example": "https://new.hatsu.to/manga/ticket-hero-s2/chapter-1"
+      }
+    ],
+    "response": "json",
+    "description": "Baca chapter Hatsu: semua gambar halaman beserta navigasi prev/next. Diproses di server Ayaka, gambar lewat proxy (base URL + API key sendiri)",
+    "sample": {
+      "status": true,
+      "creator": "AyakaSync",
+      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "message": "Sukses",
+      "result": {
+        "id": "...",
+        "slug": "chapter-1",
+        "title": "Ticket Hero S2 Chapter 1",
+        "number": 1,
+        "url": "https://new.hatsu.to/manga/ticket-hero-s2/chapter-1",
+        "manga": {
+          "id": "...",
+          "slug": "ticket-hero-s2",
+          "title": "Ticket Hero S2",
+          "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+          "isAdult": null
+        },
+        "isAdult": null,
+        "totalPages": 44,
+        "pages": [
+          {
+            "page": 1,
+            "image": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+          }
+        ],
+        "prevChapter": null,
+        "nextChapter": {
+          "number": 2
+        }
+      }
+    }
   }
 ]
