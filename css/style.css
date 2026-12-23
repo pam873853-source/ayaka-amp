@@ -1163,6 +1163,20 @@ html.auth-open { overflow: hidden; }
 @media (min-width: 1024px) { #act-feed-box { left: auto; right: 24px; bottom: 24px; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .act-feed-toast { transition: none; } }
 
+/* ---------- Notifikasi "baru beli Plan" (muncul dari atas, semua menu) ---------- */
+#plan-feed-box { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(92vw, 360px); z-index: 290; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.plan-feed-toast { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 11px; padding: 10px 13px; background: #fff; color: #111a3a; border: 2px solid #111a3a; border-radius: 14px; box-shadow: 3px 3px 0 #111a3a; font-size: 12.5px; font-weight: 700; line-height: 1.3; opacity: 0; transform: translateY(-120%); transition: opacity .3s ease, transform .45s cubic-bezier(.2,.9,.3,1.25); }
+.plan-feed-toast.is-in { opacity: 1; transform: none; }
+.plan-feed-toast.is-out { opacity: 0; transform: translateY(-110%); transition: opacity .3s ease, transform .35s ease-in; }
+.plan-feed-ic { flex: 0 0 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #111a3a; border: 2px solid #111a3a; font-size: 14px; }
+.plan-feed-txt { min-width: 0; }
+.plan-feed-txt p { margin: 0; }
+.plan-feed-txt b { font-weight: 900; }
+.plan-feed-tag { display: inline-block; margin-bottom: 2px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: #ffd43b; border: 1.5px solid #111a3a; border-radius: 6px; }
+.plan-feed-txt small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: #4b5563; font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1024px) { #plan-feed-box { left: auto; right: 24px; top: 20px; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .plan-feed-toast { transition: none; } }
+
 /* ---------- Dashboard: Distribusi Status aktivasi (gaya minimal) ---------- */
 .dist-card { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shs); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .dist-head { display: flex; align-items: center; gap: 10px; }

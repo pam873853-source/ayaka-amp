@@ -405,6 +405,33 @@ export default async function handler(req, res) {
                     type: r.package_type, timestamp: Number(r.timestamp)
                 })) });
             }
+            case 'getPlanFeed': {
+                // Feed publik "baru beli Plan" (Pro / Enterprise / Max / Ultimate / Tambah Limit, via QRIS atau voucher).
+                // Sumber: tabel bills (1 baris per pembelian = cycle_index 1), plan Free/Starter tidak ikut. Nama & email disensor.
+                res.setHeader('Cache-Control', 'no-store');
+                await ensureAccountTables(sql);
+                const since = Number(data.sinceId);
+                if (!Number.isFinite(since) || since < 0) {
+                    const t = await sql`SELECT COALESCE(MAX(id), 0) AS id FROM bills`;
+                    return res.status(200).json({ success: true, lastId: Number(t[0].id), items: [] });
+                }
+                const rows = await sql`SELECT b.id, b.user_email, b.plan_key, b.plan_label, b.source, b.created_at,
+                        NULLIF(u.username, '') AS name
+                    FROM bills b
+                    LEFT JOIN users u ON u.user_id = b.user_id
+                    WHERE b.id > ${since} AND b.cycle_index = 1 AND b.plan_key <> 'free'
+                        AND COALESCE(b.source, '') <> 'starter-claim' AND b.status = 'paid'
+                    ORDER BY b.id ASC LIMIT 5`;
+                const t = await sql`SELECT COALESCE(MAX(id), 0) AS id FROM bills WHERE id > ${since}`;
+                // Enterprise/Ultimate membuat 12 bill sekaligus: lompati bill lanjutan, tapi jangan lewati pembelian yang belum terkirim
+                const lastId = rows.length >= 5 ? Number(rows[rows.length - 1].id) : Math.max(since, Number(t[0].id) || 0);
+                return res.status(200).json({ success: true, lastId, items: rows.map(r => ({
+                    id: Number(r.id), name: maskName(r.name), account: maskEmail(r.user_email),
+                    plan: r.plan_key, label: (PLAN_DEF[r.plan_key]?.label) || r.plan_label,
+                    via: String(r.source || '').startsWith('voucher') ? 'Voucher' : (r.source === 'qris' ? 'QRIS' : ''),
+                    timestamp: Number(r.created_at)
+                })) });
+            }
             case 'getActivations': {
                 const rows = await sql`SELECT user_email AS "user", package_type AS "type", timestamp, date_string AS "dateString", sender_id, session_id, status
                     FROM activations ORDER BY timestamp DESC LIMIT 100`;
