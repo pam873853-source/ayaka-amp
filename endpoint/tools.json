@@ -1333,5 +1333,568 @@
     ],
     "response": "json",
     "plan": "PRO"
+  },
+  {
+    "name": "SEO Tools List",
+    "endpoint": "/api/v1/tools/seo",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Daftar semua tool SEO (SEOmator) beserta endpoint server Ayaka. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Domain Authority",
+    "endpoint": "/api/v1/tools/seo/domain-authority",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "domain",
+        "required": true,
+        "description": "Domain",
+        "example": "moz.com"
+      }
+    ],
+    "response": "json",
+    "description": "Domain Authority, Spam Score, PageRank, linking root domains (data Moz). Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Page Authority",
+    "endpoint": "/api/v1/tools/seo/page-authority",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://moz.com"
+      }
+    ],
+    "response": "json",
+    "description": "Page Authority & Domain Authority sebuah URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Backlink Checker",
+    "endpoint": "/api/v1/tools/seo/backlink",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "target",
+        "required": true,
+        "description": "Domain / URL target",
+        "example": "github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Ringkasan backlink. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Keyword Research",
+    "endpoint": "/api/v1/tools/seo/keyword-suggestions",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "seo tools"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Saran keyword + volume pencarian. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Keyword Competition",
+    "endpoint": "/api/v1/tools/seo/keyword-competition",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "seo tools"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Tingkat persaingan keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Competitor Keywords",
+    "endpoint": "/api/v1/tools/seo/ranked-keywords",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "target",
+        "required": true,
+        "description": "Domain target",
+        "example": "github.com"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Keyword yang dirangking domain kompetitor. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Organic Traffic",
+    "endpoint": "/api/v1/tools/seo/organic-traffic",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "target",
+        "required": true,
+        "description": "Domain target",
+        "example": "github.com"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Estimasi traffic organik domain. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Google SERP Rank",
+    "endpoint": "/api/v1/tools/seo/google-serp",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "seo tools"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi (default 2840)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      },
+      {
+        "name": "device",
+        "required": false,
+        "description": "desktop atau mobile (default desktop)",
+        "example": "desktop"
+      },
+      {
+        "name": "depth",
+        "required": false,
+        "description": "Jumlah hasil (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json",
+    "description": "Hasil pencarian Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Bing SERP Rank",
+    "endpoint": "/api/v1/tools/seo/bing-serp",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "seo tools"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi (default 2840)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      },
+      {
+        "name": "device",
+        "required": false,
+        "description": "desktop atau mobile (default desktop)",
+        "example": "desktop"
+      },
+      {
+        "name": "depth",
+        "required": false,
+        "description": "Jumlah hasil (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json",
+    "description": "Hasil pencarian Bing untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO YouTube Rank",
+    "endpoint": "/api/v1/tools/seo/youtube-serp",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "seo tools"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Ranking video YouTube untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Google AI Overview",
+    "endpoint": "/api/v1/tools/seo/ai-overview",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "what is seo"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+        "example": "2840"
+      },
+      {
+        "name": "language_code",
+        "required": false,
+        "description": "Kode bahasa (default en)",
+        "example": "en"
+      }
+    ],
+    "response": "json",
+    "description": "Cek AI Overview Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Google AI Mode",
+    "endpoint": "/api/v1/tools/seo/ai-mode",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "keyword",
+        "required": true,
+        "description": "Kata kunci",
+        "example": "what is seo"
+      },
+      {
+        "name": "location_code",
+        "required": false,
+        "description": "Kode lokasi (default 2840)",
+        "example": "2840"
+      }
+    ],
+    "response": "json",
+    "description": "Jawaban Google AI Mode untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO AI Brand Visibility",
+    "endpoint": "/api/v1/tools/seo/ai-brand-visibility",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "brand",
+        "required": true,
+        "description": "Nama brand",
+        "example": "github"
+      },
+      {
+        "name": "limit",
+        "required": false,
+        "description": "Jumlah hasil (default 10)",
+        "example": "10"
+      }
+    ],
+    "response": "json",
+    "description": "Visibilitas brand di jawaban AI. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Meta Tags Checker",
+    "endpoint": "/api/v1/tools/seo/meta-tags",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Semua meta tag halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO URL Redirect Checker",
+    "endpoint": "/api/v1/tools/seo/redirect-chain",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "http://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Rantai redirect URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO HTTP Header Checker",
+    "endpoint": "/api/v1/tools/seo/http-header",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL (boleh beberapa, pisah koma, maks 20)",
+        "example": "https://github.com"
+      },
+      {
+        "name": "user_agent",
+        "required": false,
+        "description": "User-Agent custom"
+      }
+    ],
+    "response": "json",
+    "description": "Status & HTTP header tiap URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Internal Link Checker",
+    "endpoint": "/api/v1/tools/seo/internal-links",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Link internal / eksternal / nofollow di halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Keyword Density",
+    "endpoint": "/api/v1/tools/seo/keyword-density",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Kepadatan keyword halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Mobile Friendly Test",
+    "endpoint": "/api/v1/tools/seo/mobile-friendly",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Cek dukungan mobile halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Robots.txt Tester",
+    "endpoint": "/api/v1/tools/seo/robots-txt",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Baca & uraikan robots.txt. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Sitemap Finder",
+    "endpoint": "/api/v1/tools/seo/sitemap-finder",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Cari sitemap website. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Website Crawl Test",
+    "endpoint": "/api/v1/tools/seo/crawlability",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Cek halaman bisa di-crawl & diindex Google / Bing. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Fetch as Google",
+    "endpoint": "/api/v1/tools/seo/fetch-as-google",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "URL halaman / website",
+        "example": "https://github.com"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil halaman sebagai Googlebot. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO Schema Markup Generator",
+    "endpoint": "/api/v1/tools/seo/schema-generate",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "input",
+        "required": true,
+        "description": "URL halaman (mode url) atau teks (mode text)",
+        "example": "https://github.com"
+      },
+      {
+        "name": "mode",
+        "required": false,
+        "description": "url atau text (default url)",
+        "example": "url"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "description": "Bahasa (default en)",
+        "example": "en"
+      },
+      {
+        "name": "canonical_url",
+        "required": false,
+        "description": "Canonical URL (opsional)"
+      }
+    ],
+    "response": "json",
+    "description": "Buat JSON-LD schema markup otomatis. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "SEO URL Slug Generator",
+    "endpoint": "/api/v1/tools/seo/slug",
+    "filename": "seomator",
+    "method": "GET",
+    "params": [
+      {
+        "name": "text",
+        "required": true,
+        "description": "Judul / teks",
+        "example": "Cara Belajar SEO untuk Pemula 2026"
+      }
+    ],
+    "response": "json",
+    "description": "Ubah judul jadi slug URL SEO-friendly. Semua request lewat server Ayaka (base URL + API key kamu)."
   }
 ]

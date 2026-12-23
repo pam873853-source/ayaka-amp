@@ -68,6 +68,7 @@ import { reactchRoutes } from './tools/reactch';
 import { mailRoutes } from './mail/mail';
 import { playchRoutes } from './download/playch';
 import { freemakeRoutes } from './download/freemake';
+import { seomatorRoutes } from './tools/seomator';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
 // AyakaSync — kategori Berita (berita, cuaca, lirik, kurs, jadwal shalat, bola, brat, dll.)
@@ -101,6 +102,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('mail', mailRoutes),
     ...prefixed('download', playchRoutes),
     ...prefixed('download', freemakeRoutes),
+    ...prefixed('tools', seomatorRoutes),
     ...prefixed('tools', imageRoutes),
     ...prefixed('image', ezRoutes),
     ...prefixed('islamic', islamicExtraRoutes),
