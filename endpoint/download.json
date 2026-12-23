@@ -278,6 +278,49 @@
     "description": "Download video episode PineDrama (MP4) + cover. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
   },
   {
+    "name": "UC Browser Downloader",
+    "endpoint": "/api/v1/download/ucbrowser",
+    "filename": "ucbrowser",
+    "method": "GET",
+    "params": [
+      {
+        "name": "platform",
+        "required": false,
+        "description": "android / windows / macos (kosongkan untuk semua platform)",
+        "example": "android"
+      }
+    ],
+    "response": "json",
+    "description": "Info versi, ukuran & link download UC Browser semua platform. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+  },
+  {
+    "name": "UC Browser Android",
+    "endpoint": "/api/v1/download/ucbrowser/android",
+    "filename": "ucbrowser",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "APK UC Browser Android terbaru (com.UCMobile.intl). Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+  },
+  {
+    "name": "UC Browser Windows",
+    "endpoint": "/api/v1/download/ucbrowser/windows",
+    "filename": "ucbrowser",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Installer UC Browser Windows (.exe) terbaru. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+  },
+  {
+    "name": "UC Browser macOS",
+    "endpoint": "/api/v1/download/ucbrowser/macos",
+    "filename": "ucbrowser",
+    "method": "GET",
+    "params": [],
+    "response": "json",
+    "description": "Installer UC Browser macOS (.dmg), semua build yang tersedia. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+  },
+  {
     "name": "Spotify Downloader",
     "endpoint": "/api/v1/download/spotify",
     "filename": "spotify",
