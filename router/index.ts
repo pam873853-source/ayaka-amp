@@ -72,6 +72,7 @@ import { dracinRoutes } from './download/dracin';
 import { douyinDownloaderRoutes } from './download/douyin-downloader';
 import { savetiktokRoutes } from './download/savetiktok-id';
 import { pinedramaRoutes } from './download/pinedrama';
+import { bmkgRoutes } from './info/bmkg';
 import { seomatorRoutes } from './tools/seomator';
 import { web2apkRoutes } from './tools/web2apk';
 import { imageRoutes } from './tools/imagetools';
@@ -111,6 +112,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('download', douyinDownloaderRoutes),
     ...prefixed('download', savetiktokRoutes),
     ...prefixed('download', pinedramaRoutes),
+    ...prefixed('info', bmkgRoutes),
     ...prefixed('tools', seomatorRoutes),
     ...prefixed('tools', web2apkRoutes),
     ...prefixed('tools', imageRoutes),

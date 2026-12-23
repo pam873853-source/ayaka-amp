@@ -50,5 +50,72 @@
             "tanggal_angka": "20/12/2026",
             "hijriah": "11 Rajab 1448 H"
         }
+    },
+    {
+        "name": "BMKG Gempa Terbaru",
+        "endpoint": "/api/v1/info/bmkg/gempa",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Gempa terbaru (autogempa) lengkap dengan shakemap. Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "BMKG Gempa Terkini",
+        "endpoint": "/api/v1/info/bmkg/gempa-terkini",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "15 gempa terkini magnitudo 5.0+. Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "BMKG Gempa Dirasakan",
+        "endpoint": "/api/v1/info/bmkg/gempa-dirasakan",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "15 gempa terakhir yang dirasakan masyarakat. Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "BMKG Potensi Tsunami",
+        "endpoint": "/api/v1/info/bmkg/gempa-tsunami",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Filter gempa terkini & dirasakan yang berpotensi tsunami. Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "BMKG Berita",
+        "endpoint": "/api/v1/info/bmkg/berita",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Headline berita & siaran pers terbaru dari halaman utama BMKG. Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "BMKG Prakiraan Cuaca",
+        "endpoint": "/api/v1/info/bmkg/cuaca",
+        "filename": "bmkg",
+        "method": "GET",
+        "params": [
+            {
+                "name": "adm4",
+                "required": false,
+                "description": "Kode wilayah kelurahan/desa (adm4), default Kemayoran Jakarta Pusat",
+                "example": "31.71.03.1001"
+            },
+            {
+                "name": "hours",
+                "required": false,
+                "description": "Batasi prakiraan sampai N jam ke depan",
+                "example": "12"
+            }
+        ],
+        "response": "json",
+        "description": "Prakiraan cuaca 3 harian per kelurahan/desa (suhu, kelembapan, angin, ikon). Sumber resmi BMKG, link gambar lewat server Ayaka sendiri (base URL + API key kamu)."
     }
 ]
