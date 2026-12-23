@@ -901,5 +901,40 @@
       }
     ],
     "response": "json"
+  },
+  {
+    "name": "Freemake YouTube Downloader",
+    "endpoint": "/api/v1/download/freemake",
+    "filename": "freemake",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link atau ID video YouTube (youtube.com, youtu.be, shorts, music.youtube.com)",
+        "example": "https://youtu.be/dQw4w9WgXcQ"
+      },
+      {
+        "name": "quality",
+        "required": false,
+        "description": "Kualitas yang dipilih untuk field download: 1080p, 720p, 360p, audio, 128kbps. Kosong = video terbaik yang ada suaranya",
+        "example": "360p"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "description": "Paksa satu step Freemake: fwd1 atau fwd2 (default: coba keduanya + retry otomatis)"
+      }
+    ],
+    "response": "json",
+    "description": "Ambil info & link download video YouTube via Freemake. Semua link download lewat server Ayaka sendiri (base URL + API key kamu)."
+  },
+  {
+    "name": "Freemake Formats",
+    "endpoint": "/api/v1/download/freemake/formats",
+    "filename": "freemake",
+    "method": "GET",
+    "params": [],
+    "response": "json"
   }
 ]
