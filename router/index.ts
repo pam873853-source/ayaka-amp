@@ -70,6 +70,7 @@ import { playchRoutes } from './download/playch';
 import { freemakeRoutes } from './download/freemake';
 import { dracinRoutes } from './download/dracin';
 import { seomatorRoutes } from './tools/seomator';
+import { web2apkRoutes } from './tools/web2apk';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
 // AyakaSync — kategori Berita (berita, cuaca, lirik, kurs, jadwal shalat, bola, brat, dll.)
@@ -105,6 +106,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('download', freemakeRoutes),
     ...prefixed('download', dracinRoutes),
     ...prefixed('tools', seomatorRoutes),
+    ...prefixed('tools', web2apkRoutes),
     ...prefixed('tools', imageRoutes),
     ...prefixed('image', ezRoutes),
     ...prefixed('islamic', islamicExtraRoutes),

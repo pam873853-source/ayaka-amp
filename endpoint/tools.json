@@ -1896,5 +1896,57 @@
     ],
     "response": "json",
     "description": "Ubah judul jadi slug URL SEO-friendly. Semua request lewat server Ayaka (base URL + API key kamu)."
+  },
+  {
+    "name": "Web2APK Builder",
+    "endpoint": "/api/v1/tools/web2apk",
+    "filename": "web2apk",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Website yang dijadikan aplikasi Android",
+        "example": "https://ayakasync-am.my.id"
+      },
+      {
+        "name": "name",
+        "required": true,
+        "description": "Nama aplikasi",
+        "example": "Ayaka Motion"
+      },
+      {
+        "name": "package",
+        "required": false,
+        "description": "Package name (default otomatis, contoh com.ayakasync.app)",
+        "example": "com.ayakasync.motion"
+      },
+      {
+        "name": "icon",
+        "required": false,
+        "description": "Link gambar ikon PNG/JPG/WEBP maks 2 MB (default logo Ayaka)",
+        "example": "https://ayakasync-am.my.id/images/favicon-192x192.png"
+      },
+      {
+        "name": "version",
+        "required": false,
+        "description": "Version name (default 1.0)",
+        "example": "1.0"
+      },
+      {
+        "name": "version_code",
+        "required": false,
+        "description": "Version code angka (default 1)",
+        "example": "1"
+      },
+      {
+        "name": "orientation",
+        "required": false,
+        "description": "auto, portrait, atau landscape (default auto)",
+        "example": "auto"
+      }
+    ],
+    "response": "json",
+    "description": "Build website jadi APK Android via RFWeb2APK (sekitar 60 detik). Link APK lewat server Ayaka (base URL + API key kamu). Limit tamu 1x/hari per IP server; isi env RFWEB2APK_API_KEY untuk limit akun."
   }
 ]
