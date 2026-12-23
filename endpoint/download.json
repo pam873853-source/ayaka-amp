@@ -936,5 +936,65 @@
     "method": "GET",
     "params": [],
     "response": "json"
+  },
+  {
+    "name": "Dracinema Search",
+    "endpoint": "/api/v1/download/dracin/search",
+    "filename": "dracin",
+    "method": "GET",
+    "params": [
+      {
+        "name": "q",
+        "required": true,
+        "description": "Judul drama China yang dicari",
+        "example": "aku ratu"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "description": "Halaman hasil (default 1)",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Cari drama China sub Indo di Dracinema (id, judul, cover, sinopsis, jumlah episode)."
+  },
+  {
+    "name": "Dracinema Detail",
+    "endpoint": "/api/v1/download/dracin/detail",
+    "filename": "dracin",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID dari hasil search, slug, atau url /movie/...",
+        "example": "mahkota-cahaya-untuk-istri-apollo-ns-2064962492755087362"
+      }
+    ],
+    "response": "json",
+    "description": "Detail drama: judul, cover, sinopsis, genre, daftar episode, rekomendasi."
+  },
+  {
+    "name": "Dracinema Stream",
+    "endpoint": "/api/v1/download/dracin/stream",
+    "filename": "dracin",
+    "method": "GET",
+    "params": [
+      {
+        "name": "id",
+        "required": true,
+        "description": "ID / slug drama, atau url /play/<slug-id>/<ep>",
+        "example": "pd_7651946417832924176"
+      },
+      {
+        "name": "ep",
+        "required": false,
+        "description": "Nomor episode (default 1 atau dari url)",
+        "example": "1"
+      }
+    ],
+    "response": "json",
+    "description": "Link video (MP4/HLS) per episode lewat proxy server Ayaka (base URL + API key kamu). Episode login/VIP dibalas error, tanpa data palsu."
   }
 ]

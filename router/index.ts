@@ -68,6 +68,7 @@ import { reactchRoutes } from './tools/reactch';
 import { mailRoutes } from './mail/mail';
 import { playchRoutes } from './download/playch';
 import { freemakeRoutes } from './download/freemake';
+import { dracinRoutes } from './download/dracin';
 import { seomatorRoutes } from './tools/seomator';
 import { imageRoutes } from './tools/imagetools';
 import { ezRoutes } from './image/ezmaker';
@@ -102,6 +103,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('mail', mailRoutes),
     ...prefixed('download', playchRoutes),
     ...prefixed('download', freemakeRoutes),
+    ...prefixed('download', dracinRoutes),
     ...prefixed('tools', seomatorRoutes),
     ...prefixed('tools', imageRoutes),
     ...prefixed('image', ezRoutes),
