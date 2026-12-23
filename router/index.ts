@@ -70,6 +70,7 @@ import { playchRoutes } from './download/playch';
 import { freemakeRoutes } from './download/freemake';
 import { dracinRoutes } from './download/dracin';
 import { douyinDownloaderRoutes } from './download/douyin-downloader';
+import { allInOneRoutes } from './download/all-in-one-downloader';
 import { seomatorRoutes } from './tools/seomator';
 import { web2apkRoutes } from './tools/web2apk';
 import { imageRoutes } from './tools/imagetools';
@@ -107,6 +108,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('download', freemakeRoutes),
     ...prefixed('download', dracinRoutes),
     ...prefixed('download', douyinDownloaderRoutes),
+    ...prefixed('download', allInOneRoutes),
     ...prefixed('tools', seomatorRoutes),
     ...prefixed('tools', web2apkRoutes),
     ...prefixed('tools', imageRoutes),

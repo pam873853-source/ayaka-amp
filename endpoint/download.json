@@ -15,6 +15,27 @@
     "response": "json"
   },
   {
+    "name": "All In One Downloader",
+    "endpoint": "/api/v1/download/all-in-one",
+    "filename": "all-in-one-downloader",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video / postingan (TikTok, Instagram, Facebook, YouTube, X, dll)",
+        "example": "https://vt.tiktok.com/ZSVyvnTfX/"
+      },
+      {
+        "name": "fallback",
+        "required": false,
+        "description": "Isi 0 untuk mematikan provider cadangan (default: otomatis pakai downr bila allinonedownloader gagal)"
+      }
+    ],
+    "response": "json",
+    "description": "Download media dari berbagai platform via allinonedownloader.com (Turnstile solver), otomatis cadangan ke downr. Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
+  },
+  {
     "name": "GetDL All Media Downloader",
     "endpoint": "/api/v1/download/getdl",
     "filename": "getdl",
