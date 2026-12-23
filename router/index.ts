@@ -47,6 +47,7 @@ import { stickerStiker, stickerWm, stickerBrat, stickerBratvid } from './sticker
 // AyakaSync — pindahan dari scraping.zip (ai, canvas, cek, search)
 import { cekRoutes } from './cek/scrape';
 import { canvasRoutes } from './canvas/scrape';
+import { fakeytprofileRoutes } from './canvas/fakeytprofile';
 import { aiRoutes } from './ai/scrape';
 import { searchRoutes } from './search/scrape';
 // AyakaSync — pindahan dari Random.zip (folder random)
@@ -93,6 +94,7 @@ const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(
 export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('cek', cekRoutes),
     ...prefixed('canvas', canvasRoutes),
+    ...prefixed('canvas', fakeytprofileRoutes),
     ...prefixed('ai', aiRoutes),
     ...prefixed('search', searchRoutes),
     ...prefixed('random', randomRoutes),

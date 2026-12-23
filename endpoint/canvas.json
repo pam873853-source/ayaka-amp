@@ -323,5 +323,184 @@
             "content_type": "image/png",
             "note": "Respon berupa file gambar"
         }
+    },
+    {
+        "name": "Fake YouTube Profile",
+        "endpoint": "/api/v1/canvas/fakeytprofile",
+        "filename": "fakeytprofile",
+        "method": "GET",
+        "params": [
+            {
+                "name": "channel",
+                "required": false,
+                "description": "Handle/link channel YouTube untuk diambil datanya otomatis (alias: scrape, url). Kosongkan untuk mode manual",
+                "example": "@MrBeast"
+            },
+            {
+                "name": "mode",
+                "required": false,
+                "description": "Tampilan: desktop atau mobile (default desktop)",
+                "example": "mobile"
+            },
+            {
+                "name": "theme",
+                "required": false,
+                "description": "Tema: dark atau light (default dark)",
+                "example": "dark"
+            },
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama channel (menimpa hasil scrape)",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "handle",
+                "required": false,
+                "description": "Handle channel",
+                "example": "@ayakasync"
+            },
+            {
+                "name": "subscribers",
+                "required": false,
+                "description": "Teks jumlah subscriber",
+                "example": "1.24M subscribers"
+            },
+            {
+                "name": "videos",
+                "required": false,
+                "description": "Teks jumlah video",
+                "example": "342 videos"
+            },
+            {
+                "name": "bio",
+                "required": false,
+                "description": "Deskripsi channel",
+                "example": "Ayaka Motion Rest Api"
+            },
+            {
+                "name": "link",
+                "required": false,
+                "description": "Link di profil",
+                "example": "ayakasync-am.my.id"
+            },
+            {
+                "name": "morelinks",
+                "required": false,
+                "description": "Teks link tambahan, isi '-' untuk menghapus",
+                "example": "and 2 more links"
+            },
+            {
+                "name": "avatar",
+                "required": false,
+                "description": "URL gambar avatar (http/https)",
+                "example": "https://i.ibb.co/example.jpg"
+            },
+            {
+                "name": "banner",
+                "required": false,
+                "description": "URL gambar banner (http/https)",
+                "example": "https://i.ibb.co/banner.jpg"
+            },
+            {
+                "name": "verified",
+                "required": false,
+                "description": "Centang verifikasi true/false",
+                "example": "true"
+            },
+            {
+                "name": "subscribed",
+                "required": false,
+                "description": "Tombol sudah subscribe true/false",
+                "example": "false"
+            },
+            {
+                "name": "isown",
+                "required": false,
+                "description": "Tampilan channel milik sendiri (Analytics/Edit channel) true/false",
+                "example": "false"
+            },
+            {
+                "name": "showjoin",
+                "required": false,
+                "description": "Tampilkan tombol Join true/false",
+                "example": "true"
+            },
+            {
+                "name": "tab",
+                "required": false,
+                "description": "Tab aktif",
+                "example": "Videos"
+            },
+            {
+                "name": "tabs",
+                "required": false,
+                "description": "Daftar tab dipisah koma",
+                "example": "Home,Videos,Shorts,Live,Playlists,Posts"
+            },
+            {
+                "name": "chips",
+                "required": false,
+                "description": "Daftar chip dipisah koma",
+                "example": "Latest,Popular,Oldest"
+            },
+            {
+                "name": "video_list",
+                "required": false,
+                "description": "JSON array video [{title,views,age,duration,thumb}]",
+                "example": "[{\"title\":\"Video baru\",\"views\":\"1,2 rb\",\"age\":\"2 hari lalu\",\"duration\":\"5:12\"}]"
+            }
+        ],
+        "response": "image",
+        "description": "Buat gambar profil channel YouTube palsu (desktop/mobile, dark/light). Bisa ambil data channel asli atau isi manual. Diproses di server Ayaka (base URL + API key sendiri)",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "content_type": "image/png",
+            "note": "Respon berupa file gambar"
+        }
+    },
+    {
+        "name": "Fake YouTube Profile Info",
+        "endpoint": "/api/v1/canvas/fakeytprofile/info",
+        "filename": "fakeytprofile",
+        "method": "GET",
+        "params": [
+            {
+                "name": "channel",
+                "required": true,
+                "description": "Handle/link channel YouTube",
+                "example": "@MrBeast"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil data channel YouTube (nama, subscriber, bio, avatar, banner, video terbaru). Gambar lewat proxy server Ayaka",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "result": {
+                "name": "MrBeast",
+                "handle": "@MrBeast",
+                "verified": true,
+                "subscribers": "532 million subscribers",
+                "videosCount": "1K videos",
+                "bio": "SUBSCRIBE FOR A COOKIE!",
+                "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "banner": null,
+                "url": "https://www.youtube.com/@MrBeast",
+                "videos": [
+                    {
+                        "title": "I Recreated Video Games in Real Life",
+                        "views": "67M",
+                        "age": "7d ago",
+                        "duration": "23:06",
+                        "thumb": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                    }
+                ]
+            }
+        }
     }
 ]
