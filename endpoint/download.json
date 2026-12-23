@@ -694,6 +694,22 @@
     }
   },
   {
+    "name": "Douyin Downloader V2 (Story)",
+    "endpoint": "/api/v1/download/douyin-downloader",
+    "filename": "douyin-downloader",
+    "method": "GET",
+    "params": [
+      {
+        "name": "url",
+        "required": true,
+        "description": "Link video / story / foto Douyin (v.douyin.com, douyin.com, iesdouyin.com) atau TikTok",
+        "example": "https://www.douyin.com/video/7372484719365098803"
+      }
+    ],
+    "response": "json",
+    "description": "Download video & story Douyin tanpa watermark (HD, watermark, MP3, cover, foto). Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
+  },
+  {
     "name": "Bilibili Downloader V2",
     "endpoint": "/api/v1/download/bilibili-v2",
     "filename": "scrapr",
