@@ -7,6 +7,16 @@ import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSe
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 let tablesInitialized = false;
 
+// IP disamarkan (oktet terakhir disembunyikan) sebelum disimpan
+function maskIp(ip) {
+    ip = String(ip || '').trim();
+    if (!ip) return null;
+    if (ip.includes(':')) return ip.split(':').slice(0, 3).join(':') + ':****';
+    const p = ip.split('.');
+    return p.length === 4 ? `${p[0]}.${p[1]}.${p[2]}.***` : null;
+}
+function decodeHdr(v) { try { return decodeURIComponent(String(v || '')).slice(0, 60) || null; } catch (e) { return String(v || '').slice(0, 60) || null; } }
+
 async function ensureTables() {
     if (!sql || tablesInitialized) return;
 
@@ -67,6 +77,15 @@ async function ensureTables() {
         user_email TEXT,
         user_agent TEXT
     )`;
+    // Kolom tambahan untuk daftar pengunjung real-time di Admin Panel
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS username TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS user_plan TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS page TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS ip_masked TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS country TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS city TEXT`;
+    await sql`ALTER TABLE visitors ADD COLUMN IF NOT EXISTS hits INTEGER NOT NULL DEFAULT 0`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_visitors_last_seen ON visitors(last_seen DESC)`;
     await sql`CREATE TABLE IF NOT EXISTS uptime (
         id SERIAL PRIMARY KEY,
         check_at BIGINT NOT NULL,
@@ -489,14 +508,48 @@ export default async function handler(req, res) {
                 const onlineCut = now - 45000;
                 const mode = data.mode === 'online' ? 'online' : 'all';
                 const total = await getTotalVisits(); // memastikan tabel site_visitors ada
+                // Nama pengunjung lama (sebelum presence mencatat nama) dicocokkan dari riwayat login:
+                // 1) sidik jari IP + user agent sama dengan sesi login (fp), 2) user agent persis sama (ua, perkiraan).
                 const rows = mode === 'online'
-                    ? await sql`SELECT v.visitor_id, v.last_seen, COALESCE(s.first_seen, v.first_seen) AS first_seen, COALESCE(v.user_agent, s.user_agent) AS ua,
-                                v.username, v.user_email, v.user_plan, v.page, v.ip_masked, v.country, v.city, COALESCE(s.hits, 1) AS visits, v.last_seen AS p_last
-                            FROM visitors v LEFT JOIN site_visitors s ON s.visitor_id = v.visitor_id
+                    ? await sql`WITH sfp AS (
+                                SELECT DISTINCT ON (fp) fp, user_id, username, email, ip_address FROM (
+                                    SELECT left(encode(sha256(convert_to(COALESCE(ip_address, '') || '|' || COALESCE(user_agent, ''), 'UTF8')), 'hex'), 32) AS fp,
+                                           user_id, username, email, ip_address, last_seen FROM sessions) x
+                                ORDER BY fp, last_seen DESC),
+                            sua AS (SELECT DISTINCT ON (user_agent) user_agent, user_id, username, email, ip_address FROM sessions
+                                WHERE COALESCE(user_agent, '') <> '' ORDER BY user_agent, last_seen DESC)
+                            SELECT v.visitor_id, v.last_seen, COALESCE(NULLIF(s.first_seen, 0), NULLIF(v.first_seen, 0), v.last_seen) AS first_seen,
+                                COALESCE(v.user_agent, s.user_agent) AS ua, v.page, v.ip_masked, v.country, v.city,
+                                COALESCE(s.hits, 1) AS visits, v.last_seen AS p_last,
+                                v.username AS v_name, v.user_email AS v_email, v.user_plan AS v_plan,
+                                uu.username AS u_name, uu.email AS u_email, uu.plan AS u_plan,
+                                f.username AS f_name, f.email AS f_email, a.username AS a_name, a.email AS a_email,
+                                COALESCE(f.ip_address, a.ip_address) AS sess_ip, (f.fp IS NOT NULL) AS by_fp
+                            FROM visitors v
+                            LEFT JOIN site_visitors s ON s.visitor_id = v.visitor_id
+                            LEFT JOIN sfp f ON f.fp = s.fingerprint
+                            LEFT JOIN sua a ON a.user_agent = COALESCE(v.user_agent, s.user_agent)
+                            LEFT JOIN users uu ON uu.user_id = COALESCE(f.user_id, a.user_id)
                             WHERE v.last_seen > ${onlineCut} ORDER BY v.last_seen DESC LIMIT 300`
-                    : await sql`SELECT s.visitor_id, GREATEST(s.last_seen, COALESCE(v.last_seen, 0)) AS last_seen, s.first_seen, COALESCE(v.user_agent, s.user_agent) AS ua,
-                                v.username, v.user_email, v.user_plan, v.page, v.ip_masked, v.country, v.city, s.hits AS visits, COALESCE(v.last_seen, 0) AS p_last
-                            FROM site_visitors s LEFT JOIN visitors v ON v.visitor_id = s.visitor_id
+                    : await sql`WITH sfp AS (
+                                SELECT DISTINCT ON (fp) fp, user_id, username, email, ip_address FROM (
+                                    SELECT left(encode(sha256(convert_to(COALESCE(ip_address, '') || '|' || COALESCE(user_agent, ''), 'UTF8')), 'hex'), 32) AS fp,
+                                           user_id, username, email, ip_address, last_seen FROM sessions) x
+                                ORDER BY fp, last_seen DESC),
+                            sua AS (SELECT DISTINCT ON (user_agent) user_agent, user_id, username, email, ip_address FROM sessions
+                                WHERE COALESCE(user_agent, '') <> '' ORDER BY user_agent, last_seen DESC)
+                            SELECT s.visitor_id, GREATEST(s.last_seen, COALESCE(v.last_seen, 0)) AS last_seen, s.first_seen,
+                                COALESCE(v.user_agent, s.user_agent) AS ua, v.page, v.ip_masked, v.country, v.city,
+                                s.hits AS visits, COALESCE(v.last_seen, 0) AS p_last,
+                                v.username AS v_name, v.user_email AS v_email, v.user_plan AS v_plan,
+                                uu.username AS u_name, uu.email AS u_email, uu.plan AS u_plan,
+                                f.username AS f_name, f.email AS f_email, a.username AS a_name, a.email AS a_email,
+                                COALESCE(f.ip_address, a.ip_address) AS sess_ip, (f.fp IS NOT NULL) AS by_fp
+                            FROM site_visitors s
+                            LEFT JOIN visitors v ON v.visitor_id = s.visitor_id
+                            LEFT JOIN sfp f ON f.fp = s.fingerprint
+                            LEFT JOIN sua a ON a.user_agent = s.user_agent
+                            LEFT JOIN users uu ON uu.user_id = COALESCE(f.user_id, a.user_id)
                             ORDER BY (COALESCE(v.last_seen, 0) > ${onlineCut}) DESC, GREATEST(s.last_seen, COALESCE(v.last_seen, 0)) DESC LIMIT 500`;
                 const cnt = await sql`SELECT COUNT(*) FILTER (WHERE last_seen > ${onlineCut})::int AS online,
                         COUNT(*) FILTER (WHERE last_seen > ${onlineCut} AND user_email IS NOT NULL)::int AS online_users
@@ -504,11 +557,21 @@ export default async function handler(req, res) {
                 return res.status(200).json({
                     success: true, serverTime: now, mode, total,
                     online: cnt?.[0]?.online ?? 0, onlineUsers: cnt?.[0]?.online_users ?? 0,
-                    rows: rows.map(r => ({
-                        id: String(r.visitor_id).slice(0, 8), lastSeen: Number(r.last_seen), firstSeen: Number(r.first_seen),
-                        online: Number(r.p_last) > onlineCut, name: r.username || null, email: r.user_email || null, plan: r.user_plan || null,
-                        ua: r.ua || '', page: r.page || null, ip: r.ip_masked || null, country: r.country || null, city: r.city || null, visits: Number(r.visits || 0)
-                    }))
+                    rows: rows.map(r => {
+                        // Prioritas: nama dari presence (sesi aktif) > akun dari riwayat login (sidik jari) > user agent sama (perkiraan)
+                        const live = r.v_name || null;
+                        const matched = r.u_name || r.f_name || r.a_name || null;
+                        const nameSrc = live ? 'live' : (matched ? (r.by_fp ? 'login' : 'guess') : null);
+                        return {
+                            id: String(r.visitor_id).slice(0, 8), lastSeen: Number(r.last_seen), firstSeen: Number(r.first_seen),
+                            online: Number(r.p_last) > onlineCut,
+                            name: live || matched, nameSrc,
+                            email: r.v_email || r.u_email || r.f_email || r.a_email || null,
+                            plan: r.v_plan || r.u_plan || null,
+                            ua: r.ua || '', page: r.page || null, ip: r.ip_masked || maskIp(r.sess_ip) || null,
+                            country: r.country || null, city: r.city || null, visits: Number(r.visits || 0)
+                        };
+                    })
                 });
             }
             case 'leavePresence': {

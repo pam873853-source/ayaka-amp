@@ -69,14 +69,16 @@ function render(j) {
     }
     list.innerHTML = rows.map(r => {
         const d = device(r.ua);
-        const who = r.name ? esc(r.name) : `Tamu <span class="av-id">#${esc(r.id)}</span>`;
+        const who = r.name
+            ? esc(r.name) + (r.nameSrc === 'guess' ? ' <span class="av-id" title="Dicocokkan dari perangkat yang sama">(perkiraan)</span>' : '')
+            : `Tamu <span class="av-id">#${esc(r.id)}</span>`;
         const plan = r.plan ? `<span class="av-plan">${esc(String(r.plan).toUpperCase())}</span>` : '';
         const loc = [r.city, r.country].filter(Boolean).map(esc).join(', ');
         const page = r.page ? (PAGE_LABEL[r.page] || esc(r.page)) : '-';
         return `<div class="av-row${r.online ? ' is-on' : ''}">
             <span class="av-dot" title="${r.online ? 'Online' : 'Offline'}"></span>
             <div class="av-main">
-                <div class="av-top"><b class="av-name">${who}</b>${plan}<span class="av-time">${r.online ? 'Online' : ago(r.lastSeen, now)}</span></div>
+                <div class="av-top"><b class="av-name">${who}</b>${plan}<span class="av-time">${r.online ? 'Online' : 'Offline · ' + ago(r.lastSeen, now)}</span></div>
                 ${r.email ? `<div class="av-sub">${esc(r.email)}</div>` : ''}
                 <div class="av-meta">
                     <span><i class="fa-solid ${d.icon}"></i> ${esc(d.model || d.os)}${d.model ? ' · ' + esc(d.os) : ''} · ${esc(d.br)}</span>
@@ -114,6 +116,8 @@ async function refresh() {
         const u = $('av-updated'); if (u) u.textContent = new Date().toLocaleTimeString('id-ID');
     } catch (e) {
         setLive('err', 'OFFLINE');
+        const list = $('av-list');
+        if (list && /Memuat/.test(list.textContent)) list.innerHTML = `<p class="av-empty">Gagal memuat pengunjung: ${esc(e.message)}. Mencoba lagi...</p>`;
     } finally { busy = false; }
 }
 
