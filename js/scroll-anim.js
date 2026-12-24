@@ -130,8 +130,19 @@
         });
     }
 
+    // Refresh ScrollTrigger dikumpulkan jadi satu supaya tidak dihitung berulang saat ganti menu
+    let lastRefresh = 0, rTimer = 0;
+    function doRefresh() { lastRefresh = performance.now(); ScrollTrigger.refresh(); }
+    function queueRefresh(ms) {
+        clearTimeout(rTimer);
+        rTimer = setTimeout(() => {
+            const since = performance.now() - lastRefresh;
+            if (since < 450) return queueRefresh(450 - since); // baru saja di-refresh, tunggu animasi tab selesai
+            doRefresh();
+        }, ms);
+    }
     function refreshSoon() {
-        requestAnimationFrame(() => { bindView(); ScrollTrigger.refresh(); });
+        requestAnimationFrame(() => { bindView(); doRefresh(); });
     }
 
     function patchTabs() {
@@ -160,13 +171,12 @@
         const now = document.documentElement.classList.contains('landing-open');
         if (now !== prevLanding) { prevLanding = now; setTimeout(refreshSoon, 350); }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    window.addEventListener('themechange', () => ScrollTrigger.refresh());
+    window.addEventListener('themechange', () => queueRefresh(60));
     // Konten yang dimuat belakangan (bill, pesanan, endpoint) / <details> dibuka-tutup mengubah tinggi halaman:
     // hitung ulang posisi trigger supaya animasi tidak memakai posisi lama.
     if ('ResizeObserver' in window) {
-        let rt = 0;
-        const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); });
+        const ro = new ResizeObserver(() => queueRefresh(200));
         document.querySelectorAll('main[id^="view-"]').forEach(v => ro.observe(v));
     }
-    document.addEventListener('toggle', e => { if (e.target && e.target.tagName === 'DETAILS') setTimeout(() => ScrollTrigger.refresh(), 50); }, true);
+    document.addEventListener('toggle', e => { if (e.target && e.target.tagName === 'DETAILS') queueRefresh(60); }, true);
 })();

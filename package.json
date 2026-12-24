@@ -10,7 +10,8 @@
     "scripts": {
         "dev": "vercel dev",
         "deploy": "vercel --prod",
-        "build:routers": "node scripts/build-routers.mjs"
+        "build:routers": "node scripts/build-routers.mjs",
+        "build:css": "npx tailwindcss@3.4.17 -c tailwind.config.cjs -i css/tw.src.css -o css/tw.css --minify"
     },
     "dependencies": {
         "@napi-rs/canvas": "^1.2.1",

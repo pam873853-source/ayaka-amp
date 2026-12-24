@@ -16,53 +16,71 @@
     const st = (el) => { let s = state.get(el); if (!s) { s = { intro: 1 }; state.set(el, s); } return s; };
     const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+    // Posisi item disimpan (diukur sekali saat sidebar dibuka / ukuran berubah).
+    // Saat animasi & scroll hanya menulis transform/opacity, tanpa membaca layout tiap frame -> FPS stabil.
+    let layout = null;
+    function measure() {
+        const list = items();
+        const sameParent = list.length && list[0].offsetParent === menu;
+        const base = sameParent ? 0 : menu.offsetTop;
+        layout = { list, h: menu.clientHeight, sh: menu.scrollHeight, pos: list.map(el => ({ top: el.offsetTop - base, h: el.offsetHeight })) };
+    }
+
     function render() {
-        const c = menu.getBoundingClientRect();
-        const atTop = menu.scrollTop <= 1;
-        const atEnd = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 1;
-        items().forEach((el) => {
-            const r = el.getBoundingClientRect();
-            const fromBottom = atEnd ? 1 : clamp((c.bottom - r.top) / ZONE);
-            const fromTop = atTop ? 1 : clamp((r.bottom - c.top) / ZONE);
+        if (!layout) measure();
+        const sTop = menu.scrollTop;
+        const H = layout.h;
+        const atTop = sTop <= 1;
+        const atEnd = sTop + H >= layout.sh - 1;
+        const list = layout.list;
+        for (let i = 0; i < list.length; i++) {
+            const el = list[i], p = layout.pos[i];
+            const top = p.top - sTop, bottom = top + p.h;
+            const fromBottom = atEnd ? 1 : clamp((H - top) / ZONE);
+            const fromTop = atTop ? 1 : clamp(bottom / ZONE);
             const edge = reduce ? 1 : Math.min(fromBottom, fromTop);
             const intro = st(el).intro;
             const dir = fromBottom <= fromTop ? 1 : -1;  // bawah: naik dari bawah, atas: keluar ke atas
             const y = (1 - intro) * 22 + dir * (1 - edge) * 18;
-            el.style.opacity = String(intro * (0.15 + 0.85 * edge));
-            el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${(0.94 + 0.06 * edge).toFixed(4)})`;
-        });
+            const o = (intro * (0.15 + 0.85 * edge)).toFixed(3);
+            const tf = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${(0.94 + 0.06 * edge).toFixed(3)})`;
+            // tulis hanya kalau berubah
+            if (el._o !== o) { el._o = o; el.style.opacity = o; }
+            if (el._tf !== tf) { el._tf = tf; el.style.transform = tf; }
+        }
     }
 
     let raf = 0;
     const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
     menu.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', () => { layout = null; schedule(); });
 
     let tl = null;
     function hideAll() {
         if (tl) tl.kill();
+        layout = null;
         items().forEach(el => { st(el).intro = 0; });
         render();
     }
     function play() {
         if (tl) tl.kill();
-        const list = items();
+        measure();
+        const list = layout.list;
         list.forEach(el => { st(el).intro = 0; });
         if (reduce) { list.forEach(el => { st(el).intro = 1; }); render(); return; }
         // hanya item yang terlihat yang diberi jeda berurutan, sisanya langsung siap untuk efek scroll
-        const c = menu.getBoundingClientRect();
         tl = gsap.timeline({ delay: 0.1, onUpdate: render, onComplete: render });
         let k = 0;
-        list.forEach((el) => {
-            const r = el.getBoundingClientRect();
-            const visible = r.top < c.bottom && r.bottom > c.top;
+        list.forEach((el, i) => {
+            const p = layout.pos[i];
+            const visible = p.top < layout.h && p.top + p.h > 0;
             tl.to(st(el), { intro: 1, duration: 0.55, ease: 'power3.out' }, visible ? (k++) * 0.045 : 0);
         });
         render();
     }
 
     // Item yang muncul/hilang (mis. Admin Panel) ikut dirender
-    new MutationObserver(schedule).observe(menu, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { layout = null; schedule(); }).observe(menu, { attributes: true, subtree: true, attributeFilter: ['class'] });
 
     const isOpen = () => !drawer.classList.contains('-translate-x-full');
     let wasOpen = isOpen();

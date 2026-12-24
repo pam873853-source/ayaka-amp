@@ -1289,3 +1289,36 @@ html[data-theme="dark"] .ic-shine, .dark .ic-shine { background: linear-gradient
 @media (prefers-reduced-motion: reduce) {
     .ic-shine, .ic-icon, .ic-dot { animation: none; }
 }
+
+/* =======================================================
+   PERFORMA (HP kelas menengah, mis. Poco M4 Pro)
+   Animasi tetap sama, tapi hanya memakai transform/opacity
+   (dikerjakan GPU) supaya tidak repaint/layout tiap frame.
+   ======================================================= */
+/* Titik "live": cincin denyut pakai ::after (scale + opacity), bukan animasi box-shadow */
+.live-dot, .ic-dot, .flow-live span { position: relative; animation: none; box-shadow: none; }
+.live-dot::after, .ic-dot::after, .flow-live span::after,
+.admin-maint[data-on="1"] .admin-maint-dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit;
+    pointer-events: none; will-change: transform, opacity;
+}
+.live-dot::after { animation: perfRing 1.6s infinite; }
+.ic-dot::after { animation: perfRing 1.8s ease-out infinite; }
+.flow-live span::after { animation: perfRing 1.4s infinite; }
+.admin-maint-dot { position: relative; }
+.admin-maint[data-on="1"] .admin-maint-dot { animation: none; }
+.admin-maint[data-on="1"] .admin-maint-dot::after { animation: perfRing 1.4s ease-in-out infinite; }
+@keyframes perfRing { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3); opacity: 0; } }
+
+/* Kilau kartu cleaner: geser pakai transform, bukan "left" */
+.ic-shine { left: -60%; animation-name: perfShine; will-change: transform; }
+@keyframes perfShine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(422%) skewX(-18deg); } }
+
+/* Sidebar & navigasi bawah: lapisan sendiri supaya buka/tutup & ganti menu tidak repaint seluruh halaman */
+#sidebar-drawer { will-change: transform; backface-visibility: hidden; }
+/* Animasi masuk tab: GPU */
+.tab-anim-enter { will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+    .live-dot::after, .ic-dot::after, .flow-live span::after, .admin-maint-dot::after { animation: none !important; }
+}

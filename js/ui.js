@@ -118,7 +118,8 @@ window.setActiveTab = function(tab, force) {
         renderHistory();
         setTimeout(initActivationChart, 50);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Lenis aktif: lompat langsung ke atas (Lenis yang menghaluskan), hindari dua animasi scroll bertabrakan
+    window.scrollTo({ top: 0, behavior: window.__appLenis ? 'auto' : 'smooth' });
 };
 
 let batteryInstance = null;
