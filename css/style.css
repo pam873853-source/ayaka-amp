@@ -1402,5 +1402,13 @@ html[data-theme="dark"] .ic-shine, .dark .ic-shine { background: linear-gradient
 .nav-chibi picture[data-chibi="cdn"] img { animation-delay: -2.4s; }
 .nav-chibi picture[data-chibi="plan"] img { animation-delay: -3.4s; }
 .nav-chibi picture[data-chibi="endpoint"] img { animation-delay: -0.6s; }
+.nav-chibi picture[data-chibi="docs"] img { animation-delay: -1.8s; }
 @keyframes chibi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .nav-chibi img { animation: none; } }
+
+/* ===== Maskot chibi di landing page (melayang di kanan bawah) ===== */
+.ld-chibi { position: fixed; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 6; pointer-events: none; }
+.ld-chibi img { display: block; width: auto; height: 120px; max-width: 110px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .2)); animation: chibi-float 4.5s ease-in-out infinite; will-change: transform; }
+@media (min-width: 768px) { .ld-chibi { right: 28px; bottom: 24px; } .ld-chibi img { height: 160px; max-width: 146px; } }
+.landing.ld-hidden .ld-chibi { display: none; }
+@media (prefers-reduced-motion: reduce) { .ld-chibi img { animation: none; } }
