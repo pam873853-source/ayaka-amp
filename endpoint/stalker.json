@@ -285,6 +285,77 @@
         "description": "Waktu server PlayFab Galaxy Arena."
     },
     {
+        "name": "Linktree Stalk",
+        "endpoint": "/api/v1/stalker/linktree",
+        "filename": "linktree",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username, @username, atau URL linktr.ee",
+                "example": "selenagomez"
+            }
+        ],
+        "response": "json",
+        "description": "Profil publik Linktree: judul, bio, verifikasi, negara, tanggal dibuat, foto profil, social links & semua link (link pendek otomatis di-resolve). Foto & thumbnail lewat server Ayaka.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "source": "https://linktr.ee/",
+            "result": {
+                "url": "https://linktr.ee/selenagomez",
+                "username": "selenagomez",
+                "pageTitle": "@selenagomez",
+                "metaTitle": "Selena Gomez Songs, Instagram & Twitter Links | Linktree",
+                "description": "“In The Dark” & “I Said I Love You First...And You Said It Back” Out Now",
+                "isProfileVerified": true,
+                "isActive": true,
+                "tier": "pro",
+                "country": "US",
+                "timezone": "America/Los_Angeles",
+                "createdAt": "2020-01-24T10:15:25.000Z",
+                "updatedAt": "2026-12-14T19:51:55.000Z",
+                "linkPlatforms": [
+                    "TikTok",
+                    "Instagram",
+                    "X",
+                    "Facebook"
+                ],
+                "accountLinkCount": 56,
+                "profilePicture": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91Z2MucHJvZHVjdGlvbi5saW5rdHIuZWUv...&apikey=amk_xxx",
+                "profilePictureOriginal": "https://ugc.production.linktr.ee/2be337b1-...-n.jpeg",
+                "ogImage": "https://linktr.ee/og/image/selenagomez.jpg",
+                "socialLinks": [
+                    {
+                        "type": "INSTAGRAM",
+                        "url": "https://instagram.com/selenagomez",
+                        "position": 0
+                    },
+                    {
+                        "type": "TIKTOK",
+                        "url": "https://tiktok.com/@selenagomez",
+                        "position": 0
+                    }
+                ],
+                "links": [
+                    {
+                        "position": 0,
+                        "id": "583716365",
+                        "title": "Listen To Te Olvido (La La)",
+                        "type": "CLASSIC",
+                        "url": "https://bennyblanco.lnk.to/TeOlvido",
+                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx",
+                        "layoutOption": "stack"
+                    }
+                ],
+                "via": "linktr.ee"
+            }
+        }
+    },
+    {
         "name": "Instagram Stalk",
         "endpoint": "/api/v1/stalker/instagram",
         "filename": "instagram",
