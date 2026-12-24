@@ -1,1952 +1,2032 @@
 [
-  {
-    "name": "Short URL",
-    "endpoint": "/api/v1/tools/shorturl",
-    "filename": "shorturl",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Original URL",
-        "example": "https://github.com/pam873853-source/ayaka-amp"
-      },
-      {
-        "name": "alias",
-        "required": false,
-        "description": "Custom Alias"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "YouTube Comments",
-    "endpoint": "/api/v1/tools/ytcomment",
-    "filename": "ytcomment",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link YouTube atau Video ID",
-        "example": "https://youtu.be/dQw4w9WgXcQ"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "MediaFire Downloader",
-    "endpoint": "/api/v1/tools/mediafire",
-    "filename": "mediafire",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link file MediaFire",
-        "example": "https://www.mediafire.com/file/8h7l0ujitio1xbg/Ore_Borders.zip/file"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "GetZip Website to ZIP",
-    "endpoint": "/api/v1/tools/getzip",
-    "filename": "getzip",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link website yang mau disimpan jadi .zip",
-        "example": "https://example.com"
-      },
-      {
-        "name": "mobile",
-        "required": false,
-        "description": "true = ambil versi mobile (default false)",
-        "example": "false"
-      },
-      {
-        "name": "structure",
-        "required": false,
-        "description": "true = simpan struktur folder asli (default false)",
-        "example": "false"
-      },
-      {
-        "name": "rename",
-        "required": false,
-        "description": "true = rename nama file asset (default false)",
-        "example": "false"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "GetZip Download File",
-    "endpoint": "/api/v1/tools/getzip/download",
-    "filename": "getzip",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID zip dari hasil /tools/getzip",
-        "example": "350aa22a4e646a7e33a8dbb771f74e70_1797683308277"
-      },
-      {
-        "name": "name",
-        "required": false,
-        "description": "Nama file zip",
-        "example": "ayakasync-example.com.zip"
-      }
-    ],
-    "response": "file"
-  },
-  {
-    "name": "Kode 2FA (TOTP)",
-    "endpoint": "/api/v1/tools/2fa",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "secret",
-        "required": true,
-        "description": "Secret base32",
-        "example": "JBSWY3DPEHPK3PXP"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Cek Redirect URL",
-    "endpoint": "/api/v1/tools/cekredirect",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL",
-        "example": "https://bit.ly/3x"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Countdown Tanggal",
-    "endpoint": "/api/v1/tools/countdown",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "tanggal",
-        "required": true,
-        "description": "Tanggal target (YYYY-MM-DD)",
-        "example": "2027-01-01"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Buat Email Sementara",
-    "endpoint": "/api/v1/tools/create-temp-mail",
-    "filename": "extra",
-    "method": "GET",
-    "params": [],
-    "response": "json"
-  },
-  {
-    "name": "Cek Pesan Email Sementara",
-    "endpoint": "/api/v1/tools/cek-msg-tmp-mail",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "token",
-        "required": true,
-        "description": "Token dari create-temp-mail",
-        "example": ""
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Cuaca",
-    "endpoint": "/api/v1/tools/cuaca",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "kota",
-        "required": true,
-        "description": "Nama kota",
-        "example": "Denpasar"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Konversi Mata Uang",
-    "endpoint": "/api/v1/tools/cvuang",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "from",
-        "required": true,
-        "description": "Mata uang asal",
-        "example": "USD"
-      },
-      {
-        "name": "to",
-        "required": true,
-        "description": "Mata uang tujuan",
-        "example": "IDR"
-      },
-      {
-        "name": "amount",
-        "required": false,
-        "description": "Jumlah",
-        "example": "10"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Decode QR Code",
-    "endpoint": "/api/v1/tools/decode-qr",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL gambar QR",
-        "example": "https://api.qrserver.com/v1/create-qr-code/?data=ayaka"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Cek Email",
-    "endpoint": "/api/v1/tools/email-check",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "email",
-        "required": true,
-        "description": "Alamat email",
-        "example": "test@gmail.com"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Alamat Acak",
-    "endpoint": "/api/v1/tools/random-address",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "negara",
-        "required": false,
-        "description": "Kode negara (us, gb, au, ...)",
-        "example": "us"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Style Text",
-    "endpoint": "/api/v1/tools/styletext",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "text",
-        "required": true,
-        "description": "Teks",
-        "example": "Ayaka"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "TinyURL",
-    "endpoint": "/api/v1/tools/tinyurl",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL",
-        "example": "https://google.com"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "WebP ke PNG",
-    "endpoint": "/api/v1/tools/webp2png",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL gambar webp",
-        "example": "https://www.gstatic.com/webp/gallery/1.webp"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Whois Domain",
-    "endpoint": "/api/v1/tools/whois",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "domain",
-        "required": true,
-        "description": "Domain",
-        "example": "google.com"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Subdomain Finder",
-    "endpoint": "/api/v1/tools/subdomain-finder",
-    "filename": "extra",
-    "method": "GET",
-    "params": [
-      {
-        "name": "domain",
-        "required": true,
-        "description": "Domain",
-        "example": "github.com"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "File Converter",
-    "endpoint": "/api/v1/tools/convert",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link file publik (video, audio, gambar, dokumen, ebook, arsip). Bisa juga POST JSON { file: base64, filename }",
-        "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
-      },
-      {
-        "name": "to",
-        "required": true,
-        "description": "Format tujuan, cek daftar di /tools/convert/formats",
-        "example": "jpg"
-      },
-      {
-        "name": "from",
-        "required": false,
-        "description": "Format asal (otomatis dari nama file)"
-      },
-      {
-        "name": "filename",
-        "required": false,
-        "description": "Nama file asal, contoh foto.png"
-      },
-      {
-        "name": "options",
-        "required": false,
-        "description": "Opsi lanjutan JSON, lihat /tools/convert/options",
-        "example": "{\"image_custom_width\":200}"
-      },
-      {
-        "name": "direct",
-        "required": false,
-        "description": "true = langsung kirim file hasil, bukan JSON"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Converter Format List",
-    "endpoint": "/api/v1/tools/convert/formats",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "from",
-        "required": false,
-        "description": "Format asal. Kosongkan untuk semua format tujuan",
-        "example": "png"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Converter Advanced Options",
-    "endpoint": "/api/v1/tools/convert/options",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "from",
-        "required": true,
-        "description": "Format asal",
-        "example": "png"
-      },
-      {
-        "name": "to",
-        "required": true,
-        "description": "Format tujuan",
-        "example": "jpg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Converter Limits",
-    "endpoint": "/api/v1/tools/convert/limits",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [],
-    "response": "json"
-  },
-  {
-    "name": "Converter Download File",
-    "endpoint": "/api/v1/tools/convert/download",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID dari download_url hasil /tools/convert, /tools/compress, atau /tools/merge-pdf"
-      },
-      {
-        "name": "name",
-        "required": false,
-        "description": "Nama file hasil",
-        "example": "ayakasync-file.jpg"
-      }
-    ],
-    "response": "file"
-  },
-  {
-    "name": "Compress File",
-    "endpoint": "/api/v1/tools/compress",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link file publik (PDF, JPG, PNG, GIF, MP3, WAV, video)",
-        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
-      },
-      {
-        "name": "level",
-        "required": false,
-        "description": "Level kompres PDF: screen (paling kecil), ebook, printer, prepress",
-        "example": "screen"
-      },
-      {
-        "name": "options",
-        "required": false,
-        "description": "Opsi lanjutan JSON"
-      },
-      {
-        "name": "direct",
-        "required": false,
-        "description": "true = langsung kirim file hasil"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Merge PDF",
-    "endpoint": "/api/v1/tools/merge-pdf",
-    "filename": "freeconvert",
-    "method": "GET",
-    "params": [
-      {
-        "name": "urls",
-        "required": true,
-        "description": "2-15 link PDF dipisah koma. Bisa juga POST JSON { files: [{ file: base64, filename }] }",
-        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf,https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
-      },
-      {
-        "name": "filename",
-        "required": false,
-        "description": "Nama file hasil",
-        "example": "gabungan.pdf"
-      },
-      {
-        "name": "direct",
-        "required": false,
-        "description": "true = langsung kirim file hasil"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Grayscale",
-    "endpoint": "/api/v1/tools/image/grayscale",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Invert",
-    "endpoint": "/api/v1/tools/image/invert",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Sepia",
-    "endpoint": "/api/v1/tools/image/sepia",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Adjust",
-    "endpoint": "/api/v1/tools/image/adjust",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "brightness",
-        "required": false,
-        "description": "-255 sampai 255",
-        "example": "20"
-      },
-      {
-        "name": "contrast",
-        "required": false,
-        "description": "-254 sampai 254",
-        "example": "40"
-      },
-      {
-        "name": "saturation",
-        "required": false,
-        "description": "-100 sampai 300",
-        "example": "60"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Threshold",
-    "endpoint": "/api/v1/tools/image/threshold",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "level",
-        "required": false,
-        "description": "0-255 (default 128)",
-        "example": "128"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Blur",
-    "endpoint": "/api/v1/tools/image/blur",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "radius",
-        "required": false,
-        "description": "1-10 (default 2)",
-        "example": "4"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Pixelate",
-    "endpoint": "/api/v1/tools/image/pixelate",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "size",
-        "required": false,
-        "description": "Ukuran kotak piksel 2-200 (default 8)",
-        "example": "16"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Circle Crop",
-    "endpoint": "/api/v1/tools/image/circle",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Border",
-    "endpoint": "/api/v1/tools/image/border",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "size",
-        "required": false,
-        "description": "Tebal border 1-500 px (default 10)",
-        "example": "20"
-      },
-      {
-        "name": "color",
-        "required": false,
-        "description": "Warna hex (default #000000)",
-        "example": "#ff3366"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Compress PNG",
-    "endpoint": "/api/v1/tools/image/compress",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Resize",
-    "endpoint": "/api/v1/tools/image/resize",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "width",
-        "required": false,
-        "description": "Lebar px (isi width atau height)",
-        "example": "500"
-      },
-      {
-        "name": "height",
-        "required": false,
-        "description": "Tinggi px"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Crop",
-    "endpoint": "/api/v1/tools/image/crop",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "x",
-        "required": false,
-        "description": "Posisi X",
-        "example": "100"
-      },
-      {
-        "name": "y",
-        "required": false,
-        "description": "Posisi Y",
-        "example": "50"
-      },
-      {
-        "name": "width",
-        "required": false,
-        "description": "Lebar",
-        "example": "400"
-      },
-      {
-        "name": "height",
-        "required": false,
-        "description": "Tinggi",
-        "example": "300"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Flip",
-    "endpoint": "/api/v1/tools/image/flip",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "direction",
-        "required": false,
-        "description": "horizontal (default) atau vertical",
-        "example": "vertical"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Rotate",
-    "endpoint": "/api/v1/tools/image/rotate",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "direction",
-        "required": false,
-        "description": "cw (kanan, default), ccw (kiri), atau 180",
-        "example": "cw"
-      },
-      {
-        "name": "json",
-        "required": false,
-        "description": "true = hasil berupa JSON base64, bukan gambar"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image to BMP",
-    "endpoint": "/api/v1/tools/image/to-bmp",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      }
-    ],
-    "response": "file"
-  },
-  {
-    "name": "Image to PPM",
-    "endpoint": "/api/v1/tools/image/to-ppm",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      }
-    ],
-    "response": "file"
-  },
-  {
-    "name": "Image to Base64",
-    "endpoint": "/api/v1/tools/image/to-base64",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Average Color",
-    "endpoint": "/api/v1/tools/image/average-color",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Color Palette",
-    "endpoint": "/api/v1/tools/image/palette",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "limit",
-        "required": false,
-        "description": "Jumlah warna 1-32 (default 8)",
-        "example": "6"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Histogram",
-    "endpoint": "/api/v1/tools/image/histogram",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image to ASCII Art",
-    "endpoint": "/api/v1/tools/image/ascii",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
-        "example": "https://picsum.photos/id/237/1200/800.jpg"
-      },
-      {
-        "name": "width",
-        "required": false,
-        "description": "Lebar karakter 10-200 (default 60)",
-        "example": "60"
-      },
-      {
-        "name": "text",
-        "required": false,
-        "description": "true = respon teks polos"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "HEX ke RGB",
-    "endpoint": "/api/v1/tools/image/hex2rgb",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "hex",
-        "required": true,
-        "description": "Kode warna hex",
-        "example": "#ff8800"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "RGB ke HEX",
-    "endpoint": "/api/v1/tools/image/rgb2hex",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "r",
-        "required": true,
-        "description": "0-255",
-        "example": "255"
-      },
-      {
-        "name": "g",
-        "required": true,
-        "description": "0-255",
-        "example": "136"
-      },
-      {
-        "name": "b",
-        "required": true,
-        "description": "0-255",
-        "example": "0"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Cek Kontras Warna (WCAG)",
-    "endpoint": "/api/v1/tools/image/contrast",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "color1",
-        "required": true,
-        "description": "Warna teks",
-        "example": "#777777"
-      },
-      {
-        "name": "color2",
-        "required": true,
-        "description": "Warna latar",
-        "example": "#ffffff"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Gradient Generator",
-    "endpoint": "/api/v1/tools/image/gradient",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "width",
-        "required": false,
-        "description": "1-4000 (default 800)",
-        "example": "800"
-      },
-      {
-        "name": "height",
-        "required": false,
-        "description": "1-4000 (default 600)",
-        "example": "400"
-      },
-      {
-        "name": "from",
-        "required": false,
-        "description": "Warna awal",
-        "example": "#0ea5e9"
-      },
-      {
-        "name": "to",
-        "required": false,
-        "description": "Warna akhir",
-        "example": "#a855f7"
-      },
-      {
-        "name": "format",
-        "required": false,
-        "description": "png (default) atau svg"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Placeholder Image",
-    "endpoint": "/api/v1/tools/image/placeholder",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "width",
-        "required": false,
-        "description": "1-4000 (default 600)",
-        "example": "600"
-      },
-      {
-        "name": "height",
-        "required": false,
-        "description": "1-4000 (default 400)",
-        "example": "400"
-      },
-      {
-        "name": "text",
-        "required": false,
-        "description": "Teks di tengah",
-        "example": "Ayaka Sync"
-      },
-      {
-        "name": "format",
-        "required": false,
-        "description": "png (default) atau svg"
-      }
-    ],
-    "response": "image"
-  },
-  {
-    "name": "Image Tools Catalog",
-    "endpoint": "/api/v1/tools/image/catalog",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "category",
-        "required": false,
-        "description": "popular, convert, edit, layout, effects, pdf, social, bulk, color, dev, generators",
-        "example": "color"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Tools Search",
-    "endpoint": "/api/v1/tools/image/search",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "background"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Image Tools Info",
-    "endpoint": "/api/v1/tools/image/info",
-    "filename": "imagetools",
-    "method": "GET",
-    "params": [
-      {
-        "name": "slug",
-        "required": true,
-        "description": "Slug tool dari catalog",
-        "example": "png-to-jpg"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CDN Upload",
-    "endpoint": "/api/v1/tools/cdn",
-    "filename": "cdn",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link file publik (maks 50 MB). Bisa juga POST JSON { file: base64, filename } (maks 4 MB)",
-        "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
-      },
-      {
-        "name": "filename",
-        "required": false,
-        "description": "Nama file di CDN, contoh logo.png (otomatis dari url)"
-      },
-      {
-        "name": "retention_days",
-        "required": false,
-        "description": "Lama simpan file: 1, 3, atau 7 hari (default 7)",
-        "example": "7"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CDN Publish HTML",
-    "endpoint": "/api/v1/tools/cdn/page",
-    "filename": "cdn",
-    "method": "GET",
-    "params": [
-      {
-        "name": "html",
-        "required": true,
-        "description": "Kode HTML yang dipublish jadi halaman web publik (POST JSON untuk HTML panjang)",
-        "example": "<h1>Halo dari Ayaka</h1>"
-      },
-      {
-        "name": "retention_days",
-        "required": false,
-        "description": "Lama simpan halaman dalam hari (default 7)"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CDN File Info",
-    "endpoint": "/api/v1/tools/cdn/info",
-    "filename": "cdn",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID file dari hasil CDN Upload"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CDN File List",
-    "endpoint": "/api/v1/tools/cdn/list",
-    "filename": "cdn",
-    "method": "GET",
-    "params": [
-      {
-        "name": "limit",
-        "required": false,
-        "description": "Jumlah file per halaman (1-100, default 20)"
-      },
-      {
-        "name": "cursor",
-        "required": false,
-        "description": "next_cursor dari respon sebelumnya (jangan digabung dengan page)"
-      },
-      {
-        "name": "page",
-        "required": false,
-        "description": "Nomor halaman (mode offset, jangan digabung dengan cursor)"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CDN Delete File",
-    "endpoint": "/api/v1/tools/cdn/delete",
-    "filename": "cdn",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID file yang dihapus permanen"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "React Channel WhatsApp",
-    "endpoint": "/api/v1/tools/reactch",
-    "filename": "reactch",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
-        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
-      },
-      {
-        "name": "emoji",
-        "required": false,
-        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
-        "example": "👍,🔥,❤️"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "React Channel WhatsApp V3",
-    "endpoint": "/api/v1/tools/reactch-v3",
-    "filename": "reactch",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
-        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
-      },
-      {
-        "name": "emoji",
-        "required": false,
-        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
-        "example": "👍,🔥,❤️"
-      }
-    ],
-    "response": "json",
-    "plan": "PRO"
-  },
-  {
-    "name": "React Channel WhatsApp V4",
-    "endpoint": "/api/v1/tools/reactch-v4",
-    "filename": "reactch",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
-        "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
-      },
-      {
-        "name": "emoji",
-        "required": false,
-        "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
-        "example": "👍,🔥,❤️"
-      }
-    ],
-    "response": "json",
-    "plan": "PRO"
-  },
-  {
-    "name": "SEO Tools List",
-    "endpoint": "/api/v1/tools/seo",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [],
-    "response": "json",
-    "description": "Daftar semua tool SEO (SEOmator) beserta endpoint server Ayaka. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Domain Authority",
-    "endpoint": "/api/v1/tools/seo/domain-authority",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "domain",
-        "required": true,
-        "description": "Domain",
-        "example": "moz.com"
-      }
-    ],
-    "response": "json",
-    "description": "Domain Authority, Spam Score, PageRank, linking root domains (data Moz). Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Page Authority",
-    "endpoint": "/api/v1/tools/seo/page-authority",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://moz.com"
-      }
-    ],
-    "response": "json",
-    "description": "Page Authority & Domain Authority sebuah URL. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Backlink Checker",
-    "endpoint": "/api/v1/tools/seo/backlink",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "target",
-        "required": true,
-        "description": "Domain / URL target",
-        "example": "github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Ringkasan backlink. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Keyword Research",
-    "endpoint": "/api/v1/tools/seo/keyword-suggestions",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "seo tools"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Saran keyword + volume pencarian. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Keyword Competition",
-    "endpoint": "/api/v1/tools/seo/keyword-competition",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "seo tools"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Tingkat persaingan keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Competitor Keywords",
-    "endpoint": "/api/v1/tools/seo/ranked-keywords",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "target",
-        "required": true,
-        "description": "Domain target",
-        "example": "github.com"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Keyword yang dirangking domain kompetitor. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Organic Traffic",
-    "endpoint": "/api/v1/tools/seo/organic-traffic",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "target",
-        "required": true,
-        "description": "Domain target",
-        "example": "github.com"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Estimasi traffic organik domain. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Google SERP Rank",
-    "endpoint": "/api/v1/tools/seo/google-serp",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "seo tools"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi (default 2840)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "device",
-        "required": false,
-        "description": "desktop atau mobile (default desktop)",
-        "example": "desktop"
-      },
-      {
-        "name": "depth",
-        "required": false,
-        "description": "Jumlah hasil (default 10)",
-        "example": "10"
-      }
-    ],
-    "response": "json",
-    "description": "Hasil pencarian Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Bing SERP Rank",
-    "endpoint": "/api/v1/tools/seo/bing-serp",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "seo tools"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi (default 2840)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "device",
-        "required": false,
-        "description": "desktop atau mobile (default desktop)",
-        "example": "desktop"
-      },
-      {
-        "name": "depth",
-        "required": false,
-        "description": "Jumlah hasil (default 10)",
-        "example": "10"
-      }
-    ],
-    "response": "json",
-    "description": "Hasil pencarian Bing untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO YouTube Rank",
-    "endpoint": "/api/v1/tools/seo/youtube-serp",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "seo tools"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Ranking video YouTube untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Google AI Overview",
-    "endpoint": "/api/v1/tools/seo/ai-overview",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "what is seo"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
-        "example": "2840"
-      },
-      {
-        "name": "language_code",
-        "required": false,
-        "description": "Kode bahasa (default en)",
-        "example": "en"
-      }
-    ],
-    "response": "json",
-    "description": "Cek AI Overview Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Google AI Mode",
-    "endpoint": "/api/v1/tools/seo/ai-mode",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "keyword",
-        "required": true,
-        "description": "Kata kunci",
-        "example": "what is seo"
-      },
-      {
-        "name": "location_code",
-        "required": false,
-        "description": "Kode lokasi (default 2840)",
-        "example": "2840"
-      }
-    ],
-    "response": "json",
-    "description": "Jawaban Google AI Mode untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO AI Brand Visibility",
-    "endpoint": "/api/v1/tools/seo/ai-brand-visibility",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "brand",
-        "required": true,
-        "description": "Nama brand",
-        "example": "github"
-      },
-      {
-        "name": "limit",
-        "required": false,
-        "description": "Jumlah hasil (default 10)",
-        "example": "10"
-      }
-    ],
-    "response": "json",
-    "description": "Visibilitas brand di jawaban AI. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Meta Tags Checker",
-    "endpoint": "/api/v1/tools/seo/meta-tags",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Semua meta tag halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO URL Redirect Checker",
-    "endpoint": "/api/v1/tools/seo/redirect-chain",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "http://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Rantai redirect URL. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO HTTP Header Checker",
-    "endpoint": "/api/v1/tools/seo/http-header",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL (boleh beberapa, pisah koma, maks 20)",
-        "example": "https://github.com"
-      },
-      {
-        "name": "user_agent",
-        "required": false,
-        "description": "User-Agent custom"
-      }
-    ],
-    "response": "json",
-    "description": "Status & HTTP header tiap URL. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Internal Link Checker",
-    "endpoint": "/api/v1/tools/seo/internal-links",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Link internal / eksternal / nofollow di halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Keyword Density",
-    "endpoint": "/api/v1/tools/seo/keyword-density",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Kepadatan keyword halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Mobile Friendly Test",
-    "endpoint": "/api/v1/tools/seo/mobile-friendly",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Cek dukungan mobile halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Robots.txt Tester",
-    "endpoint": "/api/v1/tools/seo/robots-txt",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Baca & uraikan robots.txt. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Sitemap Finder",
-    "endpoint": "/api/v1/tools/seo/sitemap-finder",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Cari sitemap website. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Website Crawl Test",
-    "endpoint": "/api/v1/tools/seo/crawlability",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Cek halaman bisa di-crawl & diindex Google / Bing. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Fetch as Google",
-    "endpoint": "/api/v1/tools/seo/fetch-as-google",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL halaman / website",
-        "example": "https://github.com"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil halaman sebagai Googlebot. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO Schema Markup Generator",
-    "endpoint": "/api/v1/tools/seo/schema-generate",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "input",
-        "required": true,
-        "description": "URL halaman (mode url) atau teks (mode text)",
-        "example": "https://github.com"
-      },
-      {
-        "name": "mode",
-        "required": false,
-        "description": "url atau text (default url)",
-        "example": "url"
-      },
-      {
-        "name": "locale",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "canonical_url",
-        "required": false,
-        "description": "Canonical URL (opsional)"
-      }
-    ],
-    "response": "json",
-    "description": "Buat JSON-LD schema markup otomatis. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "SEO URL Slug Generator",
-    "endpoint": "/api/v1/tools/seo/slug",
-    "filename": "seomator",
-    "method": "GET",
-    "params": [
-      {
-        "name": "text",
-        "required": true,
-        "description": "Judul / teks",
-        "example": "Cara Belajar SEO untuk Pemula 2026"
-      }
-    ],
-    "response": "json",
-    "description": "Ubah judul jadi slug URL SEO-friendly. Semua request lewat server Ayaka (base URL + API key kamu)."
-  },
-  {
-    "name": "Web2APK Builder",
-    "endpoint": "/api/v1/tools/web2apk",
-    "filename": "web2apk",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Website yang dijadikan aplikasi Android",
-        "example": "https://ayakasync-am.my.id"
-      },
-      {
-        "name": "name",
-        "required": true,
-        "description": "Nama aplikasi",
-        "example": "Ayaka Motion"
-      },
-      {
-        "name": "package",
-        "required": false,
-        "description": "Package name (default otomatis, contoh com.ayakasync.app)",
-        "example": "com.ayakasync.motion"
-      },
-      {
-        "name": "icon",
-        "required": false,
-        "description": "Link gambar ikon PNG/JPG/WEBP maks 2 MB (default logo Ayaka)",
-        "example": "https://ayakasync-am.my.id/images/favicon-192x192.png"
-      },
-      {
-        "name": "version",
-        "required": false,
-        "description": "Version name (default 1.0)",
-        "example": "1.0"
-      },
-      {
-        "name": "version_code",
-        "required": false,
-        "description": "Version code angka (default 1)",
-        "example": "1"
-      },
-      {
-        "name": "orientation",
-        "required": false,
-        "description": "auto, portrait, atau landscape (default auto)",
-        "example": "auto"
-      }
-    ],
-    "response": "json",
-    "description": "Build website jadi APK Android via RFWeb2APK (sekitar 60 detik). Link APK lewat server Ayaka (base URL + API key kamu). Limit tamu 1x/hari per IP server; isi env RFWEB2APK_API_KEY untuk limit akun."
-  }
+    {
+        "name": "Short URL",
+        "endpoint": "/api/v1/tools/shorturl",
+        "filename": "shorturl",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Original URL",
+                "example": "https://github.com/pam873853-source/ayaka-amp"
+            },
+            {
+                "name": "alias",
+                "required": false,
+                "description": "Custom Alias"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "YouTube Comments",
+        "endpoint": "/api/v1/tools/ytcomment",
+        "filename": "ytcomment",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link YouTube atau Video ID",
+                "example": "https://youtu.be/dQw4w9WgXcQ"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "MediaFire Downloader",
+        "endpoint": "/api/v1/tools/mediafire",
+        "filename": "mediafire",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file MediaFire",
+                "example": "https://www.mediafire.com/file/8h7l0ujitio1xbg/Ore_Borders.zip/file"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "GetZip Website to ZIP",
+        "endpoint": "/api/v1/tools/getzip",
+        "filename": "getzip",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link website yang mau disimpan jadi .zip",
+                "example": "https://example.com"
+            },
+            {
+                "name": "mobile",
+                "required": false,
+                "description": "true = ambil versi mobile (default false)",
+                "example": "false"
+            },
+            {
+                "name": "structure",
+                "required": false,
+                "description": "true = simpan struktur folder asli (default false)",
+                "example": "false"
+            },
+            {
+                "name": "rename",
+                "required": false,
+                "description": "true = rename nama file asset (default false)",
+                "example": "false"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "GetZip Download File",
+        "endpoint": "/api/v1/tools/getzip/download",
+        "filename": "getzip",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID zip dari hasil /tools/getzip",
+                "example": "350aa22a4e646a7e33a8dbb771f74e70_1797683308277"
+            },
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama file zip",
+                "example": "ayakasync-example.com.zip"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Kode 2FA (TOTP)",
+        "endpoint": "/api/v1/tools/2fa",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "secret",
+                "required": true,
+                "description": "Secret base32",
+                "example": "JBSWY3DPEHPK3PXP"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Cek Redirect URL",
+        "endpoint": "/api/v1/tools/cekredirect",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL",
+                "example": "https://bit.ly/3x"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Countdown Tanggal",
+        "endpoint": "/api/v1/tools/countdown",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "tanggal",
+                "required": true,
+                "description": "Tanggal target (YYYY-MM-DD)",
+                "example": "2027-01-01"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Buat Email Sementara",
+        "endpoint": "/api/v1/tools/create-temp-mail",
+        "filename": "extra",
+        "method": "GET",
+        "params": [],
+        "response": "json"
+    },
+    {
+        "name": "Cek Pesan Email Sementara",
+        "endpoint": "/api/v1/tools/cek-msg-tmp-mail",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "token",
+                "required": true,
+                "description": "Token dari create-temp-mail",
+                "example": ""
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Cuaca",
+        "endpoint": "/api/v1/tools/cuaca",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "kota",
+                "required": true,
+                "description": "Nama kota",
+                "example": "Denpasar"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Konversi Mata Uang",
+        "endpoint": "/api/v1/tools/cvuang",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "from",
+                "required": true,
+                "description": "Mata uang asal",
+                "example": "USD"
+            },
+            {
+                "name": "to",
+                "required": true,
+                "description": "Mata uang tujuan",
+                "example": "IDR"
+            },
+            {
+                "name": "amount",
+                "required": false,
+                "description": "Jumlah",
+                "example": "10"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Decode QR Code",
+        "endpoint": "/api/v1/tools/decode-qr",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL gambar QR",
+                "example": "https://api.qrserver.com/v1/create-qr-code/?data=ayaka"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Cek Email",
+        "endpoint": "/api/v1/tools/email-check",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "email",
+                "required": true,
+                "description": "Alamat email",
+                "example": "test@gmail.com"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Alamat Acak",
+        "endpoint": "/api/v1/tools/random-address",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "negara",
+                "required": false,
+                "description": "Kode negara (us, gb, au, ...)",
+                "example": "us"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Style Text",
+        "endpoint": "/api/v1/tools/styletext",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks",
+                "example": "Ayaka"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "TinyURL",
+        "endpoint": "/api/v1/tools/tinyurl",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL",
+                "example": "https://google.com"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "WebP ke PNG",
+        "endpoint": "/api/v1/tools/webp2png",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL gambar webp",
+                "example": "https://www.gstatic.com/webp/gallery/1.webp"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Whois Domain",
+        "endpoint": "/api/v1/tools/whois",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "domain",
+                "required": true,
+                "description": "Domain",
+                "example": "google.com"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Subdomain Finder",
+        "endpoint": "/api/v1/tools/subdomain-finder",
+        "filename": "extra",
+        "method": "GET",
+        "params": [
+            {
+                "name": "domain",
+                "required": true,
+                "description": "Domain",
+                "example": "github.com"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "File Converter",
+        "endpoint": "/api/v1/tools/convert",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file publik (video, audio, gambar, dokumen, ebook, arsip). Bisa juga POST JSON { file: base64, filename }",
+                "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+            },
+            {
+                "name": "to",
+                "required": true,
+                "description": "Format tujuan, cek daftar di /tools/convert/formats",
+                "example": "jpg"
+            },
+            {
+                "name": "from",
+                "required": false,
+                "description": "Format asal (otomatis dari nama file)"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file asal, contoh foto.png"
+            },
+            {
+                "name": "options",
+                "required": false,
+                "description": "Opsi lanjutan JSON, lihat /tools/convert/options",
+                "example": "{\"image_custom_width\":200}"
+            },
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung kirim file hasil, bukan JSON"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Converter Format List",
+        "endpoint": "/api/v1/tools/convert/formats",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "from",
+                "required": false,
+                "description": "Format asal. Kosongkan untuk semua format tujuan",
+                "example": "png"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Converter Advanced Options",
+        "endpoint": "/api/v1/tools/convert/options",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "from",
+                "required": true,
+                "description": "Format asal",
+                "example": "png"
+            },
+            {
+                "name": "to",
+                "required": true,
+                "description": "Format tujuan",
+                "example": "jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Converter Limits",
+        "endpoint": "/api/v1/tools/convert/limits",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [],
+        "response": "json"
+    },
+    {
+        "name": "Converter Download File",
+        "endpoint": "/api/v1/tools/convert/download",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID dari download_url hasil /tools/convert, /tools/compress, atau /tools/merge-pdf"
+            },
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama file hasil",
+                "example": "ayakasync-file.jpg"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Compress File",
+        "endpoint": "/api/v1/tools/compress",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file publik (PDF, JPG, PNG, GIF, MP3, WAV, video)",
+                "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+            },
+            {
+                "name": "level",
+                "required": false,
+                "description": "Level kompres PDF: screen (paling kecil), ebook, printer, prepress",
+                "example": "screen"
+            },
+            {
+                "name": "options",
+                "required": false,
+                "description": "Opsi lanjutan JSON"
+            },
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung kirim file hasil"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Merge PDF",
+        "endpoint": "/api/v1/tools/merge-pdf",
+        "filename": "freeconvert",
+        "method": "GET",
+        "params": [
+            {
+                "name": "urls",
+                "required": true,
+                "description": "2-15 link PDF dipisah koma. Bisa juga POST JSON { files: [{ file: base64, filename }] }",
+                "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf,https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file hasil",
+                "example": "gabungan.pdf"
+            },
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung kirim file hasil"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Grayscale",
+        "endpoint": "/api/v1/tools/image/grayscale",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Invert",
+        "endpoint": "/api/v1/tools/image/invert",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Sepia",
+        "endpoint": "/api/v1/tools/image/sepia",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Adjust",
+        "endpoint": "/api/v1/tools/image/adjust",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "brightness",
+                "required": false,
+                "description": "-255 sampai 255",
+                "example": "20"
+            },
+            {
+                "name": "contrast",
+                "required": false,
+                "description": "-254 sampai 254",
+                "example": "40"
+            },
+            {
+                "name": "saturation",
+                "required": false,
+                "description": "-100 sampai 300",
+                "example": "60"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Threshold",
+        "endpoint": "/api/v1/tools/image/threshold",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "level",
+                "required": false,
+                "description": "0-255 (default 128)",
+                "example": "128"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Blur",
+        "endpoint": "/api/v1/tools/image/blur",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "radius",
+                "required": false,
+                "description": "1-10 (default 2)",
+                "example": "4"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Pixelate",
+        "endpoint": "/api/v1/tools/image/pixelate",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Ukuran kotak piksel 2-200 (default 8)",
+                "example": "16"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Circle Crop",
+        "endpoint": "/api/v1/tools/image/circle",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Border",
+        "endpoint": "/api/v1/tools/image/border",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Tebal border 1-500 px (default 10)",
+                "example": "20"
+            },
+            {
+                "name": "color",
+                "required": false,
+                "description": "Warna hex (default #000000)",
+                "example": "#ff3366"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Compress PNG",
+        "endpoint": "/api/v1/tools/image/compress",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Resize",
+        "endpoint": "/api/v1/tools/image/resize",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "width",
+                "required": false,
+                "description": "Lebar px (isi width atau height)",
+                "example": "500"
+            },
+            {
+                "name": "height",
+                "required": false,
+                "description": "Tinggi px"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Crop",
+        "endpoint": "/api/v1/tools/image/crop",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "x",
+                "required": false,
+                "description": "Posisi X",
+                "example": "100"
+            },
+            {
+                "name": "y",
+                "required": false,
+                "description": "Posisi Y",
+                "example": "50"
+            },
+            {
+                "name": "width",
+                "required": false,
+                "description": "Lebar",
+                "example": "400"
+            },
+            {
+                "name": "height",
+                "required": false,
+                "description": "Tinggi",
+                "example": "300"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Flip",
+        "endpoint": "/api/v1/tools/image/flip",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "direction",
+                "required": false,
+                "description": "horizontal (default) atau vertical",
+                "example": "vertical"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Rotate",
+        "endpoint": "/api/v1/tools/image/rotate",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "direction",
+                "required": false,
+                "description": "cw (kanan, default), ccw (kiri), atau 180",
+                "example": "cw"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil berupa JSON base64, bukan gambar"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image to BMP",
+        "endpoint": "/api/v1/tools/image/to-bmp",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Image to PPM",
+        "endpoint": "/api/v1/tools/image/to-ppm",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Image to Base64",
+        "endpoint": "/api/v1/tools/image/to-base64",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Average Color",
+        "endpoint": "/api/v1/tools/image/average-color",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Color Palette",
+        "endpoint": "/api/v1/tools/image/palette",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah warna 1-32 (default 8)",
+                "example": "6"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Histogram",
+        "endpoint": "/api/v1/tools/image/histogram",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image to ASCII Art",
+        "endpoint": "/api/v1/tools/image/ascii",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar (JPG/PNG/WEBP/GIF/AVIF/TIFF). Bisa juga POST JSON { image: base64 }",
+                "example": "https://picsum.photos/id/237/1200/800.jpg"
+            },
+            {
+                "name": "width",
+                "required": false,
+                "description": "Lebar karakter 10-200 (default 60)",
+                "example": "60"
+            },
+            {
+                "name": "text",
+                "required": false,
+                "description": "true = respon teks polos"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "HEX ke RGB",
+        "endpoint": "/api/v1/tools/image/hex2rgb",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "hex",
+                "required": true,
+                "description": "Kode warna hex",
+                "example": "#ff8800"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "RGB ke HEX",
+        "endpoint": "/api/v1/tools/image/rgb2hex",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "r",
+                "required": true,
+                "description": "0-255",
+                "example": "255"
+            },
+            {
+                "name": "g",
+                "required": true,
+                "description": "0-255",
+                "example": "136"
+            },
+            {
+                "name": "b",
+                "required": true,
+                "description": "0-255",
+                "example": "0"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Cek Kontras Warna (WCAG)",
+        "endpoint": "/api/v1/tools/image/contrast",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "color1",
+                "required": true,
+                "description": "Warna teks",
+                "example": "#777777"
+            },
+            {
+                "name": "color2",
+                "required": true,
+                "description": "Warna latar",
+                "example": "#ffffff"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Gradient Generator",
+        "endpoint": "/api/v1/tools/image/gradient",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "width",
+                "required": false,
+                "description": "1-4000 (default 800)",
+                "example": "800"
+            },
+            {
+                "name": "height",
+                "required": false,
+                "description": "1-4000 (default 600)",
+                "example": "400"
+            },
+            {
+                "name": "from",
+                "required": false,
+                "description": "Warna awal",
+                "example": "#0ea5e9"
+            },
+            {
+                "name": "to",
+                "required": false,
+                "description": "Warna akhir",
+                "example": "#a855f7"
+            },
+            {
+                "name": "format",
+                "required": false,
+                "description": "png (default) atau svg"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Placeholder Image",
+        "endpoint": "/api/v1/tools/image/placeholder",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "width",
+                "required": false,
+                "description": "1-4000 (default 600)",
+                "example": "600"
+            },
+            {
+                "name": "height",
+                "required": false,
+                "description": "1-4000 (default 400)",
+                "example": "400"
+            },
+            {
+                "name": "text",
+                "required": false,
+                "description": "Teks di tengah",
+                "example": "Ayaka Sync"
+            },
+            {
+                "name": "format",
+                "required": false,
+                "description": "png (default) atau svg"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image Tools Catalog",
+        "endpoint": "/api/v1/tools/image/catalog",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "category",
+                "required": false,
+                "description": "popular, convert, edit, layout, effects, pdf, social, bulk, color, dev, generators",
+                "example": "color"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Tools Search",
+        "endpoint": "/api/v1/tools/image/search",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "background"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image Tools Info",
+        "endpoint": "/api/v1/tools/image/info",
+        "filename": "imagetools",
+        "method": "GET",
+        "params": [
+            {
+                "name": "slug",
+                "required": true,
+                "description": "Slug tool dari catalog",
+                "example": "png-to-jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CDN Upload",
+        "endpoint": "/api/v1/tools/cdn",
+        "filename": "cdn",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file publik (maks 50 MB). Bisa juga POST JSON { file: base64, filename } (maks 4 MB)",
+                "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file di CDN, contoh logo.png (otomatis dari url)"
+            },
+            {
+                "name": "retention_days",
+                "required": false,
+                "description": "Lama simpan file: 1, 3, atau 7 hari (default 7)",
+                "example": "7"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CDN Publish HTML",
+        "endpoint": "/api/v1/tools/cdn/page",
+        "filename": "cdn",
+        "method": "GET",
+        "params": [
+            {
+                "name": "html",
+                "required": true,
+                "description": "Kode HTML yang dipublish jadi halaman web publik (POST JSON untuk HTML panjang)",
+                "example": "<h1>Halo dari Ayaka</h1>"
+            },
+            {
+                "name": "retention_days",
+                "required": false,
+                "description": "Lama simpan halaman dalam hari (default 7)"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CDN File Info",
+        "endpoint": "/api/v1/tools/cdn/info",
+        "filename": "cdn",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID file dari hasil CDN Upload"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CDN File List",
+        "endpoint": "/api/v1/tools/cdn/list",
+        "filename": "cdn",
+        "method": "GET",
+        "params": [
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah file per halaman (1-100, default 20)"
+            },
+            {
+                "name": "cursor",
+                "required": false,
+                "description": "next_cursor dari respon sebelumnya (jangan digabung dengan page)"
+            },
+            {
+                "name": "page",
+                "required": false,
+                "description": "Nomor halaman (mode offset, jangan digabung dengan cursor)"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CDN Delete File",
+        "endpoint": "/api/v1/tools/cdn/delete",
+        "filename": "cdn",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID file yang dihapus permanen"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "React Channel WhatsApp",
+        "endpoint": "/api/v1/tools/reactch",
+        "filename": "reactch",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+                "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+            },
+            {
+                "name": "emoji",
+                "required": false,
+                "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+                "example": "👍,🔥,❤️"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "React Channel WhatsApp V3",
+        "endpoint": "/api/v1/tools/reactch-v3",
+        "filename": "reactch",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+                "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+            },
+            {
+                "name": "emoji",
+                "required": false,
+                "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+                "example": "👍,🔥,❤️"
+            }
+        ],
+        "response": "json",
+        "plan": "PRO"
+    },
+    {
+        "name": "React Channel WhatsApp V4",
+        "endpoint": "/api/v1/tools/reactch-v4",
+        "filename": "reactch",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link postingan WhatsApp Channel (https://whatsapp.com/channel/<id>/<post-id>)",
+                "example": "https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z/100"
+            },
+            {
+                "name": "emoji",
+                "required": false,
+                "description": "Emoji reaksi, pisah koma (default 👍, maks 10)",
+                "example": "👍,🔥,❤️"
+            }
+        ],
+        "response": "json",
+        "plan": "PRO"
+    },
+    {
+        "name": "SEO Tools List",
+        "endpoint": "/api/v1/tools/seo",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Daftar semua tool SEO (SEOmator) beserta endpoint server Ayaka. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Domain Authority",
+        "endpoint": "/api/v1/tools/seo/domain-authority",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "domain",
+                "required": true,
+                "description": "Domain",
+                "example": "moz.com"
+            }
+        ],
+        "response": "json",
+        "description": "Domain Authority, Spam Score, PageRank, linking root domains (data Moz). Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Page Authority",
+        "endpoint": "/api/v1/tools/seo/page-authority",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://moz.com"
+            }
+        ],
+        "response": "json",
+        "description": "Page Authority & Domain Authority sebuah URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Backlink Checker",
+        "endpoint": "/api/v1/tools/seo/backlink",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "target",
+                "required": true,
+                "description": "Domain / URL target",
+                "example": "github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Ringkasan backlink. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Keyword Research",
+        "endpoint": "/api/v1/tools/seo/keyword-suggestions",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "seo tools"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Saran keyword + volume pencarian. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Keyword Competition",
+        "endpoint": "/api/v1/tools/seo/keyword-competition",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "seo tools"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Tingkat persaingan keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Competitor Keywords",
+        "endpoint": "/api/v1/tools/seo/ranked-keywords",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "target",
+                "required": true,
+                "description": "Domain target",
+                "example": "github.com"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Keyword yang dirangking domain kompetitor. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Organic Traffic",
+        "endpoint": "/api/v1/tools/seo/organic-traffic",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "target",
+                "required": true,
+                "description": "Domain target",
+                "example": "github.com"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Estimasi traffic organik domain. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Google SERP Rank",
+        "endpoint": "/api/v1/tools/seo/google-serp",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "seo tools"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi (default 2840)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "device",
+                "required": false,
+                "description": "desktop atau mobile (default desktop)",
+                "example": "desktop"
+            },
+            {
+                "name": "depth",
+                "required": false,
+                "description": "Jumlah hasil (default 10)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Hasil pencarian Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Bing SERP Rank",
+        "endpoint": "/api/v1/tools/seo/bing-serp",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "seo tools"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi (default 2840)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "device",
+                "required": false,
+                "description": "desktop atau mobile (default desktop)",
+                "example": "desktop"
+            },
+            {
+                "name": "depth",
+                "required": false,
+                "description": "Jumlah hasil (default 10)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Hasil pencarian Bing untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO YouTube Rank",
+        "endpoint": "/api/v1/tools/seo/youtube-serp",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "seo tools"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Ranking video YouTube untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Google AI Overview",
+        "endpoint": "/api/v1/tools/seo/ai-overview",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "what is seo"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi DataForSEO (default 2840 = Amerika Serikat, 2360 = Indonesia)",
+                "example": "2840"
+            },
+            {
+                "name": "language_code",
+                "required": false,
+                "description": "Kode bahasa (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "description": "Cek AI Overview Google untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Google AI Mode",
+        "endpoint": "/api/v1/tools/seo/ai-mode",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "keyword",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "what is seo"
+            },
+            {
+                "name": "location_code",
+                "required": false,
+                "description": "Kode lokasi (default 2840)",
+                "example": "2840"
+            }
+        ],
+        "response": "json",
+        "description": "Jawaban Google AI Mode untuk keyword. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO AI Brand Visibility",
+        "endpoint": "/api/v1/tools/seo/ai-brand-visibility",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "brand",
+                "required": true,
+                "description": "Nama brand",
+                "example": "github"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah hasil (default 10)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Visibilitas brand di jawaban AI. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Meta Tags Checker",
+        "endpoint": "/api/v1/tools/seo/meta-tags",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Semua meta tag halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO URL Redirect Checker",
+        "endpoint": "/api/v1/tools/seo/redirect-chain",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "http://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Rantai redirect URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO HTTP Header Checker",
+        "endpoint": "/api/v1/tools/seo/http-header",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL (boleh beberapa, pisah koma, maks 20)",
+                "example": "https://github.com"
+            },
+            {
+                "name": "user_agent",
+                "required": false,
+                "description": "User-Agent custom"
+            }
+        ],
+        "response": "json",
+        "description": "Status & HTTP header tiap URL. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Internal Link Checker",
+        "endpoint": "/api/v1/tools/seo/internal-links",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Link internal / eksternal / nofollow di halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Keyword Density",
+        "endpoint": "/api/v1/tools/seo/keyword-density",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Kepadatan keyword halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Mobile Friendly Test",
+        "endpoint": "/api/v1/tools/seo/mobile-friendly",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Cek dukungan mobile halaman. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Robots.txt Tester",
+        "endpoint": "/api/v1/tools/seo/robots-txt",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Baca & uraikan robots.txt. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Sitemap Finder",
+        "endpoint": "/api/v1/tools/seo/sitemap-finder",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Cari sitemap website. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Website Crawl Test",
+        "endpoint": "/api/v1/tools/seo/crawlability",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Cek halaman bisa di-crawl & diindex Google / Bing. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Fetch as Google",
+        "endpoint": "/api/v1/tools/seo/fetch-as-google",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL halaman / website",
+                "example": "https://github.com"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil halaman sebagai Googlebot. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO Schema Markup Generator",
+        "endpoint": "/api/v1/tools/seo/schema-generate",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "input",
+                "required": true,
+                "description": "URL halaman (mode url) atau teks (mode text)",
+                "example": "https://github.com"
+            },
+            {
+                "name": "mode",
+                "required": false,
+                "description": "url atau text (default url)",
+                "example": "url"
+            },
+            {
+                "name": "locale",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "canonical_url",
+                "required": false,
+                "description": "Canonical URL (opsional)"
+            }
+        ],
+        "response": "json",
+        "description": "Buat JSON-LD schema markup otomatis. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "SEO URL Slug Generator",
+        "endpoint": "/api/v1/tools/seo/slug",
+        "filename": "seomator",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Judul / teks",
+                "example": "Cara Belajar SEO untuk Pemula 2026"
+            }
+        ],
+        "response": "json",
+        "description": "Ubah judul jadi slug URL SEO-friendly. Semua request lewat server Ayaka (base URL + API key kamu)."
+    },
+    {
+        "name": "Web2APK Builder",
+        "endpoint": "/api/v1/tools/web2apk",
+        "filename": "web2apk",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Website yang dijadikan aplikasi Android",
+                "example": "https://ayakasync-am.my.id"
+            },
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama aplikasi",
+                "example": "Ayaka Motion"
+            },
+            {
+                "name": "package",
+                "required": false,
+                "description": "Package name (default otomatis, contoh com.ayakasync.app)",
+                "example": "com.ayakasync.motion"
+            },
+            {
+                "name": "icon",
+                "required": false,
+                "description": "Link gambar ikon PNG/JPG/WEBP maks 2 MB (default logo Ayaka)",
+                "example": "https://ayakasync-am.my.id/images/favicon-192x192.png"
+            },
+            {
+                "name": "version",
+                "required": false,
+                "description": "Version name (default 1.0)",
+                "example": "1.0"
+            },
+            {
+                "name": "version_code",
+                "required": false,
+                "description": "Version code angka (default 1)",
+                "example": "1"
+            },
+            {
+                "name": "orientation",
+                "required": false,
+                "description": "auto, portrait, atau landscape (default auto)",
+                "example": "auto"
+            }
+        ],
+        "response": "json",
+        "description": "Build website jadi APK Android via RFWeb2APK (sekitar 60 detik). Link APK lewat server Ayaka (base URL + API key kamu). Limit tamu 1x/hari per IP server; isi env RFWEB2APK_API_KEY untuk limit akun."
+    },
+    {
+        "name": "Wink AI (UHD / HD / Super Resolution)",
+        "endpoint": "/api/v1/tools/wink",
+        "filename": "wink",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link foto (JPG/PNG/WEBP) atau video MP4, maks. 50 MB. Bisa juga POST { image: base64 } maks. 4 MB",
+                "example": "https://picsum.photos/id/64/400/300.jpg"
+            },
+            {
+                "name": "mode",
+                "required": false,
+                "description": "uhd (default: AI UHD video / Super Resolution 4K foto), hd, superhd, portrait",
+                "example": "uhd"
+            },
+            {
+                "name": "feature",
+                "required": false,
+                "description": "Fitur khusus, misal old-photo-restore, super-res, text-erase, face-hd, watermark-erase, frame-interpolation. Daftar lengkap: /api/v1/tools/wink-features"
+            },
+            {
+                "name": "gear",
+                "required": false,
+                "description": "Resolusi untuk super-res: 1080p, 2k, 4k, 8k"
+            }
+        ],
+        "response": "json",
+        "description": "Perjelas foto & video dengan Wink AI tanpa login: AI UHD, HD, Super HD, Super Resolution sampai 8K, restorasi foto lama, hapus teks/watermark, dll. Diproses di server Ayaka, hasil lewat proxy (base URL + API key sendiri). Kalau belum selesai dalam ±45 detik, state = processing dan cek hasilnya lewat link progress.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "source": "https://wink.ai/",
+            "result": {
+                "mode": "super-res",
+                "media": "photo",
+                "input": {
+                    "width": 400,
+                    "height": 300,
+                    "size": 12627
+                },
+                "msg_id": "8f2dca68-1ac0-4344-5a3b-r009b5430bcc",
+                "state": "done",
+                "width": 1600,
+                "height": 1200,
+                "size": 322272,
+                "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "urlOriginal": "https://oss-vesdk-wink-sh.meituyun.com.cn/aigc_result/....jpeg"
+            }
+        }
+    },
+    {
+        "name": "Wink AI Progress",
+        "endpoint": "/api/v1/tools/wink-progress",
+        "filename": "wink",
+        "method": "GET",
+        "params": [
+            {
+                "name": "msg_id",
+                "required": true,
+                "description": "msg_id dari link progress hasil /tools/wink (state processing)",
+                "example": "66948509-1df5-4dba-77ad-r00975e19f60.19338433837346854"
+            }
+        ],
+        "response": "json",
+        "description": "Cek status task Wink AI yang masih diproses (queued / processing / done). Kalau done, berisi link hasil lewat proxy server Ayaka."
+    },
+    {
+        "name": "Wink AI Features",
+        "endpoint": "/api/v1/tools/wink-features",
+        "filename": "wink",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Daftar mode dan fitur Wink AI (foto / video, gear, alias)."
+    }
 ]

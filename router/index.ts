@@ -89,6 +89,8 @@ import { galaxyArenaRoutes } from './stalker/galaxy_arena';
 import { ebookRoutes } from './search/ebook';
 // AyakaSync — Apple Music (iTunes Search/Lookup + LRCLIB), diproses server Ayaka sendiri
 import { applemusicRoutes } from './search/applemusic';
+// AyakaSync — Wink AI (AI UHD / HD / super resolution), diproses server Ayaka sendiri
+import { winkRoutes } from './tools/wink';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -132,6 +134,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('stalker', galaxyArenaRoutes),
     ...prefixed('search', ebookRoutes),
     ...prefixed('search', applemusicRoutes),
+    ...prefixed('tools', winkRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
