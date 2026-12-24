@@ -28,7 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=perf2">
+    <link rel="stylesheet" href="/css/style.css?v=perf3">
     <link rel="stylesheet" href="/css/tw.css?v=2">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
@@ -593,6 +593,7 @@
                 <a href="#doc-community" class="doc-chip">Community</a>
                 <a href="#doc-mulai" class="doc-chip">Mulai</a>
                 <a href="#doc-aktivasi" class="doc-chip">Aktivasi</a>
+                <a href="#doc-curl" class="doc-chip">cURL API</a>
                 <a href="#doc-plan" class="doc-chip">Plan</a>
                 <a href="#doc-bayar" class="doc-chip">Pembayaran</a>
                 <a href="#doc-bulk" class="doc-chip">Bulk</a>
@@ -666,6 +667,26 @@
                 <li>Buka ulang aplikasi Alight Motion. Status premium aktif. Setiap aktivasi berhasil memakai <b>1 limit</b>.</li>
             </ol>
             <div class="doc-note"><i class="fa-solid fa-circle-info"></i><span>Link verifikasi cuma bisa dipakai sekali dan ada batas waktunya. Kalau gagal, kirim ulang magic link.</span></div>
+        </section>
+
+        <section id="doc-curl" class="neo-card p-5 space-y-3 scroll-mt-48">
+            <span class="mono-label">02.1 — REST API Alight Motion</span>
+            <h3 class="text-base font-black">Aktivasi lewat cURL</h3>
+            <p class="text-xs font-semibold text-gray-600">Contoh request ke Base URL <span class="font-mono">https://ayakasync-am.my.id/api/v1</span>: kirim magic link, lalu verifikasi untuk mengaktifkan premium. Semua respon berformat JSON.</p>
+            <div class="curl-term" data-curl-anim>
+                <div class="ct-head">
+                    <span class="ct-dots"><i></i><i></i><i></i></span>
+                    <div class="ct-tabs" role="tablist">
+                        <button type="button" data-ct-step="0" class="on">POST /am/send</button>
+                        <button type="button" data-ct-step="1">GET /am/verif</button>
+                    </div>
+                    <button type="button" class="ct-btn" data-ct-replay title="Putar ulang" aria-label="Putar ulang animasi"><i class="fa-solid fa-rotate-right"></i></button>
+                    <button type="button" class="ct-btn" data-ct-copy title="Salin perintah cURL" aria-label="Salin perintah cURL"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="ct-body" data-lenis-prevent aria-live="polite"></div>
+            </div>
+            <div class="doc-note"><i class="fa-solid fa-key"></i><span>Ganti <span class="font-mono">amk_xxxxxxxx</span> dengan API key dari menu Profil. Endpoint <span class="font-mono">/am/send</span> &amp; <span class="font-mono">/am/verif</span> khusus Plan Pro &amp; Enterprise.</span></div>
+            <button type="button" onclick="setActiveTab('endpoint')" class="doc-chip">Coba di REST API <i class="fa-solid fa-arrow-right ml-1.5"></i></button>
         </section>
 
         <section id="doc-plan" class="neo-card p-5 space-y-3 scroll-mt-48">
@@ -1979,6 +2000,7 @@
     <!-- ============ JAVASCRIPT APP ============ -->
     <script type="module" src="/js/app.js?v=8"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
+    <script src="/js/docs-curl-anim.js?v=1" defer></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
