@@ -123,10 +123,16 @@
         const items = view.matches('#view-endpoint')
             ? view.querySelectorAll(':scope > section, #endpoint-content > section:not(#doc-endpoints), #doc-endpoints > [data-anim], #doc-endpoints > a, :scope > button')
             : view.querySelectorAll(':scope > *');
-        items.forEach((el, i) => reveal(el, { delay: Math.min(i, 3) * 0.05 }));
+        // Dashboard: animasi dua arah seperti landing (scroll ke bawah muncul dari bawah, scroll ke atas muncul dari atas)
+        const twoWay = view.matches('#view-dashboard');
+        items.forEach((el, i) => twoWay
+            ? reveal2(el, { y: 28, duration: 0.6, delay: Math.min(i, 3) * 0.05 })
+            : reveal(el, { delay: Math.min(i, 3) * 0.05 }));
         // grid di dalam section: stagger anak-anaknya
         view.querySelectorAll(':scope > section.grid').forEach(g => {
-            gsap.fromTo(g.children, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 92%', toggleActions: 'play none play reverse' } });
+            if (g.dataset.gsapGrid) return;
+            g.dataset.gsapGrid = '1';
+            gsap.fromTo(g.children, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', force3D: true, scrollTrigger: { trigger: g, start: 'top 92%', end: 'bottom 8%', toggleActions: twoWay ? 'play reverse play reverse' : 'play none play reverse' } });
         });
     }
 
