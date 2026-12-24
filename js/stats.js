@@ -43,6 +43,8 @@ function resetCounters() {
 function animateNumber(el, value) {
     if (!el) return;
     const to = Number(value || 0);
+    // Kotak sedang di luar layar: simpan target, angka dihitung saat kotak terlihat lagi
+    if (el._hidden) { el.dataset.v = String(to); el._target = to; return; }
     // Sedang menghitung ke angka yang sama, biarkan animasinya selesai
     if (el._raf && el._target === to) return;
     const from = el._raf ? Number(el._cur || 0) : Number(el.dataset.v || 0);
@@ -67,6 +69,38 @@ function animateNumber(el, value) {
     };
     el._raf = requestAnimationFrame(step);
 }
+
+// Hitung ulang dari 0 setiap kali kotak statistik masuk ke layar (scroll turun lalu naik lagi)
+function playFromZero(el) {
+    const to = Number(el.dataset.v || 0);
+    if (el._raf) { cancelAnimationFrame(el._raf); el._raf = null; }
+    el._cur = 0;
+    el.dataset.v = '0';
+    el.dataset.fresh = '1';
+    el.textContent = '0';
+    animateNumber(el, to);
+}
+
+function watchCounters() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+            const el = en.target;
+            if (en.isIntersecting) {
+                if (el._hidden === false) return;
+                el._hidden = false;
+                playFromZero(el);
+            } else {
+                el._hidden = true;
+                if (el._raf) { cancelAnimationFrame(el._raf); el._raf = null; }
+                el.textContent = '0';
+            }
+        });
+    }, { threshold: 0.35 });
+    STAT_IDS.forEach((id) => { const el = $(id); if (el) io.observe(el); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCounters);
+else watchCounters();
 
 function renderChart(series) {
     const canvas = $('stats-chart');
