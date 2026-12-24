@@ -56,13 +56,32 @@ window.closeQrModal = function() {
     }
 };
 
-window.setActiveTab = function(tab) {
-    if (activeTabName === tab) return;
+function isAdminLoggedIn() {
+    try { return !!JSON.parse(sessionStorage.getItem('ayaka-admin-cred') || 'null'); } catch (e) { return false; }
+}
+// Label menu Admin di sidebar: "Login Admin" sebelum login, "Admin Panel" sesudah login
+function syncAdminNav() {
+    const on = isAdminLoggedIn();
+    const label = document.getElementById('side-nav-admin-label');
+    const badge = document.getElementById('side-nav-admin-badge');
+    if (label) label.textContent = on ? 'Admin Panel' : 'Login Admin';
+    if (badge) badge.textContent = on ? 'ADMIN' : 'LOGIN';
+}
+window.addEventListener('ayaka-admin-change', syncAdminNav);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncAdminNav); else syncAdminNav();
+
+window.setActiveTab = function(tab, force) {
+    // Menu Admin: belum login -> halaman Login Admin, sudah login -> Admin Panel
+    if (tab === 'admin' && !isAdminLoggedIn()) tab = 'adminlogin';
+    if (tab === 'adminlogin' && isAdminLoggedIn()) tab = 'admin';
+    if (activeTabName === tab && !force) return;
     activeTabName = tab;
-    ['dashboard', 'aktivasi', 'cdn', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik'].forEach(t => {
+    if (tab === 'admin' && window.loadAdminOrders) setTimeout(() => window.loadAdminOrders(), 300);
+    ['dashboard', 'aktivasi', 'cdn', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik', 'adminlogin', 'admin'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`nav-${t}`);
-        const sideBtn = document.getElementById(`side-nav-${t}`);
+        const sideBtn = t === 'adminlogin' ? null : document.getElementById(`side-nav-${t}`);
+        const isOn = t === tab || (t === 'admin' && tab === 'adminlogin');
         if (view) {
             if (t === tab) {
                 view.classList.remove('hidden');
@@ -72,18 +91,18 @@ window.setActiveTab = function(tab) {
             } else view.classList.add('hidden');
         }
         if (btn) {
-            btn.className = (t === tab)
+            btn.className = isOn
                 ? "neo-btn-yellow py-2 text-[10px] flex flex-col items-center justify-center gap-0.5"
                 : "neo-btn py-2 text-[10px] flex flex-col items-center justify-center gap-0.5";
         }
         if (sideBtn) {
-            const hasRightBadge = ['chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik'].includes(t);
+            const hasRightBadge = ['chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik', 'admin'].includes(t);
             if (hasRightBadge) {
-                sideBtn.className = (t === tab)
+                sideBtn.className = isOn
                     ? "w-full neo-btn-yellow py-3 px-4 text-xs flex items-center justify-between text-left"
                     : "w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left";
             } else {
-                sideBtn.className = (t === tab)
+                sideBtn.className = isOn
                     ? "w-full neo-btn-yellow py-3 px-4 text-xs flex items-center gap-3 text-left"
                     : "w-full neo-btn py-3 px-4 text-xs flex items-center gap-3 text-left";
             }

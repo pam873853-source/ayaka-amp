@@ -111,9 +111,9 @@
                     <div class="flex items-center gap-3"><i class="fa-solid fa-user-shield text-base w-5 text-center text-blue-600"></i><span>Profil & Sesi</span></div>
                     <span id="sidebar-session-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black"></span>
                 </button>
-                <button type="button" id="side-nav-admin" onclick="setActiveTab('admin'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left hidden">
-                    <div class="flex items-center gap-3"><i class="fa-solid fa-user-tie text-base w-5 text-center text-red-600"></i><span>Admin Panel</span></div>
-                    <span class="text-[9px] font-black bg-red-400 border border-black px-1.5 py-0.5 rounded">ADMIN</span>
+                <button type="button" id="side-nav-admin" onclick="setActiveTab('admin'); toggleSidebar(false)" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
+                    <div class="flex items-center gap-3"><i class="fa-solid fa-user-tie text-base w-5 text-center text-red-600"></i><span id="side-nav-admin-label">Login Admin</span></div>
+                    <span id="side-nav-admin-badge" class="text-[9px] font-black bg-red-400 border border-black px-1.5 py-0.5 rounded">LOGIN</span>
                 </button>
                 <button type="button" id="side-nav-rating" onclick="openRatingModal()" class="w-full neo-btn py-3 px-4 text-xs flex items-center justify-between text-left">
                     <div class="flex items-center gap-3"><i class="fa-solid fa-star text-base w-5 text-center text-amber-500"></i><span>Rating & Ulasan</span></div>
@@ -1208,18 +1208,6 @@
 
     <!-- ============ PROFIL & SESI VIEW ============ -->
     <main id="view-profil" class="space-y-4 flex-1 hidden transition-all pt-2">
-        
-        <!-- ============ ADMIN ACCESS BUTTON ============ -->
-        <section class="neo-card p-4 bg-red-100 space-y-3 border-2 border-black relative z-20">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase bg-red-500 text-white px-2 py-0.5 border border-black rounded">PANEL KHUSUS</span>
-                <i class="fa-solid fa-user-shield text-lg text-red-600"></i>
-            </div>
-            <p class="text-[10px] font-bold text-black/70">Akses halaman admin untuk generate kode diskon dan melihat data rahasia.</p>
-            <button type="button" onclick="openAdminLoginModal()" class="w-full neo-btn-dark py-3 text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[4px_4px_0px_#000] active:translate-y-[2px] active:shadow-none relative z-50">
-                <i class="fa-solid fa-key text-red-400"></i> Login sebagai Admin
-            </button>
-        </section>
 
         <section class="neo-card p-4 space-y-1 bg-white">
             <div class="flex items-center justify-between">
@@ -1462,6 +1450,26 @@
         <section class="neo-card p-4 space-y-3">
             <span class="mono-label">Endpoint Terpopuler (24 jam)</span>
             <div id="stats-top" class="space-y-2.5"></div>
+        </section>
+    </main>
+
+    <!-- ============ LOGIN ADMIN VIEW (menu Admin di sidebar sebelum login) ============ -->
+    <main id="view-adminlogin" class="space-y-4 flex-1 hidden transition-all pt-2">
+        <section class="neo-card p-4 bg-white space-y-1">
+            <span class="text-[10px] font-black uppercase tracking-wider bg-red-500 text-white px-2 py-0.5 border border-black rounded">ADMIN</span>
+            <h2 class="text-lg font-black leading-tight mt-1">Login Admin</h2>
+            <p class="text-[11px] font-semibold text-gray-500">Masuk sebagai admin untuk membuka panel admin.</p>
+        </section>
+        <!-- ============ ADMIN ACCESS BUTTON (dipindah dari Profil) ============ -->
+        <section class="neo-card p-4 bg-red-100 space-y-3 border-2 border-black relative z-20">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase bg-red-500 text-white px-2 py-0.5 border border-black rounded">PANEL KHUSUS</span>
+                <i class="fa-solid fa-user-shield text-lg text-red-600"></i>
+            </div>
+            <p class="text-[10px] font-bold text-black/70">Akses halaman admin untuk generate kode diskon dan melihat data rahasia.</p>
+            <button type="button" onclick="openAdminLoginModal()" class="w-full neo-btn-dark py-3 text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[4px_4px_0px_#000] active:translate-y-[2px] active:shadow-none relative z-50">
+                <i class="fa-solid fa-key text-red-400"></i> Login sebagai Admin
+            </button>
         </section>
     </main>
 
@@ -1948,7 +1956,7 @@
     </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
-    <script type="module" src="/js/app.js?v=4"></script>
+    <script type="module" src="/js/app.js?v=5"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
@@ -2079,14 +2087,9 @@
             try {
                 await ayakaDb('adminLogin', { adminUser: u, adminPass: p, turnstileToken: adminTs.token });
                 try { sessionStorage.setItem('ayaka-admin-cred', JSON.stringify({ adminUser: u, adminPass: p })); } catch (er) {}
-                setTimeout(() => window.loadAdminOrders && window.loadAdminOrders(), 300);
                 window.closeAdminLoginModal();
-                document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
-                const adminView = document.getElementById('view-admin');
-                if (adminView) { adminView.classList.remove('hidden'); adminView.classList.add('tab-anim-enter'); }
-                const sideNavAdmin = document.getElementById('side-nav-admin');
-                if (sideNavAdmin) sideNavAdmin.classList.remove('hidden');
                 window.dispatchEvent(new Event('ayaka-admin-change'));
+                if (window.setActiveTab) window.setActiveTab('admin', true);
                 window.showCustomToast("Login Admin Berhasil! Selamat datang OLPI STORE.");
             } catch (er) {
                 window.showCustomToast(er.message || "Login admin gagal");
@@ -2100,11 +2103,7 @@
         window.handleAdminLogout = function() {
             try { sessionStorage.removeItem('ayaka-admin-cred'); } catch (er) {}
             window.dispatchEvent(new Event('ayaka-admin-change'));
-            const sideNavAdmin = document.getElementById('side-nav-admin');
-            if(sideNavAdmin) sideNavAdmin.classList.add('hidden');
-            document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
-            const dashView = document.getElementById('view-dashboard');
-            if(dashView) { dashView.classList.remove('hidden'); dashView.classList.add('tab-anim-enter'); }
+            if (window.setActiveTab) window.setActiveTab('adminlogin', true);
             window.showCustomToast("Berhasil keluar dari mode Admin.");
         };
 
