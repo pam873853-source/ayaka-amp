@@ -852,12 +852,8 @@ html.maintenance-lock, html.maintenance-lock body { overflow: hidden !important;
 .dash-help img { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 12px; border: 1px solid var(--line2); object-fit: cover; background: var(--soft2); }
 .dash-foot { text-align: center; font-size: 10px; color: var(--t3); padding-bottom: 8px; }
 
-/* ===== Sidebar: Block Reveal + Text Mask Reveal ===== */
-#sidebar-drawer .rv-mask { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; height: 1.3em; line-height: 1.3em; }
-#sidebar-drawer .rv-line { display: flex; flex-direction: column; will-change: transform; }
-#sidebar-drawer .rv-line > span { display: block; height: 1.3em; white-space: nowrap; }
-#sidebar-drawer .rv-block { position: absolute; inset: 0; background: rgba(147, 197, 253, .55); transform: scaleX(0); transform-origin: left center; pointer-events: none; border-radius: 2px; }
-html[data-theme="dark"] #sidebar-drawer .rv-block { background: rgba(147, 197, 253, .32); }
+/* ===== Sidebar: Smooth Scroll Reveal ===== */
+#sidebar-drawer .side-menu > * { will-change: transform, opacity; transform-origin: left center; }
 
 /* ===== Sidebar tanpa warna hitam ===== */
 #sidebar-drawer .neo-btn-yellow {

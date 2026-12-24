@@ -1,84 +1,75 @@
-/* Sidebar: Block Reveal Text + Text Mask Reveal (GSAP)
-   Animasi diputar ulang setiap kali sidebar dibuka (permanen, tidak hanya sekali). */
+/* Sidebar: Smooth Scroll Reveal (GSAP)
+   - Saat sidebar dibuka: menu muncul berurutan (fade + naik halus), tanpa blok warna.
+   - Saat menu di-scroll: item yang masuk/keluar tepi atas & bawah memudar dan bergeser halus,
+     dua arah (scroll ke bawah maupun ke atas). Diputar ulang setiap kali sidebar dibuka. */
 (function () {
     const drawer = document.getElementById('sidebar-drawer');
     if (!drawer || !window.gsap) return;
     const gsap = window.gsap;
+    const menu = drawer.querySelector('.side-menu');
+    if (!menu) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Teks yang dianimasikan: label menu + brand + label kartu bawah (badge dinamis tidak disentuh)
-    const SEL = [
-        '#sidebar-drawer .space-y-2\\.5.pt-1 > button > span',
-        '#sidebar-drawer .space-y-2\\.5.pt-1 > button > div > span',
-        '#sidebar-drawer .border-b-2 .flex-col > span',
-        '#sidebar-drawer .mono-label'
-    ].join(',');
+    const ZONE = 64;           // jarak (px) dari tepi tempat item mulai memudar
+    const state = new WeakMap(); // el -> { intro: 0..1 }
+    const items = () => Array.from(menu.children).filter(el => el.offsetParent !== null);
+    const st = (el) => { let s = state.get(el); if (!s) { s = { intro: 1 }; state.set(el, s); } return s; };
+    const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-    const items = [];
-    document.querySelectorAll(SEL).forEach((el) => {
-        if (el.id || el.dataset.rv || !el.textContent.trim()) return;
-        const txt = el.textContent.trim();
-        el.dataset.rv = '1';
-        el.textContent = '';
-        const mask = document.createElement('span');
-        mask.className = 'rv-mask';
-        const line = document.createElement('span');
-        line.className = 'rv-line';
-        const a = document.createElement('span'); a.textContent = txt;
-        const b = document.createElement('span'); b.textContent = txt; b.setAttribute('aria-hidden', 'true');
-        line.append(a, b);
-        const block = document.createElement('span');
-        block.className = 'rv-block';
-        mask.append(line, block);
-        el.appendChild(mask);
-        el.setAttribute('aria-label', txt);
-        items.push({ el, mask, line, block, btn: el.closest('button, a') });
-    });
-    if (!items.length) return;
+    function render() {
+        const c = menu.getBoundingClientRect();
+        const atTop = menu.scrollTop <= 1;
+        const atEnd = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 1;
+        items().forEach((el) => {
+            const r = el.getBoundingClientRect();
+            const fromBottom = atEnd ? 1 : clamp((c.bottom - r.top) / ZONE);
+            const fromTop = atTop ? 1 : clamp((r.bottom - c.top) / ZONE);
+            const edge = reduce ? 1 : Math.min(fromBottom, fromTop);
+            const intro = st(el).intro;
+            const dir = fromBottom <= fromTop ? 1 : -1;  // bawah: naik dari bawah, atas: keluar ke atas
+            const y = (1 - intro) * 22 + dir * (1 - edge) * 18;
+            el.style.opacity = String(intro * (0.15 + 0.85 * edge));
+            el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${(0.94 + 0.06 * edge).toFixed(4)})`;
+        });
+    }
 
-    const icons = drawer.querySelectorAll('.space-y-2\\.5.pt-1 > button i, .space-y-2\\.5.pt-1 > button img');
+    let raf = 0;
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+    menu.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+
     let tl = null;
-
     function hideAll() {
         if (tl) tl.kill();
-        gsap.set(items.map(i => i.line), { yPercent: 50 });          // teks tersembunyi di bawah mask
-        gsap.set(items.map(i => i.block), { scaleX: 0, transformOrigin: 'left center' });
-        gsap.set(icons, { scale: 0.4, autoAlpha: 0, rotate: -20 });
+        items().forEach(el => { st(el).intro = 0; });
+        render();
     }
-
     function play() {
-        hideAll();
-        tl = gsap.timeline({ delay: 0.12 });
-        items.forEach((it, i) => {
-            const t = i * 0.055;
-            // 1) Block reveal: blok menyapu dari kiri
-            tl.to(it.block, { scaleX: 1, duration: 0.32, ease: 'power3.inOut' }, t)
-            // 2) Text mask reveal: teks naik dari balik mask saat blok menutup
-              .set(it.line, { yPercent: 0 }, t + 0.32)
-              .fromTo(it.line, { yPercent: 50 }, { yPercent: 0, duration: 0.5, ease: 'expo.out', immediateRender: false }, t + 0.3)
-            // 3) Blok membuka ke kanan
-              .set(it.block, { transformOrigin: 'right center' }, t + 0.32)
-              .to(it.block, { scaleX: 0, duration: 0.34, ease: 'power3.inOut' }, t + 0.34);
+        if (tl) tl.kill();
+        const list = items();
+        list.forEach(el => { st(el).intro = 0; });
+        if (reduce) { list.forEach(el => { st(el).intro = 1; }); render(); return; }
+        // hanya item yang terlihat yang diberi jeda berurutan, sisanya langsung siap untuk efek scroll
+        const c = menu.getBoundingClientRect();
+        tl = gsap.timeline({ delay: 0.1, onUpdate: render, onComplete: render });
+        let k = 0;
+        list.forEach((el) => {
+            const r = el.getBoundingClientRect();
+            const visible = r.top < c.bottom && r.bottom > c.top;
+            tl.to(st(el), { intro: 1, duration: 0.55, ease: 'power3.out' }, visible ? (k++) * 0.045 : 0);
         });
-        tl.to(icons, { scale: 1, autoAlpha: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)', stagger: 0.05 }, 0.2);
+        render();
     }
 
-    // Hover / sentuh: teks bergulir di dalam mask (masking roll)
-    items.forEach((it) => {
-        if (!it.btn) return;
-        const roll = (up) => gsap.to(it.line, { yPercent: up ? -50 : 0, duration: 0.45, ease: 'expo.out', overwrite: 'auto' });
-        it.btn.addEventListener('mouseenter', () => roll(true));
-        it.btn.addEventListener('mouseleave', () => roll(false));
-        it.btn.addEventListener('touchstart', () => { roll(true); setTimeout(() => roll(false), 380); }, { passive: true });
-    });
+    // Item yang muncul/hilang (mis. Admin Panel) ikut dirender
+    new MutationObserver(schedule).observe(menu, { attributes: true, subtree: true, attributeFilter: ['class'] });
 
-    // Putar setiap kali sidebar terbuka (deteksi lewat class, tidak bergantung ke fungsi lain)
     const isOpen = () => !drawer.classList.contains('-translate-x-full');
     let wasOpen = isOpen();
-    hideAll();
-    if (wasOpen) play();
+    if (wasOpen) play(); else hideAll();
     new MutationObserver(() => {
         const open = isOpen();
-        if (open && !wasOpen) play();
+        if (open && !wasOpen) { menu.scrollTop = 0; play(); }
         if (!open && wasOpen) setTimeout(() => { if (!isOpen()) hideAll(); }, 260);
         wasOpen = open;
     }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
