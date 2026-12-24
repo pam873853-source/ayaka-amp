@@ -21,20 +21,51 @@ function themeColors() {
     };
 }
 
+const STAT_IDS = ['stats-endpoints', 'stats-total', 'stats-today', 'stats-minute', 'stats-hour', 'stats-keys'];
+const COUNT_DUR = 1800;   // durasi hitung dari 0 saat menu Statistik dibuka
+const UPDATE_DUR = 700;   // durasi saat angka berubah ketika polling
+const easeOutExpo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
+
+// Reset semua angka ke 0 supaya setiap kali menu dibuka angkanya dihitung ulang dari 0
+function resetCounters() {
+    STAT_IDS.forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        if (el._raf) cancelAnimationFrame(el._raf);
+        el._raf = null;
+        el._target = 0;
+        el.dataset.v = '0';
+        el.dataset.fresh = '1';
+        el.textContent = '0';
+    });
+}
+
 function animateNumber(el, value) {
     if (!el) return;
-    const from = Number(el.dataset.v || 0);
     const to = Number(value || 0);
+    // Sedang menghitung ke angka yang sama, biarkan animasinya selesai
+    if (el._raf && el._target === to) return;
+    const from = el._raf ? Number(el._cur || 0) : Number(el.dataset.v || 0);
+    const fresh = el.dataset.fresh === '1';
+    el.dataset.fresh = '0';
     el.dataset.v = String(to);
+    el._target = to;
+    if (el._raf) { cancelAnimationFrame(el._raf); el._raf = null; }
     if (from === to) { el.textContent = fmt(to); return; }
-    const t0 = performance.now(), dur = 600;
+    const dur = fresh ? COUNT_DUR : UPDATE_DUR;
+    const t0 = performance.now();
     const step = (now) => {
         const p = Math.min(1, (now - t0) / dur);
-        el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(step);
+        const cur = Math.round(from + (to - from) * easeOutExpo(p));
+        el._cur = cur;
+        el.textContent = fmt(cur);
+        if (p < 1) { el._raf = requestAnimationFrame(step); }
+        else {
+            el._raf = null;
+            el.classList.remove('stat-bump'); void el.offsetWidth; el.classList.add('stat-bump');
+        }
     };
-    requestAnimationFrame(step);
-    el.classList.remove('stat-bump'); void el.offsetWidth; el.classList.add('stat-bump');
+    el._raf = requestAnimationFrame(step);
 }
 
 function renderChart(series) {
@@ -128,6 +159,7 @@ async function refresh() {
 }
 
 export function startStats() {
+    resetCounters();
     refresh();
     if (!timer) timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, POLL_MS);
 }
