@@ -1400,5 +1400,6 @@ html[data-theme="dark"] .ic-shine, .dark .ic-shine { background: linear-gradient
 .nav-chibi img { display: block; width: auto; height: 88px; max-width: 78px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); animation: chibi-float 4.5s ease-in-out infinite; will-change: transform; }
 .nav-chibi picture[data-chibi="aktivasi"] img { animation-delay: -1.2s; }
 .nav-chibi picture[data-chibi="cdn"] img { animation-delay: -2.4s; }
+.nav-chibi picture[data-chibi="plan"] img { animation-delay: -3.4s; }
 @keyframes chibi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .nav-chibi img { animation: none; } }
