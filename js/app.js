@@ -31,7 +31,8 @@ import './stats.js?v=2';
 
     // ----- Maintenance real-time + total pengunjung -----
     startSiteStatusPolling();
-    registerVisitOnce();
+    // Tunggu ID pengunjung resmi dari server supaya presence & Total Pengunjung memakai ID yang sama
+    const visitReady = registerVisitOnce().catch(() => {});
 
     // ----- UPTIME: catat saat app load -----
     const t0 = performance.now();
@@ -48,6 +49,7 @@ import './stats.js?v=2';
         try { await neonDb.updatePresence(window.__userId, currentPage()); } catch (e) { /* silent */ }
         finally { pingBusy = false; }
     };
+    await Promise.race([visitReady, new Promise(r => setTimeout(r, 4000))]);
     await pingPresence();
     setInterval(() => { if (document.visibilityState === 'visible') pingPresence(); }, 15000);
     let tabPing = 0;

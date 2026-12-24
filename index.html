@@ -1517,13 +1517,13 @@
                 <span id="av-live" class="av-live" data-state="wait"><span class="av-live-dot"></span><span id="av-live-txt">MEMUAT</span></span>
             </div>
             <div class="grid grid-cols-3 gap-2">
+                <div class="av-stat"><b id="av-total" data-countup>0</b><span>Total</span></div>
                 <div class="av-stat"><b id="av-online" data-countup>0</b><span>Online</span></div>
                 <div class="av-stat"><b id="av-online-users" data-countup>0</b><span>Login</span></div>
-                <div class="av-stat"><b id="av-today" data-countup>0</b><span>24 jam</span></div>
             </div>
             <div class="api-seg" id="av-filter">
-                <button type="button" data-m="online" class="on">Online</button>
-                <button type="button" data-m="day">24 Jam</button>
+                <button type="button" data-m="all" class="on">Semua (<span id="av-count-all">0</span>)</button>
+                <button type="button" data-m="online">Online (<span id="av-count-online">0</span>)</button>
             </div>
             <div id="av-list" class="av-list"><p class="av-empty">Memuat pengunjung...</p></div>
         </section>
@@ -1977,7 +1977,7 @@
     </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
-    <script type="module" src="/js/app.js?v=7"></script>
+    <script type="module" src="/js/app.js?v=8"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
@@ -1988,7 +1988,7 @@
     <script src="/js/scroll-anim.js?v=5"></script>
     <script src="/js/flow-anim.js"></script>
     <script src="/js/count-up.js?v=1"></script>
-    <script type="module" src="/js/admin-visitors.js?v=1"></script>
+    <script type="module" src="/js/admin-visitors.js?v=2"></script>
     <script src="/js/plan-slider.js?v=2"></script>
     <script src="/js/activation-feed.js?v=1"></script>
     <script src="/js/plan-feed.js?v=1"></script>

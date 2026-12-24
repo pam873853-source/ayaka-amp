@@ -481,28 +481,33 @@ export default async function handler(req, res) {
                 return res.status(200).json({ success: true });
             }
             case 'adminListVisitors': {
-                // Daftar pengunjung untuk Admin Panel: online = terlihat dalam 45 detik terakhir (ping tiap 15 detik)
+                // Daftar pengunjung untuk Admin Panel.
+                // mode "all": semua pengunjung unik (sama dengan angka Total Pengunjung) + status online masing-masing.
+                // mode "online": yang sedang membuka website (terlihat dalam 45 detik terakhir, ping tiap 15 detik).
                 if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
                 res.setHeader('Cache-Control', 'no-store');
                 const onlineCut = now - 45000;
-                const dayCut = now - 24 * 3600 * 1000;
-                const mode = data.mode === 'online' ? 'online' : 'day';
-                const cut = mode === 'online' ? onlineCut : dayCut;
-                const [rows, cnt] = await Promise.all([
-                    sql`SELECT visitor_id, last_seen, first_seen, user_email, user_agent, username, user_plan, page, ip_masked, country, city, hits
-                        FROM visitors WHERE last_seen > ${cut} ORDER BY last_seen DESC LIMIT 100`,
-                    sql`SELECT COUNT(*) FILTER (WHERE last_seen > ${onlineCut})::int AS online,
-                               COUNT(*) FILTER (WHERE last_seen > ${dayCut})::int AS day,
-                               COUNT(*) FILTER (WHERE last_seen > ${onlineCut} AND user_email IS NOT NULL)::int AS online_users
-                        FROM visitors`
-                ]);
+                const mode = data.mode === 'online' ? 'online' : 'all';
+                const total = await getTotalVisits(); // memastikan tabel site_visitors ada
+                const rows = mode === 'online'
+                    ? await sql`SELECT v.visitor_id, v.last_seen, COALESCE(s.first_seen, v.first_seen) AS first_seen, COALESCE(v.user_agent, s.user_agent) AS ua,
+                                v.username, v.user_email, v.user_plan, v.page, v.ip_masked, v.country, v.city, COALESCE(s.hits, 1) AS visits, v.last_seen AS p_last
+                            FROM visitors v LEFT JOIN site_visitors s ON s.visitor_id = v.visitor_id
+                            WHERE v.last_seen > ${onlineCut} ORDER BY v.last_seen DESC LIMIT 300`
+                    : await sql`SELECT s.visitor_id, GREATEST(s.last_seen, COALESCE(v.last_seen, 0)) AS last_seen, s.first_seen, COALESCE(v.user_agent, s.user_agent) AS ua,
+                                v.username, v.user_email, v.user_plan, v.page, v.ip_masked, v.country, v.city, s.hits AS visits, COALESCE(v.last_seen, 0) AS p_last
+                            FROM site_visitors s LEFT JOIN visitors v ON v.visitor_id = s.visitor_id
+                            ORDER BY (COALESCE(v.last_seen, 0) > ${onlineCut}) DESC, GREATEST(s.last_seen, COALESCE(v.last_seen, 0)) DESC LIMIT 500`;
+                const cnt = await sql`SELECT COUNT(*) FILTER (WHERE last_seen > ${onlineCut})::int AS online,
+                        COUNT(*) FILTER (WHERE last_seen > ${onlineCut} AND user_email IS NOT NULL)::int AS online_users
+                    FROM visitors`;
                 return res.status(200).json({
-                    success: true, serverTime: now, mode,
-                    online: cnt?.[0]?.online ?? 0, today: cnt?.[0]?.day ?? 0, onlineUsers: cnt?.[0]?.online_users ?? 0,
+                    success: true, serverTime: now, mode, total,
+                    online: cnt?.[0]?.online ?? 0, onlineUsers: cnt?.[0]?.online_users ?? 0,
                     rows: rows.map(r => ({
                         id: String(r.visitor_id).slice(0, 8), lastSeen: Number(r.last_seen), firstSeen: Number(r.first_seen),
-                        online: Number(r.last_seen) > onlineCut, name: r.username || null, email: r.user_email || null, plan: r.user_plan || null,
-                        ua: r.user_agent || '', page: r.page || null, ip: r.ip_masked || null, country: r.country || null, city: r.city || null, hits: Number(r.hits || 0)
+                        online: Number(r.p_last) > onlineCut, name: r.username || null, email: r.user_email || null, plan: r.user_plan || null,
+                        ua: r.ua || '', page: r.page || null, ip: r.ip_masked || null, country: r.country || null, city: r.city || null, visits: Number(r.visits || 0)
                     }))
                 });
             }

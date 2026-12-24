@@ -1,7 +1,7 @@
 // Admin Panel: daftar pengunjung website secara real-time
 // Data dari /api/db action "adminListVisitors", diperbarui tiap 5 detik selama Admin Panel terbuka.
 const POLL_MS = 5000;
-let timer = null, busy = false, mode = 'online';
+let timer = null, busy = false, mode = 'all';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,12 +57,14 @@ function render(j) {
     const now = j.serverTime || Date.now();
     $('av-online') && ($('av-online').textContent = String(j.online || 0));
     $('av-online-users') && ($('av-online-users').textContent = String(j.onlineUsers || 0));
-    $('av-today') && ($('av-today').textContent = String(j.today || 0));
+    $('av-total') && ($('av-total').textContent = String(j.total || 0));
+    const fa = $('av-count-all'); if (fa) fa.textContent = String(j.total || 0);
+    const fo = $('av-count-online'); if (fo) fo.textContent = String(j.online || 0);
     const list = $('av-list');
     if (!list) return;
     const rows = j.rows || [];
     if (!rows.length) {
-        list.innerHTML = `<p class="av-empty">${mode === 'online' ? 'Belum ada pengunjung online saat ini.' : 'Belum ada pengunjung dalam 24 jam terakhir.'}</p>`;
+        list.innerHTML = `<p class="av-empty">${mode === 'online' ? 'Belum ada pengunjung online saat ini.' : 'Belum ada pengunjung.'}</p>`;
         return;
     }
     list.innerHTML = rows.map(r => {
@@ -81,7 +83,7 @@ function render(j) {
                     <span><i class="fa-solid fa-location-dot"></i> ${flag(r.country)} ${loc || 'Lokasi tidak diketahui'}</span>
                     <span><i class="fa-regular fa-window-maximize"></i> ${page}</span>
                     ${r.ip ? `<span><i class="fa-solid fa-network-wired"></i> ${esc(r.ip)}</span>` : ''}
-                    <span><i class="fa-regular fa-clock"></i> Pertama ${ago(r.firstSeen || r.lastSeen, now)} · ${r.hits || 0}x ping</span>
+                    <span><i class="fa-regular fa-clock"></i> Pertama ${ago(r.firstSeen || r.lastSeen, now)} · ${r.visits || 1}x kunjungan</span>
                 </div>
             </div>
         </div>`;
@@ -136,7 +138,7 @@ sync();
 document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('#av-filter button[data-m]');
     if (!b) return;
-    mode = b.dataset.m === 'day' ? 'day' : 'online';
+    mode = b.dataset.m === 'online' ? 'online' : 'all';
     document.querySelectorAll('#av-filter button').forEach(x => x.classList.toggle('on', x === b));
     const list = $('av-list'); if (list) list.innerHTML = '<p class="av-empty">Memuat pengunjung...</p>';
     refresh();
