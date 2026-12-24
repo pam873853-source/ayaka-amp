@@ -2075,5 +2075,66 @@
                 ]
             }
         }
+    },
+    {
+        "name": "Scanly NSFW Scanner",
+        "endpoint": "/api/v1/tools/scanly",
+        "filename": "scanly",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar JPG/PNG/WEBP/GIF/AVIF/TIFF (maks 15 MB). Bisa juga POST JSON { file: base64, filename } atau multipart/form-data (maks ±4 MB)",
+                "example": "https://picsum.photos/id/237/600/400.jpg"
+            }
+        ],
+        "response": "json",
+        "description": "Deteksi gambar sensitif / NSFW dengan AI (model NSFWJS) langsung di server Ayaka. Hasil: verdict Safe/Suggestive/Explicit (label Aman/Sugestif/Eksplisit), riskScore 0-100, persentase kelas Neutral, Drawing, Sexy, Hentai, Porn. Alias: /api/v1/tools/nsfw-scanner",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "source": "https://scanly.co/nsfw-scanner",
+            "message": "Hasil scan: Aman",
+            "result": {
+                "mode": "url",
+                "fileName": "400.jpg",
+                "format": "jpeg",
+                "fileSize": 42375,
+                "fileSizeFormatted": "41.38 KB",
+                "width": 600,
+                "height": 400,
+                "verdict": "Safe",
+                "label": "Aman",
+                "description": "Tidak terdeteksi konten eksplisit maupun sugestif.",
+                "isSafe": true,
+                "riskScore": 0,
+                "dominantClass": "Neutral",
+                "dominantProbability": 0.9977,
+                "percentages": {
+                    "neutral": "99.8%",
+                    "drawing": "0.2%",
+                    "sexy": "0.0%",
+                    "hentai": "0.0%",
+                    "porn": "0.0%"
+                },
+                "scores": {
+                    "neutral": 0.9977,
+                    "drawing": 0.0021,
+                    "sexy": 0.0001,
+                    "hentai": 0.0,
+                    "porn": 0.0001
+                },
+                "predictions": [
+                    {
+                        "className": "Neutral",
+                        "probability": 0.9977
+                    }
+                ],
+                "sourceUrl": "https://picsum.photos/id/237/600/400.jpg",
+                "processTime": "1982 ms"
+            }
+        }
     }
 ]

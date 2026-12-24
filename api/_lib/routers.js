@@ -420,8 +420,8 @@ var require_tikdownloader = __commonJS({
           "curl",
           args,
           { maxBuffer: 10 * 1024 * 1024, timeout: 15e3 },
-          (err18, stdout) => {
-            if (err18) return reject(err18);
+          (err19, stdout) => {
+            if (err19) return reject(err19);
             try {
               const json = JSON.parse(stdout);
               resolve3(json);
@@ -521,10 +521,10 @@ var require_tikdownloader = __commonJS({
             downloads
           }
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message || "Failed to scrape TikTok via TikDownloader."
+          message: err19.message || "Failed to scrape TikTok via TikDownloader."
         };
       }
     }
@@ -822,10 +822,10 @@ var require_snapsave = __commonJS({
           }
         }
         throw new Error("No download links found from SnapSave.");
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message || "Failed to scrape Instagram via SnapSave."
+          message: err19.message || "Failed to scrape Instagram via SnapSave."
         };
       }
     }
@@ -1499,10 +1499,10 @@ ${v}\r
           status: true,
           result
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message || "Failed to scrape Spotify via Spotmate."
+          message: err19.message || "Failed to scrape Spotify via Spotmate."
         };
       }
     }
@@ -1683,10 +1683,10 @@ ${v}\r
             downloads
           }
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message || "Failed to scrape Spotify via SoundLoaders."
+          message: err19.message || "Failed to scrape Spotify via SoundLoaders."
         };
       }
     }
@@ -2037,10 +2037,10 @@ var require_spotisaver = __commonJS({
           status: true,
           result
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message || "Failed to scrape Spotify via Spotisaver."
+          message: err19.message || "Failed to scrape Spotify via Spotisaver."
         };
       }
     }
@@ -2380,19 +2380,19 @@ var require_klickaud = __commonJS({
             response.data.on("end", () => {
               if (!found) resolve3({ status: false, message: "SSE stream ended without download URL." });
             });
-            response.data.on("error", (err18) => {
-              if (!found) resolve3({ status: false, message: err18.message });
+            response.data.on("error", (err19) => {
+              if (!found) resolve3({ status: false, message: err19.message });
             });
-          }).catch((err18) => resolve3({ status: false, message: err18.message }));
+          }).catch((err19) => resolve3({ status: false, message: err19.message }));
         });
-      } catch (err18) {
+      } catch (err19) {
         try {
           const direct = require_direct3();
           const fallback = await direct.scrape(url);
           if (fallback.status && fallback.result) return fallback;
         } catch (_) {
         }
-        return { status: false, message: err18.message };
+        return { status: false, message: err19.message };
       }
     }
     module.exports = { scrape };
@@ -3096,7 +3096,7 @@ var require_snapsave2 = __commonJS({
           return decodeURIComponent(escape(decoded));
         }
         return data;
-      } catch (err18) {
+      } catch (err19) {
         return data;
       }
     }
@@ -4686,7 +4686,7 @@ var require_unshorten = __commonJS({
 var require_pixeldrain = __commonJS({
   "router/scrapr/resolver/pixeldrain/index.js"(exports, module) {
     var axios25 = __require("axios");
-    function formatBytes2(bytes) {
+    function formatBytes3(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
       let i = 0;
@@ -4724,7 +4724,7 @@ var require_pixeldrain = __commonJS({
               downloads: (data.files || []).map((f) => ({
                 type: "file",
                 filename: f.name,
-                size: formatBytes2(f.size),
+                size: formatBytes3(f.size),
                 url: `https://pixeldrain.com/api/file/${f.id}?download`
               }))
             }
@@ -4744,7 +4744,7 @@ var require_pixeldrain = __commonJS({
             result: {
               title: file2.name || "Pixeldrain File",
               filename: file2.name,
-              size: formatBytes2(file2.file_size),
+              size: formatBytes3(file2.file_size),
               url: directUrl2,
               downloads: [
                 { type: "file", quality: "Direct Download", url: directUrl2 }
@@ -4765,7 +4765,7 @@ var require_pixeldrain = __commonJS({
               result: {
                 title: data.name || "Pixeldrain File",
                 filename: data.name,
-                size: formatBytes2(data.size),
+                size: formatBytes3(data.size),
                 url: directUrl2,
                 downloads: [
                   { type: "file", quality: "Direct Download", url: directUrl2 }
@@ -4788,7 +4788,7 @@ var require_pixeldrain = __commonJS({
           result: {
             title: file.name || "Pixeldrain File",
             filename: file.name,
-            size: formatBytes2(file.file_size),
+            size: formatBytes3(file.file_size),
             url: directUrl,
             downloads: [
               { type: "file", quality: "Direct Download", url: directUrl }
@@ -4811,7 +4811,7 @@ var require_catbox = __commonJS({
   "router/scrapr/resolver/catbox/index.js"(exports, module) {
     var axios25 = __require("axios");
     var cheerio10 = __require("cheerio");
-    function formatBytes2(bytes) {
+    function formatBytes3(bytes) {
       if (!bytes || isNaN(bytes)) return "Unknown";
       const units = ["B", "KB", "MB", "GB", "TB"];
       let i = 0;
@@ -4880,7 +4880,7 @@ var require_catbox = __commonJS({
               timeout: 1e4
             });
             contentLength = rangeRes.headers["content-range"]?.split("/")[1] || rangeRes.headers["content-length"];
-          } catch (err18) {
+          } catch (err19) {
           }
         }
         const filename = fileMatch ? fileMatch[1] : targetUrl.split("/").pop().split("?")[0] || "catbox_file";
@@ -4889,7 +4889,7 @@ var require_catbox = __commonJS({
           result: {
             title: filename,
             filename,
-            size: formatBytes2(contentLength),
+            size: formatBytes3(contentLength),
             url: targetUrl,
             downloads: [
               {
@@ -5194,10 +5194,10 @@ var require_asurascans = __commonJS({
           status: true,
           result: results
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message
+          message: err19.message
         };
       }
     }
@@ -5253,10 +5253,10 @@ var require_asurascans = __commonJS({
           status: true,
           result: chapters
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message
+          message: err19.message
         };
       }
     }
@@ -5910,10 +5910,10 @@ var require_gogoanime = __commonJS({
           status: true,
           result: results
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message
+          message: err19.message
         };
       }
     }
@@ -5979,10 +5979,10 @@ var require_gogoanime = __commonJS({
           status: true,
           result: episodes2
         };
-      } catch (err18) {
+      } catch (err19) {
         return {
           status: false,
-          message: err18.message
+          message: err19.message
         };
       }
     }
@@ -6982,8 +6982,8 @@ var BASE3 = "https://3bic.com";
 var UA6 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var CAPCUT_RE = /^https?:\/\/([a-z0-9-]+\.)*capcut\.(com|net)\//i;
 var fail5 = (res, code, message) => res.status(code).json({ status: false, message });
-function decodeCdn(path5) {
-  const m = path5.match(/\/api\/cdn\/([A-Za-z0-9_\-+/=]+)/);
+function decodeCdn(path6) {
+  const m = path6.match(/\/api\/cdn\/([A-Za-z0-9_\-+/=]+)/);
   if (!m) return null;
   try {
     const url = Buffer.from(m[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
@@ -7422,9 +7422,9 @@ function searchResults(html2, query2, baseUrl) {
     if (!url) return;
     const parsed = new URL(url);
     if (parsed.host !== host) return;
-    const path5 = parsed.pathname;
-    if (path5 === "/" || !looksLikeResult(title, path5, query2)) return;
-    if (/^\/(anime|genre|genres|tag|author|category|wp-|page|schedule|ongoing|completed|drop|bookmark)\b/i.test(path5)) return;
+    const path6 = parsed.pathname;
+    if (path6 === "/" || !looksLikeResult(title, path6, query2)) return;
+    if (/^\/(anime|genre|genres|tag|author|category|wp-|page|schedule|ongoing|completed|drop|bookmark)\b/i.test(path6)) return;
     found.set(url, { title, url });
   });
   return [...found.values()];
@@ -7977,7 +7977,7 @@ async function capcutSearch(req, res) {
     } catch (e) {
       lastErr = e?.message || String(e);
     }
-    await new Promise((ok10) => setTimeout(ok10, 800));
+    await new Promise((ok11) => setTimeout(ok11, 800));
   }
   if (!data) return fail11(res, 502, `Gagal mengambil data dari CapCut: ${lastErr}`);
   const vids = (data.videoTemplateList?.videoTemplates || []).map((x) => mapTemplate(x, "video", req));
@@ -8648,7 +8648,7 @@ var SW_HEADERS = {
   Referer: "https://saveweb2zip.com/"
 };
 var fail15 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR, channel: CHANNEL, message });
-var sleep3 = (ms) => new Promise((ok10) => setTimeout(ok10, ms));
+var sleep3 = (ms) => new Promise((ok11) => setTimeout(ok11, ms));
 var isId = (s) => /^[a-f0-9]{32}_\d{10,16}$/i.test(s);
 function zipName(url) {
   try {
@@ -11721,8 +11721,8 @@ var wrap3 = (fn) => async (req, res) => {
   }
 };
 var cache2 = /* @__PURE__ */ new Map();
-async function api(path5, query2 = {}, ttl = 0) {
-  const url = new URL(SITE + path5);
+async function api(path6, query2 = {}, ttl = 0) {
+  const url = new URL(SITE + path6);
   for (const [k, v] of Object.entries(query2)) if (v !== void 0 && v !== null && v !== "") url.searchParams.set(k, String(v));
   const key = url.toString();
   const c = cache2.get(key);
@@ -12361,8 +12361,8 @@ var aiMuslimai = wrap(async (req, res) => {
   return ok2(res, { model: "Ayaka Muslim AI", question: text2, answer: clip2(answer2.trim()), sources });
 });
 var NEX2 = "https://api.nexray.eu.cc";
-async function nexray(path5, timeout = 55e3) {
-  const { data } = await axios12.get(NEX2 + path5, { timeout, validateStatus: () => true, headers: { "User-Agent": UA15 } });
+async function nexray(path6, timeout = 55e3) {
+  const { data } = await axios12.get(NEX2 + path6, { timeout, validateStatus: () => true, headers: { "User-Agent": UA15 } });
   if (!data || data.status !== true || !data.result) throw upstream("Server sumber sedang gagal" + (data?.error ? `: ${data.error}` : ""));
   return data.result;
 }
@@ -12615,14 +12615,14 @@ var searchNerdfont = wrap(async (req, res) => {
   return ok2(res, { query: query2 || null, total: list4.length, results: list4 });
 });
 var NEX3 = "https://api.nexray.eu.cc";
-async function nexray2(path5) {
-  const { data } = await axios13.get(NEX3 + path5, { timeout: 4e4, validateStatus: () => true, headers: { "User-Agent": UA15 } });
+async function nexray2(path6) {
+  const { data } = await axios13.get(NEX3 + path6, { timeout: 4e4, validateStatus: () => true, headers: { "User-Agent": UA15 } });
   if (!data || data.status !== true || !data.result) throw upstream2("Server sumber sedang gagal" + (data?.error ? `: ${data.error}` : ""));
   return data.result;
 }
-var nexSearch = (path5, ex) => wrap(async (req, res) => {
+var nexSearch = (path6, ex) => wrap(async (req, res) => {
   const query2 = need5(q(req, "q", "query", "text"), "q", ex);
-  const r = await nexray2(`${path5}?q=${encodeURIComponent(query2)}`);
+  const r = await nexray2(`${path6}?q=${encodeURIComponent(query2)}`);
   const MEDIA = /^(thumbnail|image|cover|artwork|preview|audio|download)$/i;
   const clean5 = (v) => Array.isArray(v) ? v.map(clean5) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean5(x)])) : v;
   const results = clean5(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
@@ -12755,9 +12755,9 @@ var THEMES = [
 function quoteSvg(text2, author, theme) {
   const W = 1080, H2 = 1080;
   const lines = wrapLines(text2, 24, 9);
-  const fs6 = lines.length > 6 ? 54 : 62, lh = fs6 * 1.35;
-  const top = H2 / 2 - lines.length * lh / 2 + fs6 * 0.4;
-  const body = lines.map((l, i) => `<text x="${W / 2}" y="${top + i * lh}" font-size="${fs6}" font-weight="700" text-anchor="middle" fill="${theme[2]}">${esc(l)}</text>`).join("");
+  const fs7 = lines.length > 6 ? 54 : 62, lh = fs7 * 1.35;
+  const top = H2 / 2 - lines.length * lh / 2 + fs7 * 0.4;
+  const body = lines.map((l, i) => `<text x="${W / 2}" y="${top + i * lh}" font-size="${fs7}" font-weight="700" text-anchor="middle" fill="${theme[2]}">${esc(l)}</text>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H2}" viewBox="0 0 ${W} ${H2}">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient></defs>
 <rect width="${W}" height="${H2}" fill="url(#g)"/>
@@ -13598,10 +13598,10 @@ import axios17 from "axios";
 import * as cheerio7 from "cheerio";
 var BASE8 = "https://www.primbon.com/";
 var STOP = [/<\s*Hitung Kembali/i, /^Untuk mengetahui/i, /^Cek kembali/i, /^\*?Referensi/i, /^Masukkan /i, /^Hitung kembali/i, /^Cek juga/i];
-async function fetchPage2(path5, method, data) {
+async function fetchPage2(path6, method, data) {
   const headers3 = { "User-Agent": UA15, Referer: BASE8 };
-  const r = method === "get" ? await axios17.get(BASE8 + path5, { params: data, responseType: "arraybuffer", timeout: 2e4, headers: headers3 }) : await axios17.post(
-    BASE8 + path5,
+  const r = method === "get" ? await axios17.get(BASE8 + path6, { params: data, responseType: "arraybuffer", timeout: 2e4, headers: headers3 }) : await axios17.post(
+    BASE8 + path6,
     new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])).toString(),
     { responseType: "arraybuffer", timeout: 2e4, headers: { ...headers3, "Content-Type": "application/x-www-form-urlencoded" } }
   );
@@ -13635,24 +13635,24 @@ var str = (req, n) => {
   return v;
 };
 var tgl = (req, s = "") => ({ d: num3(req, "tanggal" + s, 1, 31), m: num3(req, "bulan" + s, 1, 12), y: num3(req, "tahun" + s, 1900, 2100) });
-function run(path5, method, build3) {
+function run(path6, method, build3) {
   return wrap(async (req, res) => {
     const data = build3(req);
-    const r = extract(await fetchPage2(path5, method, data));
+    const r = extract(await fetchPage2(path6, method, data));
     if (!r.hasil || r.hasil.length < 15) throw bad("Data tidak ditemukan, periksa kembali parameter");
     return ok2(res, { ...r, sumber: "primbon.com" });
   });
 }
-var tanggalOnly = (path5, submit = "submit", method = "post") => run(path5, method, (req) => {
+var tanggalOnly = (path6, submit = "submit", method = "post") => run(path6, method, (req) => {
   const t = tgl(req);
   return { tgl: t.d, bln: t.m, thn: t.y, [submit]: " Submit! " };
 });
-var namaTanggal = (path5, keys, submit = "submit") => run(path5, "post", (req) => {
+var namaTanggal = (path6, keys, submit = "submit") => run(path6, "post", (req) => {
   const n = str(req, "nama");
   const t = tgl(req);
   return { [keys[0]]: n, [keys[1]]: t.d, [keys[2]]: t.m, [keys[3]]: t.y, [submit]: " Submit! " };
 });
-var pasangan = (path5, short) => run(path5, "post", (req) => {
+var pasangan = (path6, short) => run(path6, "post", (req) => {
   const a = tgl(req, "1"), b = tgl(req, "2");
   const [d, m, y] = short ? ["tgl", "bln", "thn"] : ["tanggal", "bulan", "tahun"];
   return { nama1: str(req, "nama1"), [d + 1]: a.d, [m + 1]: a.m, [y + 1]: a.y, nama2: str(req, "nama2"), [d + 2]: b.d, [m + 2]: b.m, [y + 2]: b.y, submit: "  CEK" };
@@ -14863,11 +14863,11 @@ async function readFile(req) {
   }
   throw err4(400, "Parameter 'url' (link file publik) atau 'file' (base64 via POST JSON) diperlukan");
 }
-async function call(path5, init = {}, _auth = false) {
+async function call(path6, init = {}, _auth = false) {
   const headers3 = { "User-Agent": "AyakaSync-RestApi", Accept: "application/json", ...init.headers || {} };
   const key = dtcKey();
   if (key) headers3.Authorization = `Bearer ${key}`;
-  const r = await fetch(API3 + path5, { ...init, headers: headers3, signal: AbortSignal.timeout(5e4) });
+  const r = await fetch(API3 + path6, { ...init, headers: headers3, signal: AbortSignal.timeout(5e4) });
   if (r.status === 204) return { status: 204, data: null };
   const text2 = await r.text();
   let data = null;
@@ -15997,13 +15997,13 @@ var safeName4 = (s) => String(s || "audio").replace(/[^a-zA-Z0-9 ._-]/g, "").rep
 var fmtDur2 = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 var ffmpegPromise = null;
 function canRun(bin) {
-  return new Promise((ok10) => {
+  return new Promise((ok11) => {
     try {
       const p = spawn(bin, ["-version"], { stdio: "ignore" });
-      p.on("error", () => ok10(false));
-      p.on("close", (c) => ok10(c === 0));
+      p.on("error", () => ok11(false));
+      p.on("close", (c) => ok11(c === 0));
     } catch {
-      ok10(false);
+      ok11(false);
     }
   });
 }
@@ -16060,8 +16060,8 @@ async function findVideos(q3) {
   const s = await yts(q3);
   const all = (s?.videos || []).filter((x) => x?.videoId);
   if (!all.length) throw err6(404, "Lagu tidak ditemukan.");
-  const ok10 = all.filter((x) => x.seconds > 0 && x.seconds <= MAX_SECONDS);
-  return (ok10.length ? ok10 : all).slice(0, 3).map((v) => toVideo(v));
+  const ok11 = all.filter((x) => x.seconds > 0 && x.seconds <= MAX_SECONDS);
+  return (ok11.length ? ok11 : all).slice(0, 3).map((v) => toVideo(v));
 }
 async function downloadSource(id, file) {
   let last = "";
@@ -16380,8 +16380,8 @@ function pick8(qualities, quality) {
   const audio = qualities.filter((q3) => q3.type === "audio");
   const video = qualities.filter((q3) => q3.type === "video");
   if (!wanted) {
-    const ok10 = qualities.filter((q3) => q3.playable);
-    return ok10.find((q3) => q3.type === "video" && q3.has_audio) || ok10.find((q3) => q3.type === "video") || ok10[0] || video.find((q3) => q3.has_audio) || video[0] || audio[0] || null;
+    const ok11 = qualities.filter((q3) => q3.playable);
+    return ok11.find((q3) => q3.type === "video" && q3.has_audio) || ok11.find((q3) => q3.type === "video") || ok11[0] || video.find((q3) => q3.has_audio) || video[0] || audio[0] || null;
   }
   if (["audio", "mp3", "m4a"].includes(wanted) || wanted.endsWith("kbps")) {
     return audio.find((q3) => q3.quality?.toLowerCase() === wanted) || audio[0] || null;
@@ -16480,11 +16480,11 @@ var pick9 = (req, ...keys) => {
   return void 0;
 };
 var isCfBlock = (status, text2) => status === 403 && /cloudflare|you have been blocked|Attention Required/i.test(text2);
-async function upstream3(path5, profiles, init = {}) {
+async function upstream3(path6, profiles, init = {}) {
   let last = { status: 0, text: "", url: "" };
   for (const headers3 of profiles) {
     const h = { ...headers3, ...init.headers || {} };
-    let url = ORIGIN + path5;
+    let url = ORIGIN + path6;
     let blocked = false;
     for (let hop = 0; hop < 4; hop++) {
       let r;
@@ -16953,8 +16953,8 @@ function parseJson(text2) {
   return JSON.parse(out);
 }
 var sleep9 = (ms) => new Promise((r) => setTimeout(r, ms));
-async function call2(method, path5, f, extra, body) {
-  const url = new URL(API4 + path5);
+async function call2(method, path6, f, extra, body) {
+  const url = new URL(API4 + path6);
   for (const [k, v] of Object.entries({ ...commonParams(f), ...extra || {} })) url.searchParams.set(k, v);
   let r = null, text2 = "";
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -17493,9 +17493,9 @@ async function macos(req) {
     const info4 = await resolve2(src);
     return info4.ok ? pack(req, "macos", src, info4, "dmg") : null;
   }));
-  const ok10 = out.filter(Boolean);
-  if (!ok10.length) throw err13(502, "Semua link macOS UC Browser gagal di-resolve");
-  return ok10;
+  const ok11 = out.filter(Boolean);
+  if (!ok11.length) throw err13(502, "Semua link macOS UC Browser gagal di-resolve");
+  return ok11;
 }
 var PLATFORMS = { android, windows, pc: windows, win: windows, macos, mac: macos };
 async function handler3(req, res) {
@@ -17893,10 +17893,10 @@ var fail36 = (code, message) => {
   throw Object.assign(new Error(message), { code });
 };
 var clean3 = (text2) => String(text2 || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
-var getText = async (path5) => {
-  const res = await fetch(`${BASE18}${path5}`, { headers: HEADERS5, signal: AbortSignal.timeout(2e4) });
-  if (res.status === 404) fail36(404, `Tool '${path5.replace(/\//g, "")}' tidak ditemukan`);
-  if (!res.ok) fail36("IMAGETOOLS_HTTP", `GET ${path5} gagal (HTTP ${res.status})`);
+var getText = async (path6) => {
+  const res = await fetch(`${BASE18}${path6}`, { headers: HEADERS5, signal: AbortSignal.timeout(2e4) });
+  if (res.status === 404) fail36(404, `Tool '${path6.replace(/\//g, "")}' tidak ditemukan`);
+  if (!res.ok) fail36("IMAGETOOLS_HTTP", `GET ${path6} gagal (HTTP ${res.status})`);
   return res.text();
 };
 var catalogCache = null;
@@ -18506,8 +18506,8 @@ var readJson = async (response) => {
   if (!response.ok || data?.code !== 200) fail37(data?.detail?.code || data?.code || response.status, data?.detail?.message || (typeof data?.detail === "string" ? data.detail : "") || data?.message || `Permintaan AI gagal (${response.status})`);
   return data.data;
 };
-var post = async (path5, body, fnName, options2 = {}) => {
-  const response = await fetch(`${API5}${path5}`, { method: "POST", headers: apiHeaders(fnName, options2), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(2e4) });
+var post = async (path6, body, fnName, options2 = {}) => {
+  const response = await fetch(`${API5}${path6}`, { method: "POST", headers: apiHeaders(fnName, options2), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(2e4) });
   return readJson(response);
 };
 var uploadImage = async (buffer, fnName, mime = "image/jpeg", filename = "image.jpg") => {
@@ -18517,9 +18517,9 @@ var uploadImage = async (buffer, fnName, mime = "image/jpeg", filename = "image.
   fd.append("request_from", String(BRAND_ID));
   fd.append("origin_from", BRAND_KEY);
   const data = await readJson(await fetch(`${API5}/aikit/upload-img-cdn`, { method: "POST", headers: uploadHeaders(), body: fd, signal: AbortSignal.timeout(25e3) }));
-  const path5 = data?.url || data?.path;
-  if (!path5) fail37("EZMAKER_UPLOAD", "Upload gambar ke server AI gagal");
-  return path5;
+  const path6 = data?.url || data?.path;
+  if (!path6) fail37("EZMAKER_UPLOAD", "Upload gambar ke server AI gagal");
+  return path6;
 };
 var createTask = async (fnName, input = {}, options2 = {}) => {
   const data = await post("/aikit/create", { fn_name: fnName, call_type: options2.callType ?? 3, input: { ...input, request_from: BRAND_ID } }, fnName, options2);
@@ -18708,7 +18708,7 @@ var ezRoutes = {
 import axios23 from "axios";
 var BASE20 = "https://www.finz.web.id";
 var HEADERS6 = { "User-Agent": UA15, Accept: "application/json", Referer: BASE20 + "/" };
-async function upstream4(path5, opt2 = {}) {
+async function upstream4(path6, opt2 = {}) {
   const headers3 = { ...HEADERS6 };
   if (opt2.login) {
     const token = process.env.BERITA_TOKEN || process.env.FINZ_TOKEN || "";
@@ -18721,7 +18721,7 @@ async function upstream4(path5, opt2 = {}) {
   }
   if (opt2.body) headers3["Content-Type"] = "application/json";
   const r = await axios23.request({
-    url: BASE20 + path5,
+    url: BASE20 + path6,
     method: opt2.method || "GET",
     headers: headers3,
     data: opt2.body,
@@ -18935,9 +18935,9 @@ var download4 = w(async (req, res) => {
   const platform = need10(q(req, "platform"), "platform").toLowerCase();
   const url = need10(q(req, "url"), "url");
   if (!DOWNLOADERS[platform]) throw bad("Platform harus: " + Object.keys(DOWNLOADERS).join(", "));
-  let path5 = DOWNLOADERS[platform] + (DOWNLOADERS[platform].includes("?") ? "&url=" : "?url=") + encodeURIComponent(url);
-  if (platform === "youtube") path5 += "&info=1";
-  return ok2(res, { platform, data: strip(await upstream4(path5, { login: true })) });
+  let path6 = DOWNLOADERS[platform] + (DOWNLOADERS[platform].includes("?") ? "&url=" : "?url=") + encodeURIComponent(url);
+  if (platform === "youtube") path6 += "&info=1";
+  return ok2(res, { platform, data: strip(await upstream4(path6, { login: true })) });
 });
 var gempa3 = w(async (_req, res) => ok2(res, strip(await upstream4("/api/chess?route=gempa", { login: true }))));
 var kodepos = w(async (req, res) => {
@@ -19011,10 +19011,10 @@ var PfError = class extends Error {
     this.status = status;
   }
 };
-async function call3(path5, body, ticket2) {
+async function call3(path6, body, ticket2) {
   const headers3 = { "content-type": "application/json", "user-agent": UA31 };
   if (ticket2) headers3["x-authorization"] = ticket2;
-  const r = await fetch(BASE21 + path5, { method: "POST", headers: headers3, body: JSON.stringify(body), signal: AbortSignal.timeout(2e4) });
+  const r = await fetch(BASE21 + path6, { method: "POST", headers: headers3, body: JSON.stringify(body), signal: AbortSignal.timeout(2e4) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.code !== 200) throw new PfError(d.error || "PlayFabError", r.status, d.errorMessage || d.error || `PlayFab HTTP ${r.status}`);
   return d.data || {};
@@ -19034,11 +19034,11 @@ async function ticket(force = false) {
   })();
   return pending;
 }
-async function authed(path5, body) {
+async function authed(path6, body) {
   try {
-    return await call3(path5, body, await ticket());
+    return await call3(path6, body, await ticket());
   } catch (e) {
-    if (e instanceof PfError && (e.status === 401 || /NotAuthenticated|SessionTicket/i.test(e.pf))) return call3(path5, body, await ticket(true));
+    if (e instanceof PfError && (e.status === 401 || /NotAuthenticated|SessionTicket/i.test(e.pf))) return call3(path6, body, await ticket(true));
     throw e;
   }
 }
@@ -19175,10 +19175,10 @@ async function siteKey(force = false) {
   cached = { key: key || FALLBACK_KEY, at: Date.now() };
   return cached.key;
 }
-async function supa(method, path5, opt2 = {}) {
+async function supa(method, path6, opt2 = {}) {
   const go = async (key) => axios24.request({
     method,
-    url: REST + path5,
+    url: REST + path6,
     params: opt2.params,
     data: opt2.body,
     timeout: 2e4,
@@ -19331,7 +19331,7 @@ async function getJson3(url, timeout = 15e3, tries = 3) {
       if (e === last && e.response.status < 500 && e.response.status !== 429) throw e;
       last = e?.response ? e : Object.assign(new Error("Server sumber tidak merespons, coba lagi"), { response: { status: 504 } });
     }
-    await new Promise((ok10) => setTimeout(ok10, 400 * (n + 1)));
+    await new Promise((ok11) => setTimeout(ok11, 400 * (n + 1)));
   }
   throw last;
 }
@@ -20130,9 +20130,9 @@ async function home2() {
   const [shelves, trending] = await Promise.all([categories(), categoryTemplates("editors-pick")]);
   return prune({ source: `${WEB2}/template`, categories: shelves.categories, trending: trending.templates, trendingHasMore: trending.hasMore });
 }
-async function kepPost(path5, body) {
-  const data = await postJson2(`${WEB2}${path5}?app_id=${WEB_APP_ID}`, body);
-  if (data.status !== void 0 && Number(data.status) !== 1e3) fail39("CAPCUT_API_ERROR", `CapCut KEP ${path5} returned status ${data.status}`);
+async function kepPost(path6, body) {
+  const data = await postJson2(`${WEB2}${path6}?app_id=${WEB_APP_ID}`, body);
+  if (data.status !== void 0 && Number(data.status) !== 1e3) fail39("CAPCUT_API_ERROR", `CapCut KEP ${path6} returned status ${data.status}`);
   return data.data || {};
 }
 async function relatedTemplates(templateId) {
@@ -20303,22 +20303,22 @@ async function previewDownload(input) {
     expiryNote: "signed CDN URL expires; refetch previewDownload instead of storing the URL"
   });
 }
-function webSignHeaders(path5) {
+function webSignHeaders(path6) {
   const deviceTime = Math.floor(Date.now() / 1e3);
-  const sign3 = createHash("md5").update(`9e2c|${path5.slice(-7)}|7|5.8.0|${deviceTime}||11ac`).digest("hex");
+  const sign3 = createHash("md5").update(`9e2c|${path6.slice(-7)}|7|5.8.0|${deviceTime}||11ac`).digest("hex");
   return { loc: "sg", lan: "en", pf: "7", appvr: "5.8.0", tdid: "", "sign-ver": "1", "app-sdk-version": "48.0.0", "device-time": String(deviceTime), sign: sign3 };
 }
-async function signedPostRaw(host, path5, body, headers3 = {}) {
-  const data = await postJson2(`${host}${path5}`, body, { ...webSignHeaders(path5), ...headers3 });
-  if (String(data.ret) !== "0") fail39("CAPCUT_API_ERROR", `CapCut ${path5} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
+async function signedPostRaw(host, path6, body, headers3 = {}) {
+  const data = await postJson2(`${host}${path6}`, body, { ...webSignHeaders(path6), ...headers3 });
+  if (String(data.ret) !== "0") fail39("CAPCUT_API_ERROR", `CapCut ${path6} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
   return data;
 }
-async function signedPost(host, path5, body, headers3 = {}) {
-  const data = await signedPostRaw(host, path5, body, headers3);
+async function signedPost(host, path6, body, headers3 = {}) {
+  const data = await signedPostRaw(host, path6, body, headers3);
   return data.data || {};
 }
-var editPost = (path5, body) => signedPost(EDIT_API, path5, body);
-var feedPost = (path5, body) => signedPost(FEED_API, path5, body);
+var editPost = (path6, body) => signedPost(EDIT_API, path6, body);
+var feedPost = (path6, body) => signedPost(FEED_API, path6, body);
 async function ccWebTemplate(id) {
   let lastError;
   for (const host of [EDIT_API, EDIT_API_US]) {
@@ -20910,6 +20910,213 @@ var uploader = wrap23(async (req, res) => {
 });
 var uploaderRoutes = { "uploader": uploader };
 
+// router/tools/scanly.ts
+import fs6 from "fs";
+import path5 from "path";
+var SOURCE6 = "https://scanly.co/nsfw-scanner";
+var MODEL_URL = "https://scanly.co/assets/models/nsfwjs/";
+var MAX_BYTES = 15 * 1024 * 1024;
+var MAX_SIDE3 = 2048;
+var SIZE = 224;
+var CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"];
+var err18 = (status, message) => Object.assign(new Error(message), { status });
+var fail42 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE6, message });
+var ok10 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, source: SOURCE6, message, result });
+var wrap24 = (fn) => async (req, res) => {
+  try {
+    return await fn(req, res);
+  } catch (e) {
+    const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 500);
+    return fail42(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
+  }
+};
+var formatBytes2 = (b) => {
+  if (!Number.isFinite(b) || b < 1024) return `${b || 0} B`;
+  const u = ["KB", "MB", "GB"];
+  let v = b / 1024, i = 0;
+  while (v >= 1024 && i < u.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v.toFixed(2)} ${u[i]}`;
+};
+var read2 = (req, ...keys) => {
+  for (const k of keys) {
+    const v = (req.body && !Buffer.isBuffer(req.body) ? req.body[k] : void 0) ?? req.query?.[k];
+    if (v !== void 0 && v !== null && String(v).trim() !== "") return String(v).trim();
+  }
+  return "";
+};
+function publicUrl3(raw) {
+  let s = raw.trim();
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = `https://${s}`;
+  let u;
+  try {
+    u = new URL(s);
+  } catch {
+    throw err18(400, "URL gambar tidak valid");
+  }
+  if (!/^https?:$/.test(u.protocol)) throw err18(400, "URL gambar harus memakai http atau https");
+  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h === "0.0.0.0" || h === "::1" || /^(127|10)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h)) throw err18(400, "Host url tidak diizinkan");
+  return u;
+}
+var nameOf2 = (u, fmt2) => {
+  try {
+    const b = path5.basename(decodeURIComponent(new URL(u).pathname || ""));
+    if (b && b !== "/" && b !== ".") return b;
+  } catch {
+  }
+  return `image.${fmt2 === "jpeg" ? "jpg" : fmt2}`;
+};
+async function getInput(req) {
+  const ct = String(req.headers?.["content-type"] || "");
+  const body = req.body;
+  if (/multipart\/form-data/i.test(ct) && (Buffer.isBuffer(body) || body instanceof Uint8Array)) {
+    const form = await new globalThis.Response(body, { headers: { "content-type": ct } }).formData();
+    for (const [, v] of form.entries()) {
+      if (typeof v === "string") continue;
+      const buffer2 = Buffer.from(await v.arrayBuffer());
+      if (buffer2.length) return { buffer: buffer2, mode: "file", fileName: v.name || "image" };
+    }
+  }
+  const b64 = read2(req, "file", "base64", "image");
+  if (b64 && !/^https?:\/\//i.test(b64)) {
+    const m = b64.match(/^data:([^;,]+)?(?:;[^,]*)?;base64,(.*)$/s);
+    const buffer2 = Buffer.from((m ? m[2] : b64).replace(/\s+/g, ""), "base64");
+    if (!buffer2.length) throw err18(400, "Parameter 'file' bukan base64 yang valid");
+    return { buffer: buffer2, mode: "file", fileName: read2(req, "filename", "name") || "image" };
+  }
+  const raw = read2(req, "url", "link", "image");
+  if (!raw) throw err18(400, "Parameter 'url' (link gambar) atau 'file' (base64 via POST JSON) wajib diisi");
+  const u = publicUrl3(raw);
+  const r = await fetch(u, { headers: { "User-Agent": UA15, Accept: "image/*,*/*;q=0.5" }, redirect: "follow", signal: AbortSignal.timeout(25e3) });
+  if (!r.ok) throw err18(400, `Gagal mengunduh gambar (HTTP ${r.status})`);
+  if (Number(r.headers.get("content-length") || 0) > MAX_BYTES) throw err18(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
+  const buffer = Buffer.from(await r.arrayBuffer());
+  if (!buffer.length) throw err18(400, "Gambar dari URL kosong (0 B)");
+  const ctype = String(r.headers.get("content-type") || "").toLowerCase();
+  if (ctype.includes("text/html") || /<(?:html|!doctype|head|body)\b/i.test(buffer.subarray(0, 1024).toString("utf8")))
+    throw err18(400, "URL mengembalikan halaman HTML, bukan file gambar");
+  return { buffer, mode: "url", fileName: "", sourceUrl: u.href, resolvedUrl: r.url || u.href };
+}
+var modelPromise = null;
+function modelDirs() {
+  let here = process.cwd();
+  try {
+    here = path5.dirname(new URL(import.meta.url).pathname);
+  } catch {
+  }
+  return [path5.join(process.cwd(), "assets", "models", "nsfwjs"), "/var/task/assets/models/nsfwjs", path5.join(here, "..", "..", "assets", "models", "nsfwjs")];
+}
+async function readModelFiles() {
+  for (const d of modelDirs()) {
+    try {
+      const json2 = JSON.parse(fs6.readFileSync(path5.join(d, "model.json"), "utf8"));
+      const weights = Buffer.concat(json2.weightsManifest.flatMap((g) => g.paths).map((p) => fs6.readFileSync(path5.join(d, p))));
+      return { json: json2, weights };
+    } catch {
+    }
+  }
+  const jr = await fetch(MODEL_URL + "model.json", { headers: { "User-Agent": "AyakaSync/1.0" }, signal: AbortSignal.timeout(2e4) });
+  if (!jr.ok) throw err18(502, `Gagal memuat model NSFWJS (HTTP ${jr.status})`);
+  const json = await jr.json();
+  const parts = [];
+  for (const p of json.weightsManifest.flatMap((g) => g.paths)) {
+    const wr = await fetch(MODEL_URL + p, { headers: { "User-Agent": "AyakaSync/1.0" }, signal: AbortSignal.timeout(3e4) });
+    if (!wr.ok) throw err18(502, `Gagal memuat bobot model NSFWJS (HTTP ${wr.status})`);
+    parts.push(Buffer.from(await wr.arrayBuffer()));
+  }
+  return { json, weights: Buffer.concat(parts) };
+}
+function loadModel() {
+  if (!modelPromise) {
+    modelPromise = (async () => {
+      const tf = await import("@tensorflow/tfjs-core");
+      await import("@tensorflow/tfjs-backend-cpu");
+      const tfl = await import("@tensorflow/tfjs-layers");
+      await tf.setBackend("cpu");
+      await tf.ready();
+      const { json, weights } = await readModelFiles();
+      const weightData = weights.buffer.slice(weights.byteOffset, weights.byteOffset + weights.length);
+      const model = await tfl.loadLayersModel(tf.io.fromMemory({
+        modelTopology: json.modelTopology,
+        weightSpecs: json.weightsManifest.flatMap((g) => g.weights),
+        weightData
+      }));
+      return { tf, model };
+    })().catch((e) => {
+      modelPromise = null;
+      throw e;
+    });
+  }
+  return modelPromise;
+}
+async function scan(input) {
+  const sharp5 = (await import("sharp")).default;
+  let meta3;
+  try {
+    meta3 = await sharp5(input.buffer, { animated: false }).metadata();
+  } catch {
+    throw err18(400, "File bukan gambar yang didukung (JPG, PNG, WEBP, GIF, AVIF, TIFF)");
+  }
+  const format = String(meta3.format || "unknown");
+  if (!["jpeg", "png", "webp", "gif", "avif", "heif", "tiff"].includes(format))
+    throw err18(400, `Format gambar (${format}) belum didukung. Gunakan JPG, PNG, WEBP, GIF, AVIF atau TIFF`);
+  let img2 = sharp5(input.buffer, { animated: false }).rotate().removeAlpha().toColourspace("srgb");
+  if (Math.max(meta3.width || 0, meta3.height || 0) > MAX_SIDE3) img2 = img2.resize(MAX_SIDE3, MAX_SIDE3, { fit: "inside" });
+  const { data, info: info4 } = await img2.raw().toBuffer({ resolveWithObject: true });
+  if (info4.channels !== 3) throw err18(400, "Gagal mendekode data piksel gambar");
+  const { tf, model } = await loadModel();
+  const out = tf.tidy(() => {
+    const px3 = tf.tensor3d(new Int32Array(data), [info4.height, info4.width, 3], "int32");
+    let x = tf.div(tf.cast(px3, "float32"), 255);
+    if (info4.height !== SIZE || info4.width !== SIZE) x = tf.image.resizeBilinear(x, [SIZE, SIZE], true);
+    return model.predict(tf.reshape(x, [1, SIZE, SIZE, 3]));
+  });
+  const probs = await out.data();
+  out.dispose();
+  const predictions = CLASSES.map((className, i) => ({ className, probability: probs[i] })).sort((a, b) => b.probability - a.probability);
+  const s = Object.fromEntries(CLASSES.map((c, i) => [c.toLowerCase(), probs[i]]));
+  const explicit = s.porn + s.hentai;
+  const verdict = explicit > 0.3 ? "Explicit" : s.sexy > 0.3 ? "Suggestive" : "Safe";
+  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const fmtName = format === "jpeg" ? "jpeg" : format;
+  const result = {
+    mode: input.mode,
+    fileName: input.fileName || nameOf2(input.resolvedUrl || "", fmtName),
+    format: fmtName,
+    fileSize: input.buffer.length,
+    fileSizeFormatted: formatBytes2(input.buffer.length),
+    width: meta3.width,
+    height: meta3.height,
+    verdict,
+    label: verdict === "Explicit" ? "Eksplisit" : verdict === "Suggestive" ? "Sugestif" : "Aman",
+    description: verdict === "Explicit" ? "Gambar ini kemungkinan besar berisi konten eksplisit (NSFW)." : verdict === "Suggestive" ? "Gambar ini mungkin berisi konten sugestif / vulgar." : "Tidak terdeteksi konten eksplisit maupun sugestif.",
+    isSafe: verdict === "Safe",
+    riskScore: Math.min(100, Math.max(0, Math.round(explicit * 100))),
+    dominantClass: predictions[0].className,
+    dominantProbability: predictions[0].probability,
+    percentages: { neutral: pct(s.neutral), drawing: pct(s.drawing), sexy: pct(s.sexy), hentai: pct(s.hentai), porn: pct(s.porn) },
+    scores: { neutral: s.neutral, drawing: s.drawing, sexy: s.sexy, hentai: s.hentai, porn: s.porn },
+    predictions
+  };
+  if (input.mode === "url") {
+    result.sourceUrl = input.sourceUrl;
+    result.resolvedUrl = input.resolvedUrl;
+  }
+  return result;
+}
+var scanly = wrap24(async (req, res) => {
+  const t = Date.now();
+  const input = await getInput(req);
+  if (input.buffer.length > MAX_BYTES) throw err18(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
+  const result = await scan(input);
+  result.processTime = `${Date.now() - t} ms`;
+  return ok10(res, `Hasil scan: ${result.label}`, result);
+});
+var scanlyRoutes = { "scanly": scanly, "nsfw-scanner": scanly };
+
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
@@ -20956,6 +21163,7 @@ var routers = {
   ...prefixed("search", capcutSearchRoutes),
   ...prefixed("stalker", capcutStalkRoutes),
   ...prefixed("tools", uploaderRoutes),
+  ...prefixed("tools", scanlyRoutes),
   //@@SPREADS@@
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,
