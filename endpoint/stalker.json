@@ -283,5 +283,47 @@
         "params": [],
         "response": "json",
         "description": "Waktu server PlayFab Galaxy Arena."
+    },
+    {
+        "name": "Instagram Stalk",
+        "endpoint": "/api/v1/stalker/instagram",
+        "filename": "instagram",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username Instagram (boleh pakai @) atau link profil",
+                "example": "jokowi"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil profil publik Instagram tanpa login: ID, username, nama, bio, followers, following, jumlah post, link bio, dan foto profil. Diproses di server Ayaka, foto profil lewat proxy (base URL + API key sendiri). verified/isPrivate/links bernilai null/kosong jika Instagram hanya mengirim meta tag.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "source": "https://www.instagram.com/",
+            "result": {
+                "id": "2289707047",
+                "username": "jokowi",
+                "name": "Joko Widodo",
+                "bio": "Akun Instagram resmi Joko Widodo 🇮🇩.",
+                "verified": null,
+                "isPrivate": null,
+                "followers": 56000000,
+                "following": 0,
+                "posts": 5907,
+                "followersText": "56M",
+                "followingText": "0",
+                "postsText": "5,907",
+                "links": [],
+                "url": "https://www.instagram.com/jokowi/",
+                "dataSource": "meta",
+                "profilePicture": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "profilePictureOriginal": "https://scontent-iad6-1.cdninstagram.com/v/t51.2885-19/..."
+            }
+        }
     }
 ]

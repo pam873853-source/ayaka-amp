@@ -49,6 +49,7 @@ import { cekRoutes } from './cek/scrape';
 import { canvasRoutes } from './canvas/scrape';
 import { fakeytprofileRoutes } from './canvas/fakeytprofile';
 import { hatsuRoutes } from './comic/hatsu';
+import { instagramStalkRoutes } from './stalker/instagram';
 import { aiRoutes } from './ai/scrape';
 import { searchRoutes } from './search/scrape';
 // AyakaSync — pindahan dari Random.zip (folder random)
@@ -97,6 +98,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('canvas', canvasRoutes),
     ...prefixed('canvas', fakeytprofileRoutes),
     ...prefixed('comic', hatsuRoutes),
+    ...prefixed('stalker', instagramStalkRoutes),
     ...prefixed('ai', aiRoutes),
     ...prefixed('search', searchRoutes),
     ...prefixed('random', randomRoutes),
