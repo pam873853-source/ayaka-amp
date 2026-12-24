@@ -60,11 +60,11 @@ const ENDPOINTS = [
     {
         id: 'activate', group: 'am', plan: 'PRO', method: 'GET', path: '/am/verif', auth: true,
         title: 'Verifikasi & aktivasi premium', desc: 'Langkah 2: tempel magic link dari email untuk mengaktifkan Alight Motion Premium.',
-        params: [['email', 'string', 'wajib', 'Gmail yang sama dengan langkah 1'], ['link', 'string', 'wajib', 'Magic link lengkap / oobCode'], ['package', 'string', 'opsional', '"1y" (1 tahun, default) atau "1m" (1 bulan)']],
-        body: { email: 'kamu@gmail.com', link: 'https://alightcreative.com/?oobCode=XXXX', package: '1y' },
+        params: [['email', 'string', 'wajib', 'Gmail yang sama dengan langkah 1'], ['link', 'string', 'wajib', 'Magic link lengkap / oobCode'], ['package', 'string', 'opsional', '"1y" (1 tahun, default) atau "1m" (1 bulan)'], ['order_id', 'string', 'opsional', 'Atur prefix Order ID, misal "AYAKA" → AYAKA-48213 (2-24 karakter: huruf, angka, . _ -). Kosongkan = pakai Custom Order ID akun / default GPA']],
+        body: { email: 'kamu@gmail.com', link: 'https://alightcreative.com/?oobCode=XXXX', package: '1y', order_id: 'AYAKA' },
         sample: {
             status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Aktivasi premium berhasil',
-            result: { email: 'kamu@gmail.com', package: '1 Tahun Premium', product_id: 'am.full.sub.annual.19q4', order_id: 'GPA-48213', time_ms: 2140 }
+            result: { email: 'kamu@gmail.com', package: '1 Tahun Premium', product_id: 'am.full.sub.annual.19q4', order_id: 'AYAKA-48213', time_ms: 2140 }
         }
     },
     {

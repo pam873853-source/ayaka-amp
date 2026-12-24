@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
-import { apiAccess, orderPrefixOf, getSession } from './_lib/account.js';
+import { apiAccess, orderPrefixOf, getSession, ORDER_PREFIX_RE } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
 import { routers as REST_ROUTERS } from './_lib/routers.js';
 
@@ -394,16 +394,19 @@ export default async function handler(req, res) {
             case 'am/verif':
             case 'activate':
             case 'verify': {
-                // Hanya GET dengan query (?email=&link=&package=). POST ditolak (405).
-                if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return fail(res, 405, 'Gunakan method GET dengan query ?email=&link=&package='); }
+                // Hanya GET dengan query (?email=&link=&package=&order_id=). POST ditolak (405).
+                if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return fail(res, 405, 'Gunakan method GET dengan query ?email=&link=&package=&order_id='); }
                 const b = { ...(req.query || {}) };
                 const email = b.email; const link = b.link || b.oobCode;
                 const productId = PRODUCTS[pkgKey(b.package || b.productId || '1y')];
                 if (!isEmail(email)) return fail(res, 400, 'Field "email" wajib dan harus valid');
                 if (!link) return fail(res, 400, 'Field "link" (magic link / oobCode) wajib diisi');
                 if (!productId) return fail(res, 400, `Field "package" harus "1y" (1 tahun) atau "1m" (1 bulan), diterima: "${String(b.package || '')}"`);
-                let prefix = null;
-                try { const ou = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; prefix = orderPrefixOf(ou[0]); } catch (e) {}
+                // Order ID opsional: atur prefix Order ID langsung per request (override Custom Order ID akun)
+                const orderIdIn = String(b.order_id ?? b.orderId ?? b.order ?? '').trim();
+                if (orderIdIn && !ORDER_PREFIX_RE.test(orderIdIn)) return fail(res, 400, 'Field "order_id" 2-24 karakter: huruf, angka, titik, strip, atau garis bawah (diawali huruf/angka)');
+                let prefix = orderIdIn || null;
+                if (!prefix) try { const ou = await sql`SELECT * FROM users WHERE lower(email) = ${String(key.owner_email || '').toLowerCase()} LIMIT 1`; prefix = orderPrefixOf(ou[0]); } catch (e) {}
                 const r = await verifyAndApply(email.trim(), link, productId, prefix);
                 try {
                     const now = Date.now();
