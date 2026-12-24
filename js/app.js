@@ -38,13 +38,27 @@ import './stats.js?v=2';
     try { await neonDb.recordUptime(Math.round(performance.now() - t0)); }
     catch (e) { console.error('recordUptime:', e); }
 
-    // ----- Presence -----
+    // ----- Presence (untuk daftar Pengunjung Real-Time di Admin Panel) -----
+    // Ping tiap 15 detik saat tab terlihat + setiap pindah menu (halaman yang sedang dibuka ikut dikirim)
+    const currentPage = () => document.documentElement.classList.contains('landing-open') ? 'landing' : (window.__currentTab || 'dashboard');
+    let lastPing = 0, pingBusy = false;
     const pingPresence = async () => {
-        try {
-            await neonDb.updatePresence(window.__userId, userAccountState.email || null);
-        } catch (e) { /* silent */ }
+        if (pingBusy) return;
+        pingBusy = true; lastPing = Date.now();
+        try { await neonDb.updatePresence(window.__userId, currentPage()); } catch (e) { /* silent */ }
+        finally { pingBusy = false; }
     };
     await pingPresence();
+    setInterval(() => { if (document.visibilityState === 'visible') pingPresence(); }, 15000);
+    let tabPing = 0;
+    window.addEventListener('ayaka-tab', () => { clearTimeout(tabPing); tabPing = setTimeout(() => { if (Date.now() - lastPing > 1500) pingPresence(); }, 800); });
+    let wasLanding = currentPage() === 'landing';
+    new MutationObserver(() => {
+        const isLanding = currentPage() === 'landing';
+        if (isLanding === wasLanding) return;
+        wasLanding = isLanding;
+        clearTimeout(tabPing); tabPing = setTimeout(pingPresence, 800);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // Saat tab ditutup / refresh → keluarkan dari hitungan online
     const leave = () => {
         try {

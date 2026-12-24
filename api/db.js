@@ -452,18 +452,68 @@ export default async function handler(req, res) {
 
             // ---------- VISITORS ----------
             case 'updatePresence': {
-                await sql`INSERT INTO visitors (visitor_id, last_seen, first_seen, user_email, user_agent)
-                    VALUES (${data.visitorId}, ${now}, ${now}, ${data.email || null}, ${data.userAgent || null})
-                    ON CONFLICT (visitor_id) DO UPDATE SET last_seen = ${now}, user_email = COALESCE(${data.email || null}, visitors.user_email)`;
+                const vid = String(data.visitorId || '').slice(0, 64);
+                if (!/^[A-Za-z0-9-]{8,64}$/.test(vid)) return res.status(400).json({ success: false });
+                // Nama & email diambil dari sesi login di server (tidak bisa dipalsukan dari browser)
+                let uname = null, uemail = null, uplan = null;
+                try {
+                    const sess = await getSession(sql, req);
+                    if (sess && !sess.ended && sess.user) { uname = sess.user.username || null; uemail = sess.user.email || null; uplan = sess.user.plan || null; }
+                } catch (e) { /* tabel sesi belum ada / error: anggap tamu */ }
+                const page = String(data.page || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || null;
+                const ua = String(data.userAgent || req.headers?.['user-agent'] || '').slice(0, 300) || null;
+                const ip = maskIp(String(req.headers?.['cf-connecting-ip'] || req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || '').split(',')[0]);
+                const country = decodeHdr(req.headers?.['x-vercel-ip-country']);
+                const city = decodeHdr(req.headers?.['x-vercel-ip-city']);
+                await sql`INSERT INTO visitors (visitor_id, last_seen, first_seen, user_email, user_agent, username, user_plan, page, ip_masked, country, city, hits)
+                    VALUES (${vid}, ${now}, ${now}, ${uemail}, ${ua}, ${uname}, ${uplan}, ${page}, ${ip}, ${country}, ${city}, 1)
+                    ON CONFLICT (visitor_id) DO UPDATE SET last_seen = ${now},
+                        first_seen = CASE WHEN visitors.first_seen = 0 THEN ${now} ELSE visitors.first_seen END,
+                        user_email = COALESCE(${uemail}, visitors.user_email),
+                        username = COALESCE(${uname}, visitors.username),
+                        user_plan = COALESCE(${uplan}, visitors.user_plan),
+                        user_agent = COALESCE(${ua}, visitors.user_agent),
+                        page = COALESCE(${page}, visitors.page),
+                        ip_masked = COALESCE(${ip}, visitors.ip_masked),
+                        country = COALESCE(${country}, visitors.country),
+                        city = COALESCE(${city}, visitors.city),
+                        hits = visitors.hits + 1`;
                 return res.status(200).json({ success: true });
             }
+            case 'adminListVisitors': {
+                // Daftar pengunjung untuk Admin Panel: online = terlihat dalam 45 detik terakhir (ping tiap 15 detik)
+                if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                res.setHeader('Cache-Control', 'no-store');
+                const onlineCut = now - 45000;
+                const dayCut = now - 24 * 3600 * 1000;
+                const mode = data.mode === 'online' ? 'online' : 'day';
+                const cut = mode === 'online' ? onlineCut : dayCut;
+                const [rows, cnt] = await Promise.all([
+                    sql`SELECT visitor_id, last_seen, first_seen, user_email, user_agent, username, user_plan, page, ip_masked, country, city, hits
+                        FROM visitors WHERE last_seen > ${cut} ORDER BY last_seen DESC LIMIT 100`,
+                    sql`SELECT COUNT(*) FILTER (WHERE last_seen > ${onlineCut})::int AS online,
+                               COUNT(*) FILTER (WHERE last_seen > ${dayCut})::int AS day,
+                               COUNT(*) FILTER (WHERE last_seen > ${onlineCut} AND user_email IS NOT NULL)::int AS online_users
+                        FROM visitors`
+                ]);
+                return res.status(200).json({
+                    success: true, serverTime: now, mode,
+                    online: cnt?.[0]?.online ?? 0, today: cnt?.[0]?.day ?? 0, onlineUsers: cnt?.[0]?.online_users ?? 0,
+                    rows: rows.map(r => ({
+                        id: String(r.visitor_id).slice(0, 8), lastSeen: Number(r.last_seen), firstSeen: Number(r.first_seen),
+                        online: Number(r.last_seen) > onlineCut, name: r.username || null, email: r.user_email || null, plan: r.user_plan || null,
+                        ua: r.user_agent || '', page: r.page || null, ip: r.ip_masked || null, country: r.country || null, city: r.city || null, hits: Number(r.hits || 0)
+                    }))
+                });
+            }
             case 'leavePresence': {
-                if (data.visitorId) await sql`UPDATE visitors SET last_seen = 0 WHERE visitor_id = ${data.visitorId}`;
+                // Tandai offline (mundurkan 1 menit) tapi tetap muncul di riwayat 24 jam Admin Panel
+                if (data.visitorId) await sql`UPDATE visitors SET last_seen = ${now - 60000} WHERE visitor_id = ${String(data.visitorId).slice(0, 64)} AND last_seen > ${now - 60000}`;
                 return res.status(200).json({ success: true });
             }
             case 'getActiveVisitors': {
                 // ping tiap 12 dtk → aktif bila terlihat dalam 30 dtk terakhir
-                const cutoff = now - 30000;
+                const cutoff = now - 45000;
                 const rows = await sql`SELECT COUNT(*)::int AS count FROM visitors WHERE last_seen > ${cutoff}`;
                 return res.status(200).json({ count: rows?.[0]?.count ?? 0 });
             }

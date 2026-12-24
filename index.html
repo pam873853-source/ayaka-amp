@@ -28,8 +28,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=perf1">
-    <link rel="stylesheet" href="/css/tw.css?v=1">
+    <link rel="stylesheet" href="/css/style.css?v=perf2">
+    <link rel="stylesheet" href="/css/tw.css?v=2">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
 
@@ -1507,6 +1507,27 @@
             </div>
         </section>
 
+        <!-- Pengunjung real-time -->
+        <section class="neo-card p-4 space-y-3" id="admin-visitors-section">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span class="text-sm font-black block">Pengunjung Real-Time</span>
+                    <span class="text-[10px] font-semibold text-gray-500">Diperbarui tiap 5 detik · <span id="av-updated">-</span></span>
+                </div>
+                <span id="av-live" class="av-live" data-state="wait"><span class="av-live-dot"></span><span id="av-live-txt">MEMUAT</span></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="av-stat"><b id="av-online" data-countup>0</b><span>Online</span></div>
+                <div class="av-stat"><b id="av-online-users" data-countup>0</b><span>Login</span></div>
+                <div class="av-stat"><b id="av-today" data-countup>0</b><span>24 jam</span></div>
+            </div>
+            <div class="api-seg" id="av-filter">
+                <button type="button" data-m="online" class="on">Online</button>
+                <button type="button" data-m="day">24 Jam</button>
+            </div>
+            <div id="av-list" class="av-list"><p class="av-empty">Memuat pengunjung...</p></div>
+        </section>
+
         <!-- Generator Kode Diskon -->
         <section class="neo-card-yellow p-5 space-y-4 relative z-20">
             <div class="flex items-center gap-3 border-b-2 border-black pb-2">
@@ -1956,7 +1977,7 @@
     </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
-    <script type="module" src="/js/app.js?v=6"></script>
+    <script type="module" src="/js/app.js?v=7"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
@@ -1967,6 +1988,7 @@
     <script src="/js/scroll-anim.js?v=5"></script>
     <script src="/js/flow-anim.js"></script>
     <script src="/js/count-up.js?v=1"></script>
+    <script type="module" src="/js/admin-visitors.js?v=1"></script>
     <script src="/js/plan-slider.js?v=2"></script>
     <script src="/js/activation-feed.js?v=1"></script>
     <script src="/js/plan-feed.js?v=1"></script>

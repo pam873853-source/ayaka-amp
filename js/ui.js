@@ -76,6 +76,8 @@ window.setActiveTab = function(tab, force) {
     if (tab === 'adminlogin' && isAdminLoggedIn()) tab = 'admin';
     if (activeTabName === tab && !force) return;
     activeTabName = tab;
+    window.__currentTab = tab;
+    window.dispatchEvent(new CustomEvent('ayaka-tab', { detail: tab }));
     if (tab === 'admin' && window.loadAdminOrders) setTimeout(() => window.loadAdminOrders(), 300);
     ['dashboard', 'aktivasi', 'cdn', 'riwayat', 'docs', 'endpoint', 'laporan', 'chat', 'bulk', 'plan', 'redeem', 'profil', 'statistik', 'adminlogin', 'admin'].forEach(t => {
         const view = document.getElementById(`view-${t}`);

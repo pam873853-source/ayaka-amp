@@ -77,8 +77,8 @@ export class NeonClient {
     async getReports() { try { return (await dbCall('getReports')).rows || []; } catch { return []; } }
 
     // Visitors
-    async updatePresence(visitorId, email = null) {
-        return dbCall('updatePresence', { visitorId, email, userAgent: navigator.userAgent });
+    async updatePresence(visitorId, page = null) {
+        return dbCall('updatePresence', { visitorId, page, userAgent: navigator.userAgent });
     }
     async getActiveVisitors() { try { return (await dbCall('getActiveVisitors')).count; } catch { return null; } }
 
