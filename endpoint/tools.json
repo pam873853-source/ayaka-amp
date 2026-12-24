@@ -2028,5 +2028,52 @@
         "params": [],
         "response": "json",
         "description": "Daftar mode dan fitur Wink AI (foto / video, gear, alias)."
+    },
+    {
+        "name": "File Uploader",
+        "endpoint": "/api/v1/tools/uploader",
+        "filename": "uploader",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file publik, bisa banyak dipisah koma (maks 20 file, total ±48 MB). Bisa juga POST JSON { file: base64, filename }, POST JSON { files: [{ file|url, filename }] }, atau multipart/form-data field 'files' (base64/multipart maks ±4 MB karena batas body Vercel)",
+                "example": "https://raw.githubusercontent.com/github/explore/main/topics/javascript/javascript.png"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file, untuk banyak file pisahkan dengan koma sesuai urutan url (ekstensi otomatis)",
+                "example": "logo-js"
+            }
+        ],
+        "response": "json",
+        "description": "Upload gambar, video, audio, dokumen, arsip, apk dan file lain ke Chalxz Uploader lewat server Ayaka. Hasil berupa link file permanen (url untuk dibuka, downloadUrl untuk unduh langsung) plus proxyUrl lewat server Ayaka.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "source": "https://uploader.chalxz.my.id/",
+            "message": "1 file berhasil diupload",
+            "result": {
+                "totalFiles": 1,
+                "totalBytes": 10380,
+                "totalSize": "10.14 KB",
+                "files": [
+                    {
+                        "id": "70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
+                        "name": "javascript.png",
+                        "size": 10380,
+                        "sizeFormatted": "10.14 KB",
+                        "mime": "image/png",
+                        "uploadedAt": "2026-12-24T11:44:25.967Z",
+                        "url": "https://files.chalxz.my.id/f/70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
+                        "downloadUrl": "https://files.chalxz.my.id/d/70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
+                        "proxyUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                    }
+                ]
+            }
+        }
     }
 ]

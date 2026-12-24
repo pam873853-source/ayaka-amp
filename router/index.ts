@@ -93,6 +93,7 @@ import { applemusicRoutes } from './search/applemusic';
 import { winkRoutes } from './tools/wink';
 // AyakaSync — CapCut (download tanpa watermark, search, detail, stalk kreator), diproses server Ayaka sendiri
 import { capcutDownloadRoutes, capcutSearchRoutes, capcutStalkRoutes } from './download/capcut_ayaka';
+import { uploaderRoutes } from './tools/uploader';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -140,6 +141,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('download', capcutDownloadRoutes),
     ...prefixed('search', capcutSearchRoutes),
     ...prefixed('stalker', capcutStalkRoutes),
+    ...prefixed('tools', uploaderRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,
