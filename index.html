@@ -28,7 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=perf3">
+    <link rel="stylesheet" href="/css/style.css?v=perf4">
     <link rel="stylesheet" href="/css/tw.css?v=2">
 </head>
 <body class="max-w-md mx-auto min-h-screen px-4 pb-28 flex flex-col relative select-none">
@@ -1817,6 +1817,10 @@
 
     <!-- ============ BOTTOM NAV ============ -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bottom-nav px-4 py-2.5 z-40">
+        <div class="nav-chibi" aria-hidden="true">
+            <picture data-chibi="dashboard"><source srcset="/images/chibi-home.webp" type="image/webp"><img src="/images/chibi-home.png" alt="" width="110" height="117" decoding="async"></picture>
+            <picture data-chibi="aktivasi"><source srcset="/images/chibi-aktivasi.webp" type="image/webp"><img src="/images/chibi-aktivasi.png" alt="" width="84" height="111" decoding="async"></picture>
+        </div>
         <div class="grid grid-cols-5 gap-1.5">
             <button id="nav-dashboard" onclick="setActiveTab('dashboard')" class="neo-btn-yellow py-2 text-[10px] flex flex-col items-center justify-center gap-0.5">
                 <i class="fa-solid fa-house text-sm"></i><span>Home</span>
@@ -2001,6 +2005,7 @@
     <script type="module" src="/js/app.js?v=8"></script>
     <script type="module" src="/js/api-docs.js?v=6"></script>
     <script src="/js/docs-curl-anim.js?v=1" defer></script>
+    <script src="/js/nav-chibi.js?v=1" defer></script>
     <script type="module" src="/js/cdn.js?v=1"></script>
     <script type="module" src="/js/rating.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
