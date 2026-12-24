@@ -91,6 +91,8 @@ import { ebookRoutes } from './search/ebook';
 import { applemusicRoutes } from './search/applemusic';
 // AyakaSync — Wink AI (AI UHD / HD / super resolution), diproses server Ayaka sendiri
 import { winkRoutes } from './tools/wink';
+// AyakaSync — CapCut (download tanpa watermark, search, detail, stalk kreator), diproses server Ayaka sendiri
+import { capcutDownloadRoutes, capcutSearchRoutes, capcutStalkRoutes } from './download/capcut_ayaka';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -135,6 +137,9 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('search', ebookRoutes),
     ...prefixed('search', applemusicRoutes),
     ...prefixed('tools', winkRoutes),
+    ...prefixed('download', capcutDownloadRoutes),
+    ...prefixed('search', capcutSearchRoutes),
+    ...prefixed('stalker', capcutStalkRoutes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,

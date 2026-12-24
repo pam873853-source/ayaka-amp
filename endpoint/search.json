@@ -1226,5 +1226,129 @@
         ],
         "response": "json",
         "description": "Metadata lengkap ebook: kategori, akses, preview, premium, statistik."
+    },
+    {
+        "name": "CapCut Search Template (KEP)",
+        "endpoint": "/api/v1/search/capcut-template",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "slow motion"
+            },
+            {
+                "name": "cursor",
+                "required": false,
+                "description": "Cursor halaman berikutnya (nextCursor dari hasil sebelumnya)"
+            },
+            {
+                "name": "pageId",
+                "required": false,
+                "description": "pageId dari hasil sebelumnya (untuk halaman berikutnya)"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Kode negara, default US"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa, default en"
+            }
+        ],
+        "response": "json",
+        "description": "Cari template CapCut (24 per halaman, pakai cursor + pageId untuk halaman berikutnya). Setiap item punya keywordMatched karena hasil CapCut campuran trending."
+    },
+    {
+        "name": "CapCut Similar Template",
+        "endpoint": "/api/v1/search/capcut-similar",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "anniversary"
+            },
+            {
+                "name": "templateId",
+                "required": false,
+                "description": "ID template acuan"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Jumlah hasil 1-50 (default 10)"
+            }
+        ],
+        "response": "json",
+        "description": "Template CapCut serupa berdasarkan kata kunci / template acuan."
+    },
+    {
+        "name": "CapCut Template Detail",
+        "endpoint": "/api/v1/search/capcut-detail",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link template CapCut, ID template, atau link share capcut.com/t/...",
+                "example": "https://www.capcut.com/template-detail/7531259721391623477"
+            }
+        ],
+        "response": "json",
+        "description": "Detail lengkap template CapCut: judul, jumlah pakai, like, play, slot, durasi, rasio, kreator, keyword terkait dan rekomendasi."
+    },
+    {
+        "name": "CapCut Related Keyword",
+        "endpoint": "/api/v1/search/capcut-related",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID template CapCut",
+                "example": "7531259721391623477"
+            }
+        ],
+        "response": "json",
+        "description": "Halaman keyword terkait untuk sebuah template CapCut."
+    },
+    {
+        "name": "CapCut Category",
+        "endpoint": "/api/v1/search/capcut-category",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "tag",
+                "required": false,
+                "description": "Slug kategori, misal anniversary. Kosongkan untuk daftar kategori",
+                "example": "anniversary"
+            },
+            {
+                "name": "page",
+                "required": false,
+                "description": "Halaman (default 1)"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar kategori template CapCut, atau template dalam satu kategori."
+    },
+    {
+        "name": "CapCut Home",
+        "endpoint": "/api/v1/search/capcut-home",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Kategori + template trending (Editor's pick) CapCut."
     }
 ]

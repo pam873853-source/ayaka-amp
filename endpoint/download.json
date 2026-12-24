@@ -1,1277 +1,1352 @@
 [
-  {
-    "name": "AIO Downloader",
-    "endpoint": "/api/v1/download/aio",
-    "filename": "aio",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video / postingan (TikTok, Instagram, YouTube, Facebook, X, dll)",
-        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "GetDL All Media Downloader",
-    "endpoint": "/api/v1/download/getdl",
-    "filename": "getdl",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video / postingan dari berbagai platform (TikTok, Instagram, YouTube, Facebook, X, dll)",
-        "example": "https://vt.tiktok.com/ZSqJGDDKP/"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Facebook Downloader",
-    "endpoint": "/api/v1/download/facebook",
-    "filename": "facebook",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Facebook URL",
-        "example": "https://www.facebook.com/watch?v=1234567890"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "TikTok Downloader",
-    "endpoint": "/api/v1/download/tiktok",
-    "filename": "tiktok",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "TikTok URL",
-        "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "TikTok Downloader (SaveTikTok)",
-    "endpoint": "/api/v1/download/savetiktok",
-    "filename": "savetiktok-id",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video TikTok (tiktok.com, vt.tiktok.com, vm.tiktok.com)",
-        "example": "https://vt.tiktok.com/ZSVyvnTfX/"
-      }
-    ],
-    "response": "json",
-    "description": "Download video TikTok tanpa watermark, dengan watermark, musik MP3 & cover via savetiktok.id. Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Home",
-    "endpoint": "/api/v1/download/pinedrama/home",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Daftar drama populer di halaman utama PineDrama. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Discover",
-    "endpoint": "/api/v1/download/pinedrama/discover",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "cursor",
-        "required": false,
-        "description": "Cursor halaman berikutnya (dari hasil sebelumnya)",
-        "example": ""
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Jelajah semua drama + daftar kategori (pagination pakai cursor). Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Search",
-    "endpoint": "/api/v1/download/pinedrama/search",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Judul / genre drama",
-        "example": "Billionaire"
-      },
-      {
-        "name": "pages",
-        "required": false,
-        "description": "Jumlah halaman yang dipindai (1-15, default 6)",
-        "example": "6"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Cari drama berdasarkan judul / tag + saran kata kunci. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Detail",
-    "endpoint": "/api/v1/download/pinedrama/detail",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "collection_id PineDrama (dari home / discover / search)",
-        "example": "7675701026405733394"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Detail drama: judul, author, statistik, dan daftar semua episode (gratis / berbayar). Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Episodes",
-    "endpoint": "/api/v1/download/pinedrama/episodes",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "collection_id PineDrama (dari home / discover / search)",
-        "example": "7675701026405733394"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Daftar episode drama beserta video_id. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Recommend",
-    "endpoint": "/api/v1/download/pinedrama/recommend",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "collection_id PineDrama (dari home / discover / search)",
-        "example": "7675701026405733394"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Rekomendasi drama serupa. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "PineDrama Download",
-    "endpoint": "/api/v1/download/pinedrama",
-    "filename": "pinedrama",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "collection_id PineDrama (dari home / discover / search)",
-        "example": "7675701026405733394"
-      },
-      {
-        "name": "episode",
-        "required": true,
-        "description": "Nomor episode (hanya episode gratis)",
-        "example": "1"
-      },
-      {
-        "name": "lang",
-        "required": false,
-        "description": "Bahasa (default en)",
-        "example": "en"
-      },
-      {
-        "name": "region",
-        "required": false,
-        "description": "Region (default US)",
-        "example": "US"
-      }
-    ],
-    "response": "json",
-    "description": "Download video episode PineDrama (MP4) + cover. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "UC Browser Downloader",
-    "endpoint": "/api/v1/download/ucbrowser",
-    "filename": "ucbrowser",
-    "method": "GET",
-    "params": [
-      {
-        "name": "platform",
-        "required": false,
-        "description": "android / windows / macos (kosongkan untuk semua platform)",
-        "example": "android"
-      }
-    ],
-    "response": "json",
-    "description": "Info versi, ukuran & link download UC Browser semua platform. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
-  },
-  {
-    "name": "UC Browser Android",
-    "endpoint": "/api/v1/download/ucbrowser/android",
-    "filename": "ucbrowser",
-    "method": "GET",
-    "params": [],
-    "response": "json",
-    "description": "APK UC Browser Android terbaru (com.UCMobile.intl). Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
-  },
-  {
-    "name": "UC Browser Windows",
-    "endpoint": "/api/v1/download/ucbrowser/windows",
-    "filename": "ucbrowser",
-    "method": "GET",
-    "params": [],
-    "response": "json",
-    "description": "Installer UC Browser Windows (.exe) terbaru. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
-  },
-  {
-    "name": "UC Browser macOS",
-    "endpoint": "/api/v1/download/ucbrowser/macos",
-    "filename": "ucbrowser",
-    "method": "GET",
-    "params": [],
-    "response": "json",
-    "description": "Installer UC Browser macOS (.dmg), semua build yang tersedia. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
-  },
-  {
-    "name": "Spotify Downloader",
-    "endpoint": "/api/v1/download/spotify",
-    "filename": "spotify",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Spotify track URL",
-        "example": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Melolo Home",
-    "endpoint": "/api/v1/download/melolo/home",
-    "filename": "melolo",
-    "method": "GET",
-    "params": [],
-    "response": "json"
-  },
-  {
-    "name": "Melolo Search",
-    "endpoint": "/api/v1/download/melolo/search",
-    "filename": "melolo",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Judul drama / novel",
-        "example": "dewi permata"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Melolo Download",
-    "endpoint": "/api/v1/download/melolo",
-    "filename": "melolo",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL drama hasil search / home",
-        "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
-      },
-      {
-        "name": "episode",
-        "required": false,
-        "description": "Nomor episode (kosongkan untuk semua episode)",
-        "example": "1"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Melolo Stream Video",
-    "endpoint": "/api/v1/download/melolo/stream",
-    "filename": "melolo",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL drama Melolo",
-        "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
-      },
-      {
-        "name": "episode",
-        "required": false,
-        "description": "Nomor episode (default 1)",
-        "example": "1"
-      }
-    ],
-    "response": "video"
-  },
-  {
-    "name": "Anichin Search",
-    "endpoint": "/api/v1/download/anichin/search",
-    "filename": "anichin",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Judul donghua",
-        "example": "renegade immortal"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Anichin Download",
-    "endpoint": "/api/v1/download/anichin",
-    "filename": "anichin",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "URL episode / series hasil search",
-        "example": "https://anichin.moe/renegade-immortal-episode-1-subtitle-indonesia/"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "CapCut Template Downloader",
-    "endpoint": "/api/v1/download/capcut",
-    "filename": "capcut",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link template CapCut",
-        "example": "https://www.capcut.com/template-detail/7299286607478181121"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Instagram Downloader V2",
-    "endpoint": "/api/v1/download/instagram-v2",
-    "filename": "instagram_v2",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Instagram (reel, post, carousel, tv, stories)",
-        "example": "https://www.instagram.com/reel/Dg0iHhQK_Q9/"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Bilibili Downloader",
-    "endpoint": "/api/v1/download/bilibili",
-    "filename": "bilibili",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video Bilibili (bilibili.com / b23.tv)",
-        "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Bilibili Stream",
-    "endpoint": "/api/v1/download/bilibili/stream",
-    "filename": "bilibili",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video Bilibili",
-        "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
-      },
-      {
-        "name": "type",
-        "required": false,
-        "description": "mp4 (HD + suara, default), video, atau audio",
-        "example": "mp4"
-      },
-      {
-        "name": "id",
-        "required": false,
-        "description": "ID kualitas dari hasil Bilibili Downloader (untuk type video / audio)"
-      }
-    ],
-    "response": "video"
-  },
-  {
-    "name": "Twitter / X Downloader",
-    "endpoint": "/api/v1/download/twitter",
-    "filename": "twitter",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link tweet (x.com / twitter.com)",
-        "example": "https://x.com/NASA/status/2105842656429432894"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "TikTok Downloader V2",
-    "endpoint": "/api/v1/download/tiktok-v2",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link TikTok",
-        "example": "https://www.tiktok.com/@starxcean/video/7641620679846153492"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: snaptik, ssstik, tiktokio, tikdownloader (default otomatis berurutan)",
-        "example": "snaptik"
-      }
-    ],
-    "response": "json",
-    "description": "Download video / slide TikTok tanpa watermark (HD), lengkap dengan judul & author.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "snaptik",
-      "source_url": "https://www.tiktok.com/@starxcean/video/7641620679846153492",
-      "title": "#SASAKOI / #IZUMISHIHO — this is my first post y'all! ( i love my gf s...",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT...",
-      "type": "video",
-      "author": {
-        "name": "✦ ݁˖ Reivan .ᐟ『𝐂'𝐚𝐧𝐨』",
-        "username": "starxcean",
-        "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT..."
-      },
-      "stats": {
-        "playCount": 29000,
-        "commentCount": 56,
-        "shareCount": 593
-      },
-      "downloads": [
-        {
-          "type": "mp4",
-          "quality": "Normal",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Instagram Downloader",
-    "endpoint": "/api/v1/download/instagram",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Instagram",
-        "example": "https://www.instagram.com/p/Dc8-_DptXHe/"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: direct, snapsave, indown (default otomatis berurutan)",
-        "example": "direct"
-      }
-    ],
-    "response": "json",
-    "description": "Download foto / video / reel / carousel Instagram.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://www.instagram.com/p/Dc8-_DptXHe/",
-      "title": "💻✨ Every pixel begins with Python.\n\nTurning Python code into digital art, where logic, ma",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2...",
-      "type": "video",
-      "author": {
-        "name": "progzeina",
-        "username": "@progzeina"
-      },
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "HD",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Twitter / X Downloader V2",
-    "endpoint": "/api/v1/download/twitter-v2",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Twitter / X",
-        "example": "https://x.com/Interior/status/463440424141459456"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: direct, savetwt, tweeload, tvd (default otomatis berurutan)",
-        "example": "direct"
-      }
-    ],
-    "response": "json",
-    "description": "Download video / foto Twitter (X) berbagai resolusi.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://x.com/Interior/status/463440424141459456",
-      "title": "Sunsets don't get much better than this one over @GrandTetonNPS. #nature #sunset",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn...",
-      "type": "image",
-      "author": {
-        "name": "U.S. Department of the Interior",
-        "username": "@Interior"
-      },
-      "downloads": [
-        {
-          "type": "image",
-          "quality": "Photo 1",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Spotify Downloader V2",
-    "endpoint": "/api/v1/download/spotify-v2",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Spotify",
-        "example": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: spotmate, soundloaders, spotidown, spotisaver (default otomatis berurutan)",
-        "example": "spotmate"
-      }
-    ],
-    "response": "json",
-    "description": "Download lagu Spotify (MP3) lengkap dengan judul, artis, dan cover.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "spotmate",
-      "source_url": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U",
-      "title": "wave to earth - homesick",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
-      "type": "audio",
-      "trackCount": 1,
-      "downloads": [
-        {
-          "quality": "320kbps",
-          "type": "mp3",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kbC..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Apple Music Downloader",
-    "endpoint": "/api/v1/download/applemusic",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Apple Music",
-        "example": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359"
-      }
-    ],
-    "response": "json",
-    "description": "Download lagu Apple Music (MP3) dengan judul & cover.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "aplmate",
-      "source_url": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359",
-      "title": "Rick Astley - Never Gonna Give You Up",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz...",
-      "type": "audio",
-      "downloads": [
-        {
-          "type": "cover",
-          "quality": "HD Cover",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "SoundCloud Downloader",
-    "endpoint": "/api/v1/download/soundcloud",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link SoundCloud",
-        "example": "https://soundcloud.com/forss/flickermood"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: direct, klickaud (default otomatis berurutan)",
-        "example": "direct"
-      }
-    ],
-    "response": "json",
-    "description": "Download track SoundCloud (MP3) lengkap dengan metadata.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://soundcloud.com/forss/flickermood",
-      "title": "Flickermood",
-      "author": {
-        "name": "Forss"
-      },
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS...",
-      "type": "audio",
-      "downloads": [
-        {
-          "type": "audio",
-          "quality": "aac_160k",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wbG..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Bandcamp Downloader",
-    "endpoint": "/api/v1/download/bandcamp",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Bandcamp",
-        "example": "https://tycho.bandcamp.com/track/awake"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: direct, bandcampdownloader (default otomatis berurutan)",
-        "example": "direct"
-      }
-    ],
-    "response": "json",
-    "description": "Download track / album Bandcamp (MP3 128k).",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://tycho.bandcamp.com/track/awake",
-      "title": "Awake",
-      "artist": "Tycho",
-      "album": null,
-      "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
-      "releaseYear": "2014",
-      "type": "track",
-      "trackCount": 1,
-      "tracks": [
-        {
-          "index": 1,
-          "title": "Awake",
-          "artist": "Tycho",
-          "album": null,
-          "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
-          "releaseYear": "2014",
-          "downloads": [
+    {
+        "name": "AIO Downloader",
+        "endpoint": "/api/v1/download/aio",
+        "filename": "aio",
+        "method": "GET",
+        "params": [
             {
-              "type": "Download MP3 (128kb)",
-              "quality": "128kbps",
-              "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
+                "name": "url",
+                "required": true,
+                "description": "Link video / postingan (TikTok, Instagram, YouTube, Facebook, X, dll)",
+                "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
             }
-          ]
+        ],
+        "response": "json"
+    },
+    {
+        "name": "GetDL All Media Downloader",
+        "endpoint": "/api/v1/download/getdl",
+        "filename": "getdl",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video / postingan dari berbagai platform (TikTok, Instagram, YouTube, Facebook, X, dll)",
+                "example": "https://vt.tiktok.com/ZSqJGDDKP/"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Facebook Downloader",
+        "endpoint": "/api/v1/download/facebook",
+        "filename": "facebook",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Facebook URL",
+                "example": "https://www.facebook.com/watch?v=1234567890"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "TikTok Downloader",
+        "endpoint": "/api/v1/download/tiktok",
+        "filename": "tiktok",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "TikTok URL",
+                "example": "https://www.tiktok.com/@tiktok/video/7106594312292453675"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "TikTok Downloader (SaveTikTok)",
+        "endpoint": "/api/v1/download/savetiktok",
+        "filename": "savetiktok-id",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video TikTok (tiktok.com, vt.tiktok.com, vm.tiktok.com)",
+                "example": "https://vt.tiktok.com/ZSVyvnTfX/"
+            }
+        ],
+        "response": "json",
+        "description": "Download video TikTok tanpa watermark, dengan watermark, musik MP3 & cover via savetiktok.id. Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Home",
+        "endpoint": "/api/v1/download/pinedrama/home",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar drama populer di halaman utama PineDrama. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Discover",
+        "endpoint": "/api/v1/download/pinedrama/discover",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "cursor",
+                "required": false,
+                "description": "Cursor halaman berikutnya (dari hasil sebelumnya)",
+                "example": ""
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Jelajah semua drama + daftar kategori (pagination pakai cursor). Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Search",
+        "endpoint": "/api/v1/download/pinedrama/search",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul / genre drama",
+                "example": "Billionaire"
+            },
+            {
+                "name": "pages",
+                "required": false,
+                "description": "Jumlah halaman yang dipindai (1-15, default 6)",
+                "example": "6"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Cari drama berdasarkan judul / tag + saran kata kunci. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Detail",
+        "endpoint": "/api/v1/download/pinedrama/detail",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "collection_id PineDrama (dari home / discover / search)",
+                "example": "7675701026405733394"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Detail drama: judul, author, statistik, dan daftar semua episode (gratis / berbayar). Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Episodes",
+        "endpoint": "/api/v1/download/pinedrama/episodes",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "collection_id PineDrama (dari home / discover / search)",
+                "example": "7675701026405733394"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar episode drama beserta video_id. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Recommend",
+        "endpoint": "/api/v1/download/pinedrama/recommend",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "collection_id PineDrama (dari home / discover / search)",
+                "example": "7675701026405733394"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Rekomendasi drama serupa. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "PineDrama Download",
+        "endpoint": "/api/v1/download/pinedrama",
+        "filename": "pinedrama",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "collection_id PineDrama (dari home / discover / search)",
+                "example": "7675701026405733394"
+            },
+            {
+                "name": "episode",
+                "required": true,
+                "description": "Nomor episode (hanya episode gratis)",
+                "example": "1"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (default en)",
+                "example": "en"
+            },
+            {
+                "name": "region",
+                "required": false,
+                "description": "Region (default US)",
+                "example": "US"
+            }
+        ],
+        "response": "json",
+        "description": "Download video episode PineDrama (MP4) + cover. Drama pendek PineDrama (TikTok Mini Drama). Semua link cover & video lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "UC Browser Downloader",
+        "endpoint": "/api/v1/download/ucbrowser",
+        "filename": "ucbrowser",
+        "method": "GET",
+        "params": [
+            {
+                "name": "platform",
+                "required": false,
+                "description": "android / windows / macos (kosongkan untuk semua platform)",
+                "example": "android"
+            }
+        ],
+        "response": "json",
+        "description": "Info versi, ukuran & link download UC Browser semua platform. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+    },
+    {
+        "name": "UC Browser Android",
+        "endpoint": "/api/v1/download/ucbrowser/android",
+        "filename": "ucbrowser",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "APK UC Browser Android terbaru (com.UCMobile.intl). Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+    },
+    {
+        "name": "UC Browser Windows",
+        "endpoint": "/api/v1/download/ucbrowser/windows",
+        "filename": "ucbrowser",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Installer UC Browser Windows (.exe) terbaru. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+    },
+    {
+        "name": "UC Browser macOS",
+        "endpoint": "/api/v1/download/ucbrowser/macos",
+        "filename": "ucbrowser",
+        "method": "GET",
+        "params": [],
+        "response": "json",
+        "description": "Installer UC Browser macOS (.dmg), semua build yang tersedia. Link download lewat server Ayaka sendiri (base URL + API key kamu), selalu versi terbaru dari ucweb.com."
+    },
+    {
+        "name": "Spotify Downloader",
+        "endpoint": "/api/v1/download/spotify",
+        "filename": "spotify",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Spotify track URL",
+                "example": "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Melolo Home",
+        "endpoint": "/api/v1/download/melolo/home",
+        "filename": "melolo",
+        "method": "GET",
+        "params": [],
+        "response": "json"
+    },
+    {
+        "name": "Melolo Search",
+        "endpoint": "/api/v1/download/melolo/search",
+        "filename": "melolo",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul drama / novel",
+                "example": "dewi permata"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Melolo Download",
+        "endpoint": "/api/v1/download/melolo",
+        "filename": "melolo",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL drama hasil search / home",
+                "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
+            },
+            {
+                "name": "episode",
+                "required": false,
+                "description": "Nomor episode (kosongkan untuk semua episode)",
+                "example": "1"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Melolo Stream Video",
+        "endpoint": "/api/v1/download/melolo/stream",
+        "filename": "melolo",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL drama Melolo",
+                "example": "https://melolo.com/id/dramas/i-run-eternity-all-bow-to-me"
+            },
+            {
+                "name": "episode",
+                "required": false,
+                "description": "Nomor episode (default 1)",
+                "example": "1"
+            }
+        ],
+        "response": "video"
+    },
+    {
+        "name": "Anichin Search",
+        "endpoint": "/api/v1/download/anichin/search",
+        "filename": "anichin",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul donghua",
+                "example": "renegade immortal"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Anichin Download",
+        "endpoint": "/api/v1/download/anichin",
+        "filename": "anichin",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "URL episode / series hasil search",
+                "example": "https://anichin.moe/renegade-immortal-episode-1-subtitle-indonesia/"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CapCut Template Downloader",
+        "endpoint": "/api/v1/download/capcut",
+        "filename": "capcut",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link template CapCut",
+                "example": "https://www.capcut.com/template-detail/7299286607478181121"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Instagram Downloader V2",
+        "endpoint": "/api/v1/download/instagram-v2",
+        "filename": "instagram_v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Instagram (reel, post, carousel, tv, stories)",
+                "example": "https://www.instagram.com/reel/Dg0iHhQK_Q9/"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Bilibili Downloader",
+        "endpoint": "/api/v1/download/bilibili",
+        "filename": "bilibili",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video Bilibili (bilibili.com / b23.tv)",
+                "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Bilibili Stream",
+        "endpoint": "/api/v1/download/bilibili/stream",
+        "filename": "bilibili",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video Bilibili",
+                "example": "https://www.bilibili.com/video/BV1EG4y1p7BD"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "mp4 (HD + suara, default), video, atau audio",
+                "example": "mp4"
+            },
+            {
+                "name": "id",
+                "required": false,
+                "description": "ID kualitas dari hasil Bilibili Downloader (untuk type video / audio)"
+            }
+        ],
+        "response": "video"
+    },
+    {
+        "name": "Twitter / X Downloader",
+        "endpoint": "/api/v1/download/twitter",
+        "filename": "twitter",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link tweet (x.com / twitter.com)",
+                "example": "https://x.com/NASA/status/2105842656429432894"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "TikTok Downloader V2",
+        "endpoint": "/api/v1/download/tiktok-v2",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link TikTok",
+                "example": "https://www.tiktok.com/@starxcean/video/7641620679846153492"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: snaptik, ssstik, tiktokio, tikdownloader (default otomatis berurutan)",
+                "example": "snaptik"
+            }
+        ],
+        "response": "json",
+        "description": "Download video / slide TikTok tanpa watermark (HD), lengkap dengan judul & author.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "snaptik",
+            "source_url": "https://www.tiktok.com/@starxcean/video/7641620679846153492",
+            "title": "#SASAKOI / #IZUMISHIHO — this is my first post y'all! ( i love my gf s...",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT...",
+            "type": "video",
+            "author": {
+                "name": "✦ ݁˖ Reivan .ᐟ『𝐂'𝐚𝐧𝐨』",
+                "username": "starxcean",
+                "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMT..."
+            },
+            "stats": {
+                "playCount": 29000,
+                "commentCount": 56,
+                "shareCount": 593
+            },
+            "downloads": [
+                {
+                    "type": "mp4",
+                    "quality": "Normal",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn..."
+                }
+            ]
         }
-      ],
-      "downloads": [
-        {
-          "type": "Download MP3 (128kb)",
-          "quality": "128kbps",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
+    },
+    {
+        "name": "Instagram Downloader",
+        "endpoint": "/api/v1/download/instagram",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Instagram",
+                "example": "https://www.instagram.com/p/Dc8-_DptXHe/"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: direct, snapsave, indown (default otomatis berurutan)",
+                "example": "direct"
+            }
+        ],
+        "response": "json",
+        "description": "Download foto / video / reel / carousel Instagram.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://www.instagram.com/p/Dc8-_DptXHe/",
+            "title": "💻✨ Every pixel begins with Python.\n\nTurning Python code into digital art, where logic, ma",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2...",
+            "type": "video",
+            "author": {
+                "name": "progzeina",
+                "username": "@progzeina"
+            },
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "HD",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zY2..."
+                }
+            ]
         }
-      ]
+    },
+    {
+        "name": "Twitter / X Downloader V2",
+        "endpoint": "/api/v1/download/twitter-v2",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Twitter / X",
+                "example": "https://x.com/Interior/status/463440424141459456"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: direct, savetwt, tweeload, tvd (default otomatis berurutan)",
+                "example": "direct"
+            }
+        ],
+        "response": "json",
+        "description": "Download video / foto Twitter (X) berbagai resolusi.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://x.com/Interior/status/463440424141459456",
+            "title": "Sunsets don't get much better than this one over @GrandTetonNPS. #nature #sunset",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn...",
+            "type": "image",
+            "author": {
+                "name": "U.S. Department of the Interior",
+                "username": "@Interior"
+            },
+            "downloads": [
+                {
+                    "type": "image",
+                    "quality": "Photo 1",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYn..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Spotify Downloader V2",
+        "endpoint": "/api/v1/download/spotify-v2",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Spotify",
+                "example": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: spotmate, soundloaders, spotidown, spotisaver (default otomatis berurutan)",
+                "example": "spotmate"
+            }
+        ],
+        "response": "json",
+        "description": "Download lagu Spotify (MP3) lengkap dengan judul, artis, dan cover.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "spotmate",
+            "source_url": "https://open.spotify.com/track/2FZIabCRMEWAYfN69Ijn1U",
+            "title": "wave to earth - homesick",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
+            "type": "audio",
+            "trackCount": 1,
+            "downloads": [
+                {
+                    "quality": "320kbps",
+                    "type": "mp3",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kbC..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Apple Music Downloader",
+        "endpoint": "/api/v1/download/applemusic",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Apple Music",
+                "example": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359"
+            }
+        ],
+        "response": "json",
+        "description": "Download lagu Apple Music (MP3) dengan judul & cover.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "aplmate",
+            "source_url": "https://music.apple.com/us/album/never-gonna-give-you-up/1559523357?i=1559523359",
+            "title": "Rick Astley - Never Gonna Give You Up",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz...",
+            "type": "audio",
+            "downloads": [
+                {
+                    "type": "cover",
+                    "quality": "HD Cover",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pcz..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "SoundCloud Downloader",
+        "endpoint": "/api/v1/download/soundcloud",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link SoundCloud",
+                "example": "https://soundcloud.com/forss/flickermood"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: direct, klickaud (default otomatis berurutan)",
+                "example": "direct"
+            }
+        ],
+        "response": "json",
+        "description": "Download track SoundCloud (MP3) lengkap dengan metadata.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://soundcloud.com/forss/flickermood",
+            "title": "Flickermood",
+            "author": {
+                "name": "Forss"
+            },
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMS...",
+            "type": "audio",
+            "downloads": [
+                {
+                    "type": "audio",
+                    "quality": "aac_160k",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wbG..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Bandcamp Downloader",
+        "endpoint": "/api/v1/download/bandcamp",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Bandcamp",
+                "example": "https://tycho.bandcamp.com/track/awake"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: direct, bandcampdownloader (default otomatis berurutan)",
+                "example": "direct"
+            }
+        ],
+        "response": "json",
+        "description": "Download track / album Bandcamp (MP3 128k).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://tycho.bandcamp.com/track/awake",
+            "title": "Awake",
+            "artist": "Tycho",
+            "album": null,
+            "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
+            "releaseYear": "2014",
+            "type": "track",
+            "trackCount": 1,
+            "tracks": [
+                {
+                    "index": 1,
+                    "title": "Awake",
+                    "artist": "Tycho",
+                    "album": null,
+                    "cover": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9mNC...",
+                    "releaseYear": "2014",
+                    "downloads": [
+                        {
+                            "type": "Download MP3 (128kb)",
+                            "quality": "128kbps",
+                            "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
+                        }
+                    ]
+                }
+            ],
+            "downloads": [
+                {
+                    "type": "Download MP3 (128kb)",
+                    "quality": "128kbps",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly90NC..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Pinterest Downloader",
+        "endpoint": "/api/v1/download/pinterest",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Pinterest",
+                "example": "https://www.pinterest.com/pin/298363544078970034/"
+            },
+            {
+                "name": "method",
+                "required": false,
+                "description": "Paksa provider: direct, pindown (default otomatis berurutan)",
+                "example": "direct"
+            }
+        ],
+        "response": "json",
+        "description": "Download gambar / video Pinterest kualitas original.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://www.pinterest.com/pin/298363544078970034/",
+            "title": "Pinterest Pin",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
+            "type": "image",
+            "downloads": [
+                {
+                    "quality": "Original Image",
+                    "type": "image",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Threads Downloader",
+        "endpoint": "/api/v1/download/threads",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Threads",
+                "example": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7"
+            }
+        ],
+        "response": "json",
+        "description": "Download video / foto dari postingan Threads.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "threadster",
+            "source_url": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7",
+            "title": "@threadster.app: We see the same moon, you and i.",
+            "thumbnail": "",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Facebook Downloader V2",
+        "endpoint": "/api/v1/download/facebook-v2",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Facebook",
+                "example": "https://www.facebook.com/watch/?v=10153231379946729"
+            }
+        ],
+        "response": "json",
+        "description": "Download video Facebook (HD / SD) via SnapSave.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "snapsave",
+            "source_url": "https://www.facebook.com/watch/?v=10153231379946729",
+            "title": "Facebook Video",
+            "thumbnail": "",
+            "type": "video",
+            "downloads": [
+                {
+                    "quality": "720p (HD)",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn...",
+                    "hasAudio": true,
+                    "type": "video"
+                }
+            ]
+        }
+    },
+    {
+        "name": "Douyin Downloader",
+        "endpoint": "/api/v1/download/douyin",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Douyin",
+                "example": "https://v.douyin.com/o-P-4yQzt5c/"
+            }
+        ],
+        "response": "json",
+        "description": "Download video Douyin (TikTok China) tanpa watermark.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://v.douyin.com/o-P-4yQzt5c/",
+            "title": "Douyin Content",
+            "author": "喜欢粉色",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wNS...",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "HD No Watermark",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hd2..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Douyin Downloader V2 (Story)",
+        "endpoint": "/api/v1/download/douyin-downloader",
+        "filename": "douyin-downloader",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video / story / foto Douyin (v.douyin.com, douyin.com, iesdouyin.com) atau TikTok",
+                "example": "https://www.douyin.com/video/7372484719365098803"
+            }
+        ],
+        "response": "json",
+        "description": "Download video & story Douyin tanpa watermark (HD, watermark, MP3, cover, foto). Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "Bilibili Downloader V2",
+        "endpoint": "/api/v1/download/bilibili-v2",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Bilibili",
+                "example": "https://www.bilibili.com/video/BV1xx411c7mD"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil link video Bilibili beserta judul, author, dan thumbnail.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://www.bilibili.com/video/BV1xx411c7mD",
+            "title": "字幕君交流场所",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMC...",
+            "type": "video",
+            "author": {
+                "name": "碧诗",
+                "mid": 2
+            },
+            "downloads": [
+                {
+                    "quality": "720p",
+                    "type": "video",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91cG..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Pixiv Downloader",
+        "endpoint": "/api/v1/download/pixiv",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Pixiv",
+                "example": "https://www.pixiv.net/en/artworks/150068059"
+            }
+        ],
+        "response": "json",
+        "description": "Download ilustrasi Pixiv (semua halaman) kualitas original.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "ajax",
+            "source_url": "https://www.pixiv.net/en/artworks/150068059",
+            "title": "アーミヤ by Binato_Lulu",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
+            "type": "image",
+            "author": {
+                "name": "Binato_Lulu",
+                "id": "4136449"
+            },
+            "downloads": [
+                {
+                    "type": "image",
+                    "quality": "Original",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "RedNote Downloader",
+        "endpoint": "/api/v1/download/rednote",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link RedNote",
+                "example": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9"
+            }
+        ],
+        "response": "json",
+        "description": "Download foto / video RedNote (Xiaohongshu).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "direct",
+            "source_url": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9",
+            "title": "jennie新歌mv法式盘发教程 一眼爱上！",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn...",
+            "type": "image",
+            "author": {
+                "name": "RedNote Creator"
+            },
+            "downloads": [
+                {
+                    "type": "image",
+                    "quality": "Photo",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "Reddit Downloader",
+        "endpoint": "/api/v1/download/reddit",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link Reddit",
+                "example": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS"
+            }
+        ],
+        "response": "json",
+        "description": "Download video Reddit lengkap dengan audio.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "rapidsave",
+            "source_url": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS",
+            "title": "Reddit Video",
+            "thumbnail": "",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "HD Video (with Audio)",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zZC..."
+                }
+            ]
+        }
+    },
+    {
+        "name": "TeraBox Downloader",
+        "endpoint": "/api/v1/download/terabox",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link TeraBox",
+                "example": "https://www.terabox.com/s/1xxxxxxxxxxxxxxxxxxxxxx"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil link download langsung file TeraBox dari link share.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "provider": "sechno",
+            "source_url": "https://www.terabox.com/s/1xxx",
+            "title": "video.mp4",
+            "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx",
+            "type": "video",
+            "downloads": [
+                {
+                    "type": "video",
+                    "quality": "Original",
+                    "filename": "video.mp4",
+                    "size": "120 MB",
+                    "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx"
+                }
+            ]
+        }
+    },
+    {
+        "name": "Media Proxy (server Ayaka)",
+        "endpoint": "/api/v1/download/proxy",
+        "filename": "scrapr",
+        "method": "GET",
+        "params": [
+            {
+                "name": "t",
+                "required": true,
+                "description": "Token link dari hasil endpoint Media / Resolver / Komik / Anime (otomatis ada di setiap url hasil)",
+                "example": ""
+            }
+        ],
+        "response": "file",
+        "description": "Semua link video, audio, gambar & file di hasil endpoint Media, Resolver, Komik, dan Anime otomatis lewat endpoint ini (server Ayaka sendiri + API key kamu). File di-stream langsung, halaman web di-redirect."
+    },
+    {
+        "name": "Play Channel (PTT)",
+        "endpoint": "/api/v1/download/playch",
+        "filename": "playch",
+        "method": "GET",
+        "params": [
+            {
+                "name": "query",
+                "required": true,
+                "description": "Judul lagu atau link YouTube. Hasil: voice note OGG Opus (mono 48 kHz) + waveform, siap dikirim bot sebagai PTT ke channel / chat WhatsApp",
+                "example": "nina feast"
+            },
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung kirim file audio .ogg (waveform base64 di header X-Waveform)"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Freemake YouTube Downloader",
+        "endpoint": "/api/v1/download/freemake",
+        "filename": "freemake",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link atau ID video YouTube (youtube.com, youtu.be, shorts, music.youtube.com)",
+                "example": "https://youtu.be/dQw4w9WgXcQ"
+            },
+            {
+                "name": "quality",
+                "required": false,
+                "description": "Kualitas yang dipilih untuk field download: 1080p, 720p, 360p, audio, 128kbps. Kosong = video terbaik yang ada suaranya",
+                "example": "360p"
+            },
+            {
+                "name": "step",
+                "required": false,
+                "description": "Paksa satu step Freemake: fwd1 atau fwd2 (default: coba keduanya + retry otomatis)"
+            }
+        ],
+        "response": "json",
+        "description": "Ambil info & link download video YouTube via Freemake. Semua link download lewat server Ayaka sendiri (base URL + API key kamu)."
+    },
+    {
+        "name": "Freemake Formats",
+        "endpoint": "/api/v1/download/freemake/formats",
+        "filename": "freemake",
+        "method": "GET",
+        "params": [],
+        "response": "json"
+    },
+    {
+        "name": "Dracinema Search",
+        "endpoint": "/api/v1/download/dracin/search",
+        "filename": "dracin",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Judul drama China yang dicari",
+                "example": "aku ratu"
+            },
+            {
+                "name": "page",
+                "required": false,
+                "description": "Halaman hasil (default 1)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Cari drama China sub Indo di Dracinema (id, judul, cover, sinopsis, jumlah episode)."
+    },
+    {
+        "name": "Dracinema Detail",
+        "endpoint": "/api/v1/download/dracin/detail",
+        "filename": "dracin",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID dari hasil search, slug, atau url /movie/...",
+                "example": "mahkota-cahaya-untuk-istri-apollo-ns-2064962492755087362"
+            }
+        ],
+        "response": "json",
+        "description": "Detail drama: judul, cover, sinopsis, genre, daftar episode, rekomendasi."
+    },
+    {
+        "name": "Dracinema Stream",
+        "endpoint": "/api/v1/download/dracin/stream",
+        "filename": "dracin",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "ID / slug drama, atau url /play/<slug-id>/<ep>",
+                "example": "pd_7651946417832924176"
+            },
+            {
+                "name": "ep",
+                "required": false,
+                "description": "Nomor episode (default 1 atau dari url)",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "description": "Link video (MP4/HLS) per episode lewat proxy server Ayaka (base URL + API key kamu). Episode login/VIP dibalas error, tanpa data palsu."
+    },
+    {
+        "name": "CapCut Download No Watermark",
+        "endpoint": "/api/v1/download/capcut-nowm",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link template CapCut, ID template, atau link share capcut.com/t/...",
+                "example": "https://www.capcut.com/template-detail/7531259721391623477"
+            }
+        ],
+        "response": "json",
+        "description": "Download video asli template CapCut tanpa watermark (khusus template gratis, template Pro ditolak 403). Link video & cover lewat proxy server Ayaka (base URL + API key sendiri).",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "source": "https://www.capcut.com/",
+            "result": {
+                "id": "7531259721391623477",
+                "title": "#collage #couple #anniversary #love",
+                "watermark": false,
+                "premium": false,
+                "originUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "coverUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "format": "mp4",
+                "sizeBytes": 10567153,
+                "definition": "720p",
+                "durationMs": 14855,
+                "slotCount": 40,
+                "creatorName": "About your AI",
+                "url": "https://www.capcut.com/template-detail/7531259721391623477"
+            }
+        }
+    },
+    {
+        "name": "CapCut Download Preview",
+        "endpoint": "/api/v1/download/capcut-preview",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link template CapCut, ID template, atau link share capcut.com/t/...",
+                "example": "https://www.capcut.com/template-detail/7531259721391623477"
+            }
+        ],
+        "response": "json",
+        "description": "Download video preview template CapCut (dengan watermark CapCut), berlaku untuk semua template termasuk Pro."
+    },
+    {
+        "name": "CapCut Template Package",
+        "endpoint": "/api/v1/download/capcut-package",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link template CapCut, ID template, atau link share capcut.com/t/...",
+                "example": "https://www.capcut.com/template-detail/7531259721391623477"
+            },
+            {
+                "name": "draft",
+                "required": false,
+                "description": "true = sertakan JSON draft mentah"
+            }
+        ],
+        "response": "json",
+        "description": "Link paket ZIP template CapCut yang bisa diedit + info draft (khusus template gratis)."
     }
-  },
-  {
-    "name": "Pinterest Downloader",
-    "endpoint": "/api/v1/download/pinterest",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Pinterest",
-        "example": "https://www.pinterest.com/pin/298363544078970034/"
-      },
-      {
-        "name": "method",
-        "required": false,
-        "description": "Paksa provider: direct, pindown (default otomatis berurutan)",
-        "example": "direct"
-      }
-    ],
-    "response": "json",
-    "description": "Download gambar / video Pinterest kualitas original.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://www.pinterest.com/pin/298363544078970034/",
-      "title": "Pinterest Pin",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
-      "type": "image",
-      "downloads": [
-        {
-          "quality": "Original Image",
-          "type": "image",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Threads Downloader",
-    "endpoint": "/api/v1/download/threads",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Threads",
-        "example": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7"
-      }
-    ],
-    "response": "json",
-    "description": "Download video / foto dari postingan Threads.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "threadster",
-      "source_url": "https://www.threads.net/@thenatureshub/post/CvsLZsqOzt7",
-      "title": "@threadster.app: We see the same moon, you and i.",
-      "thumbnail": "",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kb3..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Facebook Downloader V2",
-    "endpoint": "/api/v1/download/facebook-v2",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Facebook",
-        "example": "https://www.facebook.com/watch/?v=10153231379946729"
-      }
-    ],
-    "response": "json",
-    "description": "Download video Facebook (HD / SD) via SnapSave.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "snapsave",
-      "source_url": "https://www.facebook.com/watch/?v=10153231379946729",
-      "title": "Facebook Video",
-      "thumbnail": "",
-      "type": "video",
-      "downloads": [
-        {
-          "quality": "720p (HD)",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9kLn...",
-          "hasAudio": true,
-          "type": "video"
-        }
-      ]
-    }
-  },
-  {
-    "name": "Douyin Downloader",
-    "endpoint": "/api/v1/download/douyin",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Douyin",
-        "example": "https://v.douyin.com/o-P-4yQzt5c/"
-      }
-    ],
-    "response": "json",
-    "description": "Download video Douyin (TikTok China) tanpa watermark.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://v.douyin.com/o-P-4yQzt5c/",
-      "title": "Douyin Content",
-      "author": "喜欢粉色",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wNS...",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "HD No Watermark",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hd2..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Douyin Downloader V2 (Story)",
-    "endpoint": "/api/v1/download/douyin-downloader",
-    "filename": "douyin-downloader",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link video / story / foto Douyin (v.douyin.com, douyin.com, iesdouyin.com) atau TikTok",
-        "example": "https://www.douyin.com/video/7372484719365098803"
-      }
-    ],
-    "response": "json",
-    "description": "Download video & story Douyin tanpa watermark (HD, watermark, MP3, cover, foto). Semua link lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "Bilibili Downloader V2",
-    "endpoint": "/api/v1/download/bilibili-v2",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Bilibili",
-        "example": "https://www.bilibili.com/video/BV1xx411c7mD"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil link video Bilibili beserta judul, author, dan thumbnail.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://www.bilibili.com/video/BV1xx411c7mD",
-      "title": "字幕君交流场所",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pMC...",
-      "type": "video",
-      "author": {
-        "name": "碧诗",
-        "mid": 2
-      },
-      "downloads": [
-        {
-          "quality": "720p",
-          "type": "video",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91cG..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Pixiv Downloader",
-    "endpoint": "/api/v1/download/pixiv",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Pixiv",
-        "example": "https://www.pixiv.net/en/artworks/150068059"
-      }
-    ],
-    "response": "json",
-    "description": "Download ilustrasi Pixiv (semua halaman) kualitas original.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "ajax",
-      "source_url": "https://www.pixiv.net/en/artworks/150068059",
-      "title": "アーミヤ by Binato_Lulu",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn...",
-      "type": "image",
-      "author": {
-        "name": "Binato_Lulu",
-        "id": "4136449"
-      },
-      "downloads": [
-        {
-          "type": "image",
-          "quality": "Original",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9pLn..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "RedNote Downloader",
-    "endpoint": "/api/v1/download/rednote",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link RedNote",
-        "example": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9"
-      }
-    ],
-    "response": "json",
-    "description": "Download foto / video RedNote (Xiaohongshu).",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "direct",
-      "source_url": "https://www.rednote.com/discovery/item/6a6b303000000000320207f9",
-      "title": "jennie新歌mv法式盘发教程 一眼爱上！",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn...",
-      "type": "image",
-      "author": {
-        "name": "RedNote Creator"
-      },
-      "downloads": [
-        {
-          "type": "image",
-          "quality": "Photo",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zbn..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "Reddit Downloader",
-    "endpoint": "/api/v1/download/reddit",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link Reddit",
-        "example": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS"
-      }
-    ],
-    "response": "json",
-    "description": "Download video Reddit lengkap dengan audio.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "rapidsave",
-      "source_url": "https://www.reddit.com/r/indonesia/s/FhrWISKmrS",
-      "title": "Reddit Video",
-      "thumbnail": "",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "HD Video (with Audio)",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9zZC..."
-        }
-      ]
-    }
-  },
-  {
-    "name": "TeraBox Downloader",
-    "endpoint": "/api/v1/download/terabox",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link TeraBox",
-        "example": "https://www.terabox.com/s/1xxxxxxxxxxxxxxxxxxxxxx"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil link download langsung file TeraBox dari link share.",
-    "sample": {
-      "creator": "AyakaSync",
-      "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
-      "provider": "sechno",
-      "source_url": "https://www.terabox.com/s/1xxx",
-      "title": "video.mp4",
-      "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx",
-      "type": "video",
-      "downloads": [
-        {
-          "type": "video",
-          "quality": "Original",
-          "filename": "video.mp4",
-          "size": "120 MB",
-          "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "Media Proxy (server Ayaka)",
-    "endpoint": "/api/v1/download/proxy",
-    "filename": "scrapr",
-    "method": "GET",
-    "params": [
-      {
-        "name": "t",
-        "required": true,
-        "description": "Token link dari hasil endpoint Media / Resolver / Komik / Anime (otomatis ada di setiap url hasil)",
-        "example": ""
-      }
-    ],
-    "response": "file",
-    "description": "Semua link video, audio, gambar & file di hasil endpoint Media, Resolver, Komik, dan Anime otomatis lewat endpoint ini (server Ayaka sendiri + API key kamu). File di-stream langsung, halaman web di-redirect."
-  },
-  {
-    "name": "Play Channel (PTT)",
-    "endpoint": "/api/v1/download/playch",
-    "filename": "playch",
-    "method": "GET",
-    "params": [
-      {
-        "name": "query",
-        "required": true,
-        "description": "Judul lagu atau link YouTube. Hasil: voice note OGG Opus (mono 48 kHz) + waveform, siap dikirim bot sebagai PTT ke channel / chat WhatsApp",
-        "example": "nina feast"
-      },
-      {
-        "name": "direct",
-        "required": false,
-        "description": "true = langsung kirim file audio .ogg (waveform base64 di header X-Waveform)"
-      }
-    ],
-    "response": "json"
-  },
-  {
-    "name": "Freemake YouTube Downloader",
-    "endpoint": "/api/v1/download/freemake",
-    "filename": "freemake",
-    "method": "GET",
-    "params": [
-      {
-        "name": "url",
-        "required": true,
-        "description": "Link atau ID video YouTube (youtube.com, youtu.be, shorts, music.youtube.com)",
-        "example": "https://youtu.be/dQw4w9WgXcQ"
-      },
-      {
-        "name": "quality",
-        "required": false,
-        "description": "Kualitas yang dipilih untuk field download: 1080p, 720p, 360p, audio, 128kbps. Kosong = video terbaik yang ada suaranya",
-        "example": "360p"
-      },
-      {
-        "name": "step",
-        "required": false,
-        "description": "Paksa satu step Freemake: fwd1 atau fwd2 (default: coba keduanya + retry otomatis)"
-      }
-    ],
-    "response": "json",
-    "description": "Ambil info & link download video YouTube via Freemake. Semua link download lewat server Ayaka sendiri (base URL + API key kamu)."
-  },
-  {
-    "name": "Freemake Formats",
-    "endpoint": "/api/v1/download/freemake/formats",
-    "filename": "freemake",
-    "method": "GET",
-    "params": [],
-    "response": "json"
-  },
-  {
-    "name": "Dracinema Search",
-    "endpoint": "/api/v1/download/dracin/search",
-    "filename": "dracin",
-    "method": "GET",
-    "params": [
-      {
-        "name": "q",
-        "required": true,
-        "description": "Judul drama China yang dicari",
-        "example": "aku ratu"
-      },
-      {
-        "name": "page",
-        "required": false,
-        "description": "Halaman hasil (default 1)",
-        "example": "1"
-      }
-    ],
-    "response": "json",
-    "description": "Cari drama China sub Indo di Dracinema (id, judul, cover, sinopsis, jumlah episode)."
-  },
-  {
-    "name": "Dracinema Detail",
-    "endpoint": "/api/v1/download/dracin/detail",
-    "filename": "dracin",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID dari hasil search, slug, atau url /movie/...",
-        "example": "mahkota-cahaya-untuk-istri-apollo-ns-2064962492755087362"
-      }
-    ],
-    "response": "json",
-    "description": "Detail drama: judul, cover, sinopsis, genre, daftar episode, rekomendasi."
-  },
-  {
-    "name": "Dracinema Stream",
-    "endpoint": "/api/v1/download/dracin/stream",
-    "filename": "dracin",
-    "method": "GET",
-    "params": [
-      {
-        "name": "id",
-        "required": true,
-        "description": "ID / slug drama, atau url /play/<slug-id>/<ep>",
-        "example": "pd_7651946417832924176"
-      },
-      {
-        "name": "ep",
-        "required": false,
-        "description": "Nomor episode (default 1 atau dari url)",
-        "example": "1"
-      }
-    ],
-    "response": "json",
-    "description": "Link video (MP4/HLS) per episode lewat proxy server Ayaka (base URL + API key kamu). Episode login/VIP dibalas error, tanpa data palsu."
-  }
 ]

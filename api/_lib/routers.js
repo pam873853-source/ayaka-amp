@@ -1024,7 +1024,7 @@ var require_savetwt = __commonJS({
         if (!csrf) {
           throw new Error("Could not extract CSRF token from SaveTWT.");
         }
-        const { data: postJson2, headers: postHeaders } = await axios25.post(
+        const { data: postJson3, headers: postHeaders } = await axios25.post(
           "https://savetwt.com/download",
           new URLSearchParams({
             _token: csrf,
@@ -1044,12 +1044,12 @@ var require_savetwt = __commonJS({
             timeout: 1e4
           }
         );
-        if (!postJson2 || !postJson2.redirect) {
+        if (!postJson3 || !postJson3.redirect) {
           throw new Error(
-            postJson2?.message || "SaveTWT did not return a valid download redirect."
+            postJson3?.message || "SaveTWT did not return a valid download redirect."
           );
         }
-        let redirectUrl = postJson2.redirect;
+        let redirectUrl = postJson3.redirect;
         if (redirectUrl.startsWith("/")) {
           redirectUrl = "https://savetwt.com" + redirectUrl;
         }
@@ -1867,7 +1867,7 @@ var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
     var axios25 = __require("axios");
     var BASE23 = "https://spotisaver.net";
-    var UA34 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var UA35 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
       try {
@@ -1877,7 +1877,7 @@ var require_spotisaver = __commonJS({
         const id = match[2];
         const lang = "en";
         const r1 = await axios25.get(BASE23 + "/en1", {
-          headers: { "User-Agent": UA34 },
+          headers: { "User-Agent": UA35 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
@@ -1905,7 +1905,7 @@ var require_spotisaver = __commonJS({
           BASE23 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
-              "User-Agent": UA34,
+              "User-Agent": UA35,
               Accept: "application/json",
               Referer: BASE23 + "/en1",
               Cookie: cookies
@@ -1917,7 +1917,7 @@ var require_spotisaver = __commonJS({
           throw new Error("Failed to obtain request signature from Spotisaver.");
         }
         const reqHeaders = {
-          "User-Agent": UA34,
+          "User-Agent": UA35,
           Accept: "application/json",
           Referer: BASE23 + "/en1",
           Cookie: cookies
@@ -1999,7 +1999,7 @@ var require_spotisaver = __commonJS({
             BASE23 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
-                "User-Agent": UA34,
+                "User-Agent": UA35,
                 Accept: "application/json",
                 Referer: BASE23 + "/en1",
                 Cookie: cookies
@@ -2008,7 +2008,7 @@ var require_spotisaver = __commonJS({
             }
           );
           const dlHeaders = {
-            "User-Agent": UA34,
+            "User-Agent": UA35,
             "Content-Type": "application/json",
             Referer: BASE23 + "/en1",
             Cookie: cookies
@@ -3274,11 +3274,11 @@ var require_direct6 = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     function extractDouyinItemId(text2) {
       if (!text2 || typeof text2 !== "string") return null;
@@ -4142,11 +4142,11 @@ var require_rapidsave = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     async function resolveCanonicalUrl(url) {
       try {
@@ -4256,11 +4256,11 @@ var require_sechno = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     async function scrape(url) {
       try {
@@ -4344,11 +4344,11 @@ var require_sfile = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     function parseCookies(setCookieHeaders) {
       if (!setCookieHeaders) return "";
@@ -4482,11 +4482,11 @@ var require_mediafire = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     async function scrape(url) {
       try {
@@ -4574,11 +4574,11 @@ var require_unshorten = __commonJS({
     function extractCleanUrl(text2) {
       if (!text2 || typeof text2 !== "string") return "";
       const match = text2.match(/https?:\/\/[^\s]+/i);
-      let clean4 = match ? match[0] : text2.trim();
-      if (!clean4.startsWith("http://") && !clean4.startsWith("https://")) {
-        clean4 = "https://" + clean4;
+      let clean5 = match ? match[0] : text2.trim();
+      if (!clean5.startsWith("http://") && !clean5.startsWith("https://")) {
+        clean5 = "https://" + clean5;
       }
-      return clean4;
+      return clean5;
     }
     async function scrape(url, options2 = {}) {
       try {
@@ -5164,7 +5164,7 @@ var require_asurascans = __commonJS({
         };
       }
     }
-    async function search7(query2) {
+    async function search8(query2) {
       try {
         if (!query2 || typeof query2 !== "string") {
           throw new Error("Query is required.");
@@ -5263,7 +5263,7 @@ var require_asurascans = __commonJS({
     scrape.scrape = scrape;
     scrape.direct = scrape;
     scrape.api = scrape;
-    scrape.search = search7;
+    scrape.search = search8;
     scrape.getChapters = getChapters;
     module.exports = scrape;
   }
@@ -5448,7 +5448,7 @@ var require_mangabats = __commonJS({
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
     var axios25 = __require("axios");
-    var UA34 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    var UA35 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5465,7 +5465,7 @@ var require_mangadex = __commonJS({
         if (cleanUrl.includes("/title/")) {
           const listRes = await axios25.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
-            { headers: { "User-Agent": UA34 }, timeout: 1e4 }
+            { headers: { "User-Agent": UA35 }, timeout: 1e4 }
           );
           const latestCh = listRes.data?.data?.[0];
           if (!latestCh) {
@@ -5475,7 +5475,7 @@ var require_mangadex = __commonJS({
         }
         const chRes = await axios25.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
-          { headers: { "User-Agent": UA34 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA35 }, timeout: 1e4 }
         );
         const chData = chRes.data?.data;
         if (!chData) {
@@ -5500,7 +5500,7 @@ var require_mangadex = __commonJS({
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
         const atHomeRes = await axios25.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
-          { headers: { "User-Agent": UA34 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA35 }, timeout: 1e4 }
         );
         const atHome = atHomeRes.data;
         if (!atHome?.baseUrl || !atHome?.chapter?.data) {
@@ -5870,7 +5870,7 @@ var require_gogoanime = __commonJS({
         };
       }
     }
-    async function search7(query2) {
+    async function search8(query2) {
       try {
         if (!query2 || typeof query2 !== "string") {
           throw new Error("Query is required.");
@@ -5988,7 +5988,7 @@ var require_gogoanime = __commonJS({
     }
     scrape.scrape = scrape;
     scrape.direct = scrape;
-    scrape.search = search7;
+    scrape.search = search8;
     scrape.getEpisodes = getEpisodes;
     module.exports = scrape;
   }
@@ -6559,9 +6559,9 @@ async function viaSnapsave(url) {
 }
 async function viaFdown(url) {
   const headers3 = { "User-Agent": "Mozilla/5.0 (Android 10; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0", "Accept-Language": "id-ID" };
-  const home2 = await fetch("https://fdown.net", { headers: headers3, signal: AbortSignal.timeout(15e3) });
-  if (!home2.ok) throw new Error(`fdown HTTP ${home2.status}`);
-  const $h = cheerio.load(await home2.text());
+  const home4 = await fetch("https://fdown.net", { headers: headers3, signal: AbortSignal.timeout(15e3) });
+  if (!home4.ok) throw new Error(`fdown HTTP ${home4.status}`);
+  const $h = cheerio.load(await home4.text());
   const body = new URLSearchParams({
     URLz: url,
     token_v: String($h('input[name="token_v"]').val() || ""),
@@ -7511,8 +7511,8 @@ async function anichinDownload(req, res) {
   if (!isAnichin(url)) return fail9(res, 400, "URL harus link Anichin (contoh: https://anichin.moe/...)");
   try {
     const html2 = await getHtml(url);
-    const detail5 = parseDetail(html2, url);
-    return res.json({ status: true, result: { ...detail5, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
+    const detail6 = parseDetail(html2, url);
+    return res.json({ status: true, result: { ...detail6, scrapedAt: (/* @__PURE__ */ new Date()).toISOString() } });
   } catch (e) {
     return fail9(res, 500, e?.message || "Gagal mengambil detail Anichin");
   }
@@ -9019,8 +9019,8 @@ function rewrite(v, req, referer, key = "") {
     return o;
   }
   if (typeof v === "string" && /^https?:\\?\/\\?\//i.test(v)) {
-    const clean4 = v.replace(/\\\//g, "/");
-    return KEEP_KEYS.has(key) ? clean4 : proxyUrl2(req, clean4, referer);
+    const clean5 = v.replace(/\\\//g, "/");
+    return KEEP_KEYS.has(key) ? clean5 : proxyUrl2(req, clean5, referer);
   }
   return v;
 }
@@ -10146,7 +10146,7 @@ var makerFakegithub = png(async (req) => {
   const username = need2(q(req, "username"), "username", "ayakasync");
   const name = q(req, "name") || username;
   const repos = q(req, "repos") || "0";
-  const followers = q(req, "followers") || "0";
+  const followers2 = q(req, "followers") || "0";
   const bio = q(req, "bio") || "Passionate Developer & Creator. Building things for the web.";
   const av = imgParam(req);
   const avatar = av ? `<image href="${await toDataUri(await getBuffer(av), 160)}" x="40" y="40" width="80" height="80" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<text x="80" y="95" ${F} font-size="40" fill="#ffffff" text-anchor="middle" font-weight="bold">${esc(username.charAt(0).toUpperCase())}</text>`;
@@ -10159,7 +10159,7 @@ var makerFakegithub = png(async (req) => {
         <text x="140" y="95" ${F} font-size="18" fill="#8b949e">@${esc(cut(username, 30))}</text>
         <text x="140" y="130" ${F} font-size="14" fill="#c9d1d9">${esc(cut(bio, 60))}</text>
         <text x="140" y="170" ${F} font-size="14" fill="#c9d1d9"><tspan fill="#ffffff" font-weight="bold">${esc(repos)}</tspan> Repositories</text>
-        <text x="300" y="170" ${F} font-size="14" fill="#c9d1d9"><tspan fill="#ffffff" font-weight="bold">${esc(followers)}</tspan> Followers</text>
+        <text x="300" y="170" ${F} font-size="14" fill="#c9d1d9"><tspan fill="#ffffff" font-weight="bold">${esc(followers2)}</tspan> Followers</text>
         <line x1="20" y1="200" x2="580" y2="200" stroke="#30363d" stroke-width="1"/>
         <rect x="40" y="220" width="240" height="60" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
         <text x="55" y="245" ${F} font-size="14" fill="#58a6ff" font-weight="bold">awesome-project</text>
@@ -10285,7 +10285,7 @@ var makerIgprofile = png(async (req) => {
   const username = need2(q(req, "username"), "username", "ayakasync");
   const bio = q(req, "bio") || "";
   const name = q(req, "name") || username;
-  const posts = q(req, "posts", "postingan") || "0", followers = q(req, "followers", "pengikut") || "0", following = q(req, "following", "mengikuti") || "0";
+  const posts = q(req, "posts", "postingan") || "0", followers2 = q(req, "followers", "pengikut") || "0", following2 = q(req, "following", "mengikuti") || "0";
   let av;
   try {
     av = await toDataUri(await getBuffer(imgParam(req) || DEFAULT_AVATAR), 300);
@@ -10304,7 +10304,7 @@ var makerIgprofile = png(async (req) => {
         <path d="M ${W - 80} 62 h 40 M ${W - 80} 80 h 40 M ${W - 80} 98 h 40" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
         <circle cx="180" cy="300" r="142" fill="none" stroke="url(#ring)" stroke-width="10"/>
         ${av ? `<image href="${av}" x="50" y="170" width="260" height="260" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="180" cy="300" r="130" fill="#333"/>`}
-        ${st(480, posts, "postingan")}${st(720, followers, "pengikut")}${st(950, following, "mengikuti")}
+        ${st(480, posts, "postingan")}${st(720, followers2, "pengikut")}${st(950, following2, "mengikuti")}
         <text x="60" y="500" ${F} font-size="34" font-weight="bold" fill="#fff">${esc(cut(name, 40))}</text>
         ${bioLines.map((l, i) => `<text x="60" y="${552 + i * 44}" ${F} font-size="32" fill="#fff">${esc(l)}</text>`).join("")}
         <rect x="60" y="${H2 - 170}" width="470" height="80" rx="16" fill="#363636"/><text x="295" y="${H2 - 118}" ${F} font-size="30" font-weight="bold" fill="#fff" text-anchor="middle">Edit profil</text>
@@ -10480,10 +10480,10 @@ var stalkerTiktok = wrap(async (req, res) => {
 
 // router/sticker/scrape.ts
 import sharp from "sharp";
-function stickerExif(pack2, author) {
+function stickerExif(pack3, author) {
   const json = Buffer.from(JSON.stringify({
     "sticker-pack-id": `ayakasync-${Date.now()}`,
-    "sticker-pack-name": pack2,
+    "sticker-pack-name": pack3,
     "sticker-pack-publisher": author,
     "android-app-store-link": CHANNEL3,
     "ios-app-store-link": CHANNEL3,
@@ -12162,14 +12162,14 @@ function toNumber(s) {
   return Number.isFinite(n) ? Math.round(n * mul) : null;
 }
 async function stalk(input) {
-  const clean4 = parseUsername(input);
-  const { html: html2, url } = await fetchProfile(clean4);
+  const clean5 = parseUsername(input);
+  const { html: html2, url } = await fetchProfile(clean5);
   const desc = meta2(html2, "og:description");
   const fullDesc = meta2(html2, "description");
   const title = meta2(html2, "og:title");
   const image3 = meta2(html2, "og:image") || null;
   const stats = desc.match(COUNT) || fullDesc.match(COUNT);
-  const { xig, scope } = userScope(html2, clean4);
+  const { xig, scope } = userScope(html2, clean5);
   const num8 = (k) => xig && typeof xig[k] === "number" ? xig[k] : scope ? pick2(scope, new RegExp(`"${k}":(\\d+)`)) : null;
   const followerRaw = num8("follower_count"), followingRaw = num8("following_count"), postsRaw = num8("media_count");
   if (!stats && !xig && followerRaw === null) throw err3(404, "Profil tidak ditemukan atau tidak publik");
@@ -12196,7 +12196,7 @@ async function stalk(input) {
   return {
     data: {
       id: id || null,
-      username: xig && xig.username || clean4,
+      username: xig && xig.username || clean5,
       name: fullName || fallbackName || descName.trim() || null,
       bio,
       verified,
@@ -12624,8 +12624,8 @@ var nexSearch = (path5, ex) => wrap(async (req, res) => {
   const query2 = need5(q(req, "q", "query", "text"), "q", ex);
   const r = await nexray2(`${path5}?q=${encodeURIComponent(query2)}`);
   const MEDIA = /^(thumbnail|image|cover|artwork|preview|audio|download)$/i;
-  const clean4 = (v) => Array.isArray(v) ? v.map(clean4) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean4(x)])) : v;
-  const results = clean4(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
+  const clean5 = (v) => Array.isArray(v) ? v.map(clean5) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(author|creator|owner)$/i.test(k)).map(([k, x]) => [k, MEDIA.test(k) ? media(req, x, k + (/(audio|preview)/i.test(k) ? ".mp3" : ".jpg")) : clean5(x)])) : v;
+  const results = clean5(Array.isArray(r) ? r.slice(0, lim(req, 20, 50)) : r);
   return ok2(res, { query: query2, total: Array.isArray(results) ? results.length : 1, results });
 });
 var searchRoutes = {
@@ -14328,12 +14328,12 @@ var readBody = async (response) => {
   }
 };
 var apiError = (stage, response, data) => {
-  const detail5 = sanitize(data?.errors?.[0]?.message || data?.message || data?.error || "");
-  if (/captcha|recaptcha|challenge/i.test(detail5)) fail21("FREECONVERT_CAPTCHA", `Converter meminta captcha saat ${stage}`, { status: response.status });
-  if (response.status === 402 || /limit exceeded|daily operations/i.test(detail5)) fail21("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { status: response.status });
+  const detail6 = sanitize(data?.errors?.[0]?.message || data?.message || data?.error || "");
+  if (/captcha|recaptcha|challenge/i.test(detail6)) fail21("FREECONVERT_CAPTCHA", `Converter meminta captcha saat ${stage}`, { status: response.status });
+  if (response.status === 402 || /limit exceeded|daily operations/i.test(detail6)) fail21("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { status: response.status });
   if (response.status === 429) fail21("FREECONVERT_RATE_LIMITED", `Converter sedang dibatasi (rate limit) saat ${stage}`, { status: 429 });
-  if (response.status === 401 || response.status === 403) fail21("FREECONVERT_NOT_LIVE", `Akses guest ditolak saat ${stage} (${response.status})${detail5 ? `: ${detail5}` : ""}`, { status: response.status });
-  fail21(`FREECONVERT_${stage.toUpperCase()}_FAILED`, `Proses ${stage} gagal (${response.status})${detail5 ? `: ${detail5}` : ""}`, { status: response.status });
+  if (response.status === 401 || response.status === 403) fail21("FREECONVERT_NOT_LIVE", `Akses guest ditolak saat ${stage} (${response.status})${detail6 ? `: ${detail6}` : ""}`, { status: response.status });
+  fail21(`FREECONVERT_${stage.toUpperCase()}_FAILED`, `Proses ${stage} gagal (${response.status})${detail6 ? `: ${detail6}` : ""}`, { status: response.status });
 };
 var request = async (stage, url, init = {}, retries = 3) => {
   let lastError = null;
@@ -14380,8 +14380,8 @@ var normalizeInput = (input, options2) => {
   fail21("FREECONVERT_INVALID_INPUT", "Input harus URL publik http(s) atau file (base64)");
 };
 var identifierFor = (buffer, filename) => {
-  const clean4 = filename.replace(/[^0-9a-zA-Z_-]/g, "");
-  const short = clean4.length >= 40 ? `${clean4.slice(0, 20)}-${clean4.slice(-20)}` : clean4;
+  const clean5 = filename.replace(/[^0-9a-zA-Z_-]/g, "");
+  const short = clean5.length >= 40 ? `${clean5.slice(0, 20)}-${clean5.slice(-20)}` : clean5;
   return `${buffer.length}-${5e3 + Math.floor(Math.random() * 1e3)}-${short}.${extOf(filename) || "bin"}`;
 };
 var uploadFile = async (form, file, options2) => {
@@ -14456,13 +14456,13 @@ var runJob = async (tasks, uploads, options2) => {
   if (current.status !== "completed") {
     const failedTask = (current.tasks || []).find((item) => item.status === "failed");
     const code = sanitize(failedTask?.result?.errorCode || "");
-    const detail5 = sanitize(failedTask?.result?.msg || failedTask?.result?.message || "");
+    const detail6 = sanitize(failedTask?.result?.msg || failedTask?.result?.message || "");
     if (/out_of_conversion_minutes|daily_operations/i.test(code)) fail21("FREECONVERT_LIMIT", "Batas harian converter gratis sudah habis, coba lagi nanti", { errorCode: code });
-    if (/captcha/i.test(`${code} ${detail5}`)) fail21("FREECONVERT_CAPTCHA", "Converter meminta captcha", { errorCode: code });
+    if (/captcha/i.test(`${code} ${detail6}`)) fail21("FREECONVERT_CAPTCHA", "Converter meminta captcha", { errorCode: code });
     if (!current.status || current.status === "processing" || current.status === "created") {
       fail21("FREECONVERT_TIMEOUT", "Konversi terlalu lama (melebihi batas waktu server). Coba file yang lebih kecil.", { jobId: job.id });
     }
-    fail21("FREECONVERT_JOB_FAILED", `Konversi ${current.status}${code ? ` (${code})` : ""}${detail5 ? `: ${detail5}` : ""}`, { errorCode: code || null, status: current.status || null });
+    fail21("FREECONVERT_JOB_FAILED", `Konversi ${current.status}${code ? ` (${code})` : ""}${detail6 ? `: ${detail6}` : ""}`, { errorCode: code || null, status: current.status || null });
   }
   const exportTask = (current.tasks || []).find((item) => item.operation === "export/url") || (current.tasks || []).at(-1);
   const url = exportTask?.result?.url || exportTask?.output?.url;
@@ -14537,12 +14537,12 @@ var formats = async (operation = "convert", inputFormat, options2 = {}) => {
   const data = await readBody(response);
   if (!response.ok) apiError("formats", response, data);
   if (data.type === false) return { operation: op2, inputFormat: from, type: null, supported: false, defaultTarget: null, targetCount: 0, targets: [] };
-  const targets = Object.entries(data.targets || {}).flatMap(([category, list3]) => (list3 || []).map((item) => ({
+  const targets = Object.entries(data.targets || {}).flatMap(([category2, list3]) => (list3 || []).map((item) => ({
     name: item.name,
     slug: item.slug,
     ext: item.ext,
     type: item.type,
-    category,
+    category: category2,
     device: Boolean(item.device)
   })));
   return { operation: op2, inputFormat: from, type: data.type, supported: true, defaultTarget: data.defaultTarget || null, targetCount: targets.length, targets };
@@ -15048,8 +15048,8 @@ function makeHandler(fixedVersion) {
     if (!r.ok || data.status === false) {
       const msg = String(data.error || data.message || `HTTP ${r.status}`);
       const code = r.status === 429 || /limit|quota|kuota/i.test(msg) ? 429 : r.status === 401 || r.status === 403 ? 503 : r.status >= 400 && r.status < 500 ? 400 : 502;
-      const clean4 = code === 503 ? `Endpoint ${version} belum tersedia di server Ayaka (plan upstream tidak mencukupi).` : code === 429 ? "Kuota harian reaksi server sedang habis, coba lagi setelah 00:00 WITA." : msg.replace(/api-cloud\.my\.id/gi, "server").replace(/\/pricing/gi, "").trim();
-      return fail24(res, code, clean4 || "Gagal mengirim reaksi");
+      const clean5 = code === 503 ? `Endpoint ${version} belum tersedia di server Ayaka (plan upstream tidak mencukupi).` : code === 429 ? "Kuota harian reaksi server sedang habis, coba lagi setelah 00:00 WITA." : msg.replace(/api-cloud\.my\.id/gi, "server").replace(/\/pricing/gi, "").trim();
+      return fail24(res, code, clean5 || "Gagal mengirim reaksi");
     }
     const result = data.result && typeof data.result === "object" ? data.result : data.data && typeof data.data === "object" ? data.data : {};
     const sukses = num4(result.sukses, result.success, result.berhasil, result.terkirim, result.sent, result.count);
@@ -15440,17 +15440,17 @@ var GeneratorMail = class _GeneratorMail {
       if (!Array.isArray(data)) {
         throw new GeneratorMailError("Format respons domains tidak dikenal");
       }
-      const clean4 = [];
+      const clean5 = [];
       for (const item of data) {
         if (typeof item === "string") {
-          clean4.push({
+          clean5.push({
             ascii: item.toLowerCase(),
             display: item,
             idn: false,
             wc: ""
           });
         } else if (item && typeof item === "object" && item.ascii) {
-          clean4.push({
+          clean5.push({
             ascii: String(item.ascii).toLowerCase(),
             display: item.display || item.ascii,
             idn: Boolean(item.idn),
@@ -15458,9 +15458,9 @@ var GeneratorMail = class _GeneratorMail {
           });
         }
       }
-      this._domainsCache = clean4;
+      this._domainsCache = clean5;
       this._domainsCachedAt = Date.now();
-      return clean4;
+      return clean5;
     }
     throw new GeneratorMailError("Gagal mengambil daftar domain");
   }
@@ -15702,13 +15702,13 @@ ${bodyText}`);
     this._requireInbox();
     if (includeExisting) {
       for (const summary of await this.listMessages()) {
-        const detail5 = await this.getMessage(summary.id);
-        if (detail5.otp) {
+        const detail6 = await this.getMessage(summary.id);
+        if (detail6.otp) {
           return {
             email: this.email,
-            otp: detail5.otp,
-            otps: detail5.otps,
-            message: detail5
+            otp: detail6.otp,
+            otps: detail6.otps,
+            message: detail6
           };
         }
       }
@@ -15725,13 +15725,13 @@ ${bodyText}`);
       for (const summary of [...summaries].reverse()) {
         if (seen.has(summary.id)) continue;
         seen.add(summary.id);
-        const detail5 = await this.getMessage(summary.id);
-        if (detail5.otp) {
+        const detail6 = await this.getMessage(summary.id);
+        if (detail6.otp) {
           return {
             email: this.email,
-            otp: detail5.otp,
-            otps: detail5.otps,
-            message: detail5
+            otp: detail6.otp,
+            otps: detail6.otps,
+            message: detail6
           };
         }
       }
@@ -15744,8 +15744,8 @@ ${bodyText}`);
     }
   }
   async downloadAttachment(msgId, index = 1, outDir = ".") {
-    const detail5 = await this.getMessage(msgId);
-    const atts = detail5.attachments;
+    const detail6 = await this.getMessage(msgId);
+    const atts = detail6.attachments;
     if (index < 1 || index > atts.length) {
       throw new RangeError(`Pesan ${msgId} hanya punya ${atts.length} attachment`);
     }
@@ -17104,8 +17104,8 @@ async function download3(req, res) {
   const aw = it.video.aweme;
   const v = aw.video || {};
   const info4 = aw.paid_content_info || {};
-  const play = firstUrl(v.play_addr), dl = firstUrl(v.download_addr), nowm = firstUrl(v.download_no_watermark_addr);
-  if (!play && !dl && !nowm) throw err11(404, "URL video kosong");
+  const play = firstUrl(v.play_addr), dl = firstUrl(v.download_addr), nowm2 = firstUrl(v.download_no_watermark_addr);
+  if (!play && !dl && !nowm2) throw err11(404, "URL video kosong");
   const title = info4.collection_name || aw.desc || "pinedrama";
   const base = `ayaka_pinedrama_${String(title).replace(/[^\w]+/g, "_").replace(/^_|_$/g, "").slice(0, 60) || id}_ep${num8}`;
   const durMs = Number(v.duration || it.video.video_duration || 0);
@@ -17124,7 +17124,7 @@ async function download3(req, res) {
     height: v.height || 0,
     ratio: v.ratio || "",
     media: {
-      video: px(req, nowm || play || dl, `${base}.mp4`),
+      video: px(req, nowm2 || play || dl, `${base}.mp4`),
       play: px(req, play, `${base}.mp4`),
       download: px(req, dl, `${base}_wm.mp4`),
       cover: px(req, firstUrl(v.cover), `${base}.jpg`)
@@ -17188,13 +17188,13 @@ async function fetchText(url) {
     if (i < 2) await sleep10(1200 * (i + 1));
   }
   if (last) {
-    let detail5 = "";
+    let detail6 = "";
     try {
       const j = JSON.parse(last.text);
-      detail5 = j.message || j.error || "";
+      detail6 = j.message || j.error || "";
     } catch {
     }
-    throw err12(last.status === 404 ? 404 : 502, `BMKG HTTP ${last.status}${detail5 ? `: ${detail5}` : ""}`);
+    throw err12(last.status === 404 ? 404 : 502, `BMKG HTTP ${last.status}${detail6 ? `: ${detail6}` : ""}`);
   }
   throw err12(502, `Gagal menghubungi BMKG: ${netErr?.message || netErr}`);
 }
@@ -17906,22 +17906,22 @@ var catalog2 = async () => {
   const html2 = await getText("/");
   const tools2 = [];
   for (const section of html2.matchAll(/<section[^>]*id="([a-z]+)"[^>]*>([\s\S]*?)(?=<section[^>]*id=|<\/main>)/g)) {
-    const category = CATEGORIES2[section[1]];
-    if (!category) continue;
+    const category2 = CATEGORIES2[section[1]];
+    if (!category2) continue;
     for (const card2 of section[2].matchAll(/<a class="tc" href="\/([^"/]+)\/">([\s\S]*?)<\/a>/g)) {
       const name = clean3(card2[2].match(/class="tc-n">([\s\S]*?)<\/span>/)?.[1]).replace(/ New$/, "");
       const description = clean3(card2[2].match(/class="tc-d">([\s\S]*?)<\/span>/)?.[1]);
-      tools2.push({ slug: card2[1], name, description, category, categoryId: section[1], url: `${BASE18}/${card2[1]}/`, isNew: /class="[^"]*new/i.test(card2[2]) || />New</.test(card2[2]) });
+      tools2.push({ slug: card2[1], name, description, category: category2, categoryId: section[1], url: `${BASE18}/${card2[1]}/`, isNew: /class="[^"]*new/i.test(card2[2]) || />New</.test(card2[2]) });
     }
   }
-  const categories = Object.entries(CATEGORIES2).map(([id, name]) => ({ id, name, count: tools2.filter((tool2) => tool2.categoryId === id).length }));
-  catalogCache = { total: tools2.length, categories, tools: tools2 };
+  const categories2 = Object.entries(CATEGORIES2).map(([id, name]) => ({ id, name, count: tools2.filter((tool2) => tool2.categoryId === id).length }));
+  catalogCache = { total: tools2.length, categories: categories2, tools: tools2 };
   catalogAt = Date.now();
   return catalogCache;
 };
-var tools = async (category) => {
+var tools = async (category2) => {
   const data = await catalog2();
-  return category ? data.tools.filter((tool2) => tool2.categoryId === category || tool2.category.toLowerCase() === String(category).toLowerCase()) : data.tools;
+  return category2 ? data.tools.filter((tool2) => tool2.categoryId === category2 || tool2.category.toLowerCase() === String(category2).toLowerCase()) : data.tools;
 };
 var searchTools = async (query2) => {
   const needle = String(query2 || "").toLowerCase();
@@ -19985,6 +19985,751 @@ var winkFeatures = wrap21(async (_req, res) => send7(res, {
 }));
 var winkRoutes = { "wink": wink, "wink-progress": winkProgress, "wink-features": winkFeatures };
 
+// router/download/_capcut_lib.ts
+import { createHash } from "node:crypto";
+var APP = "CapCut";
+var WEB_APP_ID = 348188;
+var WEB2 = "https://www.capcut.com";
+var EDIT_API = "https://edit-api-sg.capcut.com";
+var EDIT_API_US = "https://web-edit-us-ttp2.us.capcut.com";
+var FEED_API = "https://feed-api.capcutapi.com";
+var PASSPORT_WEB_QUERY = `aid=${WEB_APP_ID}&account_sdk_source=web&sdk_version=2.1.10-tiktok`;
+var UA34 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AyakaSync/1.0";
+var NOT_LIVE_REASONS = {
+  renderTemplate: "cloud render with one replaced own-photo slot is only live for free templates (biz_vip_pay 0) with a caller-supplied SG-stack session; this template is Pro/premium or its premium status is unknown, so nothing was uploaded, no draft was saved and no render task was submitted",
+  saveDraft: "saving a draft with one replaced own-photo slot is only live for free templates (biz_vip_pay 0) with a caller-supplied SG-stack session; this template is Pro/premium or its premium status is unknown, so no assets were synced and no draft was saved",
+  downloadTemplateNoWatermark: "the clean origin video and editable template package are only served anonymously for free templates (biz_vip_pay 0); this template is Pro/premium or its premium status is unknown, so the no-watermark download is not live for it and no origin file was fetched",
+  templatePackage: "the editable template package and draft are only served anonymously for free templates (biz_vip_pay 0); this template is Pro/premium or its premium status is unknown, so the package is not live for it and no package file was fetched",
+  searchCreatorByUsername: "username search answers anonymously with an empty user list on both the web and app planes and the profile slug route only accepts the opaque public_id, so creators are reachable by public_id or numeric uid only"
+};
+var fail39 = (code, message, extra = {}) => {
+  throw Object.assign(new Error(message), { code, ...extra });
+};
+var prune = (value) => Array.isArray(value) ? value.map(prune) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, prune(item)]).filter(([, item]) => item !== void 0 && item !== null && item !== "" && !(Array.isArray(item) && !item.length))) : value;
+var int = (value) => Number.isFinite(Number(value)) && value !== "" && value !== null && value !== void 0 ? Number(value) : void 0;
+var positiveInt = (value) => {
+  const parsed = int(value);
+  return parsed > 0 ? parsed : void 0;
+};
+var iso = (epoch) => Number(epoch) > 0 ? new Date(Number(epoch) * 1e3).toISOString() : void 0;
+var clamp2 = (value, fallback, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(value)) || fallback));
+var cleanText2 = (value) => typeof value === "string" ? value.trim() || void 0 : void 0;
+var detailUrl = (id) => `${WEB2}/template-detail/${id}`;
+var requireTemplateId = (value) => {
+  const id = String(value ?? "").trim();
+  if (!/^\d{10,}$/.test(id)) fail39("CAPCUT_INVALID_INPUT", "template id must be a numeric CapCut template id");
+  return id;
+};
+var parseBigIds = (text2) => JSON.parse(text2.replace(/"(id|uid|web_uid|template_id|music_id|vid|pageID|pageId|package_id|task_id|asset_id|entry_id|file_id)":(\d{15,})/g, '"$1":"$2"'));
+async function request2(url, options2 = {}) {
+  let response;
+  try {
+    response = await fetch(url, { ...options2, headers: { "user-agent": UA34, ...options2.headers || {} }, signal: AbortSignal.timeout(3e4) });
+  } catch (error) {
+    fail39("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
+  }
+  if (response.status === 429) fail39("CAPCUT_RATE_LIMITED", `${new URL(url).hostname} returned HTTP 429; stop and back off before retrying`);
+  return response;
+}
+async function getText2(url) {
+  const response = await request2(url, { headers: { accept: "text/html" } });
+  const text2 = await response.text();
+  if (response.status === 404) fail39("CAPCUT_NOT_FOUND", `${new URL(url).pathname} returned HTTP 404`);
+  if (!response.ok) fail39("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}`);
+  return text2;
+}
+async function postJson2(url, body, headers3 = {}) {
+  const response = await request2(url, { method: "POST", headers: { accept: "application/json", "content-type": "application/json", ...headers3 }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  const text2 = await response.text();
+  if (!response.ok) fail39("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}: ${text2.slice(0, 120)}`);
+  try {
+    return parseBigIds(text2);
+  } catch {
+    fail39("CAPCUT_PARSE_ERROR", `${new URL(url).hostname} returned non-JSON`);
+  }
+}
+function routerData(html2) {
+  const match = html2.match(/id="__MODERN_ROUTER_DATA__"[^>]*>(\{[\s\S]*?\})<\/script>/);
+  if (!match) fail39("CAPCUT_PARSE_ERROR", "CapCut SSR page carried no __MODERN_ROUTER_DATA__ block");
+  try {
+    return JSON.parse(match[1]);
+  } catch {
+    fail39("CAPCUT_PARSE_ERROR", "CapCut SSR router data was not valid JSON");
+  }
+}
+var findKey = (value, key) => {
+  if (!value || typeof value !== "object") return void 0;
+  if (value[key] !== void 0 && value[key] !== null) return value[key];
+  for (const item of Object.values(value)) {
+    const found = findKey(item, key);
+    if (found !== void 0) return found;
+  }
+  return void 0;
+};
+function templateItem(item) {
+  const structured = item.structuredData || item.structured_data || {};
+  const creator = structured.creator || {};
+  const id = String(item.templateId || item.template_id || item.id || "");
+  return prune({
+    id: id || void 0,
+    title: cleanText2(item.title),
+    description: cleanText2(item.titleDesc || item.title_desc || item.desc),
+    url: id ? detailUrl(id) : void 0,
+    useCount: int(item.useCount ?? item.use_count ?? item.usageAmount ?? item.usage_amount),
+    likeCount: int(item.likeCount ?? item.like_count ?? item.likeAmount),
+    commentCount: int(item.commentCount ?? item.comment_count ?? item.commentAmount),
+    playCount: int(item.playAmount ?? item.play_amount),
+    durationMs: positiveInt(item.templateDuration ?? item.template_duration ?? item.duration),
+    slotCount: positiveInt(structured.clipsCount ?? item.segmentAmount ?? item.fragment_count),
+    aspectRatio: cleanText2(structured.aspectRatio || item.videoRatio || item.video_ratio),
+    coverWidth: positiveInt(item.coverWidth ?? item.cover_width),
+    coverHeight: positiveInt(item.coverHeight ?? item.cover_height),
+    coverUrl: cleanText2(item.coverUrl || item.cover_url),
+    previewUrl: cleanText2(item.videoUrl || item.video_url),
+    previewWatermark: "CapCut logo burned into the public preview video",
+    uploadedAt: iso(structured.uploadDate || item.createTime || item.create_time),
+    creatorName: cleanText2(creator.name || item.author?.name)
+  });
+}
+function kepItem(item, keyword) {
+  const mapped = templateItem(item);
+  const tokens = String(keyword || "").toLowerCase().split(/[^a-z0-9]+/).filter((token) => token.length > 2);
+  const haystack = `${mapped.title || ""} ${mapped.description || ""}`.toLowerCase();
+  return prune({ ...mapped, keywordMatched: tokens.length ? tokens.some((token) => haystack.includes(token)) : void 0 });
+}
+function relevance(templates) {
+  const keywordMatchedCount = templates.filter((item) => item.keywordMatched).length;
+  const relevanceNote = !templates.length ? void 0 : keywordMatchedCount === 0 ? "no returned title or hashtag matched the keyword; CapCut falls back to a trending list for unknown keywords, so treat this as trending, not search results" : keywordMatchedCount * 2 < templates.length ? `only ${keywordMatchedCount} of ${templates.length} returned titles or hashtags matched the keyword; CapCut search is semantic/trending-mixed, not strict keyword search, so check keywordMatched per item` : void 0;
+  return prune({ keywordMatchedCount, relevanceNote });
+}
+async function categories() {
+  const data = routerData(await getText2(`${WEB2}/template`));
+  const shelves = findKey(data, "videoTemplateLists") || [];
+  return prune({
+    source: `${WEB2}/template`,
+    categories: shelves.map((shelf) => prune({ id: shelf.tagId, name: cleanText2(shelf.tagName), url: shelf.href || `${WEB2}/template/${shelf.tagId}` }))
+  });
+}
+async function categoryTemplates(tag, options2 = {}) {
+  const slug = String(tag || "").trim().replace(/^\/+|\/+$/g, "");
+  if (!/^[a-z0-9][a-z0-9/-]*$/i.test(slug)) fail39("CAPCUT_INVALID_INPUT", "category tag must be a CapCut template tag slug such as anniversary");
+  const page2 = clamp2(options2.page, 1, 1, 1e3);
+  const data = routerData(await getText2(`${WEB2}/template/${slug}${page2 > 1 ? `?page=${page2}` : ""}`));
+  const resolved = findKey(data, "videoTemplateListResolved");
+  const list3 = resolved?.data?.videoTemplates || [];
+  const childPages = findKey(data, "childPages") || [];
+  return prune({
+    category: slug,
+    page: page2,
+    hasMore: resolved?.data?.hasMore,
+    childCategories: childPages.map((child) => prune({ name: cleanText2(child.keyword), url: child.canonicalPath ? `${WEB2}${child.canonicalPath}` : void 0 })),
+    templates: list3.map((item) => templateItem(item))
+  });
+}
+async function home2() {
+  const [shelves, trending] = await Promise.all([categories(), categoryTemplates("editors-pick")]);
+  return prune({ source: `${WEB2}/template`, categories: shelves.categories, trending: trending.templates, trendingHasMore: trending.hasMore });
+}
+async function kepPost(path5, body) {
+  const data = await postJson2(`${WEB2}${path5}?app_id=${WEB_APP_ID}`, body);
+  if (data.status !== void 0 && Number(data.status) !== 1e3) fail39("CAPCUT_API_ERROR", `CapCut KEP ${path5} returned status ${data.status}`);
+  return data.data || {};
+}
+async function relatedTemplates(templateId) {
+  const id = requireTemplateId(templateId);
+  const data = await kepPost("/kep/api/getTemplateRelatedKep", { templateId: id });
+  return prune({
+    templateId: id,
+    relatedKeywordPages: (data.pageInfoList || []).map((page2) => prune({
+      pageId: String(page2.pageID || page2.pageId || "") || void 0,
+      keyword: cleanText2(page2.keyword),
+      url: page2.canonicalPath ? `${WEB2}${page2.canonicalPath}` : void 0
+    }))
+  });
+}
+async function searchTemplates(keyword, options2 = {}) {
+  const query2 = cleanText2(keyword);
+  if (!query2) fail39("CAPCUT_INVALID_INPUT", "keyword is required");
+  const regionCode = cleanText2(options2.regionCode) || "US";
+  const language = cleanText2(options2.language) || "en";
+  const cursor = String(options2.cursor ?? "0");
+  let pageId = cleanText2(options2.pageId);
+  if (!pageId) {
+    const seed = await kepPost("/kep/api/getSimilarTemplates", { keyword: query2, tabs: ["video"], size: 1, regionCode, language });
+    const seedId = seed.videoTemplateList?.videoTemplates?.[0]?.templateId;
+    if (seedId) pageId = (await relatedTemplates(seedId)).relatedKeywordPages?.[0]?.pageId;
+  }
+  if (!pageId) fail39("CAPCUT_API_ERROR", "CapCut KEP search could not harvest a valid pageID for this keyword");
+  const data = await kepPost("/kep/api/getKepTemplateList", {
+    appID: WEB_APP_ID,
+    pageID: pageId,
+    regionCode,
+    language,
+    locale: cleanText2(options2.locale) || "en-US",
+    keyword: query2,
+    reqSource: 1,
+    selectedConditions: [],
+    cursor,
+    normalizedKeyword: query2.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+  });
+  const templates = (data.videoTemplates || []).map((item) => kepItem(item, query2));
+  return prune({
+    keyword: query2,
+    pageId,
+    cursor,
+    nextCursor: data.nextCursor !== void 0 ? String(data.nextCursor) : void 0,
+    hasMore: data.hasMore,
+    ...relevance(templates),
+    recommendPages: (data.recommendPages || []).map((page2) => prune({
+      pageId: String(page2.pageID || page2.pageId || "") || void 0,
+      keyword: cleanText2(page2.keyword),
+      url: page2.canonicalPath ? `${WEB2}${page2.canonicalPath}` : void 0
+    })),
+    templates
+  });
+}
+async function similarTemplates(keyword, options2 = {}) {
+  const query2 = cleanText2(keyword);
+  if (!query2) fail39("CAPCUT_INVALID_INPUT", "keyword is required");
+  const data = await postJson2(`${WEB2}/template-detail/api/similar-templates?app_id=${WEB_APP_ID}`, {
+    template_id: options2.templateId ? requireTemplateId(options2.templateId) : "",
+    region_code: (cleanText2(options2.regionCode) || "us").toLowerCase(),
+    keyword: query2,
+    tabs: "video",
+    language: cleanText2(options2.language) || "en",
+    cursor: String(options2.cursor ?? ""),
+    size: clamp2(options2.size, 10, 1, 50)
+  });
+  const list3 = data.data?.video_template_list?.video_template_list || [];
+  const templates = list3.map((item) => kepItem(item, query2));
+  return prune({
+    keyword: query2,
+    hasMore: data.data?.video_template_list?.has_more,
+    ...relevance(templates),
+    templates
+  });
+}
+async function resolveTemplateId(input) {
+  const value = String(input ?? "").trim();
+  if (/^\d{10,}$/.test(value)) return value;
+  const inUrl = value.match(/template-detail\/(?:[^/?#]+\/)?(\d{10,})/) || value.match(/[?&]template_id=(\d{10,})/);
+  if (inUrl) return inUrl[1];
+  if (/^https:\/\/(www\.)?capcut\.com\/(tv2|t)\//.test(value)) {
+    const response = await request2(value, { redirect: "manual", headers: { accept: "text/html" } });
+    const location2 = response.headers.get("location") || "";
+    const resolved = location2.match(/template-detail\/(?:[^/?#]+\/)?(\d{10,})/) || location2.match(/[?&]template_id=(\d{10,})/);
+    if (resolved) return resolved[1];
+    fail39("CAPCUT_NOT_FOUND", "CapCut share link did not resolve to a template id");
+  }
+  fail39("CAPCUT_INVALID_INPUT", "template id, template-detail URL, or capcut.com/tv2 share link is required");
+}
+async function templateDetail(input) {
+  const id = await resolveTemplateId(input);
+  const data = routerData(await getText2(detailUrl(id)));
+  const detail6 = findKey(data, "templateDetail");
+  if (!detail6 || String(detail6.templateId || "") !== id || !cleanText2(detail6.title)) {
+    fail39("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found or is region-locked`);
+  }
+  const recommend2 = findKey(data, "recommendList") || [];
+  return prune({
+    id,
+    title: cleanText2(detail6.title),
+    description: cleanText2(detail6.desc),
+    url: detailUrl(id),
+    deepLink: `capcut://template/detail?template_id=${id}`,
+    useTemplateUrl: `${WEB2}/login?redirect_url=${encodeURIComponent(`/editor-template?create_id=${id}&enter_from=main_btn`)}`,
+    useCount: int(detail6.usageAmount),
+    likeCount: int(detail6.likeAmount),
+    playCount: int(detail6.playAmount),
+    commentCount: int(detail6.commentAmount),
+    slotCount: int(detail6.segmentAmount),
+    durationMs: int(detail6.templateDuration),
+    aspectRatio: cleanText2(detail6.videoRatio),
+    videoWidth: int(detail6.videoWidth),
+    videoHeight: int(detail6.videoHeight),
+    coverUrl: cleanText2(detail6.coverUrl),
+    previewUrl: cleanText2(detail6.videoUrl),
+    previewWatermark: "CapCut logo burned into the public preview video",
+    capabilities: detail6.capabilityName || [],
+    language: cleanText2(detail6.ugcLang),
+    createdAt: iso(detail6.createTime),
+    creator: prune({
+      name: cleanText2(detail6.author?.name),
+      avatarUrl: cleanText2(detail6.author?.avatarUrl),
+      description: cleanText2(detail6.author?.description)
+    }),
+    relatedKeywordPages: (detail6.kepInfos || []).map((page2) => prune({
+      pageId: String(page2.pageId || page2.pageID || "") || void 0,
+      keyword: cleanText2(page2.keyword),
+      url: page2.canonicalPath ? `${WEB2}${page2.canonicalPath}` : void 0
+    })),
+    recommended: recommend2.map((item) => templateItem(item))
+  });
+}
+async function probeFile(url) {
+  try {
+    const response = await request2(url, { headers: { range: "bytes=0-0" } });
+    const contentType = response.headers.get("content-type") || void 0;
+    const range = response.headers.get("content-range") || "";
+    const sizeBytes = int(range.split("/")[1]) || int(response.headers.get("content-length"));
+    await response.arrayBuffer();
+    return { contentType, sizeBytes };
+  } catch {
+    return {};
+  }
+}
+async function previewDownload(input) {
+  const detail6 = await templateDetail(input);
+  if (!detail6.previewUrl) fail39("CAPCUT_NOT_FOUND", `CapCut template ${detail6.id} served no public preview video`);
+  const { contentType, sizeBytes } = await probeFile(detail6.previewUrl);
+  return prune({
+    id: detail6.id,
+    title: detail6.title,
+    label: "Template Preview Download (with CapCut watermark)",
+    watermark: true,
+    watermarkNote: "moving CapCut logo is burned into the preview pixels; this is not a no-watermark download",
+    previewUrl: detail6.previewUrl,
+    coverUrl: detail6.coverUrl,
+    format: "mp4",
+    contentType,
+    sizeBytes,
+    videoWidth: detail6.videoWidth,
+    videoHeight: detail6.videoHeight,
+    durationMs: detail6.durationMs,
+    slotCount: detail6.slotCount,
+    creatorName: detail6.creator?.name,
+    url: detail6.url,
+    deepLink: detail6.deepLink,
+    expiryNote: "signed CDN URL expires; refetch previewDownload instead of storing the URL"
+  });
+}
+function webSignHeaders(path5) {
+  const deviceTime = Math.floor(Date.now() / 1e3);
+  const sign3 = createHash("md5").update(`9e2c|${path5.slice(-7)}|7|5.8.0|${deviceTime}||11ac`).digest("hex");
+  return { loc: "sg", lan: "en", pf: "7", appvr: "5.8.0", tdid: "", "sign-ver": "1", "app-sdk-version": "48.0.0", "device-time": String(deviceTime), sign: sign3 };
+}
+async function signedPostRaw(host, path5, body, headers3 = {}) {
+  const data = await postJson2(`${host}${path5}`, body, { ...webSignHeaders(path5), ...headers3 });
+  if (String(data.ret) !== "0") fail39("CAPCUT_API_ERROR", `CapCut ${path5} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
+  return data;
+}
+async function signedPost(host, path5, body, headers3 = {}) {
+  const data = await signedPostRaw(host, path5, body, headers3);
+  return data.data || {};
+}
+var editPost = (path5, body) => signedPost(EDIT_API, path5, body);
+var feedPost = (path5, body) => signedPost(FEED_API, path5, body);
+async function ccWebTemplate(id) {
+  let lastError;
+  for (const host of [EDIT_API, EDIT_API_US]) {
+    try {
+      const data = await signedPost(host, "/lv/v1/cc_web/replicate/multi_get_templates", {
+        biz_id: null,
+        id: [id],
+        enter_from: "template_editor",
+        sdk_version: "180.0.0",
+        cc_web_version: 1
+      });
+      const item = (data.templates || []).find((entry) => String(entry.id) === id);
+      if (item) return item;
+      lastError = new Error("empty template list");
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  fail39("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found on the cc_web plane (${lastError?.message || "no response"})`);
+}
+function assertFreeTemplate(item, feature) {
+  if (item?.biz_vip_pay !== 0 && item?.biz_vip_pay !== "0") {
+    fail39("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+  }
+  return item;
+}
+async function freeTemplate(id, feature) {
+  return assertFreeTemplate(await ccWebTemplate(id), feature);
+}
+function assertFeedFreeTemplate(item, feature) {
+  if (!item || "biz_vip_pay" in item && item.biz_vip_pay !== 0 && item.biz_vip_pay !== "0") {
+    fail39("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+  }
+  let needPurchase;
+  try {
+    needPurchase = JSON.parse(item.sign_info?.json_str || "").capcut_commerce_info?.need_purchase;
+  } catch {
+    needPurchase = void 0;
+  }
+  if (needPurchase !== false) {
+    fail39("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item.biz_vip_pay, needPurchase });
+  }
+  return item;
+}
+async function downloadTemplateNoWatermark(input) {
+  const id = await resolveTemplateId(input);
+  const free = await freeTemplate(id, "downloadTemplateNoWatermark");
+  const data = await feedPost("/lv/v1/replicate/multi_get_templates", { id: [id] });
+  const item = assertFeedFreeTemplate((data.templates || []).find((entry) => String(entry.id) === id), "downloadTemplateNoWatermark");
+  await freeTemplate(id, "downloadTemplateNoWatermark");
+  const originUrl = cleanText2(item.origin_video_info?.video_url);
+  if (!originUrl) fail39("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no clean origin video anonymously`);
+  const { contentType, sizeBytes } = await probeFile(originUrl);
+  return prune({
+    id,
+    title: cleanText2(item.title || free.title),
+    label: "Template Download No Watermark (free template only)",
+    watermark: false,
+    premium: false,
+    bizVipPay: 0,
+    originUrl,
+    coverUrl: cleanText2(item.cover_url || free.cover_url),
+    format: "mp4",
+    contentType,
+    sizeBytes,
+    definition: cleanText2(item.origin_video_info?.play_addr?.definition),
+    bitrate: positiveInt(item.origin_video_info?.play_addr?.bitrate),
+    coverWidth: positiveInt(item.cover_width),
+    coverHeight: positiveInt(item.cover_height),
+    durationMs: positiveInt(item.duration),
+    slotCount: positiveInt(item.fragment_count),
+    useCount: int(item.usage_amount),
+    playCount: int(item.play_amount),
+    creatorName: cleanText2(item.author?.name),
+    creatorUsername: cleanText2(item.author?.unique_id),
+    url: detailUrl(id),
+    deepLink: `capcut://template/detail?template_id=${id}`,
+    note: "clean origin video of the template itself, served anonymously because the template is free; this is not a render with your replaced own-photo slot",
+    expiryNote: "signed CDN URL expires; refetch downloadTemplateNoWatermark instead of storing the URL"
+  });
+}
+var draftStringInfo = (value) => typeof value === "string" && value ? prune({
+  length: value.length,
+  entries: (() => {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.length : void 0;
+    } catch {
+      return void 0;
+    }
+  })()
+}) : void 0;
+async function templatePackage(input, options2 = {}) {
+  const id = await resolveTemplateId(input);
+  const free = assertFreeTemplate(await freeTemplate(id, "templatePackage"), "templatePackage");
+  const packageUrl = cleanText2(free.template_url);
+  if (!packageUrl) fail39("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no editable template package anonymously`);
+  const { contentType, sizeBytes } = await probeFile(packageUrl);
+  const draft = free.draft_parse_info || {};
+  return prune({
+    id,
+    title: cleanText2(free.title),
+    label: "Template Package (free template only)",
+    premium: false,
+    bizVipPay: 0,
+    packageUrl,
+    format: "zip",
+    contentType,
+    sizeBytes,
+    durationMs: positiveInt(free.duration),
+    slotCount: positiveInt(free.fragment_count),
+    useCount: int(free.usage_amount),
+    playCount: int(free.play_amount),
+    creatorName: cleanText2(free.author?.name),
+    creatorUsername: cleanText2(free.author?.unique_id),
+    url: detailUrl(id),
+    draftInfo: prune({
+      textSegmentCount: int(free.draft_seg_info?.text_seg_len),
+      videoSegmentCount: int(free.draft_seg_info?.video_seg_len),
+      fileInfo: draftStringInfo(draft.FileInfo),
+      localDraftInfo: draftStringInfo(draft.LocalDraftInfo),
+      totalDraft: prune({
+        draft: draftStringInfo(draft.TotalDraft?.Draft),
+        preload: draftStringInfo(draft.TotalDraft?.Preload),
+        materialList: draftStringInfo(draft.TotalDraft?.MaterialList)
+      })
+    }),
+    draft: options2.includeDraft ? prune({
+      fileInfo: cleanText2(draft.FileInfo),
+      localDraftInfo: cleanText2(draft.LocalDraftInfo),
+      totalDraft: prune({
+        draft: cleanText2(draft.TotalDraft?.Draft),
+        preload: cleanText2(draft.TotalDraft?.Preload),
+        materialList: cleanText2(draft.TotalDraft?.MaterialList)
+      })
+    }) : void 0,
+    note: "editable template package ZIP (template.json, materials, beats) plus draft info, served anonymously because the template is free; pass includeDraft to also return the raw draft JSON strings",
+    expiryNote: "signed package URL expires; refetch templatePackage instead of storing the URL"
+  });
+}
+async function transferId(uid) {
+  const value = String(uid ?? "").trim();
+  if (!/^\d{10,}$/.test(value)) fail39("CAPCUT_INVALID_INPUT", "uid must be a numeric CapCut creator uid");
+  const data = await editPost("/lv/v1/web/transfer_id", { uid: value });
+  if (!data.public_id) fail39("CAPCUT_NOT_FOUND", `CapCut uid ${value} did not resolve to a public_id`);
+  return prune({ uid: value, publicId: data.public_id, profileUrl: `${WEB2}/profile/${data.public_id}` });
+}
+function creatorRef(input) {
+  const value = String(input ?? "").trim();
+  const inUrl = value.match(/\/profile\/([A-Za-z0-9_-]{20,})/);
+  if (inUrl) return { public_id: inUrl[1] };
+  if (/^\d{10,}$/.test(value)) return { uid: value };
+  if (/^[A-Za-z0-9_-]{20,}$/.test(value)) return { public_id: value };
+  fail39("CAPCUT_INVALID_INPUT", "creator public_id, numeric uid, or capcut.com/profile URL is required; username lookup is not live");
+}
+async function creatorProfile(input) {
+  const ref = creatorRef(input);
+  const data = await editPost("/lv/v1/web/homepage/profile", ref);
+  if (!data.public_id && !data.uid) fail39("CAPCUT_NOT_FOUND", "CapCut creator was not found");
+  return prune({
+    uid: data.uid ? String(data.uid) : void 0,
+    publicId: data.public_id,
+    name: cleanText2(data.name),
+    avatarUrl: cleanText2(data.avatar_url),
+    description: cleanText2(data.description),
+    profileUrl: data.public_id ? `${WEB2}/profile/${data.public_id}` : void 0,
+    isCreator: data.is_creator,
+    isAppVideoCreator: data.is_app_video_creator,
+    isWebVideoCreator: data.is_web_video_creator,
+    isWebPicCreator: data.is_web_pic_creator,
+    accountStatus: int(data.account_status),
+    accountStatusName: Number(data.account_status) === 1 ? "active" : `status ${data.account_status}`,
+    isConnectUser: data.is_connect_user
+  });
+}
+async function resolveUid(input) {
+  const ref = creatorRef(input);
+  if (ref.uid) return ref.uid;
+  const profile = await creatorProfile(input);
+  if (!profile.uid) fail39("CAPCUT_NOT_FOUND", "CapCut creator public_id did not resolve to a numeric uid");
+  return profile.uid;
+}
+var creatorSummary = (user2) => prune({
+  uid: user2?.uid ? String(user2.uid) : void 0,
+  username: cleanText2(user2?.unique_id),
+  name: cleanText2(user2?.name),
+  avatarUrl: cleanText2(user2?.avatar_url),
+  description: cleanText2(user2?.description),
+  creatorLevel: int(user2?.creator_info?.level),
+  creatorLevelV2: int(user2?.creator_info?.level_v2),
+  creatorScore: int(user2?.creator_info?.score_v2),
+  isAgency: user2?.is_agency
+});
+async function followerCounts(input) {
+  const uid = await resolveUid(input);
+  const data = await feedPost("/lv/v1/homepage/profile", `{"uid":${uid}}`);
+  const user2 = data.user || {};
+  if (!user2.uid) fail39("CAPCUT_NOT_FOUND", `CapCut creator uid ${uid} was not found on the app profile plane`);
+  const statistics = data.user_statistics || {};
+  return prune({
+    ...creatorSummary(user2),
+    followerCount: int(user2.relation_info?.statistics?.follower_count),
+    followingCount: int(user2.relation_info?.statistics?.following_count),
+    statistics: prune({
+      templateCount: int(statistics.template_count),
+      workCount: int(statistics.work_count),
+      videoWorkCount: int(statistics.video_work_count),
+      likeCount: int(statistics.like_count),
+      favoriteCount: int(statistics.favorite_count),
+      replicateWorkCount: int(statistics.replicate_work_count),
+      effectCount: int(statistics.effect_count),
+      businessTemplateCount: int(statistics.business_template_count)
+    })
+  });
+}
+async function relationList(kind, input, options2 = {}) {
+  const uid = await resolveUid(input);
+  const cursor = String(options2.cursor ?? "0").trim();
+  if (!/^\d+$/.test(cursor)) fail39("CAPCUT_INVALID_INPUT", "cursor must be a non-negative integer cursor from the previous page");
+  const count = clamp2(options2.count, 20, 1, 20);
+  const data = await feedPost(`/lv/v1/relation/${kind}_list`, `{"uid":${uid},"count":${count},"cursor":${cursor}}`);
+  const users = (data.relation_list || []).map((entry) => creatorSummary(entry.user || entry));
+  return prune({
+    uid,
+    label: kind === "follower" ? "Follower List" : "Following List",
+    count: users.length,
+    hasMore: data.has_more,
+    nextCursor: data.next_cursor !== void 0 ? String(data.next_cursor) : void 0,
+    [kind === "follower" ? "followers" : "following"]: users
+  });
+}
+async function followerList(input, options2 = {}) {
+  return relationList("follower", input, options2);
+}
+async function followingList(input, options2 = {}) {
+  return relationList("following", input, options2);
+}
+async function creatorTemplates(input, options2 = {}) {
+  const ref = creatorRef(input);
+  const data = await editPost("/lv/v1/cc_web/homepage/profile/templates", {
+    cursor: String(options2.cursor ?? "0"),
+    count: 20,
+    uid: ref.uid || "",
+    public_id: ref.public_id || "",
+    status_list: [],
+    template_type_list: [1]
+  });
+  const templates = (data.templates || []).map((item) => prune({
+    id: String(item.id || "") || void 0,
+    title: cleanText2(item.title),
+    url: item.id ? detailUrl(String(item.id)) : void 0,
+    useCount: int(item.usage_amount),
+    likeCount: int(item.like_count),
+    favoriteCount: int(item.favorite_count),
+    shareCount: int(item.share_count),
+    playCount: int(item.play_amount),
+    durationMs: int(item.duration),
+    slotCount: int(item.fragment_count),
+    createdAt: iso(item.create_time)
+  }));
+  const author = data.templates?.[0]?.author || {};
+  return prune({
+    hasMore: data.has_more,
+    nextCursor: data.new_cursor ? String(data.new_cursor) : void 0,
+    creator: prune({
+      uid: author.web_uid ? String(author.web_uid) : void 0,
+      username: cleanText2(author.unique_id),
+      name: cleanText2(author.name),
+      creatorLevel: int(author.creator_info?.level),
+      creatorLevelV2: int(author.creator_info?.level_v2),
+      creatorScore: int(author.creator_info?.score_v2),
+      isAgency: author.is_agency
+    }),
+    templates
+  });
+}
+async function creatorShowcase(input, options2 = {}) {
+  const ref = creatorRef(input);
+  const data = await editPost("/lv/v1/cc_web/homepage/profile/show_case", {
+    cursor: String(options2.cursor ?? "0"),
+    count: 20,
+    uid: ref.uid || "",
+    public_id: ref.public_id || ""
+  });
+  const showcase = (data.show_case_list || []).map((item) => prune({
+    id: String(item.file_id || item.id || "") || void 0,
+    title: cleanText2(item.title || item.name),
+    createdAt: iso(item.create_time)
+  }));
+  return prune({
+    hasMore: data.has_more,
+    nextCursor: cleanText2(data.next_cursor),
+    showcase,
+    showcaseNote: showcase.length ? "showcase items are mapped defensively (id/title/createdAt); the non-empty showcase shape is not fully proven" : "showcase endpoint answered live with an empty list for this creator; showcase content is only present when the creator has showcase items"
+  });
+}
+async function stalkCreator(input, options2 = {}) {
+  const ref = creatorRef(input);
+  const transferred = ref.uid ? await transferId(ref.uid) : void 0;
+  const profileInput = transferred?.publicId || input;
+  const profile = await creatorProfile(profileInput);
+  const uid = profile.uid || ref.uid;
+  const [templates, showcase, counts] = await Promise.all([
+    creatorTemplates(profileInput, options2),
+    creatorShowcase(profileInput, options2),
+    uid ? followerCounts(uid) : Promise.resolve(void 0)
+  ]);
+  return prune({
+    profile: prune({
+      ...profile,
+      username: counts?.username || templates.creator?.username,
+      creatorLevel: counts?.creatorLevel ?? templates.creator?.creatorLevel,
+      creatorLevelV2: counts?.creatorLevelV2 ?? templates.creator?.creatorLevelV2,
+      creatorScore: counts?.creatorScore ?? templates.creator?.creatorScore,
+      isAgency: counts?.isAgency ?? templates.creator?.isAgency,
+      followerCount: counts?.followerCount,
+      followingCount: counts?.followingCount,
+      statistics: counts?.statistics
+    }),
+    transferId: transferred,
+    templates: templates.templates,
+    templatesHasMore: templates.hasMore,
+    templatesNextCursor: templates.nextCursor,
+    showcase: showcase.showcase,
+    showcaseHasMore: showcase.hasMore,
+    showcaseNote: showcase.showcaseNote
+  });
+}
+
+// router/download/capcut_ayaka.ts
+var SOURCE4 = "https://www.capcut.com/";
+var CODE = {
+  CAPCUT_INVALID_INPUT: 400,
+  CAPCUT_NOT_FOUND: 404,
+  CAPCUT_NOT_LIVE: 403,
+  CAPCUT_RATE_LIMITED: 429,
+  CAPCUT_NETWORK_ERROR: 502,
+  CAPCUT_API_ERROR: 502,
+  CAPCUT_PARSE_ERROR: 502
+};
+var MSG = {
+  CAPCUT_NOT_LIVE: "Template ini Pro / premium, jadi download tanpa watermark & paket template tidak tersedia. Gunakan /download/capcut-preview (dengan watermark).",
+  CAPCUT_RATE_LIMITED: "CapCut membatasi permintaan (HTTP 429), coba lagi beberapa saat lagi."
+};
+var fail40 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE4, message });
+var send8 = (res, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message: "Sukses", source: SOURCE4, result });
+var bad2 = (message) => Object.assign(new Error(message), { code: "CAPCUT_INVALID_INPUT" });
+var MEDIA_KEY = /(cover|preview|origin|package|avatar|download|play)Url$/i;
+function proxied(req, v, key = "") {
+  if (Array.isArray(v)) return v.map((x) => proxied(req, x, key));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, proxied(req, x, k)]));
+  if (typeof v === "string" && MEDIA_KEY.test(key) && /^https?:\/\//i.test(v)) return proxy(req, v, SOURCE4);
+  return v;
+}
+function clean4(v) {
+  if (Array.isArray(v)) return v.map(clean4);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !/^(note|expiryNote|watermarkNote|previewWatermark|label)$/.test(k)).map(([k, x]) => [k, clean4(x)]));
+  return v;
+}
+var wrap22 = (fn) => async (req, res) => {
+  try {
+    return send8(res, proxied(req, clean4(await fn(req))));
+  } catch (e) {
+    const code = CODE[e?.code] || (e?.name === "TimeoutError" ? 504 : 500);
+    return fail40(res, code, MSG[e?.code] || e?.message || "Gagal mengambil data CapCut");
+  }
+};
+var need11 = (req, label, ...names) => {
+  const v = q(req, ...names);
+  if (!v) throw bad2(`Parameter '${names[0]}' wajib diisi (${label})`);
+  return v;
+};
+var tplInput = (req) => need11(req, "link template CapCut / ID template / link share capcut.com/t/...", "url", "id", "link");
+var creatorInput = (req) => need11(req, "UID angka atau public_id / link profil kreator CapCut", "id", "uid", "url");
+var nowm = wrap22((req) => downloadTemplateNoWatermark(tplInput(req)));
+var preview = wrap22((req) => previewDownload(tplInput(req)));
+var pack2 = wrap22((req) => templatePackage(tplInput(req), { includeDraft: /^(1|true|ya)$/i.test(q(req, "draft")) }));
+var search7 = wrap22((req) => searchTemplates(need11(req, "kata kunci", "q", "query", "keyword"), {
+  cursor: q(req, "cursor") || "0",
+  pageId: q(req, "pageId", "page_id") || void 0,
+  regionCode: q(req, "region") || void 0,
+  language: q(req, "lang") || void 0
+}));
+var similar = wrap22((req) => similarTemplates(need11(req, "kata kunci", "q", "query", "keyword"), {
+  templateId: q(req, "templateId", "template_id") || void 0,
+  size: Number(q(req, "size")) || 10,
+  regionCode: q(req, "region") || void 0,
+  language: q(req, "lang") || void 0
+}));
+var detail5 = wrap22((req) => templateDetail(tplInput(req)));
+var related = wrap22((req) => relatedTemplates(need11(req, "ID template CapCut", "id", "templateId")));
+var category = wrap22(async (req) => {
+  const tag = q(req, "tag", "category");
+  if (!tag) return categories();
+  return categoryTemplates(tag, { page: Number(q(req, "page")) || 1 });
+});
+var home3 = wrap22(() => home2());
+var stalk3 = wrap22((req) => stalkCreator(creatorInput(req), { cursor: q(req, "cursor") || void 0 }));
+var followers = wrap22((req) => followerList(creatorInput(req), { cursor: q(req, "cursor") || void 0 }));
+var following = wrap22((req) => followingList(creatorInput(req), { cursor: q(req, "cursor") || void 0 }));
+var capcutDownloadRoutes = { "capcut-nowm": nowm, "capcut-preview": preview, "capcut-package": pack2 };
+var capcutSearchRoutes = {
+  "capcut-template": search7,
+  "capcut-similar": similar,
+  "capcut-detail": detail5,
+  "capcut-related": related,
+  "capcut-category": category,
+  "capcut-home": home3
+};
+var capcutStalkRoutes = { "capcut": stalk3, "capcut-followers": followers, "capcut-following": following };
+
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routers = {
@@ -20027,6 +20772,9 @@ var routers = {
   ...prefixed("search", ebookRoutes),
   ...prefixed("search", applemusicRoutes),
   ...prefixed("tools", winkRoutes),
+  ...prefixed("download", capcutDownloadRoutes),
+  ...prefixed("search", capcutSearchRoutes),
+  ...prefixed("stalker", capcutStalkRoutes),
   //@@SPREADS@@
   "ai/ayaka": ayakaHandler,
   "ai/duckai": duckai,

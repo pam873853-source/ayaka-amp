@@ -325,5 +325,85 @@
                 "profilePictureOriginal": "https://scontent-iad6-1.cdninstagram.com/v/t51.2885-19/..."
             }
         }
+    },
+    {
+        "name": "CapCut Stalk Creator",
+        "endpoint": "/api/v1/stalker/capcut",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "UID angka atau public_id / link profil kreator CapCut",
+                "example": "7153509546257744897"
+            }
+        ],
+        "response": "json",
+        "description": "Profil kreator CapCut: nama, username, bio, level kreator, followers, following, statistik, daftar template & showcase. Avatar & cover lewat proxy server Ayaka.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Sukses",
+            "source": "https://www.capcut.com/",
+            "result": {
+                "profile": {
+                    "uid": "7153509546257744897",
+                    "name": "Emmanuel Simms",
+                    "username": "OverTymeSimms",
+                    "avatarUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                    "creatorLevelV2": 2,
+                    "followerCount": 20,
+                    "followingCount": 32,
+                    "statistics": {
+                        "templateCount": 103
+                    }
+                },
+                "templates": []
+            }
+        }
+    },
+    {
+        "name": "CapCut Followers",
+        "endpoint": "/api/v1/stalker/capcut-followers",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "UID angka atau public_id / link profil kreator CapCut",
+                "example": "7153509546257744897"
+            },
+            {
+                "name": "cursor",
+                "required": false,
+                "description": "Cursor halaman berikutnya (nextCursor dari hasil sebelumnya)"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar followers kreator CapCut (pakai cursor untuk halaman berikutnya)."
+    },
+    {
+        "name": "CapCut Following",
+        "endpoint": "/api/v1/stalker/capcut-following",
+        "filename": "capcut_ayaka",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "UID angka atau public_id / link profil kreator CapCut",
+                "example": "7153509546257744897"
+            },
+            {
+                "name": "cursor",
+                "required": false,
+                "description": "Cursor halaman berikutnya (nextCursor dari hasil sebelumnya)"
+            }
+        ],
+        "response": "json",
+        "description": "Daftar following kreator CapCut (pakai cursor untuk halaman berikutnya)."
     }
 ]
