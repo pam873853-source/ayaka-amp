@@ -2049,27 +2049,76 @@
             }
         ],
         "response": "json",
-        "description": "Upload gambar, video, audio, dokumen, arsip, apk dan file lain ke Chalxz Uploader lewat server Ayaka. Hasil berupa link file permanen (url untuk dibuka, downloadUrl untuk unduh langsung) plus proxyUrl lewat server Ayaka.",
+        "description": "Upload gambar, video, audio, dokumen, arsip, apk dan file lain ke Chalxz Uploader lewat server Ayaka. Hasil berupa link files.chalxz.my.id plus proxyUrl lewat server Ayaka. Masa simpan file mengikuti pengaturan server Chalxz (lihat field expiry).",
         "sample": {
             "status": true,
             "creator": "AyakaSync",
             "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
             "source": "https://uploader.chalxz.my.id/",
-            "message": "1 file berhasil diupload",
+            "message": "1 file berhasil diupload ke Chalxz",
             "result": {
                 "totalFiles": 1,
-                "totalBytes": 10380,
-                "totalSize": "10.14 KB",
+                "totalBytes": 13504,
+                "totalSize": "13.19 KB",
+                "maxFileMB": 25,
+                "expiry": "72 jam",
                 "files": [
                     {
-                        "id": "70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
-                        "name": "javascript.png",
-                        "size": 10380,
-                        "sizeFormatted": "10.14 KB",
+                        "id": "b439f0ee-5d17-4d1a-9740-fd59371489d1",
+                        "name": "googlelogo_color_272x92dp.png",
+                        "size": 13504,
+                        "sizeFormatted": "13.19 KB",
                         "mime": "image/png",
-                        "uploadedAt": "2026-12-24T11:44:25.967Z",
-                        "url": "https://files.chalxz.my.id/f/70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
-                        "downloadUrl": "https://files.chalxz.my.id/d/70d4231d-e8aa-4bdf-ae4e-84ee990630ef",
+                        "url": "https://files.chalxz.my.id/f/b439f0ee-5d17-4d1a-9740-fd59371489d1",
+                        "expiresAt": "2026-12-28T11:51:48.332+00:00",
+                        "proxyUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "name": "Uploader Chalxz",
+        "endpoint": "/api/v1/tools/uploader-chalxz",
+        "filename": "uploader-chalxz",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link file publik, bisa banyak dipisah koma (maks 20 file, per file maks sesuai batas server Chalxz, saat ini 25 MB). Bisa juga POST JSON { file: base64, filename }, POST JSON { files: [{ file|url, filename }] }, atau multipart/form-data (base64/multipart maks ±4 MB karena batas body Vercel)",
+                "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file, untuk banyak file pisahkan dengan koma sesuai urutan url (ekstensi otomatis)",
+                "example": "logo-google"
+            }
+        ],
+        "response": "json",
+        "description": "Upload media (gambar, video, audio, dokumen, stiker, dll) jadi link files.chalxz.my.id lewat server Ayaka, memakai alur upload Chalxz terbaru (create → storage → complete). Hasil: url publik, expiresAt, dan proxyUrl lewat server Ayaka.",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "source": "https://uploader.chalxz.my.id/",
+            "message": "1 file berhasil diupload ke Chalxz",
+            "result": {
+                "totalFiles": 1,
+                "totalBytes": 13504,
+                "totalSize": "13.19 KB",
+                "maxFileMB": 25,
+                "expiry": "72 jam",
+                "files": [
+                    {
+                        "id": "b439f0ee-5d17-4d1a-9740-fd59371489d1",
+                        "name": "googlelogo_color_272x92dp.png",
+                        "size": 13504,
+                        "sizeFormatted": "13.19 KB",
+                        "mime": "image/png",
+                        "url": "https://files.chalxz.my.id/f/b439f0ee-5d17-4d1a-9740-fd59371489d1",
+                        "expiresAt": "2026-12-28T11:51:48.332+00:00",
                         "proxyUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
                     }
                 ]

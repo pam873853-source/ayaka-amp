@@ -420,8 +420,8 @@ var require_tikdownloader = __commonJS({
           "curl",
           args,
           { maxBuffer: 10 * 1024 * 1024, timeout: 15e3 },
-          (err20, stdout) => {
-            if (err20) return reject(err20);
+          (err21, stdout) => {
+            if (err21) return reject(err21);
             try {
               const json = JSON.parse(stdout);
               resolve3(json);
@@ -521,10 +521,10 @@ var require_tikdownloader = __commonJS({
             downloads
           }
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message || "Failed to scrape TikTok via TikDownloader."
+          message: err21.message || "Failed to scrape TikTok via TikDownloader."
         };
       }
     }
@@ -822,10 +822,10 @@ var require_snapsave = __commonJS({
           }
         }
         throw new Error("No download links found from SnapSave.");
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message || "Failed to scrape Instagram via SnapSave."
+          message: err21.message || "Failed to scrape Instagram via SnapSave."
         };
       }
     }
@@ -1338,9 +1338,9 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE24 = "https://spotimate.app";
+        const BASE25 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios25.get(BASE24 + "/en1", {
+        const r1 = await axios25.get(BASE25 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
@@ -1348,15 +1348,15 @@ ${v}\r
         let token = "";
         try {
           const vRes = await axios25.post(
-            BASE24 + "/api/userverify",
+            BASE25 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE24 + "/en1",
-                Origin: BASE24,
+                Referer: BASE25 + "/en1",
+                Origin: BASE25,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1369,14 +1369,14 @@ ${v}\r
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
         const { data: actRes, headers: actHeaders } = await axios25.post(
-          BASE24 + "/action",
+          BASE25 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE24 + "/en1",
-              Origin: BASE24,
+              Referer: BASE25 + "/en1",
+              Origin: BASE25,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1433,14 +1433,14 @@ ${v}\r
               token: firstTrack.trackToken
             });
             const { data: dlRes } = await axios25.post(
-              BASE24 + "/action/track",
+              BASE25 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE24 + "/en1",
-                  Origin: BASE24,
+                  Referer: BASE25 + "/en1",
+                  Origin: BASE25,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1473,7 +1473,7 @@ ${v}\r
               type: "mp3",
               title: label,
               trackIndex: i + 1,
-              url: BASE24 + "/action"
+              url: BASE25 + "/action"
             });
           });
         }
@@ -1499,10 +1499,10 @@ ${v}\r
           status: true,
           result
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message || "Failed to scrape Spotify via Spotmate."
+          message: err21.message || "Failed to scrape Spotify via Spotmate."
         };
       }
     }
@@ -1537,9 +1537,9 @@ ${v}\r
     async function scrape(url) {
       try {
         const cleanUrl = url.trim().split("?")[0];
-        const BASE24 = "https://spotimate.app";
+        const BASE25 = "https://spotimate.app";
         const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
-        const r1 = await axios25.get(BASE24 + "/en1", {
+        const r1 = await axios25.get(BASE25 + "/en1", {
           headers: { "User-Agent": ua, Accept: "*/*" },
           timeout: 1e4
         });
@@ -1547,15 +1547,15 @@ ${v}\r
         let token = "";
         try {
           const vRes = await axios25.post(
-            BASE24 + "/api/userverify",
+            BASE25 + "/api/userverify",
             "url=" + encodeURIComponent(cleanUrl),
             {
               headers: {
                 "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
                 "User-Agent": ua,
                 "X-Requested-With": "XMLHttpRequest",
-                Referer: BASE24 + "/en1",
-                Origin: BASE24,
+                Referer: BASE25 + "/en1",
+                Origin: BASE25,
                 Cookie: cookies
               },
               timeout: 8e3
@@ -1568,14 +1568,14 @@ ${v}\r
         }
         const actMp = createMultipartBody({ url: cleanUrl, cftoken: token });
         const { data: actRes, headers: actHeaders } = await axios25.post(
-          BASE24 + "/action",
+          BASE25 + "/action",
           actMp.body,
           {
             headers: {
               "Content-Type": actMp.contentType,
               "User-Agent": ua,
-              Referer: BASE24 + "/en1",
-              Origin: BASE24,
+              Referer: BASE25 + "/en1",
+              Origin: BASE25,
               Cookie: cookies
             },
             timeout: 15e3
@@ -1629,14 +1629,14 @@ ${v}\r
               token: firstTrack.trackToken
             });
             const { data: dlRes } = await axios25.post(
-              BASE24 + "/action/track",
+              BASE25 + "/action/track",
               trackMp.body,
               {
                 headers: {
                   "Content-Type": trackMp.contentType,
                   "User-Agent": ua,
-                  Referer: BASE24 + "/en1",
-                  Origin: BASE24,
+                  Referer: BASE25 + "/en1",
+                  Origin: BASE25,
                   Cookie: cookies
                 },
                 timeout: 15e3
@@ -1669,7 +1669,7 @@ ${v}\r
               type: "audio",
               title: label,
               trackIndex: i + 1,
-              url: BASE24 + "/action"
+              url: BASE25 + "/action"
             });
           });
         }
@@ -1683,10 +1683,10 @@ ${v}\r
             downloads
           }
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message || "Failed to scrape Spotify via SoundLoaders."
+          message: err21.message || "Failed to scrape Spotify via SoundLoaders."
         };
       }
     }
@@ -1866,8 +1866,8 @@ var require_spotidown = __commonJS({
 var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
     var axios25 = __require("axios");
-    var BASE24 = "https://spotisaver.net";
-    var UA36 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var BASE25 = "https://spotisaver.net";
+    var UA37 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
       try {
@@ -1876,8 +1876,8 @@ var require_spotisaver = __commonJS({
         const type = match[1];
         const id = match[2];
         const lang = "en";
-        const r1 = await axios25.get(BASE24 + "/en1", {
-          headers: { "User-Agent": UA36 },
+        const r1 = await axios25.get(BASE25 + "/en1", {
+          headers: { "User-Agent": UA37 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
@@ -1902,12 +1902,12 @@ var require_spotisaver = __commonJS({
         sigParams.set(wire.action_param, wire.actions["get_playlist"]);
         sigParams.set(wire.ctx_param, b64);
         const rSig = await axios25.get(
-          BASE24 + sigConfig.endpoint + "?" + sigParams.toString(),
+          BASE25 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
-              "User-Agent": UA36,
+              "User-Agent": UA37,
               Accept: "application/json",
-              Referer: BASE24 + "/en1",
+              Referer: BASE25 + "/en1",
               Cookie: cookies
             },
             timeout: 1e4
@@ -1917,15 +1917,15 @@ var require_spotisaver = __commonJS({
           throw new Error("Failed to obtain request signature from Spotisaver.");
         }
         const reqHeaders = {
-          "User-Agent": UA36,
+          "User-Agent": UA37,
           Accept: "application/json",
-          Referer: BASE24 + "/en1",
+          Referer: BASE25 + "/en1",
           Cookie: cookies
         };
         reqHeaders[wire.sig_header] = rSig.data.token;
         reqHeaders[wire.exp_header] = String(rSig.data.exp);
         const rPlay = await axios25.get(
-          BASE24 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
+          BASE25 + `/api/get_playlist.php?id=${id}&type=${type}&lang=${lang}`,
           {
             headers: reqHeaders,
             timeout: 15e3
@@ -1951,7 +1951,7 @@ var require_spotisaver = __commonJS({
           {
             type: "audio",
             quality: "320kbps",
-            url: `${BASE24}/api/download_track.php?id=${first.id}`
+            url: `${BASE25}/api/download_track.php?id=${first.id}`
           }
         ];
         if (thumbnail) {
@@ -1996,27 +1996,27 @@ var require_spotisaver = __commonJS({
           dlSigParams.set(wire.action_param, wire.actions["download_track"]);
           dlSigParams.set(wire.ctx_param, b64Dl);
           const rDlSig = await axios25.get(
-            BASE24 + sigConfig.endpoint + "?" + dlSigParams.toString(),
+            BASE25 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
-                "User-Agent": UA36,
+                "User-Agent": UA37,
                 Accept: "application/json",
-                Referer: BASE24 + "/en1",
+                Referer: BASE25 + "/en1",
                 Cookie: cookies
               },
               timeout: 1e4
             }
           );
           const dlHeaders = {
-            "User-Agent": UA36,
+            "User-Agent": UA37,
             "Content-Type": "application/json",
-            Referer: BASE24 + "/en1",
+            Referer: BASE25 + "/en1",
             Cookie: cookies
           };
           dlHeaders[wire.sig_header] = rDlSig.data.token;
           dlHeaders[wire.exp_header] = String(rDlSig.data.exp);
           const rDl = await axios25.post(
-            BASE24 + "/api/download_track.php",
+            BASE25 + "/api/download_track.php",
             {
               track: target,
               download_dir: "downloads",
@@ -2037,10 +2037,10 @@ var require_spotisaver = __commonJS({
           status: true,
           result
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message || "Failed to scrape Spotify via Spotisaver."
+          message: err21.message || "Failed to scrape Spotify via Spotisaver."
         };
       }
     }
@@ -2380,19 +2380,19 @@ var require_klickaud = __commonJS({
             response.data.on("end", () => {
               if (!found) resolve3({ status: false, message: "SSE stream ended without download URL." });
             });
-            response.data.on("error", (err20) => {
-              if (!found) resolve3({ status: false, message: err20.message });
+            response.data.on("error", (err21) => {
+              if (!found) resolve3({ status: false, message: err21.message });
             });
-          }).catch((err20) => resolve3({ status: false, message: err20.message }));
+          }).catch((err21) => resolve3({ status: false, message: err21.message }));
         });
-      } catch (err20) {
+      } catch (err21) {
         try {
           const direct = require_direct3();
           const fallback = await direct.scrape(url);
           if (fallback.status && fallback.result) return fallback;
         } catch (_) {
         }
-        return { status: false, message: err20.message };
+        return { status: false, message: err21.message };
       }
     }
     module.exports = { scrape };
@@ -2800,10 +2800,10 @@ var require_pindown = __commonJS({
         const { data: homeHtml, headers: homeHeaders } = await client2.get("/");
         const $home = cheerio10.load(homeHtml);
         const cfgVal = $home("input[data-challenge-config]").attr("value") || $home("input[data-challenge-config]").val();
-        let config = { seedParts: ["PinDown.io", ":browser:", "challenge:v1"], lang: "en" };
+        let config2 = { seedParts: ["PinDown.io", ":browser:", "challenge:v1"], lang: "en" };
         if (cfgVal) {
           try {
-            config = { ...config, ...JSON.parse(cfgVal) };
+            config2 = { ...config2, ...JSON.parse(cfgVal) };
           } catch (_) {
           }
         }
@@ -2814,7 +2814,7 @@ var require_pindown = __commonJS({
           {
             headers: {
               "Content-Type": "application/json",
-              "X-Form-Language": config.lang || "en",
+              "X-Form-Language": config2.lang || "en",
               "X-Requested-With": "XMLHttpRequest",
               Cookie: homeCookies
             }
@@ -2824,7 +2824,7 @@ var require_pindown = __commonJS({
         if (!id || !p) {
           throw new Error("Could not acquire challenge token from pindown.io.");
         }
-        const key = crypto11.createHash("sha256").update(config.seedParts.join("") + ":" + id).digest();
+        const key = crypto11.createHash("sha256").update(config2.seedParts.join("") + ":" + id).digest();
         const bytes = Buffer.from(p, "base64");
         const decipher = crypto11.createDecipheriv("aes-256-cbc", key, bytes.slice(0, 16));
         const challenge = JSON.parse(
@@ -2855,7 +2855,7 @@ var require_pindown = __commonJS({
         const allCookies = [homeCookies, tokenCookies].filter(Boolean).join("; ");
         const formData = new URLSearchParams();
         formData.append("url", cleanUrl);
-        formData.append("lang", config.lang || "en");
+        formData.append("lang", config2.lang || "en");
         const { data: actionData } = await client2.post("/action", formData.toString(), {
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
@@ -3096,7 +3096,7 @@ var require_snapsave2 = __commonJS({
           return decodeURIComponent(escape(decoded));
         }
         return data;
-      } catch (err20) {
+      } catch (err21) {
         return data;
       }
     }
@@ -4880,7 +4880,7 @@ var require_catbox = __commonJS({
               timeout: 1e4
             });
             contentLength = rangeRes.headers["content-range"]?.split("/")[1] || rangeRes.headers["content-length"];
-          } catch (err20) {
+          } catch (err21) {
           }
         }
         const filename = fileMatch ? fileMatch[1] : targetUrl.split("/").pop().split("?")[0] || "catbox_file";
@@ -5194,10 +5194,10 @@ var require_asurascans = __commonJS({
           status: true,
           result: results
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message
+          message: err21.message
         };
       }
     }
@@ -5253,10 +5253,10 @@ var require_asurascans = __commonJS({
           status: true,
           result: chapters
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message
+          message: err21.message
         };
       }
     }
@@ -5448,7 +5448,7 @@ var require_mangabats = __commonJS({
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
     var axios25 = __require("axios");
-    var UA36 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    var UA37 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5465,7 +5465,7 @@ var require_mangadex = __commonJS({
         if (cleanUrl.includes("/title/")) {
           const listRes = await axios25.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
-            { headers: { "User-Agent": UA36 }, timeout: 1e4 }
+            { headers: { "User-Agent": UA37 }, timeout: 1e4 }
           );
           const latestCh = listRes.data?.data?.[0];
           if (!latestCh) {
@@ -5475,7 +5475,7 @@ var require_mangadex = __commonJS({
         }
         const chRes = await axios25.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
-          { headers: { "User-Agent": UA36 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA37 }, timeout: 1e4 }
         );
         const chData = chRes.data?.data;
         if (!chData) {
@@ -5500,7 +5500,7 @@ var require_mangadex = __commonJS({
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
         const atHomeRes = await axios25.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
-          { headers: { "User-Agent": UA36 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA37 }, timeout: 1e4 }
         );
         const atHome = atHomeRes.data;
         if (!atHome?.baseUrl || !atHome?.chapter?.data) {
@@ -5910,10 +5910,10 @@ var require_gogoanime = __commonJS({
           status: true,
           result: results
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message
+          message: err21.message
         };
       }
     }
@@ -5979,10 +5979,10 @@ var require_gogoanime = __commonJS({
           status: true,
           result: episodes2
         };
-      } catch (err20) {
+      } catch (err21) {
         return {
           status: false,
-          message: err20.message
+          message: err21.message
         };
       }
     }
@@ -7977,7 +7977,7 @@ async function capcutSearch(req, res) {
     } catch (e) {
       lastErr = e?.message || String(e);
     }
-    await new Promise((ok11) => setTimeout(ok11, 800));
+    await new Promise((ok12) => setTimeout(ok12, 800));
   }
   if (!data) return fail11(res, 502, `Gagal mengambil data dari CapCut: ${lastErr}`);
   const vids = (data.videoTemplateList?.videoTemplates || []).map((x) => mapTemplate(x, "video", req));
@@ -8648,7 +8648,7 @@ var SW_HEADERS = {
   Referer: "https://saveweb2zip.com/"
 };
 var fail15 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR, channel: CHANNEL, message });
-var sleep3 = (ms) => new Promise((ok11) => setTimeout(ok11, ms));
+var sleep3 = (ms) => new Promise((ok12) => setTimeout(ok12, ms));
 var isId = (s) => /^[a-f0-9]{32}_\d{10,16}$/i.test(s);
 function zipName(url) {
   try {
@@ -15997,13 +15997,13 @@ var safeName4 = (s) => String(s || "audio").replace(/[^a-zA-Z0-9 ._-]/g, "").rep
 var fmtDur2 = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 var ffmpegPromise = null;
 function canRun(bin) {
-  return new Promise((ok11) => {
+  return new Promise((ok12) => {
     try {
       const p = spawn(bin, ["-version"], { stdio: "ignore" });
-      p.on("error", () => ok11(false));
-      p.on("close", (c) => ok11(c === 0));
+      p.on("error", () => ok12(false));
+      p.on("close", (c) => ok12(c === 0));
     } catch {
-      ok11(false);
+      ok12(false);
     }
   });
 }
@@ -16060,8 +16060,8 @@ async function findVideos(q3) {
   const s = await yts(q3);
   const all = (s?.videos || []).filter((x) => x?.videoId);
   if (!all.length) throw err6(404, "Lagu tidak ditemukan.");
-  const ok11 = all.filter((x) => x.seconds > 0 && x.seconds <= MAX_SECONDS);
-  return (ok11.length ? ok11 : all).slice(0, 3).map((v) => toVideo(v));
+  const ok12 = all.filter((x) => x.seconds > 0 && x.seconds <= MAX_SECONDS);
+  return (ok12.length ? ok12 : all).slice(0, 3).map((v) => toVideo(v));
 }
 async function downloadSource(id, file) {
   let last = "";
@@ -16380,8 +16380,8 @@ function pick8(qualities, quality) {
   const audio = qualities.filter((q3) => q3.type === "audio");
   const video = qualities.filter((q3) => q3.type === "video");
   if (!wanted) {
-    const ok11 = qualities.filter((q3) => q3.playable);
-    return ok11.find((q3) => q3.type === "video" && q3.has_audio) || ok11.find((q3) => q3.type === "video") || ok11[0] || video.find((q3) => q3.has_audio) || video[0] || audio[0] || null;
+    const ok12 = qualities.filter((q3) => q3.playable);
+    return ok12.find((q3) => q3.type === "video" && q3.has_audio) || ok12.find((q3) => q3.type === "video") || ok12[0] || video.find((q3) => q3.has_audio) || video[0] || audio[0] || null;
   }
   if (["audio", "mp3", "m4a"].includes(wanted) || wanted.endsWith("kbps")) {
     return audio.find((q3) => q3.quality?.toLowerCase() === wanted) || audio[0] || null;
@@ -17493,9 +17493,9 @@ async function macos(req) {
     const info4 = await resolve2(src);
     return info4.ok ? pack(req, "macos", src, info4, "dmg") : null;
   }));
-  const ok11 = out.filter(Boolean);
-  if (!ok11.length) throw err13(502, "Semua link macOS UC Browser gagal di-resolve");
-  return ok11;
+  const ok12 = out.filter(Boolean);
+  if (!ok12.length) throw err13(502, "Semua link macOS UC Browser gagal di-resolve");
+  return ok12;
 }
 var PLATFORMS = { android, windows, pc: windows, win: windows, macos, mac: macos };
 async function handler3(req, res) {
@@ -19496,7 +19496,7 @@ async function getJson3(url, timeout = 15e3, tries = 3) {
       if (e === last && e.response.status < 500 && e.response.status !== 429) throw e;
       last = e?.response ? e : Object.assign(new Error("Server sumber tidak merespons, coba lagi"), { response: { status: 504 } });
     }
-    await new Promise((ok11) => setTimeout(ok11, 400 * (n + 1)));
+    await new Promise((ok12) => setTimeout(ok12, 400 * (n + 1)));
   }
   throw last;
 }
@@ -21073,17 +21073,12 @@ var uploader = wrap24(async (req, res) => {
   const totalBytes = items.reduce((a, it) => a + it.buffer.length, 0);
   return ok9(res, `${files.length} file berhasil diupload`, { totalFiles: files.length, totalBytes, totalSize: formatBytes(totalBytes), files });
 });
-var uploaderRoutes = { "uploader": uploader };
 
-// router/tools/scanly.ts
-import fs6 from "fs";
-import path5 from "path";
-var SOURCE7 = "https://scanly.co/nsfw-scanner";
-var MODEL_URL = "https://scanly.co/assets/models/nsfwjs/";
-var MAX_BYTES = 15 * 1024 * 1024;
-var MAX_SIDE3 = 2048;
-var SIZE = 224;
-var CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"];
+// router/tools/uploader-chalxz.ts
+var BASE24 = String(process.env.CHALXZ_BASE_URL || "https://uploader.chalxz.my.id").replace(/\/+$/, "");
+var SOURCE7 = BASE24 + "/";
+var UA36 = "AyakaSync/1.0 (+https://ayakasync-am.my.id)";
+var HARD_MAX_MB = 50;
 var err19 = (status, message) => Object.assign(new Error(message), { status });
 var fail43 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE7, message });
 var ok10 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, source: SOURCE7, message, result });
@@ -21091,8 +21086,118 @@ var wrap25 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
+    const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502);
+    return fail43(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
+  }
+};
+async function getJson4(url, init = {}, ms = 2e4) {
+  const r = await fetch(url, { ...init, headers: { "User-Agent": UA36, Accept: "application/json", ...init.headers || {} }, signal: AbortSignal.timeout(ms) });
+  const text2 = await r.text();
+  if (/Just a moment\.\.\.|Attention Required!|cf-browser-verification|challenge-platform/i.test(text2))
+    throw err19(502, "Server Chalxz sedang memblokir permintaan (Cloudflare), coba lagi nanti");
+  let data = null;
+  try {
+    data = text2 ? JSON.parse(text2) : null;
+  } catch {
+    data = null;
+  }
+  return { r, data, text: text2 };
+}
+var cfgCache = null;
+async function config() {
+  if (cfgCache && Date.now() - cfgCache.t < 10 * 6e4) return cfgCache.v;
+  const [pub, set] = await Promise.all([getJson4(`${BASE24}/api/public-config`), getJson4(`${BASE24}/api/config`).catch(() => null)]);
+  if (!pub.r.ok || !pub.data?.supabaseUrl || !pub.data?.supabaseAnonKey) throw err19(502, "Server Chalxz belum siap (konfigurasi tidak ditemukan)");
+  const v = {
+    supabaseUrl: String(pub.data.supabaseUrl).replace(/\/+$/, ""),
+    supabaseAnonKey: String(pub.data.supabaseAnonKey),
+    bucket: String(pub.data.bucket || "chalxz-files"),
+    maxFileMB: Math.min(HARD_MAX_MB, Number(set?.data?.maxFileMB) || HARD_MAX_MB),
+    expiryEnabled: !!set?.data?.expiryEnabled,
+    expiryHours: set?.data?.expiryHours == null ? null : Number(set.data.expiryHours)
+  };
+  cfgCache = { t: Date.now(), v };
+  return v;
+}
+async function uploadChalxz(it) {
+  const cfg = await config();
+  const max = cfg.maxFileMB * 1024 * 1024;
+  if (!it.buffer.length) throw err19(400, `File ${it.filename} kosong`);
+  if (it.buffer.length > max) throw err19(413, `File ${it.filename} (${formatBytes(it.buffer.length)}) melebihi batas server Chalxz ${cfg.maxFileMB} MB`);
+  const prep = await getJson4(`${BASE24}/api/upload/create`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: it.filename, size: it.buffer.length, contentType: it.type || "application/octet-stream" })
+  });
+  if (!prep.r.ok || !prep.data?.token || !prep.data?.path) {
+    cfgCache = null;
+    throw err19(prep.r.status === 413 ? 413 : prep.r.status >= 500 ? 502 : 400, prep.data?.error || `Gagal menyiapkan upload (HTTP ${prep.r.status})`);
+  }
+  const { id, path: path6, token } = prep.data;
+  const form = new FormData();
+  form.append("cacheControl", "3600");
+  form.append("", new Blob([it.buffer], { type: it.type || "application/octet-stream" }), it.filename);
+  const encPath = String(path6).split("/").map(encodeURIComponent).join("/");
+  const put = await getJson4(`${cfg.supabaseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(cfg.bucket)}/${encPath}?token=${encodeURIComponent(token)}`, {
+    method: "PUT",
+    body: form,
+    headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, "x-upsert": "false" }
+  }, 9e4);
+  if (!put.r.ok) throw err19(502, put.data?.message || put.data?.error || `Gagal mengunggah ke storage (HTTP ${put.r.status})`);
+  const done = await getJson4(`${BASE24}/api/upload/complete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  if (!done.r.ok || !done.data?.url) throw err19(502, done.data?.error || `Verifikasi upload gagal (HTTP ${done.r.status})`);
+  return {
+    id,
+    name: done.data.name || it.filename,
+    size: Number(done.data.size) || it.buffer.length,
+    sizeFormatted: formatBytes(Number(done.data.size) || it.buffer.length),
+    mime: it.type,
+    url: String(done.data.url).replace(/^http:\/\//i, "https://"),
+    expiresAt: done.data.expiresAt || prep.data.expiresAt || null
+  };
+}
+var uploaderChalxz = wrap25(async (req, res) => {
+  const items = await collect(req);
+  const files = [];
+  for (const it of items) {
+    const f = await uploadChalxz(it);
+    files.push({ ...f, proxyUrl: proxy(req, f.url, SOURCE7, f.name) });
+  }
+  const totalBytes = items.reduce((a, it) => a + it.buffer.length, 0);
+  const cfg = await config();
+  return ok10(res, `${files.length} file berhasil diupload ke Chalxz`, {
+    totalFiles: files.length,
+    totalBytes,
+    totalSize: formatBytes(totalBytes),
+    maxFileMB: cfg.maxFileMB,
+    expiry: cfg.expiryEnabled ? `${cfg.expiryHours} jam` : "permanen",
+    files
+  });
+});
+var uploaderChalxzRoutes = { "uploader-chalxz": uploaderChalxz, "uploader": uploaderChalxz };
+
+// router/tools/scanly.ts
+import fs6 from "fs";
+import path5 from "path";
+var SOURCE8 = "https://scanly.co/nsfw-scanner";
+var MODEL_URL = "https://scanly.co/assets/models/nsfwjs/";
+var MAX_BYTES = 15 * 1024 * 1024;
+var MAX_SIDE3 = 2048;
+var SIZE = 224;
+var CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"];
+var err20 = (status, message) => Object.assign(new Error(message), { status });
+var fail44 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE8, message });
+var ok11 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, source: SOURCE8, message, result });
+var wrap26 = (fn) => async (req, res) => {
+  try {
+    return await fn(req, res);
+  } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 500);
-    return fail43(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
+    return fail44(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
   }
 };
 var formatBytes2 = (b) => {
@@ -21119,11 +21224,11 @@ function publicUrl3(raw) {
   try {
     u = new URL(s);
   } catch {
-    throw err19(400, "URL gambar tidak valid");
+    throw err20(400, "URL gambar tidak valid");
   }
-  if (!/^https?:$/.test(u.protocol)) throw err19(400, "URL gambar harus memakai http atau https");
+  if (!/^https?:$/.test(u.protocol)) throw err20(400, "URL gambar harus memakai http atau https");
   const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h === "0.0.0.0" || h === "::1" || /^(127|10)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h)) throw err19(400, "Host url tidak diizinkan");
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h === "0.0.0.0" || h === "::1" || /^(127|10)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h)) throw err20(400, "Host url tidak diizinkan");
   return u;
 }
 var nameOf2 = (u, fmt2) => {
@@ -21149,20 +21254,20 @@ async function getInput(req) {
   if (b64 && !/^https?:\/\//i.test(b64)) {
     const m = b64.match(/^data:([^;,]+)?(?:;[^,]*)?;base64,(.*)$/s);
     const buffer2 = Buffer.from((m ? m[2] : b64).replace(/\s+/g, ""), "base64");
-    if (!buffer2.length) throw err19(400, "Parameter 'file' bukan base64 yang valid");
+    if (!buffer2.length) throw err20(400, "Parameter 'file' bukan base64 yang valid");
     return { buffer: buffer2, mode: "file", fileName: read2(req, "filename", "name") || "image" };
   }
   const raw = read2(req, "url", "link", "image");
-  if (!raw) throw err19(400, "Parameter 'url' (link gambar) atau 'file' (base64 via POST JSON) wajib diisi");
+  if (!raw) throw err20(400, "Parameter 'url' (link gambar) atau 'file' (base64 via POST JSON) wajib diisi");
   const u = publicUrl3(raw);
   const r = await fetch(u, { headers: { "User-Agent": UA15, Accept: "image/*,*/*;q=0.5" }, redirect: "follow", signal: AbortSignal.timeout(25e3) });
-  if (!r.ok) throw err19(400, `Gagal mengunduh gambar (HTTP ${r.status})`);
-  if (Number(r.headers.get("content-length") || 0) > MAX_BYTES) throw err19(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
+  if (!r.ok) throw err20(400, `Gagal mengunduh gambar (HTTP ${r.status})`);
+  if (Number(r.headers.get("content-length") || 0) > MAX_BYTES) throw err20(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
   const buffer = Buffer.from(await r.arrayBuffer());
-  if (!buffer.length) throw err19(400, "Gambar dari URL kosong (0 B)");
+  if (!buffer.length) throw err20(400, "Gambar dari URL kosong (0 B)");
   const ctype = String(r.headers.get("content-type") || "").toLowerCase();
   if (ctype.includes("text/html") || /<(?:html|!doctype|head|body)\b/i.test(buffer.subarray(0, 1024).toString("utf8")))
-    throw err19(400, "URL mengembalikan halaman HTML, bukan file gambar");
+    throw err20(400, "URL mengembalikan halaman HTML, bukan file gambar");
   return { buffer, mode: "url", fileName: "", sourceUrl: u.href, resolvedUrl: r.url || u.href };
 }
 var modelPromise = null;
@@ -21184,12 +21289,12 @@ async function readModelFiles() {
     }
   }
   const jr = await fetch(MODEL_URL + "model.json", { headers: { "User-Agent": "AyakaSync/1.0" }, signal: AbortSignal.timeout(2e4) });
-  if (!jr.ok) throw err19(502, `Gagal memuat model NSFWJS (HTTP ${jr.status})`);
+  if (!jr.ok) throw err20(502, `Gagal memuat model NSFWJS (HTTP ${jr.status})`);
   const json = await jr.json();
   const parts = [];
   for (const p of json.weightsManifest.flatMap((g) => g.paths)) {
     const wr = await fetch(MODEL_URL + p, { headers: { "User-Agent": "AyakaSync/1.0" }, signal: AbortSignal.timeout(3e4) });
-    if (!wr.ok) throw err19(502, `Gagal memuat bobot model NSFWJS (HTTP ${wr.status})`);
+    if (!wr.ok) throw err20(502, `Gagal memuat bobot model NSFWJS (HTTP ${wr.status})`);
     parts.push(Buffer.from(await wr.arrayBuffer()));
   }
   return { json, weights: Buffer.concat(parts) };
@@ -21223,15 +21328,15 @@ async function scan(input) {
   try {
     meta3 = await sharp5(input.buffer, { animated: false }).metadata();
   } catch {
-    throw err19(400, "File bukan gambar yang didukung (JPG, PNG, WEBP, GIF, AVIF, TIFF)");
+    throw err20(400, "File bukan gambar yang didukung (JPG, PNG, WEBP, GIF, AVIF, TIFF)");
   }
   const format = String(meta3.format || "unknown");
   if (!["jpeg", "png", "webp", "gif", "avif", "heif", "tiff"].includes(format))
-    throw err19(400, `Format gambar (${format}) belum didukung. Gunakan JPG, PNG, WEBP, GIF, AVIF atau TIFF`);
+    throw err20(400, `Format gambar (${format}) belum didukung. Gunakan JPG, PNG, WEBP, GIF, AVIF atau TIFF`);
   let img2 = sharp5(input.buffer, { animated: false }).rotate().removeAlpha().toColourspace("srgb");
   if (Math.max(meta3.width || 0, meta3.height || 0) > MAX_SIDE3) img2 = img2.resize(MAX_SIDE3, MAX_SIDE3, { fit: "inside" });
   const { data, info: info4 } = await img2.raw().toBuffer({ resolveWithObject: true });
-  if (info4.channels !== 3) throw err19(400, "Gagal mendekode data piksel gambar");
+  if (info4.channels !== 3) throw err20(400, "Gagal mendekode data piksel gambar");
   const { tf, model } = await loadModel();
   const out = tf.tidy(() => {
     const px3 = tf.tensor3d(new Int32Array(data), [info4.height, info4.width, 3], "int32");
@@ -21272,13 +21377,13 @@ async function scan(input) {
   }
   return result;
 }
-var scanly = wrap25(async (req, res) => {
+var scanly = wrap26(async (req, res) => {
   const t = Date.now();
   const input = await getInput(req);
-  if (input.buffer.length > MAX_BYTES) throw err19(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
+  if (input.buffer.length > MAX_BYTES) throw err20(413, `Gambar maksimal ${formatBytes2(MAX_BYTES)}`);
   const result = await scan(input);
   result.processTime = `${Date.now() - t} ms`;
-  return ok10(res, `Hasil scan: ${result.label}`, result);
+  return ok11(res, `Hasil scan: ${result.label}`, result);
 });
 var scanlyRoutes = { "scanly": scanly, "nsfw-scanner": scanly };
 
@@ -21302,6 +21407,7 @@ var routers = {
   ...prefixed("tools", toolsExtraRoutes),
   ...prefixed("tools", convertRoutes),
   ...prefixed("tools", cdnRoutes),
+  ...prefixed("tools", uploaderChalxzRoutes),
   ...prefixed("tools", reactchRoutes),
   ...prefixed("mail", mailRoutes),
   ...prefixed("download", playchRoutes),
@@ -21328,7 +21434,6 @@ var routers = {
   ...prefixed("download", capcutDownloadRoutes),
   ...prefixed("search", capcutSearchRoutes),
   ...prefixed("stalker", capcutStalkRoutes),
-  ...prefixed("tools", uploaderRoutes),
   ...prefixed("tools", scanlyRoutes),
   //@@SPREADS@@
   "ai/ayaka": ayakaHandler,

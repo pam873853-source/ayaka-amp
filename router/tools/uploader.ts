@@ -30,7 +30,7 @@ const MIME: Record<string, string> = {
 const EXT: Record<string, string> = Object.fromEntries(Object.entries(MIME).reverse().map(([e, m]) => [m, e]));
 
 type Handler = (req: Request, res: Res) => any;
-type Item = { buffer: Buffer; filename: string; type: string };
+export type Item = { buffer: Buffer; filename: string; type: string };
 
 const err = (status: number, message: string) => Object.assign(new Error(message), { status });
 const fail = (res: Res, code: number, message: string) =>
@@ -46,7 +46,7 @@ const wrap = (fn: Handler): Handler => async (req, res) => {
     }
 };
 
-const formatBytes = (b: number) => {
+export const formatBytes = (b: number) => {
     if (!Number.isFinite(b) || b < 1024) return `${b || 0} B`;
     const u = ['KB', 'MB', 'GB']; let v = b / 1024, i = 0;
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
@@ -122,7 +122,7 @@ async function fromMultipart(req: Request): Promise<Item[]> {
     return out;
 }
 
-async function collect(req: Request): Promise<Item[]> {
+export async function collect(req: Request): Promise<Item[]> {
     const items: Item[] = await fromMultipart(req);
     const names = list(read(req, 'filename', 'name'));
 
