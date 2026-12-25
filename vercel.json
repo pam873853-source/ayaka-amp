@@ -34,6 +34,10 @@
             "destination": "/api/auth?provider=:provider"
         },
         {
+            "source": "/webhook/fluxpay",
+            "destination": "/api/fluxpay-webhook"
+        },
+        {
             "source": "/api/v1/status",
             "has": [{ "type": "header", "key": "x-fluxpay-signature" }],
             "destination": "/api/fluxpay-webhook"

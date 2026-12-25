@@ -1,4 +1,5 @@
-// Webhook FluxPay → https://ayakasync.biz.id/api/v1/status
+// Webhook FluxPay → https://ayakasync.biz.id/webhook/fluxpay
+// (juga diterima di /api/v1/status bila ber-header X-FluxPay-Signature)
 // (POST ber-header X-FluxPay-Signature di /api/v1/status diarahkan ke sini lewat vercel.json;
 //  URL lama /api/fluxpay-webhook tetap berfungsi)
 // Verifikasi X-FluxPay-Signature (HMAC-SHA256 "{timestamp}.{rawBody}" dengan API key), lalu update pesanan.
