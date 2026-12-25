@@ -41,7 +41,17 @@ function closeGate() {
     setTimeout(() => gate.remove(), 450);
 }
 
-// Gerbang ditampilkan setiap kali website dibuka (selama Turnstile aktif di server)
+// Jeda verifikasi: setelah lolos, gerbang tidak muncul lagi selama GATE_COOLDOWN_MS
+// (refresh / buka ulang website dalam jeda ini langsung masuk tanpa verifikasi)
+const GATE_COOLDOWN_MS = 5 * 60 * 1000; // 5 menit
+const GATE_KEY = 'ayk_gate_at';
+function gateCooldownActive() {
+    try { const t = Number(localStorage.getItem(GATE_KEY) || 0); return t > 0 && Date.now() - t < GATE_COOLDOWN_MS; } catch (e) { return false; }
+}
+function markGatePassed() { try { localStorage.setItem(GATE_KEY, String(Date.now())); } catch (e) {} }
+function clearGatePassed() { try { localStorage.removeItem(GATE_KEY); } catch (e) {} }
+
+// Gerbang ditampilkan saat website dibuka, lalu dijeda GATE_COOLDOWN_MS setelah lolos
 function openGate() {
     const gate = $('cf-gate');
     if (!gate) return;
@@ -84,8 +94,10 @@ export async function humanGate(config) {
         const r = await fetchWithTimeout('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
         const j = await r.json();
         if (j.misconfigured) console.warn('[turnstile] konfigurasi server salah, verifikasi dilewati:', j.codes);
-        // Verifikasi wajib setiap kali website dibuka, walau cookie lama masih berlaku
         if (!j.enabled) { closeGate(); return true; }
+        // Masih dalam jeda & cookie server masih sah → lewati verifikasi
+        if (j.verified && gateCooldownActive()) { closeGate(); return true; }
+        if (!j.verified) clearGatePassed();
         siteKey = j.siteKey || siteKey;
     } catch (e) {
         if (!siteKey) { closeGate(); return true; }
@@ -127,6 +139,7 @@ export async function humanGate(config) {
                     });
                     const j = await r.json().catch(() => ({}));
                     if (j.verified) {
+                        markGatePassed();
                         gateStatus('Verifikasi berhasil. Selamat datang.', 'ok');
                         setTimeout(closeGate, 500);
                         resolve(true);
@@ -268,6 +281,3 @@ export async function registerVisitOnce() {
         renderVisits();
     } catch (e) { /* maintenance / jaringan: coba lagi di kunjungan berikutnya */ }
 }
-
-// Halaman dipulihkan dari cache tombol Kembali/Maju (bfcache) → muat ulang supaya verifikasi muncul lagi
-window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
