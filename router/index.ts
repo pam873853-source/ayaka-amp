@@ -45,6 +45,7 @@ import { infoWaktu, infoTanggal } from './info/scrape';
 import { makerBratfoto, makerFakegithub, makerFakenotif, makerFakecall, makerApplemusic, makerFaketiktok, makerIgprofile, makerIqc, makerMeledak } from './maker/scrape';
 import { stalkerGithub, stalkerTiktok } from './stalker/scrape';
 import { stickerStiker, stickerWm, stickerBrat, stickerBratvid } from './sticker/scrape';
+import { searchStickerTelegramPack } from './sticker/telegram-pack';
 // AyakaSync — pindahan dari scraping.zip (ai, canvas, cek, search)
 import { cekRoutes } from './cek/scrape';
 import { canvasRoutes } from './canvas/scrape';
@@ -297,4 +298,5 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'sticker/wm': stickerWm,
     'sticker/brat': stickerBrat,
     'sticker/bratvid': stickerBratvid,
+    'sticker/search-sticker-telegram-pack': searchStickerTelegramPack,
 };
