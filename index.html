@@ -1561,9 +1561,25 @@
                 </div>
             </div>
             
-            <div>
+            <div class="grid grid-cols-2 gap-2" role="tablist">
+                <button type="button" id="admin-mode-auto" onclick="setDiscountMode('auto')" class="neo-btn py-2.5 text-[11px] flex items-center justify-center gap-1.5 bg-black text-white">
+                    <i class="fa-solid fa-shuffle"></i> Otomatis
+                </button>
+                <button type="button" id="admin-mode-manual" onclick="setDiscountMode('manual')" class="neo-btn py-2.5 text-[11px] flex items-center justify-center gap-1.5 bg-white">
+                    <i class="fa-solid fa-keyboard"></i> Manual
+                </button>
+            </div>
+            <div id="admin-qty-wrap">
                 <label class="block text-xs font-black uppercase mb-1">Jumlah Kode yang Digenerate</label>
                 <input type="number" id="admin-generate-qty" min="1" max="50" value="1" class="w-full neo-input px-3.5 py-3 text-sm font-black text-center">
+            </div>
+            <div id="admin-manual-wrap" class="hidden">
+                <label for="admin-manual-code" class="block text-xs font-black uppercase mb-1">Kode Redeem Manual</label>
+                <div class="flex items-stretch">
+                    <span class="neo-input px-3 py-3 text-sm font-black font-mono bg-black text-yellow-300 rounded-r-none border-r-0 flex items-center">AYK-</span>
+                    <input type="text" id="admin-manual-code" maxlength="16" autocomplete="off" spellcheck="false" placeholder="PROMO2026" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" class="w-full neo-input rounded-l-none px-3 py-3 text-sm font-black font-mono tracking-widest uppercase">
+                </div>
+                <p class="text-[10px] font-bold text-black/70 mt-1">4-12 huruf/angka. Awalan AYK- ditambahkan otomatis. Kode harus unik.</p>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -1579,7 +1595,7 @@
             
             <!-- TOMBOL GENERATE DENGAN ONCLICK YANG PASTI JALAN -->
             <button type="button" onclick="generateDiscountCodes()" id="btn-admin-generate" class="w-full neo-btn-dark py-3.5 text-xs flex items-center justify-center gap-2 cursor-pointer shadow-[4px_4px_0px_#000] active:translate-y-[2px] active:shadow-none">
-                <i class="fa-solid fa-wand-magic-sparkles text-yellow-400"></i> Generate Kode AYK Sekarang
+                <i class="fa-solid fa-wand-magic-sparkles text-yellow-400"></i> <span id="btn-admin-generate-label">Generate Kode AYK Sekarang</span>
             </button>
 
             <div id="admin-codes-result" class="hidden space-y-2 pt-2">
@@ -2163,18 +2179,43 @@
         };
 
         // --- GENERATE KODE DISKON (disimpan di server) ---
+        let discountMode = 'auto';
+        window.setDiscountMode = function(mode) {
+            discountMode = mode === 'manual' ? 'manual' : 'auto';
+            const manual = discountMode === 'manual';
+            document.getElementById('admin-qty-wrap')?.classList.toggle('hidden', manual);
+            document.getElementById('admin-manual-wrap')?.classList.toggle('hidden', !manual);
+            const on = ['bg-black', 'text-white'], off = ['bg-white'];
+            const a = document.getElementById('admin-mode-auto'), m = document.getElementById('admin-mode-manual');
+            if (a && m) {
+                a.classList.remove(...on, ...off); m.classList.remove(...on, ...off);
+                (manual ? m : a).classList.add(...on); (manual ? a : m).classList.add(...off);
+                a.setAttribute('aria-pressed', String(!manual)); m.setAttribute('aria-pressed', String(manual));
+            }
+            const lbl = document.getElementById('btn-admin-generate-label');
+            if (lbl) lbl.textContent = manual ? 'Buat Kode Manual Sekarang' : 'Generate Kode AYK Sekarang';
+            if (manual) document.getElementById('admin-manual-code')?.focus();
+        };
+
         window.generateDiscountCodes = async function() {
+            const manual = discountMode === 'manual';
+            let customCode = '';
+            if (manual) {
+                customCode = (document.getElementById('admin-manual-code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (customCode.startsWith('AYK') && customCode.length > 7) customCode = customCode.slice(3);
+                if (!/^[A-Z0-9]{4,12}$/.test(customCode)) { window.showCustomToast("Kode manual harus 4-12 huruf/angka!"); return; }
+            }
             const qty = parseInt(document.getElementById('admin-generate-qty').value, 10) || 1;
             const amount = parseInt(document.getElementById('admin-generate-amount')?.value, 10) || 5000;
             const days = parseInt(document.getElementById('admin-generate-days')?.value, 10) || 2;
             const resultWrapper = document.getElementById('admin-codes-result');
             const listEl = document.getElementById('admin-codes-list');
-            if (qty < 1 || qty > 50) { window.showCustomToast("Jumlah kode harus antara 1 - 50!"); return; }
+            if (!manual && (qty < 1 || qty > 50)) { window.showCustomToast("Jumlah kode harus antara 1 - 50!"); return; }
             const btn = document.getElementById('btn-admin-generate');
             const old = btn.innerHTML;
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat kode...';
             try {
-                const r = await ayakaDb('adminCreateDiscounts', Object.assign({ qty, amount, days }, adminCred()));
+                const r = await ayakaDb('adminCreateDiscounts', Object.assign(manual ? { qty: 1, amount, days, customCode: 'AYK' + customCode } : { qty, amount, days }, adminCred()));
                 const expStr = new Date(r.expiresAt).toLocaleString('id-ID');
                 listEl.innerHTML = r.codes.map(c => `
                     <div class="bg-yellow-50 border-2 border-black p-2 rounded-lg flex flex-col items-center justify-center mb-1">
@@ -2183,7 +2224,8 @@
                         <span class="text-[9px] font-bold text-red-500">Expired: ${expStr}</span>
                     </div>`).join('');
                 resultWrapper.classList.remove('hidden');
-                window.showCustomToast(`Berhasil generate ${r.codes.length} kode diskon!`);
+                if (manual) { document.getElementById('admin-manual-code').value = ''; window.showCustomToast(`Kode ${r.codes[0]} berhasil dibuat!`); }
+                else window.showCustomToast(`Berhasil generate ${r.codes.length} kode diskon!`);
             } catch (er) {
                 window.showCustomToast('Gagal generate: ' + er.message);
             } finally { btn.disabled = false; btn.innerHTML = old; }

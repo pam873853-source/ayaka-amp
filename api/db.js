@@ -743,6 +743,17 @@ export default async function handler(req, res) {
                 const amount = Math.min(14000, Math.max(1000, parseInt(data.amount, 10) || 5000));
                 const days = Math.min(30, Math.max(1, parseInt(data.days, 10) || 2));
                 const exp = now + days * 24 * 60 * 60 * 1000;
+                // Mode manual: admin menentukan sendiri kodenya (awalan AYK- otomatis ditambahkan)
+                if (data.customCode != null && String(data.customCode).trim() !== '') {
+                    let raw = String(data.customCode).toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (!raw.startsWith('AYK')) raw = 'AYK' + raw;
+                    const c = normDiscount(raw);
+                    if (!c) return res.status(400).json({ success: false, error: 'Kode manual harus 4-12 huruf/angka setelah AYK- (contoh: AYK-PROMO2026)' });
+                    const r = await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at) VALUES (${c}, ${amount}, ${now}, ${exp})
+                        ON CONFLICT (code) DO NOTHING RETURNING code`;
+                    if (!r.length) return res.status(409).json({ success: false, error: `Kode ${c} sudah ada, gunakan kode lain` });
+                    return res.status(200).json({ success: true, codes: [c], amount, expiresAt: exp, manual: true });
+                }
                 const codes = [];
                 while (codes.length < qty) {
                     const c = newDiscountCode();
