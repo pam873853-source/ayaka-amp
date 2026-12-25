@@ -41,7 +41,7 @@ function closeGate() {
     setTimeout(() => gate.remove(), 450);
 }
 
-// Gerbang hanya ditampilkan bila Cloudflare benar-benar perlu memverifikasi
+// Gerbang ditampilkan setiap kali website dibuka (selama Turnstile aktif di server)
 function openGate() {
     const gate = $('cf-gate');
     if (!gate) return;
@@ -84,7 +84,8 @@ export async function humanGate(config) {
         const r = await fetchWithTimeout('/api/turnstile', { cache: 'no-store', credentials: 'same-origin' });
         const j = await r.json();
         if (j.misconfigured) console.warn('[turnstile] konfigurasi server salah, verifikasi dilewati:', j.codes);
-        if (!j.enabled || j.verified) { closeGate(); return true; }
+        // Verifikasi wajib setiap kali website dibuka, walau cookie lama masih berlaku
+        if (!j.enabled) { closeGate(); return true; }
         siteKey = j.siteKey || siteKey;
     } catch (e) {
         if (!siteKey) { closeGate(); return true; }
@@ -267,3 +268,6 @@ export async function registerVisitOnce() {
         renderVisits();
     } catch (e) { /* maintenance / jaringan: coba lagi di kunjungan berikutnya */ }
 }
+
+// Halaman dipulihkan dari cache tombol Kembali/Maju (bfcache) → muat ulang supaya verifikasi muncul lagi
+window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
