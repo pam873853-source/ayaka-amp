@@ -1867,7 +1867,7 @@ var require_spotisaver = __commonJS({
   "router/scrapr/spotify/spotisaver/index.js"(exports, module) {
     var axios25 = __require("axios");
     var BASE25 = "https://spotisaver.net";
-    var UA37 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+    var UA38 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
     var REGEX_SPOTIFY = /spotify\.com\/(track|album|playlist|artist|show|episode)\/([a-zA-Z0-9]+)/;
     async function scrape(url) {
       try {
@@ -1877,7 +1877,7 @@ var require_spotisaver = __commonJS({
         const id = match[2];
         const lang = "en";
         const r1 = await axios25.get(BASE25 + "/en1", {
-          headers: { "User-Agent": UA37 },
+          headers: { "User-Agent": UA38 },
           timeout: 1e4
         });
         const cookies = (r1.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
@@ -1905,7 +1905,7 @@ var require_spotisaver = __commonJS({
           BASE25 + sigConfig.endpoint + "?" + sigParams.toString(),
           {
             headers: {
-              "User-Agent": UA37,
+              "User-Agent": UA38,
               Accept: "application/json",
               Referer: BASE25 + "/en1",
               Cookie: cookies
@@ -1917,7 +1917,7 @@ var require_spotisaver = __commonJS({
           throw new Error("Failed to obtain request signature from Spotisaver.");
         }
         const reqHeaders = {
-          "User-Agent": UA37,
+          "User-Agent": UA38,
           Accept: "application/json",
           Referer: BASE25 + "/en1",
           Cookie: cookies
@@ -1999,7 +1999,7 @@ var require_spotisaver = __commonJS({
             BASE25 + sigConfig.endpoint + "?" + dlSigParams.toString(),
             {
               headers: {
-                "User-Agent": UA37,
+                "User-Agent": UA38,
                 Accept: "application/json",
                 Referer: BASE25 + "/en1",
                 Cookie: cookies
@@ -2008,7 +2008,7 @@ var require_spotisaver = __commonJS({
             }
           );
           const dlHeaders = {
-            "User-Agent": UA37,
+            "User-Agent": UA38,
             "Content-Type": "application/json",
             Referer: BASE25 + "/en1",
             Cookie: cookies
@@ -5448,7 +5448,7 @@ var require_mangabats = __commonJS({
 var require_mangadex = __commonJS({
   "router/scrapr/comic/mangadex/index.js"(exports, module) {
     var axios25 = __require("axios");
-    var UA37 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
+    var UA38 = "scrapr/1.4.1 (https://github.com/coflyn/scrapr)";
     async function scrape(url) {
       try {
         if (!url || typeof url !== "string") {
@@ -5465,7 +5465,7 @@ var require_mangadex = __commonJS({
         if (cleanUrl.includes("/title/")) {
           const listRes = await axios25.get(
             `https://api.mangadex.org/chapter?manga=${chapterId}&limit=1&order[chapter]=desc`,
-            { headers: { "User-Agent": UA37 }, timeout: 1e4 }
+            { headers: { "User-Agent": UA38 }, timeout: 1e4 }
           );
           const latestCh = listRes.data?.data?.[0];
           if (!latestCh) {
@@ -5475,7 +5475,7 @@ var require_mangadex = __commonJS({
         }
         const chRes = await axios25.get(
           `https://api.mangadex.org/chapter/${chapterId}?includes[]=manga&includes[]=scanlation_group&includes[]=user`,
-          { headers: { "User-Agent": UA37 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA38 }, timeout: 1e4 }
         );
         const chData = chRes.data?.data;
         if (!chData) {
@@ -5500,7 +5500,7 @@ var require_mangadex = __commonJS({
         const author = groupRel?.attributes?.name || mangaTitle || "MangaDex";
         const atHomeRes = await axios25.get(
           `https://api.mangadex.org/at-home/server/${chapterId}`,
-          { headers: { "User-Agent": UA37 }, timeout: 1e4 }
+          { headers: { "User-Agent": UA38 }, timeout: 1e4 }
         );
         const atHome = atHomeRes.data;
         if (!atHome?.baseUrl || !atHome?.chapter?.data) {
@@ -6437,19 +6437,19 @@ async function askDuck(prompt, model) {
       await page2.setRequestInterception(true);
       page2.on("request", (r) => ["image", "font", "stylesheet", "media"].includes(r.resourceType()) ? r.abort() : r.continue());
       await page2.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 2e4 });
-      const out = await page2.evaluate(askInPage, { prompt, model });
-      if (out.status === 200) {
-        const parsed = parseSSE(out.text);
+      const out2 = await page2.evaluate(askInPage, { prompt, model });
+      if (out2.status === 200) {
+        const parsed = parseSSE(out2.text);
         if (parsed.message) return { ...parsed, attempt };
         last = "Jawaban kosong";
       } else {
         let type = "";
         try {
-          type = JSON.parse(out.text).type || "";
+          type = JSON.parse(out2.text).type || "";
         } catch {
-          type = String(out.text).slice(0, 80);
+          type = String(out2.text).slice(0, 80);
         }
-        last = `HTTP ${out.status}${type ? " " + type : ""}`;
+        last = `HTTP ${out2.status}${type ? " " + type : ""}`;
       }
     } catch (e) {
       last = e?.message || String(e);
@@ -6664,10 +6664,10 @@ function tryJson(text2) {
 }
 function absUrl(u) {
   if (!u || typeof u !== "string") return "";
-  let out = u;
-  if (!/^https?:\/\//i.test(out)) out = out.startsWith("/") ? "https://" + HOST + out : "https://" + out;
-  if (out.includes(HOST + "/api/") && !/[/?]$/.test(out) && !out.includes("?")) out += "/";
-  return out;
+  let out2 = u;
+  if (!/^https?:\/\//i.test(out2)) out2 = out2.startsWith("/") ? "https://" + HOST + out2 : "https://" + out2;
+  if (out2.includes(HOST + "/api/") && !/[/?]$/.test(out2) && !out2.includes("?")) out2 += "/";
+  return out2;
 }
 function fmtDuration(d) {
   if (typeof d === "string") return d;
@@ -8157,11 +8157,11 @@ function txThumbs(arr, vid) {
   if (!Array.isArray(arr) || !arr.length) return vid ? [{ url: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` }] : [];
   return arr.map((t) => ({ ...t, url: toHDThumb(t.url, vid) }));
 }
-function findAll(obj, key, out = []) {
-  if (!obj || typeof obj !== "object") return out;
-  if (Object.prototype.hasOwnProperty.call(obj, key)) out.push(obj[key]);
-  for (const v of Object.values(obj)) if (typeof v === "object") findAll(v, key, out);
-  return out;
+function findAll(obj, key, out2 = []) {
+  if (!obj || typeof obj !== "object") return out2;
+  if (Object.prototype.hasOwnProperty.call(obj, key)) out2.push(obj[key]);
+  for (const v of Object.values(obj)) if (typeof v === "object") findAll(v, key, out2);
+  return out2;
 }
 async function postJson(url, body, ua = "Mozilla/5.0") {
   const r = await fetch(url, {
@@ -8412,9 +8412,9 @@ async function translateLines(lines, tl = "id") {
     }
   }
   const src = /[\u3040-\u30ff\u4e00-\u9fff]/.test(texts.join("")) ? "ja" : /[\uac00-\ud7af]/.test(texts.join("")) ? "ko" : "autodetect";
-  const out = [];
+  const out2 = [];
   for (let i = 0; i < lines.length; i += 8) {
-    out.push(...await Promise.all(lines.slice(i, i + 8).map(async (l, j) => {
+    out2.push(...await Promise.all(lines.slice(i, i + 8).map(async (l, j) => {
       const t = texts[i + j];
       if (!t.trim() || t === "\u2022 \u2022 \u2022" || i >= 80) return { ...l, translation: "" };
       const m = await getJson(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${src}|${tl}`, 4e3);
@@ -8422,7 +8422,7 @@ async function translateLines(lines, tl = "id") {
       return { ...l, translation: tr && !/MYMEMORY WARNING/i.test(tr) && tr.toLowerCase() !== t.toLowerCase() ? tr : "" };
     })));
   }
-  return out;
+  return out2;
 }
 async function doLyrics(title, artist2, translate) {
   const q3 = cleanTitle(`${title} ${artist2}`.trim());
@@ -8697,19 +8697,19 @@ async function getzip(req, res) {
     rename: flag(req.query.rename ?? req.body?.rename)
   };
   const errors = [];
-  let out = null;
+  let out2 = null;
   for (const fn of [() => viaIkyy(url), () => viaSaveweb(url, opts2)]) {
     try {
-      out = await fn();
+      out2 = await fn();
       break;
     } catch (e) {
       errors.push(e?.message || String(e));
     }
   }
-  if (!out) return fail15(res, 502, `Gagal mengambil website: ${errors.join(" | ")}`);
+  if (!out2) return fail15(res, 502, `Gagal mengambil website: ${errors.join(" | ")}`);
   const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
   const key = req.apiKey;
-  const download5 = out.id ? `${base}/tools/getzip/download?id=${encodeURIComponent(out.id)}&name=${encodeURIComponent(zipName(url))}${key ? `&apikey=${encodeURIComponent(key)}` : ""}` : out.zip_url;
+  const download5 = out2.id ? `${base}/tools/getzip/download?id=${encodeURIComponent(out2.id)}&name=${encodeURIComponent(zipName(url))}${key ? `&apikey=${encodeURIComponent(key)}` : ""}` : out2.zip_url;
   return res.json({
     status: true,
     creator: CREATOR,
@@ -8719,12 +8719,12 @@ async function getzip(req, res) {
       creator: CREATOR,
       channel: CHANNEL,
       url,
-      source: out.source,
-      id: out.id,
+      source: out2.source,
+      id: out2.id,
       filename: zipName(url),
-      files: out.files,
+      files: out2.files,
       download_url: download5,
-      zip_url: out.zip_url
+      zip_url: out2.zip_url
     }
   });
 }
@@ -8976,6 +8976,14 @@ async function amfinderHandler(req, res) {
   }
 }
 
+// router/amfinder/search.ts
+import http2 from "node:http2";
+
+// router/_ayaka.ts
+import fs from "fs";
+import path from "path";
+import axios7 from "axios";
+
 // router/scrapr/_handler.ts
 import crypto4 from "crypto";
 var CREATOR2 = "AyakaSync";
@@ -9130,13 +9138,13 @@ async function mediaProxy(req, res) {
         return u;
       }
     };
-    const out = text2.split(/\r?\n/).map((line) => {
+    const out2 = text2.split(/\r?\n/).map((line) => {
       const l = line.trim();
       if (!l) return line;
       if (l.startsWith("#")) return line.replace(/URI="([^"]+)"/g, (_m, u) => `URI="${fix(u)}"`);
       return fix(l);
     }).join("\n");
-    const body = new Blob([out]).stream();
+    const body = new Blob([out2]).stream();
     return res.stream(body, 200, { "Content-Type": "application/vnd.apple.mpegurl", "X-Creator": CREATOR2 });
   }
   if (/text\/html/i.test(ct) && String(req.query.raw || "") !== "1") {
@@ -9164,6 +9172,237 @@ async function mediaProxy(req, res) {
     if (v) h[k] = v;
   }
   return res.stream(up.body, up.status, h);
+}
+
+// router/_ayaka.ts
+var CREATOR3 = "AyakaSync";
+var CHANNEL3 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
+var UA15 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
+var ok2 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message, result });
+var fail17 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, message });
+var q = (req, ...names) => {
+  for (const n of names) {
+    const v = req.query?.[n] ?? req.body?.[n];
+    if (v !== void 0 && v !== null && String(v).trim() !== "") return String(v).trim();
+  }
+  return "";
+};
+var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+var rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+var proxy = (req, u, referer, name) => u && /^https?:\/\//i.test(u) ? proxyUrl2(req, u, referer, name) : u;
+function sendImage(res, buf, type = "image/png") {
+  res.set({ "Content-Type": type, "X-Creator": CREATOR3, "X-Channel": CHANNEL3, ...fontInfo && type === "image/png" ? { "X-Render": fontInfo } : {} });
+  return res.send(buf);
+}
+var wrap = (fn) => async (req, res) => {
+  try {
+    return await fn(req, res);
+  } catch (e) {
+    const up = e?.response?.status;
+    return fail17(res, e?.code === 400 ? 400 : up ? 502 : 500, e?.message || "Gagal memproses permintaan");
+  }
+};
+function bad(message) {
+  const e = new Error(message);
+  e.code = 400;
+  return e;
+}
+var cache = /* @__PURE__ */ new Map();
+async function getJson2(url, ttl = 6 * 36e5, headers3 = {}) {
+  const c = cache.get(url);
+  if (c && Date.now() - c.t < ttl) return c.v;
+  const { data } = await axios7.get(url, { timeout: 15e3, headers: { "User-Agent": UA15, ...headers3 } });
+  cache.set(url, { t: Date.now(), v: data });
+  return data;
+}
+async function getBuffer(url, headers3 = {}, max = 15 * 1024 * 1024) {
+  if (!/^https?:\/\//i.test(url)) throw bad("URL gambar harus diawali http:// atau https://");
+  const r = await axios7.get(url, { responseType: "arraybuffer", timeout: 2e4, maxContentLength: max, headers: { "User-Agent": UA15, ...headers3 } });
+  const buf = Buffer.from(r.data);
+  if (buf.length < 100) throw new Error("File dari URL kosong / tidak valid");
+  return buf;
+}
+var fontFiles = null;
+var fontInfo = "";
+async function fonts() {
+  if (fontFiles) return fontFiles;
+  const out2 = [];
+  const dirs = [path.join(process.cwd(), "assets", "fonts"), "/var/task/assets/fonts", path.join(__dirname_safe(), "..", "..", "assets", "fonts")];
+  fontInfo = "";
+  for (const f of ["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"]) {
+    let file = "";
+    for (const d of dirs) {
+      const p = path.join(d, f);
+      if (fs.existsSync(p)) {
+        file = p;
+        break;
+      }
+    }
+    if (!file) try {
+      const b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
+      file = path.join("/tmp", f);
+      fs.writeFileSync(file, b);
+    } catch (e) {
+    }
+    if (file) out2.push(file);
+    fontInfo += `${f}:${file ? "ok" : "gagal"};`;
+  }
+  if (out2.length) fontFiles = out2;
+  return out2;
+}
+function __dirname_safe() {
+  try {
+    return path.dirname(new URL(import.meta.url).pathname);
+  } catch (e) {
+    return process.cwd();
+  }
+}
+async function svgToPng(svg) {
+  const { Resvg } = await import("@resvg/resvg-js");
+  const r = new Resvg(svg, {
+    font: { fontFiles: await fonts(), loadSystemFonts: false, defaultFontFamily: "Noto Sans", sansSerifFamily: "Noto Sans" }
+  });
+  return Buffer.from(r.render().asPng());
+}
+var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function wrapLines(text2, maxChars, maxLines = 12) {
+  const words = String(text2).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (let w3 of words) {
+    while (w3.length > maxChars) {
+      if (cur) {
+        lines.push(cur);
+        cur = "";
+      }
+      lines.push(w3.slice(0, maxChars));
+      w3 = w3.slice(maxChars);
+    }
+    const t = cur ? cur + " " + w3 : w3;
+    if (t.length > maxChars && cur) {
+      lines.push(cur);
+      cur = w3;
+    } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, maxLines);
+}
+async function toDataUri(buf, size) {
+  const sharp5 = (await import("sharp")).default;
+  let img2 = sharp5(buf).rotate();
+  if (size) img2 = img2.resize(size, size, { fit: "cover" });
+  return "data:image/jpeg;base64," + (await img2.jpeg({ quality: 88 }).toBuffer()).toString("base64");
+}
+var timeWIB = () => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()).replace(".", ":");
+
+// router/amfinder/search.ts
+var SRC = "https://api.izzxd.my.id/api/am/search";
+var SRC_KEY = () => String(process.env.IZZXD_APIKEY || "izzxd-pmbdom2").trim();
+var UA16 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var TTL = 15 * 6e4;
+var cache2 = /* @__PURE__ */ new Map();
+var out = (res, code, t0, body) => res.status(code).json({ Creator: CREATOR3, Saluran: CHANNEL3, time: `${Date.now() - t0}ms`, ...body });
+function h2get(url, ms = 3e4) {
+  return new Promise((resolve3, reject) => {
+    const u = new URL(url);
+    const client2 = http2.connect(u.origin);
+    const done = (fn) => {
+      clearTimeout(timer);
+      try {
+        client2.close();
+      } catch {
+      }
+      fn();
+    };
+    const timer = setTimeout(() => {
+      try {
+        client2.destroy();
+      } catch {
+      }
+      reject(Object.assign(new Error("Server pencarian timeout"), { status: 504 }));
+    }, ms);
+    client2.on("error", (e) => done(() => reject(e)));
+    const req = client2.request({ ":method": "GET", ":path": u.pathname + u.search, "user-agent": UA16, accept: "application/json, */*", "accept-language": "id-ID,id;q=0.9,en;q=0.8" });
+    let status = 0;
+    const chunks = [];
+    req.on("response", (h) => {
+      status = Number(h[":status"]) || 0;
+    });
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => done(() => resolve3({ status, text: Buffer.concat(chunks).toString("utf8") })));
+    req.on("error", (e) => done(() => reject(e)));
+    req.end();
+  });
+}
+async function fetchSource(query2) {
+  const qs = new URLSearchParams({ query: query2, apikey: SRC_KEY() });
+  let last = "";
+  for (let i = 0; i < 2; i++) {
+    const h = await h2get(`${SRC}?${qs}`);
+    const r = { status: h.status, ok: h.status >= 200 && h.status < 300 };
+    const text2 = h.text;
+    let j = null;
+    try {
+      j = JSON.parse(text2);
+    } catch {
+      j = null;
+    }
+    if (r.ok && j?.status && j.result) return j.result;
+    if (r.status === 429) throw Object.assign(new Error("Server pencarian sedang sibuk (batas 5 request/menit), coba lagi sebentar"), { status: 429 });
+    last = j?.error || j?.message || (/Just a moment/i.test(text2) ? "diblokir Cloudflare" : `HTTP ${r.status}`);
+    if (r.status < 500 && j) break;
+    await new Promise((ok12) => setTimeout(ok12, 800));
+  }
+  throw Object.assign(new Error(`Gagal mencari preset: ${last}`), { status: 502 });
+}
+var toNum2 = (v) => v === void 0 || v === null || v === "" ? null : Number(v) || 0;
+async function amSearch(req, res) {
+  const t0 = Date.now();
+  const query2 = String(req.query?.query ?? req.query?.q ?? req.body?.query ?? req.body?.q ?? "").trim();
+  if (!query2) return out(res, 400, t0, { status: false, message: "Parameter 'query' wajib diisi, contoh: ?query=Preset JJ kece" });
+  if (query2.length > 100) return out(res, 400, t0, { status: false, message: "Kata kunci maksimal 100 karakter" });
+  const key = query2.toLowerCase().replace(/\s+/g, " ");
+  let data = cache2.get(key);
+  if (!data || Date.now() - data.t > TTL) {
+    try {
+      data = { t: Date.now(), v: await fetchSource(query2) };
+      cache2.set(key, data);
+      if (cache2.size > 300) cache2.delete(cache2.keys().next().value);
+    } catch (e) {
+      if (data) {
+      } else return out(res, Number(e?.status) || 502, t0, { status: false, message: e?.message || "Gagal mencari preset" });
+    }
+  }
+  const r = data.v || {};
+  const items = (Array.isArray(r.items) ? r.items : []).map((v) => ({
+    id: v.id ? String(v.id) : null,
+    platform: v.platform || "tiktok",
+    url: v.url || null,
+    title: v.title || "",
+    author: v.author || null,
+    thumb: v.thumb || null,
+    duration: v.duration || null,
+    views: toNum2(v.views),
+    music: v.music ? {
+      title: v.music.title || null,
+      author: v.music.author || null,
+      cover: v.music.cover || null,
+      url: v.music.url || null,
+      // audio diunduh lewat server Ayaka (API key pemanggil)
+      dl: v.music.url ? proxy(req, v.music.url, "https://www.tiktok.com/", `${v.music.title || "audio"}.mp3`) : null
+    } : null
+  }));
+  return out(res, 200, t0, {
+    status: true,
+    result: {
+      query: r.query || query2,
+      platform: r.platform || "tiktok",
+      total: items.length,
+      cursor: r.cursor != null ? String(r.cursor) : null,
+      hasMore: !!r.hasMore,
+      items
+    }
+  });
 }
 
 // router/download/scrapr.ts
@@ -9253,132 +9492,6 @@ var animeNimegami = scraprRoute({ name: "Nimegami", hosts: /nimegami/i, provider
 // router/anime/scrape.ts
 import axios8 from "axios";
 import * as cheerio4 from "cheerio";
-
-// router/_ayaka.ts
-import fs from "fs";
-import path from "path";
-import axios7 from "axios";
-var CREATOR3 = "AyakaSync";
-var CHANNEL3 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var UA15 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
-var ok2 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message, result });
-var fail17 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, message });
-var q = (req, ...names) => {
-  for (const n of names) {
-    const v = req.query?.[n] ?? req.body?.[n];
-    if (v !== void 0 && v !== null && String(v).trim() !== "") return String(v).trim();
-  }
-  return "";
-};
-var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-var rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-var proxy = (req, u, referer, name) => u && /^https?:\/\//i.test(u) ? proxyUrl2(req, u, referer, name) : u;
-function sendImage(res, buf, type = "image/png") {
-  res.set({ "Content-Type": type, "X-Creator": CREATOR3, "X-Channel": CHANNEL3, ...fontInfo && type === "image/png" ? { "X-Render": fontInfo } : {} });
-  return res.send(buf);
-}
-var wrap = (fn) => async (req, res) => {
-  try {
-    return await fn(req, res);
-  } catch (e) {
-    const up = e?.response?.status;
-    return fail17(res, e?.code === 400 ? 400 : up ? 502 : 500, e?.message || "Gagal memproses permintaan");
-  }
-};
-function bad(message) {
-  const e = new Error(message);
-  e.code = 400;
-  return e;
-}
-var cache = /* @__PURE__ */ new Map();
-async function getJson2(url, ttl = 6 * 36e5, headers3 = {}) {
-  const c = cache.get(url);
-  if (c && Date.now() - c.t < ttl) return c.v;
-  const { data } = await axios7.get(url, { timeout: 15e3, headers: { "User-Agent": UA15, ...headers3 } });
-  cache.set(url, { t: Date.now(), v: data });
-  return data;
-}
-async function getBuffer(url, headers3 = {}, max = 15 * 1024 * 1024) {
-  if (!/^https?:\/\//i.test(url)) throw bad("URL gambar harus diawali http:// atau https://");
-  const r = await axios7.get(url, { responseType: "arraybuffer", timeout: 2e4, maxContentLength: max, headers: { "User-Agent": UA15, ...headers3 } });
-  const buf = Buffer.from(r.data);
-  if (buf.length < 100) throw new Error("File dari URL kosong / tidak valid");
-  return buf;
-}
-var fontFiles = null;
-var fontInfo = "";
-async function fonts() {
-  if (fontFiles) return fontFiles;
-  const out = [];
-  const dirs = [path.join(process.cwd(), "assets", "fonts"), "/var/task/assets/fonts", path.join(__dirname_safe(), "..", "..", "assets", "fonts")];
-  fontInfo = "";
-  for (const f of ["NotoSans-Regular.ttf", "NotoSans-Bold.ttf"]) {
-    let file = "";
-    for (const d of dirs) {
-      const p = path.join(d, f);
-      if (fs.existsSync(p)) {
-        file = p;
-        break;
-      }
-    }
-    if (!file) try {
-      const b = await getBuffer(`https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/${f}`);
-      file = path.join("/tmp", f);
-      fs.writeFileSync(file, b);
-    } catch (e) {
-    }
-    if (file) out.push(file);
-    fontInfo += `${f}:${file ? "ok" : "gagal"};`;
-  }
-  if (out.length) fontFiles = out;
-  return out;
-}
-function __dirname_safe() {
-  try {
-    return path.dirname(new URL(import.meta.url).pathname);
-  } catch (e) {
-    return process.cwd();
-  }
-}
-async function svgToPng(svg) {
-  const { Resvg } = await import("@resvg/resvg-js");
-  const r = new Resvg(svg, {
-    font: { fontFiles: await fonts(), loadSystemFonts: false, defaultFontFamily: "Noto Sans", sansSerifFamily: "Noto Sans" }
-  });
-  return Buffer.from(r.render().asPng());
-}
-var esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-function wrapLines(text2, maxChars, maxLines = 12) {
-  const words = String(text2).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let cur = "";
-  for (let w3 of words) {
-    while (w3.length > maxChars) {
-      if (cur) {
-        lines.push(cur);
-        cur = "";
-      }
-      lines.push(w3.slice(0, maxChars));
-      w3 = w3.slice(maxChars);
-    }
-    const t = cur ? cur + " " + w3 : w3;
-    if (t.length > maxChars && cur) {
-      lines.push(cur);
-      cur = w3;
-    } else cur = t;
-  }
-  if (cur) lines.push(cur);
-  return lines.slice(0, maxLines);
-}
-async function toDataUri(buf, size) {
-  const sharp5 = (await import("sharp")).default;
-  let img2 = sharp5(buf).rotate();
-  if (size) img2 = img2.resize(size, size, { fit: "cover" });
-  return "data:image/jpeg;base64," + (await img2.jpeg({ quality: 88 }).toBuffer()).toString("base64");
-}
-var timeWIB = () => new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()).replace(".", ":");
-
-// router/anime/scrape.ts
 var H = { "User-Agent": "AyakaSync/1.0 (+https://ayakasync-am.my.id)" };
 var get = (url) => axios8.get(url, { timeout: 12e3, headers: H }).then((r) => r.data);
 var waifuPics = (t) => ({ name: "waifu.pics", run: async () => ({ url: (await get(`https://api.waifu.pics/sfw/${t}`)).url }) });
@@ -10503,11 +10616,11 @@ function addExif(webp, exif) {
     chunks.push({ id, data: webp.subarray(off + 8, off + 8 + size) });
     off += 8 + size + (size & 1);
   }
-  const out = chunks.filter((c) => c.id !== "EXIF");
-  let vp8x = out.find((c) => c.id === "VP8X");
+  const out2 = chunks.filter((c) => c.id !== "EXIF");
+  let vp8x = out2.find((c) => c.id === "VP8X");
   if (!vp8x) {
     let w3 = 512, h = 512;
-    const v = out.find((c) => c.id === "VP8 " || c.id === "VP8L");
+    const v = out2.find((c) => c.id === "VP8 " || c.id === "VP8L");
     if (v?.id === "VP8 ") {
       w3 = v.data.readUInt16LE(6) & 16383;
       h = v.data.readUInt16LE(8) & 16383;
@@ -10519,15 +10632,15 @@ function addExif(webp, exif) {
     const d = Buffer.alloc(10);
     d.writeUIntLE(w3 - 1, 4, 3);
     d.writeUIntLE(h - 1, 7, 3);
-    if (out.some((c) => c.id === "ALPH") || v?.id === "VP8L") d[0] |= 16;
+    if (out2.some((c) => c.id === "ALPH") || v?.id === "VP8L") d[0] |= 16;
     vp8x = { id: "VP8X", data: d };
-    out.unshift(vp8x);
+    out2.unshift(vp8x);
   }
   vp8x.data = Buffer.from(vp8x.data);
   vp8x.data[0] |= 8;
-  out.push({ id: "EXIF", data: exif });
+  out2.push({ id: "EXIF", data: exif });
   const parts = [];
-  for (const c of out) {
+  for (const c of out2) {
     const h = Buffer.alloc(8);
     h.write(c.id, 0, "ascii");
     h.writeUInt32LE(c.data.length, 4);
@@ -10769,9 +10882,9 @@ async function fetchImage(url, opt2 = {}) {
 async function shrink(buf) {
   if (buf.length <= 4 * 1024 * 1024) return { buf, type: buf[0] === 255 ? "image/jpeg" : "image/png" };
   const sharp5 = (await import("sharp")).default;
-  let out = await sharp5(buf).jpeg({ quality: 88 }).toBuffer();
-  if (out.length > 4 * 1024 * 1024) out = await sharp5(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
-  return { buf: out, type: "image/jpeg" };
+  let out2 = await sharp5(buf).jpeg({ quality: 88 }).toBuffer();
+  if (out2.length > 4 * 1024 * 1024) out2 = await sharp5(buf).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+  return { buf: out2, type: "image/jpeg" };
 }
 var image = (build3) => wrap(async (req, res) => {
   const { buf, type } = await shrink(await build3(req));
@@ -10884,7 +10997,7 @@ var canvasRoutes = {
 import fs2 from "fs";
 import path2 from "path";
 var BASE7 = "https://ayakasync-am.my.id/api/v1";
-var UA16 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var UA17 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var MAX_IMG = 8 * 1024 * 1024;
 var err = (status, message) => Object.assign(new Error(message), { status });
 var fail18 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, message });
@@ -10941,7 +11054,7 @@ async function imgBuffer(src) {
     return b64 ? Buffer.from(b64, "base64") : null;
   }
   if (!/^https?:\/\//i.test(src)) return null;
-  const r = await fetch(src, { headers: { "User-Agent": UA16 }, signal: AbortSignal.timeout(15e3) });
+  const r = await fetch(src, { headers: { "User-Agent": UA17 }, signal: AbortSignal.timeout(15e3) });
   if (!r.ok) return null;
   const len = Number(r.headers.get("content-length") || 0);
   if (len > MAX_IMG) return null;
@@ -11023,7 +11136,7 @@ async function scrapeYtChannel(input) {
     target = `https://www.youtube.com/${target.startsWith("@") ? target : `@${target}`}`;
   }
   target = target.split(/[?#]/)[0].replace(/\/+$/, "").replace(/\/(featured|videos|shorts|streams|playlists|community|posts|about)$/i, "") + "/videos";
-  const r = await fetch(target, { headers: { "User-Agent": UA16, "Accept-Language": "en-US,en;q=0.9" }, signal: AbortSignal.timeout(2e4) });
+  const r = await fetch(target, { headers: { "User-Agent": UA17, "Accept-Language": "en-US,en;q=0.9" }, signal: AbortSignal.timeout(2e4) });
   if (r.status === 404) throw err(404, "Channel YouTube tidak ditemukan");
   if (!r.ok) throw err(502, `HTTP ${r.status} dari YouTube`);
   const html2 = await r.text();
@@ -11709,7 +11822,7 @@ var fakeytprofileRoutes = {
 
 // router/comic/hatsu.ts
 var SITE = "https://new.hatsu.to";
-var UA17 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var UA18 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var err2 = (status, message) => Object.assign(new Error(message), { status });
 var fail19 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, message });
 var send2 = (res, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message: "Sukses", result });
@@ -11720,16 +11833,16 @@ var wrap3 = (fn) => async (req, res) => {
     return fail19(res, Number(e?.status) || (e?.name === "TimeoutError" ? 504 : 502), e?.message || "Gagal mengambil data Hatsu");
   }
 };
-var cache2 = /* @__PURE__ */ new Map();
+var cache3 = /* @__PURE__ */ new Map();
 async function api(path6, query2 = {}, ttl = 0) {
   const url = new URL(SITE + path6);
   for (const [k, v] of Object.entries(query2)) if (v !== void 0 && v !== null && v !== "") url.searchParams.set(k, String(v));
   const key = url.toString();
-  const c = cache2.get(key);
+  const c = cache3.get(key);
   if (ttl && c && Date.now() - c.t < ttl) return c.v;
   let r;
   try {
-    r = await fetch(key, { headers: { "User-Agent": UA17, Accept: "application/json", Referer: SITE + "/" }, signal: AbortSignal.timeout(2e4) });
+    r = await fetch(key, { headers: { "User-Agent": UA18, Accept: "application/json", Referer: SITE + "/" }, signal: AbortSignal.timeout(2e4) });
   } catch (e) {
     throw err2(e?.name === "TimeoutError" ? 504 : 502, "Hatsu tidak terjangkau");
   }
@@ -11743,7 +11856,7 @@ async function api(path6, query2 = {}, ttl = 0) {
     if (body?.code === 404 || r.status === 404) throw err2(404, body?.message || "Tidak ditemukan");
     throw err2(502, body?.message || "Permintaan Hatsu gagal");
   }
-  if (ttl) cache2.set(key, { t: Date.now(), v: body.data });
+  if (ttl) cache3.set(key, { t: Date.now(), v: body.data });
   return body.data;
 }
 var text = (html2) => {
@@ -12088,7 +12201,7 @@ function userScope(html2, username) {
 }
 function bioLinks(raw) {
   if (!Array.isArray(raw)) return [];
-  const out = [];
+  const out2 = [];
   for (const l of raw) {
     if (!l || typeof l !== "object") continue;
     let url = l.url || null;
@@ -12099,9 +12212,9 @@ function bioLinks(raw) {
         url = null;
       }
     }
-    if (url) out.push({ title: l.title || null, url });
+    if (url) out2.push({ title: l.title || null, url });
   }
-  return out;
+  return out2;
 }
 var UAS = ["Twitterbot/1.0", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"];
 var QS = ["?hl=en", "?hl=id", "?hl=en-gb", ""];
@@ -12266,16 +12379,16 @@ Pertanyaan user: ${prompt}`;
   };
   const r = await postRaw("https://app.unlimitedai.chat/api/chat", body, { Origin: "https://app.unlimitedai.chat", Referer: "https://app.unlimitedai.chat/" });
   if (r.status >= 300) throw upstream(`AI sedang sibuk (HTTP ${r.status})`);
-  let out = "";
+  let out2 = "";
   for (const line of r.text.split("\n")) {
     try {
       const v = JSON.parse(line);
-      if (v.type === "delta" && typeof v.delta === "string") out += v.delta;
+      if (v.type === "delta" && typeof v.delta === "string") out2 += v.delta;
     } catch (e) {
     }
   }
-  if (!out.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
-  return out.replace(/UnlimitedAI(\.Chat)?/gi, PERSONA[character].name).trim();
+  if (!out2.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
+  return out2.replace(/UnlimitedAI(\.Chat)?/gi, PERSONA[character].name).trim();
 }
 var persona = (key) => wrap(async (req, res) => {
   const text2 = textOf(req);
@@ -12297,7 +12410,7 @@ async function overchat(model, personaId, prompt, system) {
     top_p: 0.95
   }, { "x-device-uuid": uuid(), "x-device-platform": "web", "x-device-language": "en-US", "x-device-version": "1.0.44", Origin: "https://overchat.ai", Referer: "https://overchat.ai/" });
   if (r.status >= 300) throw upstream(`AI sedang sibuk (HTTP ${r.status})`);
-  let out = "";
+  let out2 = "";
   for (let line of r.text.split("\n")) {
     line = line.trim();
     if (!line.startsWith("data:")) continue;
@@ -12306,13 +12419,13 @@ async function overchat(model, personaId, prompt, system) {
     try {
       const v = JSON.parse(d);
       const c = v?.choices?.[0]?.delta?.content;
-      if (typeof c === "string") out += c;
-      else if (v?.event === "response.output_text.delta" && typeof v?.data?.delta === "string") out += v.data.delta;
+      if (typeof c === "string") out2 += c;
+      else if (v?.event === "response.output_text.delta" && typeof v?.data?.delta === "string") out2 += v.data.delta;
     } catch (e) {
     }
   }
-  if (!out.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
-  return out.trim();
+  if (!out2.trim()) throw upstream("AI tidak memberi jawaban, coba lagi");
+  return out2.trim();
 }
 var SYS = "Ikuti bahasa user dan jawab dengan gaya natural, singkat, dan jelas.";
 var overchatHandler = (label, model, personaId, system) => wrap(async (req, res) => {
@@ -12326,7 +12439,7 @@ var aiFeelbetter = wrap(async (req, res) => {
     { role: "user", content: text2 }
   ] });
   if (r.status >= 300) throw upstream(`AI sedang gagal (HTTP ${r.status})`);
-  const out = r.text.split("\n").map((l) => {
+  const out2 = r.text.split("\n").map((l) => {
     let d = l.trim();
     if (!d || d === "[DONE]") return "";
     if (d.startsWith("data:")) d = d.slice(5).trim();
@@ -12340,8 +12453,8 @@ var aiFeelbetter = wrap(async (req, res) => {
       return d;
     }
   }).join("\n").trim();
-  if (!out) throw upstream("AI tidak memberi jawaban");
-  return ok2(res, { model: "Ayaka FeelBetter", question: text2, answer: clip2(out) });
+  if (!out2) throw upstream("AI tidak memberi jawaban");
+  return ok2(res, { model: "Ayaka FeelBetter", question: text2, answer: clip2(out2) });
 });
 var aiMuslimai = wrap(async (req, res) => {
   const text2 = textOf(req);
@@ -13128,16 +13241,16 @@ var gh = (base, name) => async () => {
 async function lenient(url, keys) {
   const { data } = await axios15.get(url, { timeout: 15e3, responseType: "text", transformResponse: (x) => x, headers: { "User-Agent": UA15 } });
   const re = new RegExp(keys.map((k) => `["']?${k}["']?\\s*:\\s*(["'])((?:\\\\.|(?!\\1).)*)\\1`).join("[\\s\\S]{0,4000}?"), "g");
-  const out = [];
+  const out2 = [];
   let m;
   while (m = re.exec(String(data))) {
     const o = {};
     keys.forEach((k, i) => {
       o[k] = m[2 + i * 2].replace(/\\n/g, "\n").replace(/\\(.)/g, "$1");
     });
-    out.push(o);
+    out2.push(o);
   }
-  return out;
+  return out2;
 }
 var lcache = /* @__PURE__ */ new Map();
 var lenientCached = (url, keys) => async () => {
@@ -13617,12 +13730,12 @@ function extract(html2) {
   const t = cheerio7.load((b.html() || "").replace(/&nbsp;/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|h\d|li)>/gi, "\n")).text();
   const lines = t.split("\n").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
   const title = lines.shift() || "";
-  const out = [];
+  const out2 = [];
   for (const l of lines) {
     if (l === "\xA7STOP\xA7" || STOP.some((r) => r.test(l))) break;
-    out.push(l);
+    out2.push(l);
   }
-  return { judul: title, hasil: out.join("\n") };
+  return { judul: title, hasil: out2.join("\n") };
 }
 var num3 = (req, n, min, max) => {
   const v = parseInt(q(req, n) || "", 10);
@@ -13785,10 +13898,10 @@ var needUrl2 = (req, n = "url") => {
 function b32(s) {
   const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
-  const out = [];
+  const out2 = [];
   for (const c of s.toUpperCase().replace(/[^A-Z2-7]/g, "")) bits += A.indexOf(c).toString(2).padStart(5, "0");
-  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
-  return Buffer.from(out);
+  for (let i = 0; i + 8 <= bits.length; i += 8) out2.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(out2);
 }
 var totp = wrap(async (req, res) => {
   const secret = need7(req, "secret", "code");
@@ -14139,7 +14252,7 @@ var stalkerExtraRoutes = { npm, repo, roblox, genshin };
 // router/tools/_freeconvert.ts
 var SITE2 = "https://www.freeconvert.com";
 var API2 = "https://api.freeconvert.com/v1";
-var UA18 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+var UA19 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 var CHUNK_SIZE = 2097152;
 var MAX_FILE_BYTES = 1073741824;
 var NULL_BEARER = null;
@@ -14313,7 +14426,7 @@ var catalog = () => ({
   pdfTools: TOOLS.filter((item) => item.category === "PDF Tools").map((item) => item.slug)
 });
 var headers2 = (token) => ({
-  "user-agent": UA18,
+  "user-agent": UA19,
   accept: "application/json",
   origin: SITE2,
   referer: `${SITE2}/`,
@@ -14392,7 +14505,7 @@ var uploadFile = async (form, file, options2) => {
   const joinUrl = form.url.replace("api/upload", "api/resumable/join").replace("server", "s");
   const completeUrl = form.url.replace("server", "s");
   const totalChunks = Math.max(1, Math.ceil(buffer.length / CHUNK_SIZE));
-  const h = { "user-agent": UA18, origin: SITE2, referer: `${SITE2}/` };
+  const h = { "user-agent": UA19, origin: SITE2, referer: `${SITE2}/` };
   for (let index = 0; index < totalChunks; index++) {
     const chunk2 = buffer.subarray(index * CHUNK_SIZE, Math.min(buffer.length, (index + 1) * CHUNK_SIZE));
     const fields = {
@@ -14468,7 +14581,7 @@ var runJob = async (tasks, uploads, options2) => {
   const url = exportTask?.result?.url || exportTask?.output?.url;
   if (!url) fail21("FREECONVERT_EXPORT_FAILED", "Konversi selesai tapi link hasil tidak ada");
   if (options2.skipDownload) return { buffer: null, url, size: null, contentType: null, jobStatus: current.status, jobId: job.id };
-  const downloadResponse = await request("download", url, { headers: { "user-agent": UA18 }, timeoutMs: options2.timeoutMs });
+  const downloadResponse = await request("download", url, { headers: { "user-agent": UA19 }, timeoutMs: options2.timeoutMs });
   if (!downloadResponse.ok) apiError("download", downloadResponse, await readBody(downloadResponse));
   const buffer = Buffer.from(await downloadResponse.arrayBuffer());
   if (!buffer.length) fail21("FREECONVERT_EXPORT_FAILED", "File hasil kosong");
@@ -14602,7 +14715,7 @@ var CHANNEL4 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE9 = "https://ayakasync-am.my.id/api/v1";
 var RUN = { pollTimeoutMs: 48e3, pollIntervalMs: 1500, timeoutMs: 25e3 };
 var MAX_B64_BYTES = 4 * 1024 * 1024;
-var UA19 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+var UA20 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 var fail22 = (res, code, message, extra = {}) => res.status(code).json({ status: false, creator: CREATOR4, channel: CHANNEL4, message, ...extra });
 var ok3 = (res, message, result) => res.json({ status: true, creator: CREATOR4, channel: CHANNEL4, message, result });
 var pick3 = (req, ...keys) => {
@@ -14674,7 +14787,7 @@ function downloadUrl(req, url, filename) {
 }
 var wantsFile = (req) => /^(1|true|yes|ya|file)$/i.test(String(pick3(req, "direct", "response") ?? ""));
 async function streamResult(res, url, filename) {
-  const r = await fetch(url, { headers: { "User-Agent": UA19 }, signal: AbortSignal.timeout(55e3) });
+  const r = await fetch(url, { headers: { "User-Agent": UA20 }, signal: AbortSignal.timeout(55e3) });
   if (!r.ok || !r.body) return fail22(res, r.status === 404 ? 404 : 502, "File hasil tidak ditemukan atau sudah kedaluwarsa (\xB12 jam), ulangi konversi");
   const ext = extOf(filename);
   const headers3 = {
@@ -14792,7 +14905,7 @@ var convertRoutes = {
 var CREATOR5 = "AyakaSync";
 var CHANNEL5 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var API3 = "https://api.droptocdn.com/v1";
-var UA20 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+var UA21 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 var MAX_B64_BYTES2 = 4 * 1024 * 1024;
 var MAX_URL_BYTES = 50 * 1024 * 1024;
 var GUEST_DAYS = [1, 3, 7];
@@ -14840,7 +14953,7 @@ async function readFile(req) {
   const given = pick4(req, "filename", "name");
   if (url) {
     const u = publicUrl(String(url).trim());
-    const r = await fetch(u, { headers: { "User-Agent": UA20 }, redirect: "follow", signal: AbortSignal.timeout(3e4) });
+    const r = await fetch(u, { headers: { "User-Agent": UA21 }, redirect: "follow", signal: AbortSignal.timeout(3e4) });
     if (!r.ok) throw err4(400, `Gagal mengambil file dari url (HTTP ${r.status})`);
     const len = Number(r.headers.get("content-length") || 0);
     if (len > MAX_URL_BYTES) throw err4(413, "File dari url maksimal 50 MB");
@@ -14971,7 +15084,7 @@ var cdnRoutes = {
 var CREATOR6 = "AyakaSync";
 var CHANNEL6 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var UPSTREAM = "https://api-cloud.my.id";
-var UA21 = "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+var UA22 = "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 var LINK_RE = /(?:https?:\/\/)?(?:www\.)?whatsapp\.com\/channel\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)/i;
 var MAX_EMOJI = 10;
 var VERSIONS = {
@@ -15030,7 +15143,7 @@ function makeHandler(fixedVersion) {
     const params = version === "v2" ? { link, emoji: emojiText } : version === "v3" ? { url: link, reaction: emojiText, link, emoji: emojiText } : { url: link, reaction: emojiText };
     if (key) params.apikey = key;
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
-    const headers3 = { Accept: "application/json", "User-Agent": UA21 };
+    const headers3 = { Accept: "application/json", "User-Agent": UA22 };
     if (key) headers3["X-API-Key"] = key;
     let r;
     try {
@@ -15467,11 +15580,11 @@ var GeneratorMail = class _GeneratorMail {
   static randomUsername(length = 10) {
     const len = Math.max(6, Math.min(25, length));
     const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-    let out = "abcdefghijklmnopqrstuvwxyz"[crypto6.randomInt(26)];
+    let out2 = "abcdefghijklmnopqrstuvwxyz"[crypto6.randomInt(26)];
     for (let i = 1; i < len; i += 1) {
-      out += alphabet[crypto6.randomInt(alphabet.length)];
+      out2 += alphabet[crypto6.randomInt(alphabet.length)];
     }
-    return out;
+    return out2;
   }
   async newInbox(username = null, domain = null) {
     if (!domain) {
@@ -15965,7 +16078,7 @@ import yts from "yt-search";
 var CREATOR8 = "AyakaSync";
 var CHANNEL8 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE10 = "https://ayakasync-am.my.id/api/v1";
-var UA22 = "Mozilla/5.0";
+var UA23 = "Mozilla/5.0";
 var RELAY = (id) => `https://youtubeultra.com/api/download/jobs/v18-${id}/file?relay=1`;
 var FFMPEG_URL = "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz";
 var MAX_SECONDS = 15 * 60;
@@ -16033,16 +16146,16 @@ function ff(args, collect2 = false) {
     const bin = await getFfmpeg().catch(reject);
     if (!bin) return;
     const p = spawn(bin, ["-hide_banner", "-loglevel", "error", ...args]);
-    const out = [];
+    const out2 = [];
     let errLog = "";
     p.stdout.on("data", (d) => {
-      if (collect2) out.push(d);
+      if (collect2) out2.push(d);
     });
     p.stderr.on("data", (d) => {
       errLog += d.toString();
     });
     p.on("error", reject);
-    p.on("close", (code) => code === 0 ? resolve3(Buffer.concat(out)) : reject(err6(500, `ffmpeg gagal: ${errLog.slice(-300) || "exit " + code}`)));
+    p.on("close", (code) => code === 0 ? resolve3(Buffer.concat(out2)) : reject(err6(500, `ffmpeg gagal: ${errLog.slice(-300) || "exit " + code}`)));
   });
 }
 var ID_RE3 = /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/|music\.youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/i;
@@ -16066,7 +16179,7 @@ async function findVideos(q3) {
 async function downloadSource(id, file) {
   let last = "";
   for (let a = 0; a < 3; a++) {
-    const r = await fetch(RELAY(id), { headers: { "User-Agent": UA22 }, redirect: "follow", signal: AbortSignal.timeout(4e4) });
+    const r = await fetch(RELAY(id), { headers: { "User-Agent": UA23 }, redirect: "follow", signal: AbortSignal.timeout(4e4) });
     const ct = r.headers.get("content-type") || "";
     if (r.ok && r.body && /video|audio|octet/.test(ct)) {
       const len = Number(r.headers.get("content-length") || 0);
@@ -16080,8 +16193,8 @@ async function downloadSource(id, file) {
   }
   throw err6(502, `Gagal mengambil audio dari YouTube (${last})`);
 }
-async function toOggPtt(input, out) {
-  await ff(["-y", "-i", input, "-vn", "-avoid_negative_ts", "make_zero", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", out]);
+async function toOggPtt(input, out2) {
+  await ff(["-y", "-i", input, "-vn", "-avoid_negative_ts", "make_zero", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", out2]);
 }
 async function waveformOf(input, samples = 64) {
   try {
@@ -16711,12 +16824,12 @@ var CHANNEL11 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE12 = "https://ayakasync-am.my.id/api/v1";
 var SNAP = "https://snaptik.fi";
 var ENDPOINT = "/api/tiktok";
-var UA23 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var UA24 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var HEADERS3 = {
   "Content-Type": "application/json",
   "Origin": SNAP,
   "Referer": `${SNAP}/id/douyin-story-downloader`,
-  "User-Agent": UA23,
+  "User-Agent": UA24,
   "Sec-Ch-Ua": '"Chromium";v="139", "Not;A=Brand";v="99"',
   "Sec-Ch-Ua-Mobile": "?1",
   "Sec-Ch-Ua-Platform": '"Android"'
@@ -16737,7 +16850,7 @@ async function callSnap(url) {
 }
 async function expand(url) {
   try {
-    const r = await axios22.get(url, { maxRedirects: 0, timeout: 1e4, validateStatus: () => true, headers: { "User-Agent": UA23 } });
+    const r = await axios22.get(url, { maxRedirects: 0, timeout: 1e4, validateStatus: () => true, headers: { "User-Agent": UA24 } });
     const loc = String(r.headers?.location || "");
     const m = loc.match(/\/(video|note|slides)\/(\d{8,})/);
     if (m) return `https://www.douyin.com/${m[1] === "video" ? "video" : "note"}/${m[2]}`;
@@ -16823,7 +16936,7 @@ var CREATOR12 = "AyakaSync";
 var CHANNEL12 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE13 = "https://ayakasync-am.my.id/api/v1";
 var SITE3 = "https://savetiktok.id";
-var UA24 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+var UA25 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 var err10 = (status, message) => Object.assign(new Error(message), { status });
 var fail30 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR12, channel: CHANNEL12, message });
 var wrap12 = (fn) => async (req, res) => {
@@ -16838,7 +16951,7 @@ async function savetiktok(url) {
   form.append("url", url);
   const r = await fetch(`${SITE3}/api/downloader.php`, {
     method: "POST",
-    headers: { "User-Agent": UA24, Origin: SITE3, Referer: `${SITE3}/`, Accept: "application/json, */*" },
+    headers: { "User-Agent": UA25, Origin: SITE3, Referer: `${SITE3}/`, Accept: "application/json, */*" },
     body: form,
     signal: AbortSignal.timeout(4e4)
   });
@@ -16891,7 +17004,7 @@ var CREATOR13 = "AyakaSync";
 var CHANNEL13 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE14 = "https://ayakasync-am.my.id/api/v1";
 var API4 = "https://api.tiktokv.com";
-var UA25 = "com.ss.android.ttmd.video/482040 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A; Cronet/TTNetVersion:abc)";
+var UA26 = "com.ss.android.ttmd.video/482040 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A; Cronet/TTNetVersion:abc)";
 var err11 = (status, message) => Object.assign(new Error(message), { status });
 var fail31 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR13, channel: CHANNEL13, message });
 var wrap13 = (fn) => async (req, res) => {
@@ -16925,11 +17038,11 @@ var commonParams = (f) => ({
 });
 function parseJson(text2) {
   const raw = String(text2);
-  let out = "", inStr = false, esc2 = false;
+  let out2 = "", inStr = false, esc2 = false;
   for (let i = 0; i < raw.length; i++) {
     const c = raw[i];
     if (inStr) {
-      out += c;
+      out2 += c;
       if (esc2) esc2 = false;
       else if (c === "\\") esc2 = true;
       else if (c === '"') inStr = false;
@@ -16937,20 +17050,20 @@ function parseJson(text2) {
     }
     if (c === '"') {
       inStr = true;
-      out += c;
+      out2 += c;
       continue;
     }
     if (c >= "0" && c <= "9") {
       let end = i;
       while (end < raw.length && raw[end] >= "0" && raw[end] <= "9") end++;
       const num8 = raw.slice(i, end);
-      out += num8.length >= 16 ? `"${num8}"` : num8;
+      out2 += num8.length >= 16 ? `"${num8}"` : num8;
       i = end - 1;
       continue;
     }
-    out += c;
+    out2 += c;
   }
-  return JSON.parse(out);
+  return JSON.parse(out2);
 }
 var sleep9 = (ms) => new Promise((r) => setTimeout(r, ms));
 async function call2(method, path6, f, extra, body) {
@@ -16960,7 +17073,7 @@ async function call2(method, path6, f, extra, body) {
   for (let attempt = 0; attempt < 5; attempt++) {
     r = await fetch(url, {
       method,
-      headers: { "User-Agent": UA25, Accept: "application/json", "Accept-Language": "en-US,en;q=0.9", ...body ? { "Content-Type": "application/json" } : {} },
+      headers: { "User-Agent": UA26, Accept: "application/json", "Accept-Language": "en-US,en;q=0.9", ...body ? { "Content-Type": "application/json" } : {} },
       body,
       signal: AbortSignal.timeout(2e4)
     });
@@ -17032,7 +17145,7 @@ async function search2(req, res) {
   const pages = Math.min(Math.max(parseInt(q2(req, "pages") || "6", 10) || 6, 1), 15);
   const needle = keyword.toLowerCase();
   const seen = /* @__PURE__ */ new Set();
-  const out = [];
+  const out2 = [];
   let cursor = "", scanned = 0;
   for (let p = 0; p < pages; p++) {
     const d = await fetchDiscover(cursor, f);
@@ -17042,7 +17155,7 @@ async function search2(req, res) {
       const it = mapCollection(req, raw);
       if (hay.includes(needle) && !seen.has(it.collection_id)) {
         seen.add(it.collection_id);
-        out.push(it);
+        out2.push(it);
       }
     }
     cursor = String(d.cursor || "");
@@ -17050,7 +17163,7 @@ async function search2(req, res) {
   }
   const sug = await call2("GET", "/aweme/v1/search/sug/", f, { keyword }).catch(() => ({}));
   const suggestions = (sug.sug_list || []).map((s) => s.content).filter(Boolean);
-  return send4(res, { keyword, total: out.length, scanned, suggestions, collections: out });
+  return send4(res, { keyword, total: out2.length, scanned, suggestions, collections: out2 });
 }
 async function detail2(req, res) {
   const id = collectionId(req);
@@ -17150,7 +17263,7 @@ var TEWS = "https://data.bmkg.go.id/DataMKG/TEWS";
 var CUACA = "https://api.bmkg.go.id/publik/prakiraan-cuaca";
 var WEB = "https://www.bmkg.go.id/";
 var DEFAULT_ADM4 = "31.71.03.1001";
-var UA26 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var UA27 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var err12 = (status, message) => Object.assign(new Error(message), { status });
 var fail32 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, message });
 var send5 = (res, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message: "Sukses (sumber: BMKG)", result });
@@ -17170,7 +17283,7 @@ async function fetchText(url) {
     try {
       const r = await fetch(url, {
         headers: {
-          "User-Agent": UA26,
+          "User-Agent": UA27,
           Accept: "application/json,text/plain,text/html,*/*",
           "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
           Referer: WEB
@@ -17252,7 +17365,7 @@ async function gempaDirasakan(req, res) {
 }
 async function gempaTsunami(req, res) {
   const seen = /* @__PURE__ */ new Set();
-  const out = [];
+  const out2 = [];
   let okCount = 0;
   for (const [file, type] of [["gempaterkini.json", "gempa-terkini"], ["gempadirasakan.json", "gempa-dirasakan"]]) {
     let g;
@@ -17269,15 +17382,15 @@ async function gempaTsunami(req, res) {
       const key = `${it.datetime}|${it.wilayah}|${it.magnitude}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ ...it, sumber: type });
+      out2.push({ ...it, sumber: type });
     }
   }
   if (!okCount) throw err12(502, "Gagal mengambil data gempa BMKG");
-  out.sort((a, b) => (Date.parse(b.datetime) || 0) - (Date.parse(a.datetime) || 0));
+  out2.sort((a, b) => (Date.parse(b.datetime) || 0) - (Date.parse(a.datetime) || 0));
   return send5(res, {
-    keterangan: out.length ? "Gempa berpotensi tsunami" : "Tidak ada gempa berpotensi tsunami di data terkini BMKG",
-    total: out.length,
-    gempa: out
+    keterangan: out2.length ? "Gempa berpotensi tsunami" : "Tidak ada gempa berpotensi tsunami di data terkini BMKG",
+    total: out2.length,
+    gempa: out2
   });
 }
 var decode = (v) => String(v || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&#x([0-9a-f]+);/gi, (_m, h) => {
@@ -17319,7 +17432,7 @@ async function berita(req, res) {
   return send5(res, { total: items.length, berita: items });
 }
 function flatten(req, data) {
-  const out = [];
+  const out2 = [];
   const walk = (arr) => {
     if (!Array.isArray(arr)) return;
     for (const it of arr) {
@@ -17328,7 +17441,7 @@ function flatten(req, data) {
         continue;
       }
       if (!it || typeof it !== "object") continue;
-      out.push({
+      out2.push({
         datetime: it.datetime || null,
         local_datetime: it.local_datetime || null,
         cuaca: it.weather_desc || null,
@@ -17348,8 +17461,8 @@ function flatten(req, data) {
     }
   };
   for (const g of data || []) walk(g?.cuaca);
-  out.sort((a, b) => (Date.parse(a.datetime) || Infinity) - (Date.parse(b.datetime) || Infinity));
-  return out;
+  out2.sort((a, b) => (Date.parse(a.datetime) || Infinity) - (Date.parse(b.datetime) || Infinity));
+  return out2;
 }
 async function cuaca2(req, res) {
   const code = q(req, "adm4", "kode", "code") || DEFAULT_ADM4;
@@ -17434,9 +17547,9 @@ var formatSize = (bytes) => {
   }
   return `${v.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
 };
-var cache3 = null;
+var cache4 = null;
 async function siteLinks() {
-  if (cache3 && Date.now() - cache3.t < 30 * 6e4) return cache3.v;
+  if (cache4 && Date.now() - cache4.t < 30 * 6e4) return cache4.v;
   const html2 = await fetchText2(`${SITE4}/download/android`);
   const boot = html2.match(/src="([^"]*download_bootstrap[^"]*\.js)"/);
   if (!boot) throw err13(502, "Script download_bootstrap tidak ditemukan di ucweb.com");
@@ -17445,7 +17558,7 @@ async function siteLinks() {
   const mac = [...new Set([...js.matchAll(/"(https:\/\/pdds\.ucweb\.com\/pkgdown\/UCMacIntl\/[^"]+\.dmg)"/g)].map((m) => m[1]))];
   const an = js.match(/redirect=(https%3A%2F%2Fpdds\.ucweb\.com%2Fdownload%2Fnewest[^"]*)"/);
   const v = { android: an ? decodeURIComponent(an[1]) : ANDROID_FALLBACK, windows: pc ? pc[1] : null, macos: mac };
-  cache3 = { t: Date.now(), v };
+  cache4 = { t: Date.now(), v };
   return v;
 }
 async function resolve2(url) {
@@ -17489,11 +17602,11 @@ async function windows(req) {
 async function macos(req) {
   const { macos: list4 } = await siteLinks();
   if (!list4.length) throw err13(404, "Link UC Browser macOS tidak ditemukan di ucweb.com");
-  const out = await Promise.all(list4.map(async (src) => {
+  const out2 = await Promise.all(list4.map(async (src) => {
     const info4 = await resolve2(src);
     return info4.ok ? pack(req, "macos", src, info4, "dmg") : null;
   }));
-  const ok12 = out.filter(Boolean);
+  const ok12 = out2.filter(Boolean);
   if (!ok12.length) throw err13(502, "Semua link macOS UC Browser gagal di-resolve");
   return ok12;
 }
@@ -17531,7 +17644,7 @@ var CHANNEL15 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var BASE17 = "https://ayakasync-am.my.id/api/v1";
 var TOOLS_API = "https://seomator-geo-audit.emreelbeyoglu.workers.dev";
 var SCHEMA_PROFILE_VERSION = "2026-07-26.2";
-var UA27 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
+var UA28 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
 var TIMEOUT_MS2 = 5e4;
 var AUTO_RETRY_MS = 8e3;
 var err14 = (status, message, extra = {}) => Object.assign(new Error(message), { status, extra });
@@ -17570,7 +17683,7 @@ async function callTool(name, body, retried = false) {
         Accept: "application/json",
         Origin: "https://seomator.com",
         Referer: "https://seomator.com/free-tools",
-        "User-Agent": UA27
+        "User-Agent": UA28
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS2)
@@ -17728,7 +17841,7 @@ var CREATOR16 = "AyakaSync";
 var CHANNEL16 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var ORIGIN2 = "https://rfweb2apk.rfdevv.com";
 var DEFAULT_ICON = "https://ayakasync-am.my.id/images/favicon-192x192.png";
-var UA28 = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36";
+var UA29 = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36";
 var BUILD_TIMEOUT_MS = 57e3;
 var MAX_ICON_BYTES = 2 * 1024 * 1024;
 var FALLBACK_ICON = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -17770,7 +17883,7 @@ function makePackage(appName, url) {
 }
 async function getIcon(iconUrl) {
   const tryFetch = async (u) => {
-    const r = await fetch(u, { headers: { "User-Agent": UA28 }, redirect: "follow", signal: AbortSignal.timeout(15e3) });
+    const r = await fetch(u, { headers: { "User-Agent": UA29 }, redirect: "follow", signal: AbortSignal.timeout(15e3) });
     if (!r.ok) throw err15(400, `Gagal mengambil ikon (HTTP ${r.status}).`);
     const type = (r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     if (!/^image\/(png|jpe?g|webp)$/.test(type)) throw err15(400, "Ikon harus gambar PNG / JPG / WEBP.");
@@ -17815,7 +17928,7 @@ var build2 = async (req, res) => {
   fd.append("icon", new Blob([icon.buffer], { type: icon.type }), icon.filename);
   const ownerKey = process.env.RFWEB2APK_API_KEY;
   const endpoint = ownerKey ? "/api/apk/build-api" : "/api/apk/build";
-  const headers3 = { "User-Agent": UA28, Accept: "application/json", Origin: ORIGIN2, Referer: ORIGIN2 + "/" };
+  const headers3 = { "User-Agent": UA29, Accept: "application/json", Origin: ORIGIN2, Referer: ORIGIN2 + "/" };
   if (ownerKey) headers3["X-API-Key"] = ownerKey;
   const started = Date.now();
   let r;
@@ -17886,8 +17999,8 @@ import sharp3 from "sharp";
 // router/tools/_imagetools.ts
 import { deflateSync, inflateSync } from "node:zlib";
 var BASE18 = "https://www.imagetools.to";
-var UA29 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
-var HEADERS5 = { "user-agent": UA29, accept: "text/html,application/xhtml+xml" };
+var UA30 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
+var HEADERS5 = { "user-agent": UA30, accept: "text/html,application/xhtml+xml" };
 var CATEGORIES2 = { popular: "Most popular", convert: "Format converters", edit: "Editing", layout: "Transform & layout", effects: "Effects", pdf: "PDF & documents", social: "Social media", bulk: "Bulk processing", color: "Colour", dev: "Metadata & developer", generators: "Generators" };
 var fail36 = (code, message) => {
   throw Object.assign(new Error(message), { code });
@@ -17977,9 +18090,9 @@ var decodePng = (input) => {
   const bytesPerPixel = channels * (bitDepth / 8), stride = width * bytesPerPixel;
   const raw = inflateSync(Buffer.concat(idat)), rows = Buffer.alloc(height * stride);
   for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)], row2 = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), out = rows.subarray(y * stride, (y + 1) * stride), prev = y ? rows.subarray((y - 1) * stride, y * stride) : null;
+    const filter = raw[y * (stride + 1)], row2 = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), out2 = rows.subarray(y * stride, (y + 1) * stride), prev = y ? rows.subarray((y - 1) * stride, y * stride) : null;
     for (let x = 0; x < stride; x++) {
-      const left = x >= bytesPerPixel ? out[x - bytesPerPixel] : 0, up = prev ? prev[x] : 0, upLeft = prev && x >= bytesPerPixel ? prev[x - bytesPerPixel] : 0;
+      const left = x >= bytesPerPixel ? out2[x - bytesPerPixel] : 0, up = prev ? prev[x] : 0, upLeft = prev && x >= bytesPerPixel ? prev[x - bytesPerPixel] : 0;
       let predictor = 0;
       if (filter === 1) predictor = left;
       if (filter === 2) predictor = up;
@@ -17988,7 +18101,7 @@ var decodePng = (input) => {
         const p = left + up - upLeft, pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - upLeft);
         predictor = pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
       }
-      out[x] = row2[x] + predictor & 255;
+      out2[x] = row2[x] + predictor & 255;
     }
   }
   const pixels = new Uint8ClampedArray(width * height * 4), step = bitDepth / 8;
@@ -18483,7 +18596,7 @@ var fail37 = (code, message) => {
 var sleep12 = (ms) => new Promise((resolve3) => setTimeout(resolve3, ms));
 var BRAND_KEY = crypto9.createHash("md5").update("ezmaker.ai").digest("hex").substring(8, 24);
 var THEME_VERSION = "83EmcUoQTUv50LhNx0VrdcK8rcGexcP35FcZDcpgWsAXEyO4xqL5shCY6sFIWB2Q";
-var UA30 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+var UA31 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 var CHARS2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 var randKey = () => Array.from(crypto9.randomBytes(16), (b) => CHARS2[b % 62]).join("");
 var aesB64 = (text2, key) => {
@@ -18492,7 +18605,7 @@ var aesB64 = (text2, key) => {
 };
 var rsaB64 = (text2) => crypto9.publicEncrypt({ key: PUBLIC_KEY, padding: crypto9.constants.RSA_PKCS1_PADDING }, Buffer.from(text2)).toString("base64");
 var FINGERPRINT = crypto9.randomBytes(16).toString("hex");
-var baseHeaders = () => ({ "brand-key": BRAND_KEY, "theme-version": THEME_VERSION, "X-code": String(Date.now()), origin: SITE5, referer: `${SITE5}/`, "user-agent": UA30 });
+var baseHeaders = () => ({ "brand-key": BRAND_KEY, "theme-version": THEME_VERSION, "X-code": String(Date.now()), origin: SITE5, referer: `${SITE5}/`, "user-agent": UA31 });
 var apiHeaders = (fnName, options2 = {}) => {
   const fp = options2.fingerprint || FINGERPRINT, key = randKey(), guide = rsaB64(key);
   return { ...baseHeaders(), fp, fp1: aesB64(`${APP_ID}:${fp}`, key), "x-guide": guide, ...fnName ? { nonce: fnName } : {}, "content-type": "application/json" };
@@ -18632,8 +18745,8 @@ async function loadImage(req, needMask = false) {
   const resized = img2.resize({ width: MAX_SIDE2, height: MAX_SIDE2, fit: "inside", withoutEnlargement: true });
   if (needMask) {
     const flat = await resized.flatten({ background: "#ffffff" }).jpeg({ quality: 92 }).toBuffer({ resolveWithObject: true });
-    const out = await paintMask(flat.data, req, (meta3.orientation || 1) >= 5 ? meta3.height : meta3.width, flat.info.width, flat.info.height);
-    return { buffer: out, mime: "image/jpeg", filename: "image.jpg", width: meta3.width, height: meta3.height };
+    const out2 = await paintMask(flat.data, req, (meta3.orientation || 1) >= 5 ? meta3.height : meta3.width, flat.info.width, flat.info.height);
+    return { buffer: out2, mime: "image/jpeg", filename: "image.jpg", width: meta3.width, height: meta3.height };
   }
   if (meta3.hasAlpha) return { buffer: await resized.png().toBuffer(), mime: "image/png", filename: "image.png", width: meta3.width, height: meta3.height };
   return { buffer: await resized.jpeg({ quality: 92 }).toBuffer(), mime: "image/jpeg", filename: "image.jpg", width: meta3.width, height: meta3.height };
@@ -18658,9 +18771,9 @@ async function pipeImage(res, url, filename) {
 var tool = (name, run4, extra, needMask = false) => wrap19(async (req, res) => {
   const opts2 = extra ? extra(req) : {};
   const img2 = await loadImage(req, needMask);
-  const out = await run4(img2, req);
-  if (!out?.resultUrl) throw new Error("Hasil gambar kosong, coba lagi");
-  return sendResult(req, res, out.resultUrl, name, opts2);
+  const out2 = await run4(img2, req);
+  if (!out2?.resultUrl) throw new Error("Hasil gambar kosong, coba lagi");
+  return sendResult(req, res, out2.resultUrl, name, opts2);
 });
 var optsOf = (img2, more = {}) => ({ ...RUN2, mime: img2.mime, filename: img2.filename, ...more });
 var creativeOf = (req) => {
@@ -18999,7 +19112,7 @@ var beritaRoutes = {
 var TITLE_ID = "F69AF";
 var BASE21 = `https://${TITLE_ID}.playfabapi.com`;
 var STATISTICS = ["ArenaScore", "Level", "Victories"];
-var UA31 = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
+var UA32 = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
 var DEVICE_ID = () => process.env.GALAXY_ARENA_DEVICE_ID || "ayakasync-galaxyarena-server";
 var session2 = null;
 var PfError = class extends Error {
@@ -19012,7 +19125,7 @@ var PfError = class extends Error {
   }
 };
 async function call3(path6, body, ticket2) {
-  const headers3 = { "content-type": "application/json", "user-agent": UA31 };
+  const headers3 = { "content-type": "application/json", "user-agent": UA32 };
   if (ticket2) headers3["x-authorization"] = ticket2;
   const r = await fetch(BASE21 + path6, { method: "POST", headers: headers3, body: JSON.stringify(body), signal: AbortSignal.timeout(2e4) });
   const d = await r.json().catch(() => ({}));
@@ -19149,7 +19262,7 @@ var galaxyArenaRoutes = {
 var SOURCE2 = "https://linktr.ee/";
 var BASE22 = "https://linktr.ee";
 var FALLBACK = "https://r.jina.ai";
-var UA32 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var UA33 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var err16 = (status, message) => Object.assign(new Error(message), { status });
 var fail38 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE2, message });
 var send7 = (res, result) => res.status(200).json({ status: true, creator: CREATOR3, channel: CHANNEL3, message: "Sukses", source: SOURCE2, result });
@@ -19161,7 +19274,7 @@ var wrap20 = (fn) => async (req, res) => {
   }
 };
 async function get3(url, accept = "text/html,application/xhtml+xml", redirect = "follow", timeout = 2e4) {
-  const r = await fetch(url, { redirect, headers: { "User-Agent": UA32, Accept: accept }, signal: AbortSignal.timeout(timeout) });
+  const r = await fetch(url, { redirect, headers: { "User-Agent": UA33, Accept: accept }, signal: AbortSignal.timeout(timeout) });
   return { status: r.status, location: r.headers.get("location"), body: redirect === "manual" ? "" : await r.text() };
 }
 var iso = (ms) => ms ? new Date(ms).toISOString() : null;
@@ -19314,7 +19427,7 @@ var linktreeRoutes = {
 import axios24 from "axios";
 var SITE6 = "https://bacagratis.my.id";
 var REST = "https://bejicowolnkzvrwspwki.supabase.co/rest/v1";
-var UA33 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
+var UA34 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var FALLBACK_KEY = "sb_publishable_ezK0-R8nHeF9n59-6Ap3uw_MI2qFBOv";
 var KEY_RE = /sb_publishable_[A-Za-z0-9_-]{20,}|eyJhbGciOi[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/;
 var cached = null;
@@ -19322,11 +19435,11 @@ async function siteKey(force = false) {
   if (!force && cached && Date.now() - cached.at < 6 * 36e5) return cached.key;
   let key = "";
   try {
-    const { data: html2 } = await axios24.get(SITE6, { timeout: 15e3, headers: { "User-Agent": UA33 } });
+    const { data: html2 } = await axios24.get(SITE6, { timeout: 15e3, headers: { "User-Agent": UA34 } });
     const scripts = [...String(html2).matchAll(/src=["']([^"']+\.js)["']/g)].map((m) => new URL(m[1], SITE6).href);
     for (const u of scripts) {
       try {
-        const { data: js } = await axios24.get(u, { timeout: 2e4, responseType: "text", headers: { "User-Agent": UA33 } });
+        const { data: js } = await axios24.get(u, { timeout: 2e4, responseType: "text", headers: { "User-Agent": UA34 } });
         const m = String(js).match(KEY_RE);
         if (m) {
           key = m[0];
@@ -19347,7 +19460,7 @@ async function supa(method, path6, opt2 = {}) {
     params: opt2.params,
     data: opt2.body,
     timeout: 2e4,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Origin: SITE6, Referer: SITE6 + "/", "User-Agent": UA33 }
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Origin: SITE6, Referer: SITE6 + "/", "User-Agent": UA34 }
   });
   try {
     return (await go(await siteKey())).data;
@@ -19654,7 +19767,7 @@ var UPLOAD_SIGN_ID = "6184556760494309377";
 var VIDEO_TYPE = "vesdk-wink-video";
 var PHOTO_TYPE = "vesdk-wink-photo";
 var APP_VERSION = "3.22.5";
-var UA34 = "okhttp/4.12.0";
+var UA35 = "okhttp/4.12.0";
 var STRATEGY_HOSTS = ["https://strategy.app.meitudata.com/", "https://strategy-secondary.app.meituyun.com/"];
 var SECRETS = { [SIGN_ID]: "Emgp*Euwy+$f8#bT", [UPLOAD_SIGN_ID]: "aTq3qEh_1ILmsPIt" };
 var GID_CACHE = "/tmp/.ayaka_wink_gid";
@@ -19709,9 +19822,9 @@ var parseJson2 = (t) => {
   }
 };
 function md5NibbleSwapHex(buf) {
-  let out = "";
-  for (const b of crypto10.createHash("md5").update(buf).digest()) out += (b & 15).toString(16) + (b >> 4).toString(16);
-  return out;
+  let out2 = "";
+  for (const b of crypto10.createHash("md5").update(buf).digest()) out2 += (b & 15).toString(16) + (b >> 4).toString(16);
+  return out2;
 }
 function pathOf(p) {
   if (p.startsWith("/v")) {
@@ -19840,7 +19953,7 @@ async function api2(method, urlPath, extra, gid) {
   const params = [...m.entries()];
   const { sig, sigTime, sigVersion } = sign2(urlPath, params.map(([, v]) => v), SIGN_ID);
   const qs = new URLSearchParams([...params, ["sig", sig], ["sigTime", sigTime], ["sigVersion", sigVersion]]).toString();
-  const headers3 = { "User-Agent": UA34, "MT-User-Agent": `mtxx-${APP_VERSION}-Pixel 6-android-14 VESDK/7.11.4 ${UA34}`, Accept: "application/json" };
+  const headers3 = { "User-Agent": UA35, "MT-User-Agent": `mtxx-${APP_VERSION}-Pixel 6-android-14 VESDK/7.11.4 ${UA35}`, Accept: "application/json" };
   const init = { method, headers: headers3, signal: AbortSignal.timeout(2e4) };
   if (method === "POST") {
     headers3["Content-Type"] = "application/x-www-form-urlencoded";
@@ -19950,7 +20063,7 @@ async function upload2(data, info4) {
   let policy = null, lastErr = "";
   for (const h of STRATEGY_HOSTS) {
     try {
-      const r = await fetch(h + "upload/policy?" + qs, { headers: { "User-Agent": UA34 }, signal: AbortSignal.timeout(15e3) });
+      const r = await fetch(h + "upload/policy?" + qs, { headers: { "User-Agent": UA35 }, signal: AbortSignal.timeout(15e3) });
       const t = await r.text();
       const j = parseJson2(t);
       if (Array.isArray(j) && j[0]) {
@@ -19987,7 +20100,7 @@ Content-Type: ${info4.mime}\r
 --${boundary}--\r
 `)
     ]);
-    const r = await fetch((qi.url || "https://up-qagw.meitudata.com") + "/", { method: "POST", headers: { "Content-Type": `multipart/form-data; boundary=${boundary}`, "User-Agent": UA34 }, body, signal: AbortSignal.timeout(3e4) });
+    const r = await fetch((qi.url || "https://up-qagw.meitudata.com") + "/", { method: "POST", headers: { "Content-Type": `multipart/form-data; boundary=${boundary}`, "User-Agent": UA35 }, body, signal: AbortSignal.timeout(3e4) });
     const t = await r.text();
     const j = parseJson2(t);
     if (j?.url) return j.url;
@@ -20097,14 +20210,14 @@ function resolveFeature(req) {
   const key = ALIASES[name] || name;
   const f = FEATURES[key];
   if (!f) throw err17(400, `Feature "${name}" tidak dikenal. Lihat daftar di /tools/wink-features`);
-  const out = { key, ...f, params: { ...f.params || {} } };
+  const out2 = { key, ...f, params: { ...f.params || {} } };
   const gear = q(req, "gear").toLowerCase();
   if (gear) {
     if (!f.gears) throw err17(400, `Feature "${key}" tidak punya gear`);
     if (!f.gears[gear]) throw err17(400, `Gear "${gear}" tidak dikenal (pilihan: ${Object.keys(f.gears).join(", ")})`);
-    out.params.sr_mode = f.gears[gear];
+    out2.params.sr_mode = f.gears[gear];
   }
-  return out;
+  return out2;
 }
 var wink = wrap22(async (req, res) => {
   let feature = resolveFeature(req);
@@ -20159,7 +20272,7 @@ var EDIT_API = "https://edit-api-sg.capcut.com";
 var EDIT_API_US = "https://web-edit-us-ttp2.us.capcut.com";
 var FEED_API = "https://feed-api.capcutapi.com";
 var PASSPORT_WEB_QUERY = `aid=${WEB_APP_ID}&account_sdk_source=web&sdk_version=2.1.10-tiktok`;
-var UA35 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AyakaSync/1.0";
+var UA36 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AyakaSync/1.0";
 var NOT_LIVE_REASONS = {
   renderTemplate: "cloud render with one replaced own-photo slot is only live for free templates (biz_vip_pay 0) with a caller-supplied SG-stack session; this template is Pro/premium or its premium status is unknown, so nothing was uploaded, no draft was saved and no render task was submitted",
   saveDraft: "saving a draft with one replaced own-photo slot is only live for free templates (biz_vip_pay 0) with a caller-supplied SG-stack session; this template is Pro/premium or its premium status is unknown, so no assets were synced and no draft was saved",
@@ -20189,7 +20302,7 @@ var parseBigIds = (text2) => JSON.parse(text2.replace(/"(id|uid|web_uid|template
 async function request2(url, options2 = {}) {
   let response;
   try {
-    response = await fetch(url, { ...options2, headers: { "user-agent": UA35, ...options2.headers || {} }, signal: AbortSignal.timeout(3e4) });
+    response = await fetch(url, { ...options2, headers: { "user-agent": UA36, ...options2.headers || {} }, signal: AbortSignal.timeout(3e4) });
   } catch (error) {
     fail40("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
   }
@@ -21005,16 +21118,16 @@ async function fromMultipart(req) {
   const body = req.body;
   if (!/multipart\/form-data/i.test(ct) || !(Buffer.isBuffer(body) || body instanceof Uint8Array)) return [];
   const form = await new globalThis.Response(body, { headers: { "content-type": ct } }).formData();
-  const out = [];
+  const out2 = [];
   for (const [, v] of form.entries()) {
     if (typeof v === "string") continue;
     const buffer = Buffer.from(await v.arrayBuffer());
     if (!buffer.length) continue;
-    const name = safeName5(v.name || "") || autoName(out.length);
+    const name = safeName5(v.name || "") || autoName(out2.length);
     const type = mimeOf2(name, v.type);
-    out.push({ buffer, filename: withExt(name, type), type });
+    out2.push({ buffer, filename: withExt(name, type), type });
   }
-  return out;
+  return out2;
 }
 async function collect(req) {
   const items = await fromMultipart(req);
@@ -21077,7 +21190,7 @@ var uploader = wrap24(async (req, res) => {
 // router/tools/uploader-chalxz.ts
 var BASE24 = String(process.env.CHALXZ_BASE_URL || "https://uploader.chalxz.my.id").replace(/\/+$/, "");
 var SOURCE7 = BASE24 + "/";
-var UA36 = "AyakaSync/1.0 (+https://ayakasync-am.my.id)";
+var UA37 = "AyakaSync/1.0 (+https://ayakasync-am.my.id)";
 var HARD_MAX_MB = 50;
 var err19 = (status, message) => Object.assign(new Error(message), { status });
 var fail43 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE7, message });
@@ -21091,7 +21204,7 @@ var wrap25 = (fn) => async (req, res) => {
   }
 };
 async function getJson4(url, init = {}, ms = 2e4) {
-  const r = await fetch(url, { ...init, headers: { "User-Agent": UA36, Accept: "application/json", ...init.headers || {} }, signal: AbortSignal.timeout(ms) });
+  const r = await fetch(url, { ...init, headers: { "User-Agent": UA37, Accept: "application/json", ...init.headers || {} }, signal: AbortSignal.timeout(ms) });
   const text2 = await r.text();
   if (/Just a moment\.\.\.|Attention Required!|cf-browser-verification|challenge-platform/i.test(text2))
     throw err19(502, "Server Chalxz sedang memblokir permintaan (Cloudflare), coba lagi nanti");
@@ -21338,14 +21451,14 @@ async function scan(input) {
   const { data, info: info4 } = await img2.raw().toBuffer({ resolveWithObject: true });
   if (info4.channels !== 3) throw err20(400, "Gagal mendekode data piksel gambar");
   const { tf, model } = await loadModel();
-  const out = tf.tidy(() => {
+  const out2 = tf.tidy(() => {
     const px3 = tf.tensor3d(new Int32Array(data), [info4.height, info4.width, 3], "int32");
     let x = tf.div(tf.cast(px3, "float32"), 255);
     if (info4.height !== SIZE || info4.width !== SIZE) x = tf.image.resizeBilinear(x, [SIZE, SIZE], true);
     return model.predict(tf.reshape(x, [1, SIZE, SIZE, 3]));
   });
-  const probs = await out.data();
-  out.dispose();
+  const probs = await out2.data();
+  out2.dispose();
   const predictions = CLASSES.map((className, i) => ({ className, probability: probs[i] })).sort((a, b) => b.probability - a.probability);
   const s = Object.fromEntries(CLASSES.map((c, i) => [c.toLowerCase(), probs[i]]));
   const explicit = s.porn + s.hentai;
@@ -21471,6 +21584,7 @@ var routers = {
   "tools/getzip/download": getzipDownload,
   "amfinder/preset": amfinderHandler,
   "amfinder/preset/video": amfinderVideo,
+  "amfinder/search": amSearch,
   "download/proxy": mediaProxy,
   "download/tiktok-v2": mediaTiktok,
   "download/instagram": mediaInstagram,

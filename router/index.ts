@@ -28,6 +28,7 @@ import shorturl from './tools/shorturl';
 import ytcomment from './tools/ytcomment';
 import getzip, { getzipDownload } from './tools/getzip';
 import amfinder, { amfinderVideo } from './amfinder/preset';
+import amSearch from './amfinder/search';
 // scrapr (github.com/coflyn/scrapr, MIT)
 import { mediaProxy } from './scrapr/_handler';
 import { mediaTiktok, mediaInstagram, mediaTwitter, mediaSpotify, mediaApplemusic, mediaSoundcloud, mediaBandcamp, mediaPinterest, mediaThreads, mediaFacebook, mediaDouyin, mediaBilibili, mediaPixiv, mediaRednote, mediaReddit, mediaTerabox } from './download/scrapr';
@@ -182,6 +183,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     'tools/getzip/download': getzipDownload,
     'amfinder/preset': amfinder,
     'amfinder/preset/video': amfinderVideo,
+    'amfinder/search': amSearch,
     'download/proxy': mediaProxy,
     'download/tiktok-v2': mediaTiktok,
     'download/instagram': mediaInstagram,

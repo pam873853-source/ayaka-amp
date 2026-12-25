@@ -28,5 +28,53 @@
       }
     ],
     "response": "video"
+  },
+  {
+    "name": "AM Search",
+    "endpoint": "/api/v1/amfinder/search",
+    "filename": "search",
+    "method": "GET",
+    "params": [
+      {
+        "name": "query",
+        "required": true,
+        "description": "Kata kunci preset Alight Motion yang dicari (maks 100 karakter)",
+        "example": "Preset JJ kece"
+      }
+    ],
+    "response": "json",
+    "description": "Cari video preset Alight Motion di TikTok berdasarkan kata kunci. Hasil: judul, kreator, thumbnail, durasi, jumlah views, dan info musik (dl = unduh audio lewat server Ayaka). Hasil di-cache 15 menit per kata kunci.",
+    "sample": {
+      "Creator": "AyakaSync",
+      "Saluran": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+      "time": "237ms",
+      "status": true,
+      "result": {
+        "query": "Preset JJ kece",
+        "platform": "tiktok",
+        "total": 30,
+        "cursor": "30",
+        "hasMore": true,
+        "items": [
+          {
+            "id": "7685597860758523157",
+            "platform": "tiktok",
+            "url": "https://www.tiktok.com/@masraysz_am/video/7685597860758523157",
+            "title": ".#masraysz_am || kece nih 💐😋 - .#jj  .#presetalightmotion  .#foryou  .#gemsergemser🗿👍  .CR:@weynpreset01",
+            "author": "masraysz_am",
+            "thumb": "https://p19-common-sign.tiktokcdn.com/tos-alisg-p-0037/ogIRqcqALlBRsLfoDBEpqqFCDAACVgfpEuEAEo~tplv-tiktokx-cropcenter:500:800.jpeg?biz_tag=musically_video.video_cover&dr=14577&idc=my2&ps=13740610&refresh_token=cb8974b0&shcp=9b759fb9&shp=c1333099&t=4d5b0474&x-expires=1798221600&x-signature=N%2BWHLyegXxRZZDpUPfeO5BIHnzs%3D",
+            "duration": "0:30",
+            "views": 3315236,
+            "music": {
+              "title": "original sound - weynpreset01",
+              "author": "this is wᥱyꪀgαсᥱ",
+              "cover": "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/d72ed6944cf749722805a8149df4932f~tplv-tiktokx-cropcenter-q:1080:1080:q70.jpeg?dr=10796&refresh_token=v3_66797156&x-expires=1798286400&x-signature=o9dtRe1gH2GULGGf9yFrzIdc3vM%3D&t=223449c4&ps=87d6e48a&shp=d05b14bd&shcp=c1333099&idc=my2&sc=avatar&s=SEARCH",
+              "url": "https://sf16-ies-music-sg.tiktokcdn.com/obj/tiktok-obj/7685813622585166593.mp3",
+              "dl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+            }
+          }
+        ]
+      }
+    }
   }
 ]
