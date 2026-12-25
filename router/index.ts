@@ -100,9 +100,14 @@ import { uploaderChalxzRoutes } from './tools/uploader-chalxz';
 import { scanlyRoutes } from './tools/scanly';
 // AyakaSync — Tools V2 (padanan plugin tools.zip, semua lewat server Ayaka)
 import { toolsV2Routes } from './tools/v2';
+// AyakaSync — Tools V3 (padanan plugin tools.zip versi Rust, plan FREE / PRO / MAX / ULTIMATE)
+import { toolsV3Routes, TOOLS_V3_PLANS } from './tools/v3';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
+
+// Plan minimal per route (pro = semua plan berbayar, max = Max & Ultimate, ultimate = Ultimate saja)
+export const routePlans: Record<string, 'pro' | 'max' | 'ultimate'> = { ...TOOLS_V3_PLANS };
 
 export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('cek', cekRoutes),
@@ -151,6 +156,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('stalker', capcutStalkRoutes),
     ...prefixed('tools', scanlyRoutes),
     ...prefixed('tools', toolsV2Routes),
+    ...prefixed('tools', toolsV3Routes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,

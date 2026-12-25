@@ -162,6 +162,19 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 - Semua endpoint jalan di `https://ayakasync.biz.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
 - Setelah mengubah file di `router/`, jalankan `npm install` lalu `npm run build:routers` (menghasilkan `api/_lib/routers.js`), kemudian commit.
 
+## Tools V3 (dari tools.zip)
+
+Endpoint baru dengan akhiran `-v3` di `router/tools/v3.ts`, tidak mengganggu endpoint lama. Semua jalan di `https://ayakasync.biz.id/api/v1/tools/<nama>-v3` dengan API key.
+
+| Plan | Endpoint |
+|------|----------|
+| FREE | readmore, styleteks, cjstoesm, esmtocjs, kalkulatormbg, hitungwrmlbb, nikparser, ipwho, lookup, getpaste, txt2qr, cekidch, emojitoimage, ssweb |
+| PRO (Pro, Enterprise, Max, Ultimate) | qrcustom, carbon, emojitoanimasi, qwa, invoicemaker, dafont, dafont-download, ocr, toimg, phishing |
+| MAX (Max & Ultimate) | hd, unblur, toaudio, tovn, tovideo |
+| ULTIMATE (Ultimate saja) | caribug, sendngl |
+
+Env opsional: `OCR_SPACE_KEY` (OCR, default key publik ocr.space), `POLLINATIONS_TOKEN` (AI caribug tanpa batas antrean).
+
 ## Login dengan Google & GitHub
 
 Tombol **Login / Daftar** di Beranda (di bawah Mulai Aktivasi) dan di Profil membuka pop-up login: email + sandi (dengan verifikasi Cloudflare Turnstile), Google, dan GitHub. Sesi tersinkron real-time. Agar tombol Google / GitHub aktif, isi env di Vercel:

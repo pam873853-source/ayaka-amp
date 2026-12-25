@@ -11,7 +11,7 @@ import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am
 import { getMaintenance } from './_lib/guard.js';
 import { apiAccess, orderPrefixOf, getSession, ORDER_PREFIX_RE } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
-import { routers as REST_ROUTERS } from './_lib/routers.js';
+import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS } from './_lib/routers.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'AyakaSync';
@@ -138,7 +138,19 @@ function blocked(res, acc, email) {
 // - React Channel WhatsApp v3 & v4 (tools/reactch-v3, tools/reactch-v4)
 const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk', 'tools/reactch-v3', 'tools/reactch-v4'];
 const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
-export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]);
+export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]) || !!ROUTE_PLANS?.[route];
+// Tingkatan plan per endpoint (Tools V3): pro = Pro/Enterprise/Max/Ultimate, max = Max & Ultimate, ultimate = Ultimate saja
+const PLAN_TIERS = { pro: ['pro', 'enterprise', 'max', 'ultimate'], max: ['max', 'ultimate'], ultimate: ['ultimate'] };
+const TIER_LABEL = { pro: 'Plan Pro, Enterprise, Max & Ultimate', max: 'Plan Max & Ultimate', ultimate: 'Plan Ultimate' };
+function requireTier(route, key, res) {
+    const need = ROUTE_PLANS?.[route];
+    if (!need || need === 'pro') return true;
+    const plan = String(key.access?.plan || 'free').toLowerCase();
+    if (key.access?.pro && PLAN_TIERS[need].includes(plan)) return true;
+    fail(res, 403, `Endpoint ini khusus ${TIER_LABEL[need]}. Upgrade plan akun ${key.owner_email || ''} di https://ayakasync.biz.id`,
+        { result: { plan, required: PLAN_TIERS[need], upgrade: 'https://ayakasync.biz.id' } });
+    return false;
+}
 function requirePro(key, res) {
     if (key.access?.pro) return true;
     fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync.biz.id',
@@ -341,6 +353,7 @@ export default async function handler(req, res) {
         if (!key) return;
         try { await recordRequest(route); } catch (e) { /* statistik opsional */ }
         if (isProRoute(route) && !requirePro(key, res)) return;
+        if (!requireTier(route, key, res)) return;
 
         switch (route) {
             case 'me': {

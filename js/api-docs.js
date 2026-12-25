@@ -402,7 +402,7 @@ async function loadRestEndpoints() {
             const body = params.length ? Object.fromEntries((e.params || []).map(p => [p.name, p.example || ''])) : null;
             const isImg = e.response === 'image' || e.response === 'video';
             ENDPOINTS.push({
-                id, group: folder, plan: (String(e.plan || '').toUpperCase() === 'PRO' || PRO_FOLDERS.includes(key.split('/')[0])) ? 'PRO' : 'FREE', method: String(e.method || 'GET').toUpperCase(), path, auth: true,
+                id, group: folder, plan: ['PRO', 'MAX', 'ULTIMATE'].includes(String(e.plan || '').toUpperCase()) ? String(e.plan).toUpperCase() : (PRO_FOLDERS.includes(key.split('/')[0]) ? 'PRO' : 'FREE'), method: String(e.method || 'GET').toUpperCase(), path, auth: true,
                 title: e.name || key, desc: REST_DESC[key] || e.description || (e.name || key), params, body,
                 image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
                 sample: { status: true, code: 200, creator: e.sample?.creator || CREATOR, channel: e.sample?.channel || CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
@@ -473,7 +473,7 @@ function epBody(ep) {
             <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
             ${ep.auth ? '<span class="api-plan"><i class="fa-solid fa-key"></i>&nbsp;API key</span>' : '<span class="api-plan">publik</span>'}
         </div>
-        ${ep.plan === 'PRO' ? `<div class="api-pro-note"><i class="fa-solid fa-lock"></i><span>Endpoint ini khusus Plan Pro &amp; Enterprise. Akun Free tidak bisa mengakses.</span><button type="button" class="neo-btn-dark" onclick="setActiveTab('plan')"><i class="fa-solid fa-crown"></i> Lihat Plan</button></div>` : ''}
+        ${PLAN_NOTE[ep.plan] ? `<div class="api-pro-note api-note-${ep.plan.toLowerCase()}"><i class="fa-solid fa-lock"></i><span>${PLAN_NOTE[ep.plan]}</span><button type="button" class="neo-btn-dark" onclick="setActiveTab('plan')"><i class="fa-solid fa-crown"></i> Lihat Plan</button></div>` : ''}
         ${fields}
         ${liteCode(`req-${ep.id}`, REQ_LANGS, 'curl', reqCode, ep)}
         <div class="api-actions">
@@ -633,8 +633,9 @@ function bind() {
         const run = e.target.closest('.api-run');
         if (run) {
             const ep = ENDPOINTS.find(x => x.id === run.dataset.run);
-            if (ep.plan === 'PRO' && !hasProAccess(userAccountState)) {
-                toast(userAccountState && userAccountState.isLoggedIn ? 'Endpoint ini khusus Plan Pro. Upgrade dulu di menu Plan.' : 'Login & upgrade ke Plan Pro untuk memakai endpoint ini.');
+            if (ep.plan !== 'FREE' && !hasTierAccess(userAccountState, ep.plan)) {
+                const lbl = { PRO: 'Pro', MAX: 'Max', ULTIMATE: 'Ultimate' }[ep.plan] || 'Pro';
+                toast(userAccountState && userAccountState.isLoggedIn ? `Endpoint ini khusus Plan ${lbl}${ep.plan === 'MAX' ? ' ke atas' : ''}. Upgrade dulu di menu Plan.` : `Login & upgrade ke Plan ${lbl} untuk memakai endpoint ini.`);
                 return;
             }
             if (ep.auth && userAccountState?.isLoggedIn && !hasKeyAccess(userAccountState)) {
@@ -762,6 +763,18 @@ function setKey(k, reveal, owner) {
 // ---------- Gerbang Plan ----------
 // Free: bill 3 hari untuk API key + endpoint Free. Pro & Enterprise: semua endpoint.
 const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
+// Tingkatan plan endpoint: PRO = Pro/Enterprise/Max/Ultimate, MAX = Max/Ultimate, ULTIMATE = Ultimate saja
+const PLAN_TIERS = { PRO: ['pro', 'enterprise', 'max', 'ultimate'], MAX: ['max', 'ultimate'], ULTIMATE: ['ultimate'] };
+const PLAN_NOTE = {
+    PRO: 'Endpoint ini khusus Plan Pro, Enterprise, Max &amp; Ultimate. Akun Free tidak bisa mengakses.',
+    MAX: 'Endpoint ini khusus Plan Max &amp; Ultimate. Plan Free, Pro &amp; Enterprise tidak bisa mengakses.',
+    ULTIMATE: 'Endpoint ini khusus Plan Ultimate. Plan lain tidak bisa mengakses.',
+};
+function hasTierAccess(u, tier) {
+    if (!tier || tier === 'FREE') return true;
+    if (!hasProAccess(u)) return false;
+    return (PLAN_TIERS[tier] || PLAN_TIERS.PRO).includes(String(u.plan || '').toLowerCase());
+}
 function hasKeyAccess(u) {
     if (hasProAccess(u)) return true;
     return !!(u && u.isLoggedIn && u.plan === 'free' && u.freeTrialEndsAt && serverNow() < u.freeTrialEndsAt);
@@ -778,6 +791,8 @@ function applyGate(u = userAccountState) {
     const ok = hasProAccess(u);
     const keyOk = hasKeyAccess(u);
     document.getElementById('api-endpoints')?.classList.toggle('is-free', !ok);
+    document.getElementById('api-endpoints')?.classList.toggle('no-max', !hasTierAccess(u, 'MAX'));
+    document.getElementById('api-endpoints')?.classList.toggle('no-ultimate', !hasTierAccess(u, 'ULTIMATE'));
     document.getElementById('api-key-lock')?.classList.toggle('hidden', keyOk);
     document.getElementById('api-key-pricing')?.classList.toggle('hidden', ok);
     const lockTxt = document.getElementById('api-key-lock-text');
@@ -787,7 +802,7 @@ function applyGate(u = userAccountState) {
     const info = document.getElementById('api-key-plan');
     if (info) {
         let t = '';
-        if (ok) t = `Plan ${String(u.plan).toUpperCase()} aktif${u.planExpiresAt ? ' sampai ' + fmtTs(u.planExpiresAt) : ''}. Semua endpoint (termasuk PRO) bisa dipakai.`;
+        if (ok) t = `Plan ${String(u.plan).toUpperCase()} aktif${u.planExpiresAt ? ' sampai ' + fmtTs(u.planExpiresAt) : ''}. ${hasTierAccess(u, 'ULTIMATE') ? 'Semua endpoint (PRO, MAX & ULTIMATE) bisa dipakai.' : hasTierAccess(u, 'MAX') ? 'Endpoint PRO & MAX bisa dipakai. Endpoint ULTIMATE khusus Plan Ultimate.' : 'Endpoint PRO bisa dipakai. Endpoint MAX & ULTIMATE perlu upgrade.'}`;
         else if (keyOk) { const d = Math.max(0, Math.ceil((u.freeTrialEndsAt - serverNow()) / 86400000)); t = `Plan Free: API key aktif sampai ${fmtTs(u.freeTrialEndsAt)} (${d} hari lagi). Endpoint PRO khusus Pro & Enterprise.`; }
         info.textContent = t; info.classList.toggle('hidden', !t);
     }

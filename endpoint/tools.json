@@ -2626,5 +2626,697 @@
             }
         ],
         "response": "json"
+    },
+    {
+        "name": "Read More V3",
+        "endpoint": "/api/v1/tools/readmore-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks, pisahkan bagian awal & tersembunyi dengan |",
+                "example": "Halo|Rahasia"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Style Teks V3",
+        "endpoint": "/api/v1/tools/styleteks-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks yang diubah gayanya",
+                "example": "Ayaka"
+            },
+            {
+                "name": "style",
+                "required": false,
+                "description": "Nama gaya (kosongkan untuk semua 14 gaya): cursive, monospace, bold, italic, wide, squares, bubbles, subscript, superscript, tiny, dll",
+                "example": "bold"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "CJS to ESM V3",
+        "endpoint": "/api/v1/tools/cjstoesm-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "code",
+                "required": true,
+                "description": "Kode CommonJS (require/module.exports)",
+                "example": "const fs = require('fs'); module.exports = { a };"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "ESM to CJS V3",
+        "endpoint": "/api/v1/tools/esmtocjs-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "code",
+                "required": true,
+                "description": "Kode ES Module (import/export)",
+                "example": "import fs from 'fs'; export const a = 1;"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Kalkulator MBG V3",
+        "endpoint": "/api/v1/tools/kalkulatormbg-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "uang",
+                "required": true,
+                "description": "Nominal uang (Rp) yang dihitung setara berapa porsi MBG",
+                "example": "1000000000"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Hitung WR MLBB V3",
+        "endpoint": "/api/v1/tools/hitungwrmlbb-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "total",
+                "required": true,
+                "description": "Total match saat ini",
+                "example": "4242"
+            },
+            {
+                "name": "wr",
+                "required": true,
+                "description": "Win rate saat ini (%)",
+                "example": "22"
+            },
+            {
+                "name": "target",
+                "required": true,
+                "description": "Target win rate (%)",
+                "example": "88"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "NIK Parser V3",
+        "endpoint": "/api/v1/tools/nikparser-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "nik",
+                "required": true,
+                "description": "Nomor NIK 16 digit",
+                "example": "5171044509990001"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "IP Who V3",
+        "endpoint": "/api/v1/tools/ipwho-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "ip",
+                "required": false,
+                "description": "Alamat IP (kosongkan untuk IP pemanggil)",
+                "example": "8.8.8.8"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "DNS Lookup V3",
+        "endpoint": "/api/v1/tools/lookup-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "domain",
+                "required": true,
+                "description": "Nama domain",
+                "example": "google.com"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Get Paste V3",
+        "endpoint": "/api/v1/tools/getpaste-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link / ID Pastebin",
+                "example": "https://pastebin.com/Gu8RZaqv"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Text to QR V3",
+        "endpoint": "/api/v1/tools/txt2qr-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks / link untuk QR",
+                "example": "https://ayakasync.biz.id"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Ukuran px (100-1000)",
+                "example": "512"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Cek ID Channel WA V3",
+        "endpoint": "/api/v1/tools/cekidch-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link channel WhatsApp",
+                "example": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Emoji to Image V3",
+        "endpoint": "/api/v1/tools/emojitoimage-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "emoji",
+                "required": true,
+                "description": "Emoji",
+                "example": "😳"
+            },
+            {
+                "name": "style",
+                "required": false,
+                "description": "apple, google, twitter, facebook, noto",
+                "example": "apple"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Ukuran px",
+                "example": "512"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true untuk info JSON saja",
+                "example": "false"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Screenshot Web V3",
+        "endpoint": "/api/v1/tools/ssweb-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link website",
+                "example": "https://example.com"
+            },
+            {
+                "name": "mode",
+                "required": false,
+                "description": "desktop / mobile",
+                "example": "mobile"
+            },
+            {
+                "name": "full",
+                "required": false,
+                "description": "true untuk full page",
+                "example": "false"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "QR Custom V3",
+        "endpoint": "/api/v1/tools/qrcustom-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks / link QR",
+                "example": "https://ayakasync.biz.id"
+            },
+            {
+                "name": "color",
+                "required": false,
+                "description": "Warna QR (hex)",
+                "example": "1f2a44"
+            },
+            {
+                "name": "bg",
+                "required": false,
+                "description": "Warna latar (hex)",
+                "example": "ffffff"
+            },
+            {
+                "name": "logo",
+                "required": false,
+                "description": "Link logo di tengah QR",
+                "example": "https://avatars.githubusercontent.com/u/9919?s=400"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Ukuran px",
+                "example": "512"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "Carbon Code V3",
+        "endpoint": "/api/v1/tools/carbon-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "code",
+                "required": true,
+                "description": "Kode program",
+                "example": "console.log('AyakaSync')"
+            },
+            {
+                "name": "theme",
+                "required": false,
+                "description": "Tema (seti, dracula, monokai, nord, dll)",
+                "example": "dracula"
+            },
+            {
+                "name": "bg",
+                "required": false,
+                "description": "Warna latar",
+                "example": "#1e1e2e"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa (auto)",
+                "example": "javascript"
+            },
+            {
+                "name": "line",
+                "required": false,
+                "description": "true untuk nomor baris",
+                "example": "false"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "Emoji to Animasi V3",
+        "endpoint": "/api/v1/tools/emojitoanimasi-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "emoji",
+                "required": true,
+                "description": "Emoji",
+                "example": "😂"
+            },
+            {
+                "name": "format",
+                "required": false,
+                "description": "webp / gif",
+                "example": "webp"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "Quote WhatsApp V3",
+        "endpoint": "/api/v1/tools/qwa-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Isi pesan",
+                "example": "Halo semua, ini tes quote WhatsApp"
+            },
+            {
+                "name": "name",
+                "required": false,
+                "description": "Nama pengirim",
+                "example": "AyakaSync"
+            },
+            {
+                "name": "number",
+                "required": false,
+                "description": "Nomor pengirim",
+                "example": "6281234567890"
+            },
+            {
+                "name": "time",
+                "required": false,
+                "description": "Jam (HH:MM)",
+                "example": "12:30"
+            },
+            {
+                "name": "theme",
+                "required": false,
+                "description": "dark / light",
+                "example": "dark"
+            },
+            {
+                "name": "avatar",
+                "required": false,
+                "description": "Link foto profil",
+                "example": "https://avatars.githubusercontent.com/u/9919?s=400"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "Invoice Maker V3",
+        "endpoint": "/api/v1/tools/invoicemaker-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "toko",
+                "required": true,
+                "description": "Nama toko",
+                "example": "TokoKu"
+            },
+            {
+                "name": "items",
+                "required": true,
+                "description": "Daftar item nama:qty:harga dipisah koma",
+                "example": "Nasi Goreng:1x:15000,Es Teh:2x:6000"
+            },
+            {
+                "name": "invoice",
+                "required": false,
+                "description": "Nomor invoice",
+                "example": "INV001"
+            },
+            {
+                "name": "tanggal",
+                "required": false,
+                "description": "Tanggal",
+                "example": "15/01/2026"
+            },
+            {
+                "name": "status",
+                "required": false,
+                "description": "paid / unpaid",
+                "example": "paid"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true untuk hasil JSON",
+                "example": "false"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "DaFont Search V3",
+        "endpoint": "/api/v1/tools/dafont-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Nama font",
+                "example": "arial"
+            },
+            {
+                "name": "page",
+                "required": false,
+                "description": "Halaman",
+                "example": "1"
+            }
+        ],
+        "response": "json",
+        "plan": "PRO"
+    },
+    {
+        "name": "DaFont Download V3",
+        "endpoint": "/api/v1/tools/dafont-download-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "slug",
+                "required": true,
+                "description": "Slug font dari hasil dafont-v3",
+                "example": "wet_arial"
+            }
+        ],
+        "response": "file",
+        "plan": "PRO"
+    },
+    {
+        "name": "OCR Gambar V3",
+        "endpoint": "/api/v1/tools/ocr-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar berisi teks",
+                "example": "https://dummyimage.com/600x200/fff/000.png&text=Hello+AyakaSync"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa teks: id, en, ja, ko, zh, ar, dll",
+                "example": "en"
+            }
+        ],
+        "response": "json",
+        "plan": "PRO"
+    },
+    {
+        "name": "Sticker to Image V3",
+        "endpoint": "/api/v1/tools/toimg-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link stiker WebP",
+                "example": "https://www.gstatic.com/webp/gallery/1.webp"
+            },
+            {
+                "name": "frame",
+                "required": false,
+                "description": "Frame untuk stiker animasi",
+                "example": "0"
+            }
+        ],
+        "response": "image",
+        "plan": "PRO"
+    },
+    {
+        "name": "Cek Phishing V3",
+        "endpoint": "/api/v1/tools/phishing-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link yang dicek",
+                "example": "https://google.com"
+            }
+        ],
+        "response": "json",
+        "plan": "PRO"
+    },
+    {
+        "name": "HD Image V3",
+        "endpoint": "/api/v1/tools/hd-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar",
+                "example": "https://avatars.githubusercontent.com/u/9919?s=400"
+            },
+            {
+                "name": "scale",
+                "required": false,
+                "description": "Skala 2-4",
+                "example": "2"
+            }
+        ],
+        "response": "image",
+        "plan": "MAX"
+    },
+    {
+        "name": "Unblur Image V3",
+        "endpoint": "/api/v1/tools/unblur-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar",
+                "example": "https://avatars.githubusercontent.com/u/9919?s=400"
+            },
+            {
+                "name": "level",
+                "required": false,
+                "description": "Kekuatan 1-3",
+                "example": "2"
+            }
+        ],
+        "response": "image",
+        "plan": "MAX"
+    },
+    {
+        "name": "Video to Audio V3",
+        "endpoint": "/api/v1/tools/toaudio-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link video / audio",
+                "example": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            }
+        ],
+        "response": "json",
+        "plan": "MAX"
+    },
+    {
+        "name": "To Voice Note V3",
+        "endpoint": "/api/v1/tools/tovn-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link audio / video (hasil OGG)",
+                "example": "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
+            }
+        ],
+        "response": "json",
+        "plan": "MAX"
+    },
+    {
+        "name": "To Video V3",
+        "endpoint": "/api/v1/tools/tovideo-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link stiker animasi / GIF / video",
+                "example": "https://mathiasbynens.be/demo/animated-webp-supported.webp"
+            }
+        ],
+        "response": "json",
+        "plan": "MAX"
+    },
+    {
+        "name": "Cari Bug Kode V3",
+        "endpoint": "/api/v1/tools/caribug-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "code",
+                "required": true,
+                "description": "Kode program yang dianalisis AI",
+                "example": "const a=[1,2]; console.log(a.lenght)"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Bahasa pemrograman",
+                "example": "javascript"
+            }
+        ],
+        "response": "json",
+        "plan": "ULTIMATE"
+    },
+    {
+        "name": "Send NGL V3",
+        "endpoint": "/api/v1/tools/sendngl-v3",
+        "filename": "v3",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username / link NGL",
+                "example": "https://ngl.link/username"
+            },
+            {
+                "name": "pesan",
+                "required": true,
+                "description": "Pesan anonim (maks 500 karakter, 1 pesan per request)",
+                "example": "Halo dari AyakaSync"
+            }
+        ],
+        "response": "json",
+        "plan": "ULTIMATE"
     }
 ]
