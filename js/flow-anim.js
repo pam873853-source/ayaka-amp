@@ -129,7 +129,7 @@
     }
 
     window.copyBaseUrl = function (btn) {
-        const url = btn?.dataset.url || 'https://ayakasync-am.my.id';
+        const url = btn?.dataset.url || 'https://ayakasync.biz.id';
         const ok = () => { if (window.showToast) window.showToast('Base URL disalin: ' + url, 'success'); btn?.classList.add('copied'); setTimeout(() => btn?.classList.remove('copied'), 1200); };
         if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(ok).catch(() => {});
         else { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) {} t.remove(); }

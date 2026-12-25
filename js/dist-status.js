@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion | ayakasync-am.my.id ©Ayaka
+ * Ayaka Motion | ayakasync.biz.id ©Ayaka
  * Dashboard: kartu "Distribusi Status" (aktivasi berhasil vs gagal).
  */
 (function () {

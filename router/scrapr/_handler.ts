@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
@@ -13,7 +13,7 @@ import { Request, Response } from '../_types';
 
 export const CREATOR = 'AyakaSync';
 export const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const DEFAULT_BASE = 'https://ayakasync-am.my.id/api/v1';
+const DEFAULT_BASE = 'https://ayakasync.biz.id/api/v1';
 
 export type Scraper = (url: string) => Promise<any>;
 export type ProviderMap = Record<string, any>;
@@ -138,7 +138,7 @@ export async function mediaProxy(req: Request, res: Response) {
     const range = String(req.headers?.range || '');
     // Beberapa CDN (nekos.best) memblokir UA desktop Chrome -> pakai UA khusus per host
     let host = ''; try { host = new URL(tok.u).hostname; } catch { /* abaikan */ }
-    const ua = /(^|\.)nekos\.best$/i.test(host) ? 'AyakaSync/1.0 (+https://ayakasync-am.my.id)' : UA;
+    const ua = /(^|\.)nekos\.best$/i.test(host) ? 'AyakaSync/1.0 (+https://ayakasync.biz.id)' : UA;
     const headers: Record<string, string> = { 'User-Agent': ua, Accept: '*/*' };
     if (tok.r) { headers.Referer = tok.r; }
     if (range) headers.Range = range;

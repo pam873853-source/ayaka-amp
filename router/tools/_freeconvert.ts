@@ -1,6 +1,6 @@
 // @ts-nocheck
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * FreeConvert engine (guest / tanpa akun) — dipakai oleh router/tools/freeconvert.ts
  * Semua proses jalan di server Ayaka sendiri, user cukup pakai base URL + API key Ayaka.

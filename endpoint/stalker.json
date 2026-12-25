@@ -27,7 +27,7 @@
             "email": null,
             "twitter": null,
             "type": "User",
-            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.q92V5Q0kudmgJVWya4jCCN&api...",
+            "avatar": "https://ayakasync.biz.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzEwMjQwMjU_dj00In0.q92V5Q0kudmgJVWya4jCCN&api...",
             "url": "https://github.com/torvalds",
             "public_repos": 13,
             "public_gists": 1,
@@ -92,7 +92,7 @@
             "private": false,
             "region": "",
             "language": "en",
-            "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMTktY29tbW9uLXNpZ24udGlrdG9rY2RuLXVzLmNvbS90b3MtdXNlYXN0NS1hdnQtMDA2OC10eC9iYTY3YjExZG...",
+            "avatar": "https://ayakasync.biz.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wMTktY29tbW9uLXNpZ24udGlrdG9rY2RuLXVzLmNvbS90b3MtdXNlYXN0NS1hdnQtMDA2OC10eC9iYTY3YjExZG...",
             "bio_link": "",
             "created_at": "2015-02-28T17:22:29.000Z",
             "followers": 98100000,
@@ -325,7 +325,7 @@
                     "Facebook"
                 ],
                 "accountLinkCount": 56,
-                "profilePicture": "https://ayakasync-am.my.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91Z2MucHJvZHVjdGlvbi5saW5rdHIuZWUv...&apikey=amk_xxx",
+                "profilePicture": "https://ayakasync.biz.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly91Z2MucHJvZHVjdGlvbi5saW5rdHIuZWUv...&apikey=amk_xxx",
                 "profilePictureOriginal": "https://ugc.production.linktr.ee/2be337b1-...-n.jpeg",
                 "ogImage": "https://linktr.ee/og/image/selenagomez.jpg",
                 "socialLinks": [
@@ -347,7 +347,7 @@
                         "title": "Listen To Te Olvido (La La)",
                         "type": "CLASSIC",
                         "url": "https://bennyblanco.lnk.to/TeOlvido",
-                        "thumbnail": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=amk_xxx",
+                        "thumbnail": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=amk_xxx",
                         "layoutOption": "stack"
                     }
                 ],
@@ -392,7 +392,7 @@
                 "links": [],
                 "url": "https://www.instagram.com/jokowi/",
                 "dataSource": "meta",
-                "profilePicture": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "profilePicture": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY",
                 "profilePictureOriginal": "https://scontent-iad6-1.cdninstagram.com/v/t51.2885-19/..."
             }
         }
@@ -423,7 +423,7 @@
                     "uid": "7153509546257744897",
                     "name": "Emmanuel Simms",
                     "username": "OverTymeSimms",
-                    "avatarUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                    "avatarUrl": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY",
                     "creatorLevelV2": 2,
                     "followerCount": 20,
                     "followingCount": 32,

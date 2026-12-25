@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Dracinema - Drama China Sub Indo (sumber: www.dracinema.com)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Semua request lewat server Ayaka (base URL + API key amk_ milik user):
  *       /api/v1/download/dracin/search?q=

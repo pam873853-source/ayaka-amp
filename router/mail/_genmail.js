@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Klien generator.email (temp mail) — dipakai router/mail/mail.ts
  * Sumber asli: github.com/Fanzadigital/Tempmail (generator_mail.js), bagian CLI dibuang

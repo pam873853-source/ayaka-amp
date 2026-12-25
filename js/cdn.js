@@ -1,7 +1,7 @@
 // =======================================================
 // MENU CDN — upload file ke CDN lewat server Ayaka (/api/v1/tools/cdn)
 // =======================================================
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const KEY_STORE = 'ayaka-api-key';
 const HIST_STORE = 'ayaka-cdn-history';
 const MAX_FILE = 3 * 1024 * 1024; // batas body server ~4.5MB setelah base64

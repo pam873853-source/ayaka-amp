@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * CapCut Search Template
  * Creator: t.me/OlpiEditz
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Cari template CapCut (video / image) langsung dari API web CapCut (signed request, tanpa proxy)
  */
 import crypto from 'crypto';
@@ -54,7 +54,7 @@ function mapTemplate(x: any, kind: 'video' | 'image', req: Request) {
     const url = id ? `https://www.capcut.com/template-detail/${id}` : null;
     const dur = num(x.templateDuration || sd.duration);
     const up = num(sd.uploadDate);
-    const base = (req as any).baseUrl || 'https://ayakasync-am.my.id/api/v1';
+    const base = (req as any).baseUrl || 'https://ayakasync.biz.id/api/v1';
     const key = (req as any).apiKey;
     return {
         type: kind,

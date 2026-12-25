@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Uploader Chalxz — upload media (gambar, video, audio, dokumen, stiker, dll) jadi link files.chalxz.my.id
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Alur server Chalxz terbaru: /api/upload/create -> upload ke signed URL Supabase -> /api/upload/complete.
  *       Input sama dengan /tools/uploader: url (bisa banyak dipisah koma), file/base64 (POST JSON),
@@ -17,7 +17,7 @@ import { collect, formatBytes, type Item } from './uploader';
 
 const BASE = String(process.env.CHALXZ_BASE_URL || 'https://uploader.chalxz.my.id').replace(/\/+$/, '');
 const SOURCE = BASE + '/';
-const UA = 'AyakaSync/1.0 (+https://ayakasync-am.my.id)';
+const UA = 'AyakaSync/1.0 (+https://ayakasync.biz.id)';
 const HARD_MAX_MB = 50; // batas Supabase Free di server Chalxz
 
 type Handler = (req: Request, res: Res) => any;

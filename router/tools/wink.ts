@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Wink AI — AI UHD / HD video, Super Resolution foto, restorasi foto lama, hapus teks/watermark, dll.
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://vesdk.meitu.com (Wink by Meitu) — dipindah dari github.com/Fanzadigital/Wink-AI (wink.js)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: tanpa login / cookie, server Wink memakai device id (gid) tamu yang dibuat otomatis.
@@ -347,7 +347,7 @@ async function query(msgId: string, gid: string) {
     return { state: r.error_code === 29901 ? 'queued' : 'processing', r };
 }
 const progressUrl = (req: Request, msgId: string) =>
-    `${req.baseUrl || 'https://ayakasync-am.my.id/api/v1'}/tools/wink-progress?msg_id=${encodeURIComponent(msgId)}${req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : ''}`;
+    `${req.baseUrl || 'https://ayakasync.biz.id/api/v1'}/tools/wink-progress?msg_id=${encodeURIComponent(msgId)}${req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : ''}`;
 function doneResult(req: Request, item: any, extra: any) {
     const url = String(item.media_data || '');
     if (!/^https?:\/\//i.test(url)) throw err(502, 'Hasil Wink tidak berisi URL media');

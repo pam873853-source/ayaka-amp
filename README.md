@@ -117,7 +117,7 @@ Atau connect repo ke Vercel Dashboard, lalu set Environment Variables di **Proje
 WhatsApp: [https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z]
 ## 🛡️ Verifikasi Cloudflare Turnstile
 
-1. Buka Cloudflare Dashboard → **Turnstile** → **Add widget**, hostname `ayakasync-am.my.id`.
+1. Buka Cloudflare Dashboard → **Turnstile** → **Add widget**, hostname `ayakasync.biz.id`.
 2. Isi env Vercel `TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY`, lalu redeploy.
 3. Pengunjung wajib lolos verifikasi sebelum masuk. Token divalidasi server (`/api/turnstile`) lalu disimpan sebagai cookie HttpOnly 12 jam; endpoint aktivasi, AI, bulk dan `/api/db` menolak request tanpa cookie ini.
 
@@ -159,7 +159,7 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 - `router/<folder>/<nama>.ts` : source code endpoint (ai/ayaka, ai/duckai, download/facebook, maker/brat, random/blue_archive, search/yts, search/pinterest, tools/shorturl, tools/mediafire, tools/ytcomment, download/instagram-v2, download/bilibili, download/twitter, search/capcut, search/tiktok, download/getdl, tools/getzip, media/*, resolver/*, comic/*, anime/*).
 - `router/scrapr/` : kode dari folder `lib` [coflyn/scrapr](https://github.com/coflyn/scrapr) (MIT) yang dipakai endpoint `download/*` (16 platform, dulu folder media; versi yang namanya bentrok diberi akhiran `-v2`), `resolver/*` (7), `comic/*` (5), dan `anime/*` (3).
 - `endpoint/<folder>.json` : daftar endpoint per kategori (dipakai menu Endpoint di website).
-- Semua endpoint jalan di `https://ayakasync-am.my.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
+- Semua endpoint jalan di `https://ayakasync.biz.id/api/v1/<folder>/<nama>` dengan API key (`X-API-Key: amk_xxx`), kuota harian sama dengan endpoint lain.
 - Setelah mengubah file di `router/`, jalankan `npm install` lalu `npm run build:routers` (menghasilkan `api/_lib/routers.js`), kemudian commit.
 
 ## Login dengan Google & GitHub
@@ -170,9 +170,9 @@ Tombol **Login / Daftar** di Beranda (di bawah Mulai Aktivasi) dan di Profil mem
 |-----|------------|
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application) |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub → Settings → Developer settings → OAuth Apps |
-| `PUBLIC_URL` (opsional) | Contoh `https://ayakasync-am.my.id` |
+| `PUBLIC_URL` (opsional) | Contoh `https://ayakasync.biz.id` |
 
 Redirect / callback URL yang didaftarkan:
 
-- Google: `https://ayakasync-am.my.id/api/auth/google/callback`
-- GitHub: `https://ayakasync-am.my.id/api/auth/github/callback`
+- Google: `https://ayakasync.biz.id/api/auth/google/callback`
+- GitHub: `https://ayakasync.biz.id/api/auth/github/callback`

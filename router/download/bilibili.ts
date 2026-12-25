@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Bilibili Downloader
  * Creator: t.me/OlpiEditz
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Stream Langsung & HD 1080p
  */
 import { Request, Response } from '../_types';
@@ -44,7 +44,7 @@ function streamUrl(req: Request, source: string, type: string, id?: string) {
     const p = new URLSearchParams({ url: source, type });
     if (id) p.set('id', id);
     if (req.apiKey) p.set('apikey', req.apiKey);
-    return `${req.baseUrl || 'https://ayakasync-am.my.id/api/v1'}/download/bilibili/stream?${p.toString()}`;
+    return `${req.baseUrl || 'https://ayakasync.biz.id/api/v1'}/download/bilibili/stream?${p.toString()}`;
 }
 
 // Cari direct link sesuai type: mp4 (video+audio HD), video (DASH tanpa suara), audio (DASH)

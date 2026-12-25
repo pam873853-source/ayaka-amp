@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * GetDL All Media Downloader
  * Creator: t.me/AyakaSync
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: support berbagai platform pastinya (sumber getdl.space, cadangan AIO Downloader Ayaka)
  */
 import { Request, Response } from '../_types';
@@ -57,7 +57,7 @@ export default async function getdlAllMedia(req: Request, res: Response) {
     if (!url) return fail(res, 400, "Parameter 'url' diperlukan.");
     if (!/^https?:\/\//i.test(url)) return fail(res, 400, 'URL tidak valid, harus diawali http:// atau https://');
 
-    const base = req.baseUrl || 'https://ayakasync-am.my.id/api/v1';
+    const base = req.baseUrl || 'https://ayakasync.biz.id/api/v1';
 
     let getdlError = '';
     try {

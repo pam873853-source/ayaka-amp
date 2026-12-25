@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * UC Browser Downloader (Android APK, Windows EXE, macOS DMG)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://www.ucweb.com
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: link resmi diambil dari script download_bootstrap ucweb.com, lalu di-resolve (HEAD) untuk versi & ukuran.
@@ -17,7 +17,7 @@ type Handler = (req: Request, res: Response) => any;
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const SITE = 'https://www.ucweb.com';
 const ANDROID_FALLBACK = 'https://pdds.ucweb.com/download/newest?product=UCBrowser&pfid=145&lang=en-us&bid=354&from=preinstall';
 const HEADERS = {

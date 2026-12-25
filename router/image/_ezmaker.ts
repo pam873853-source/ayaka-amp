@@ -1,6 +1,6 @@
 // @ts-nocheck
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * EzMaker AI engine (guest) — dipakai oleh router/image/ezmaker.ts
  */

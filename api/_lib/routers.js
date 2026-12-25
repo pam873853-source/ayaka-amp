@@ -1,4 +1,4 @@
-// FILE HASIL BUILD dari folder /router (Ayaka Motion Rest Api | ayakasync-am.my.id ©Ayaka). Jangan diedit langsung, edit file .ts lalu jalankan: npm run build:routers
+// FILE HASIL BUILD dari folder /router (Ayaka Motion Rest Api | ayakasync.biz.id ©Ayaka). Jangan diedit langsung, edit file .ts lalu jalankan: npm run build:routers
 import { createRequire as __ayakaCreateRequire } from 'module';
 const require = __ayakaCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -6886,7 +6886,7 @@ async function getdlAllMedia(req, res) {
   const url = String(req.query.url || req.body?.url || "").trim();
   if (!url) return fail3(res, 400, "Parameter 'url' diperlukan.");
   if (!/^https?:\/\//i.test(url)) return fail3(res, 400, "URL tidak valid, harus diawali http:// atau https://");
-  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const base = req.baseUrl || "https://ayakasync.biz.id/api/v1";
   let getdlError = "";
   try {
     const result = await getdl(url);
@@ -7193,7 +7193,7 @@ function streamUrl(req, source, type, id) {
   const p = new URLSearchParams({ url: source, type });
   if (id) p.set("id", id);
   if (req.apiKey) p.set("apikey", req.apiKey);
-  return `${req.baseUrl || "https://ayakasync-am.my.id/api/v1"}/download/bilibili/stream?${p.toString()}`;
+  return `${req.baseUrl || "https://ayakasync.biz.id/api/v1"}/download/bilibili/stream?${p.toString()}`;
 }
 function pickDirect(data, type, id) {
   if (type === "mp4") return data.mp4?.player_url || null;
@@ -7604,7 +7604,7 @@ var isMelolo = (u) => /^https:\/\/([a-z0-9-]+\.)*melolo\.com\//i.test(u);
 function proxyUrl(req, source, direct, episode) {
   const p = isMelolo(source) && !/\.mp4(?:\?|$)/i.test(source) ? new URLSearchParams({ url: source, episode: String(episode) }) : new URLSearchParams({ src: direct, episode: String(episode) });
   if (req.apiKey) p.set("apikey", req.apiKey);
-  return `${req.baseUrl || "https://ayakasync-am.my.id/api/v1"}/download/melolo/stream?${p.toString()}`;
+  return `${req.baseUrl || "https://ayakasync.biz.id/api/v1"}/download/melolo/stream?${p.toString()}`;
 }
 async function meloloHome(req, res) {
   try {
@@ -7927,7 +7927,7 @@ function mapTemplate(x, kind, req) {
   const url = id ? `https://www.capcut.com/template-detail/${id}` : null;
   const dur = num(x.templateDuration || sd.duration);
   const up = num(sd.uploadDate);
-  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const base = req.baseUrl || "https://ayakasync.biz.id/api/v1";
   const key = req.apiKey;
   return {
     type: kind,
@@ -8102,7 +8102,7 @@ async function tiktokSearch(req, res) {
     }
   }
   if (!data) return fail12(res, 502, `Gagal mencari video TikTok: ${errors.join(" | ")}`);
-  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const base = req.baseUrl || "https://ayakasync.biz.id/api/v1";
   const key = req.apiKey;
   const results = data.videos.slice(0, count).map((v, i) => {
     const url = v.id ? `https://www.tiktok.com/@${v.author || "tiktok"}/video/${v.id}` : null;
@@ -8688,7 +8688,7 @@ async function viaSaveweb(url, opts2) {
 }
 async function getzip(req, res) {
   const url = String(req.query.url || req.body?.url || "").trim();
-  if (!url) return fail15(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync-am.my.id");
+  if (!url) return fail15(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync.biz.id");
   if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) return fail15(res, 400, "URL harus diawali http:// atau https://");
   const flag = (v) => /^(1|true|yes|ya)$/i.test(String(v ?? ""));
   const opts2 = {
@@ -8707,7 +8707,7 @@ async function getzip(req, res) {
     }
   }
   if (!out2) return fail15(res, 502, `Gagal mengambil website: ${errors.join(" | ")}`);
-  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const base = req.baseUrl || "https://ayakasync.biz.id/api/v1";
   const key = req.apiKey;
   const download5 = out2.id ? `${base}/tools/getzip/download?id=${encodeURIComponent(out2.id)}&name=${encodeURIComponent(zipName(url))}${key ? `&apikey=${encodeURIComponent(key)}` : ""}` : out2.zip_url;
   return res.json({
@@ -8886,7 +8886,7 @@ var isVideoHost = (u) => /^https:\/\/([a-z0-9-]+\.)*(tiktokcdn(-[a-z]+)?\.com|ti
 function videoProxyUrl(req, src) {
   const p = new URLSearchParams({ src });
   if (req.apiKey) p.set("apikey", req.apiKey);
-  return `${req.baseUrl || "https://ayakasync-am.my.id/api/v1"}/amfinder/preset/video?${p.toString()}`;
+  return `${req.baseUrl || "https://ayakasync.biz.id/api/v1"}/amfinder/preset/video?${p.toString()}`;
 }
 async function amfinderVideo(req, res) {
   const src = String(req.query.src || "").trim();
@@ -8988,7 +8988,7 @@ import axios7 from "axios";
 import crypto4 from "crypto";
 var CREATOR2 = "AyakaSync";
 var CHANNEL2 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var DEFAULT_BASE = "https://ayakasync-am.my.id/api/v1";
+var DEFAULT_BASE = "https://ayakasync.biz.id/api/v1";
 var PER_PROVIDER_MS = 25e3;
 var TOTAL_MS = 52e3;
 var UA14 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36";
@@ -9108,7 +9108,7 @@ async function mediaProxy(req, res) {
     host = new URL(tok.u).hostname;
   } catch {
   }
-  const ua = /(^|\.)nekos\.best$/i.test(host) ? "AyakaSync/1.0 (+https://ayakasync-am.my.id)" : UA14;
+  const ua = /(^|\.)nekos\.best$/i.test(host) ? "AyakaSync/1.0 (+https://ayakasync.biz.id)" : UA14;
   const headers3 = { "User-Agent": ua, Accept: "*/*" };
   if (tok.r) {
     headers3.Referer = tok.r;
@@ -9492,7 +9492,7 @@ var animeNimegami = scraprRoute({ name: "Nimegami", hosts: /nimegami/i, provider
 // router/anime/scrape.ts
 import axios8 from "axios";
 import * as cheerio4 from "cheerio";
-var H = { "User-Agent": "AyakaSync/1.0 (+https://ayakasync-am.my.id)" };
+var H = { "User-Agent": "AyakaSync/1.0 (+https://ayakasync.biz.id)" };
 var get = (url) => axios8.get(url, { timeout: 12e3, headers: H }).then((r) => r.data);
 var waifuPics = (t) => ({ name: "waifu.pics", run: async () => ({ url: (await get(`https://api.waifu.pics/sfw/${t}`)).url }) });
 var nekosBest = (t) => ({
@@ -11056,7 +11056,7 @@ var canvasKalender = image(async (req) => {
     cells += `<rect x="${cx + 10}" y="${cy}" width="${cell - 20}" height="90" rx="18" fill="${isT ? "#7c5cff" : "#1c2140"}"/><text x="${cx + cell / 2}" y="${cy + 58}" font-size="36" font-weight="700" text-anchor="middle" fill="${isT ? "#fff" : idx % 7 === 0 ? "#ff6b81" : "#e8ecff"}">${d}</text>`;
   }
   const rows = Math.ceil((first + days) / 7), H2 = top + rows * 110 + 90;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H2}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1226"/><stop offset="1" stop-color="#1a1440"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="${W / 2}" y="110" font-size="64" font-weight="700" text-anchor="middle" fill="#fff">${esc(BULAN[m])} ${y}</text><text x="${W / 2}" y="160" font-size="26" text-anchor="middle" fill="#9aa4c7">Kalender \u2022 AyakaSync</text>${cells}<text x="${W / 2}" y="${H2 - 35}" font-size="22" text-anchor="middle" fill="#6b7399">ayakasync-am.my.id</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H2}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1226"/><stop offset="1" stop-color="#1a1440"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="${W / 2}" y="110" font-size="64" font-weight="700" text-anchor="middle" fill="#fff">${esc(BULAN[m])} ${y}</text><text x="${W / 2}" y="160" font-size="26" text-anchor="middle" fill="#9aa4c7">Kalender \u2022 AyakaSync</text>${cells}<text x="${W / 2}" y="${H2 - 35}" font-size="22" text-anchor="middle" fill="#6b7399">ayakasync.biz.id</text></svg>`;
   return svgToPng(svg);
 });
 var canvasRoutes = {
@@ -11076,7 +11076,7 @@ var canvasRoutes = {
 // router/canvas/fakeytprofile.ts
 import fs2 from "fs";
 import path2 from "path";
-var BASE8 = "https://ayakasync-am.my.id/api/v1";
+var BASE8 = "https://ayakasync.biz.id/api/v1";
 var UA18 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var MAX_IMG = 8 * 1024 * 1024;
 var err = (status, message) => Object.assign(new Error(message), { status });
@@ -11278,7 +11278,7 @@ async function renderYtProfile(o = {}) {
     subscribers = "1.24M subscribers",
     videosCount = "342 videos",
     bio = "Ayaka Motion Rest Api \u2014 scraper, downloader, canvas & tools gratis.",
-    link = "ayakasync-am.my.id",
+    link = "ayakasync.biz.id",
     moreLinks = "and 2 more links",
     avatar = null,
     banner = null,
@@ -12658,7 +12658,7 @@ var searchWikipedia = wrap(async (req, res) => {
   const query2 = need5(q(req, "q", "query", "text"), "q", "Bali");
   const lang = /^[a-z]{2,3}$/.test(q(req, "lang")) ? q(req, "lang") : "id";
   const api3 = `https://${lang}.wikipedia.org/w/api.php`;
-  const h = { "User-Agent": "AyakaSyncBot/1.0 (https://ayakasync-am.my.id)" };
+  const h = { "User-Agent": "AyakaSyncBot/1.0 (https://ayakasync.biz.id)" };
   const s = await axios13.get(api3, { params: { action: "query", list: "search", srsearch: query2, srlimit: 5, format: "json" }, headers: h, timeout: 2e4 });
   const hits = s.data?.query?.search || [];
   if (!hits.length) throw notFound("Artikel tidak ditemukan");
@@ -12837,7 +12837,7 @@ var searchRoutes = {
 // router/random/scrape.ts
 import axios14 from "axios";
 var BROWSER2 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
-var BOT = "AyakaSync/1.0 (+https://ayakasync-am.my.id)";
+var BOT = "AyakaSync/1.0 (+https://ayakasync.biz.id)";
 var get2 = (url, ua = BROWSER2) => axios14.get(url, { timeout: 15e3, headers: { "User-Agent": ua } }).then((r) => r.data);
 var nonce = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var NX = "https://api.nexray.eu.cc/random";
@@ -12968,7 +12968,7 @@ var randomQuotesimage = wrap(async (req, res) => {
   const [text2, author] = QUOTES2[id];
   const theme = THEMES[id % THEMES.length];
   if (/^(image|png)$/i.test(q(req, "format", "type"))) return sendImage(res, await svgToPng(quoteSvg(text2, author, theme)), "image/png");
-  const base = req.baseUrl || "https://ayakasync-am.my.id/api/v1";
+  const base = req.baseUrl || "https://ayakasync.biz.id/api/v1";
   const key = req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : "";
   return ok2(res, { type: "quotesimage", id, quote: text2, author, url: `${base}/random/quotesimage?id=${id}&format=image${key}` });
 });
@@ -14792,7 +14792,7 @@ var limits = async (options2 = {}) => {
 // router/tools/freeconvert.ts
 var CREATOR4 = "AyakaSync";
 var CHANNEL4 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE10 = "https://ayakasync-am.my.id/api/v1";
+var BASE10 = "https://ayakasync.biz.id/api/v1";
 var RUN = { pollTimeoutMs: 48e3, pollIntervalMs: 1500, timeoutMs: 25e3 };
 var MAX_B64_BYTES = 4 * 1024 * 1024;
 var UA21 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -16157,7 +16157,7 @@ import { pipeline } from "node:stream/promises";
 import yts from "yt-search";
 var CREATOR8 = "AyakaSync";
 var CHANNEL8 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE11 = "https://ayakasync-am.my.id/api/v1";
+var BASE11 = "https://ayakasync.biz.id/api/v1";
 var UA24 = "Mozilla/5.0";
 var RELAY = (id) => `https://youtubeultra.com/api/download/jobs/v18-${id}/file?relay=1`;
 var FFMPEG_URL = "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz";
@@ -16408,7 +16408,7 @@ var playchRoutes = {
 import crypto8 from "node:crypto";
 var CREATOR9 = "AyakaSync";
 var CHANNEL9 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE12 = "https://ayakasync-am.my.id/api/v1";
+var BASE12 = "https://ayakasync.biz.id/api/v1";
 var PAGE_URL = "https://m.freemake.com/free_video_downloader_keen/";
 var API_BASE = "https://downloader.freemake.com/";
 var USER_AGENT5 = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
@@ -16901,7 +16901,7 @@ var dracinRoutes = {
 import axios22 from "axios";
 var CREATOR11 = "AyakaSync";
 var CHANNEL11 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE13 = "https://ayakasync-am.my.id/api/v1";
+var BASE13 = "https://ayakasync.biz.id/api/v1";
 var SNAP = "https://snaptik.fi";
 var ENDPOINT = "/api/tiktok";
 var UA25 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
@@ -17014,7 +17014,7 @@ var douyin_downloader_default = wrap11(douyin);
 // router/download/savetiktok-id.ts
 var CREATOR12 = "AyakaSync";
 var CHANNEL12 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE14 = "https://ayakasync-am.my.id/api/v1";
+var BASE14 = "https://ayakasync.biz.id/api/v1";
 var SITE3 = "https://savetiktok.id";
 var UA26 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 var err10 = (status, message) => Object.assign(new Error(message), { status });
@@ -17082,7 +17082,7 @@ var savetiktok_id_default = wrap12(handler2);
 // router/download/pinedrama.ts
 var CREATOR13 = "AyakaSync";
 var CHANNEL13 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE15 = "https://ayakasync-am.my.id/api/v1";
+var BASE15 = "https://ayakasync.biz.id/api/v1";
 var API4 = "https://api.tiktokv.com";
 var UA27 = "com.ss.android.ttmd.video/482040 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A; Cronet/TTNetVersion:abc)";
 var err11 = (status, message) => Object.assign(new Error(message), { status });
@@ -17338,7 +17338,7 @@ var pinedramaRoutes = {
 var pinedrama_default = wrap13(download3);
 
 // router/info/bmkg.ts
-var BASE16 = "https://ayakasync-am.my.id/api/v1";
+var BASE16 = "https://ayakasync.biz.id/api/v1";
 var TEWS = "https://data.bmkg.go.id/DataMKG/TEWS";
 var CUACA = "https://api.bmkg.go.id/publik/prakiraan-cuaca";
 var WEB = "https://www.bmkg.go.id/";
@@ -17588,7 +17588,7 @@ var bmkgRoutes = {
 // router/download/ucbrowser.ts
 var CREATOR14 = "AyakaSync";
 var CHANNEL14 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE17 = "https://ayakasync-am.my.id/api/v1";
+var BASE17 = "https://ayakasync.biz.id/api/v1";
 var SITE4 = "https://www.ucweb.com";
 var ANDROID_FALLBACK = "https://pdds.ucweb.com/download/newest?product=UCBrowser&pfid=145&lang=en-us&bid=354&from=preinstall";
 var HEADERS4 = {
@@ -17721,7 +17721,7 @@ var ucbrowser_default = wrap15(handler3);
 // router/tools/seomator.ts
 var CREATOR15 = "AyakaSync";
 var CHANNEL15 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
-var BASE18 = "https://ayakasync-am.my.id/api/v1";
+var BASE18 = "https://ayakasync.biz.id/api/v1";
 var TOOLS_API = "https://seomator-geo-audit.emreelbeyoglu.workers.dev";
 var SCHEMA_PROFILE_VERSION = "2026-07-26.2";
 var UA29 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
@@ -17920,7 +17920,7 @@ var seomatorRoutes = {
 var CREATOR16 = "AyakaSync";
 var CHANNEL16 = "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o";
 var ORIGIN2 = "https://rfweb2apk.rfdevv.com";
-var DEFAULT_ICON = "https://ayakasync-am.my.id/images/favicon-192x192.png";
+var DEFAULT_ICON = "https://ayakasync.biz.id/images/favicon-192x192.png";
 var UA30 = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36";
 var BUILD_TIMEOUT_MS = 57e3;
 var MAX_ICON_BYTES = 2 * 1024 * 1024;
@@ -18760,7 +18760,7 @@ var removeObject = (buffer, options2 = {}) => run3("object", buffer, { type: "re
 var colorizePhoto = (buffer, options2 = {}) => run3("colorize", buffer, {}, options2);
 
 // router/image/ezmaker.ts
-var BASE20 = "https://ayakasync-am.my.id/api/v1";
+var BASE20 = "https://ayakasync.biz.id/api/v1";
 var MAX_SIDE2 = 2048;
 var RUN2 = { timeoutMs: 45e3, pollMs: 2500 };
 var RESULT_HOSTS = /^(art-global|temp|oss-global|art)\.ezmaker\.ai$/i;
@@ -20256,7 +20256,7 @@ async function query(msgId, gid) {
   if (r.error_code && r.error_code !== 0 && r.error_code !== 29901) return { state: "failed", r };
   return { state: r.error_code === 29901 ? "queued" : "processing", r };
 }
-var progressUrl = (req, msgId) => `${req.baseUrl || "https://ayakasync-am.my.id/api/v1"}/tools/wink-progress?msg_id=${encodeURIComponent(msgId)}${req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : ""}`;
+var progressUrl = (req, msgId) => `${req.baseUrl || "https://ayakasync.biz.id/api/v1"}/tools/wink-progress?msg_id=${encodeURIComponent(msgId)}${req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : ""}`;
 function doneResult(req, item, extra) {
   const url = String(item.media_data || "");
   if (!/^https?:\/\//i.test(url)) throw err17(502, "Hasil Wink tidak berisi URL media");
@@ -21270,7 +21270,7 @@ var uploader = wrap24(async (req, res) => {
 // router/tools/uploader-chalxz.ts
 var BASE25 = String(process.env.CHALXZ_BASE_URL || "https://uploader.chalxz.my.id").replace(/\/+$/, "");
 var SOURCE7 = BASE25 + "/";
-var UA38 = "AyakaSync/1.0 (+https://ayakasync-am.my.id)";
+var UA38 = "AyakaSync/1.0 (+https://ayakasync.biz.id)";
 var HARD_MAX_MB = 50;
 var err19 = (status, message) => Object.assign(new Error(message), { status });
 var fail44 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR3, channel: CHANNEL3, source: SOURCE7, message });

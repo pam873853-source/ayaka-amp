@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Data islamic pindahan dari github.com/pam873853-source/Scrape (scrape/islamic)

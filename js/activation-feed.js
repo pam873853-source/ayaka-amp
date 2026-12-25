@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion | ayakasync-am.my.id ©Ayaka
+ * Ayaka Motion | ayakasync.biz.id ©Ayaka
  * Notifikasi real-time "baru aktivasi Premium" di menu Aktivasi.
  * Nama & email sudah disensor dari server (action getActivationFeed).
  */

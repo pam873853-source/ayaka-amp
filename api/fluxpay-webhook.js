@@ -1,4 +1,4 @@
-// Webhook FluxPay → https://ayakasync-am.my.id/api/fluxpay-webhook
+// Webhook FluxPay → https://ayakasync.biz.id/api/fluxpay-webhook
 // Verifikasi X-FluxPay-Signature (HMAC-SHA256 "{timestamp}.{rawBody}" dengan API key), lalu update pesanan.
 import { neon } from '@neondatabase/serverless';
 import { verifyWebhook, mapStatus } from './_lib/fluxpay.js';

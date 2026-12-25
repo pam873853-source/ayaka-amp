@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Scanly NSFW Scanner — deteksi gambar sensitif / NSFW dengan AI (model NSFWJS MobileNetV2)
  * Creator: AyakaSync (t.me/AyakaSync)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua proses jalan di server Ayaka (API key amk_ milik user), tidak ada gambar yang dikirim ke pihak lain.
  *       Model NSFWJS dibundel di /assets/models/nsfwjs (cadangan: diunduh dari scanly.co).
  *       Kelas: Neutral, Drawing, Sexy, Hentai, Porn. Input: url gambar, base64 (POST JSON) atau multipart.

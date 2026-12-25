@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Image AI — remove background, enhance, upscale, hapus watermark, magic eraser,
  *            object remover & colorize foto
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Gambar diproses lewat server Ayaka, hasil dikirim langsung (PNG) atau
  *       lewat link /image/download (link asli tidak pernah dikirim ke user).
  */
@@ -13,7 +13,7 @@ import { Request, Response } from '../_types';
 import { ok, fail, q, bad, Handler, CREATOR, CHANNEL, getBuffer } from '../_ayaka';
 import * as ez from './_ezmaker';
 
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const MAX_SIDE = 2048;
 // Batas Vercel 60 detik -> polling maksimal ~50 detik
 const RUN = { timeoutMs: 45000, pollMs: 2500 };

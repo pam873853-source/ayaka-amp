@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * File Converter (video, audio, gambar, dokumen, ebook, arsip) + Compress + Merge PDF
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua proses lewat server Ayaka, hasil di-download lewat /tools/convert/download
  *       (link asli converter tidak pernah dikirim ke user).
  */
@@ -12,7 +12,7 @@ import * as fc from './_freeconvert';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 // Batas waktu Vercel 60 detik -> polling maksimal ~48 detik
 const RUN = { pollTimeoutMs: 48000, pollIntervalMs: 1500, timeoutMs: 25000 };
 const MAX_B64_BYTES = 4 * 1024 * 1024; // batas body Vercel ~4.5MB

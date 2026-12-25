@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Ebook BacaGratis (bacagratis.my.id) — cari ebook & detail metadata
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Kunci publik Supabase diambil otomatis dari bundle JS situs (format JWT lama

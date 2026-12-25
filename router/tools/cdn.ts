@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * CDN Uploader (DropToCDN) — upload file, dapat link CDN publik instan
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Upload memakai mode guest DropToCDN (retensi 1/3/7 hari).
  *       Isi env DROPTOCDN_API_KEY (dtc_...) untuk membuka: page (publish HTML),

@@ -382,7 +382,7 @@
                 "name": "link",
                 "required": false,
                 "description": "Link di profil",
-                "example": "ayakasync-am.my.id"
+                "example": "ayakasync.biz.id"
             },
             {
                 "name": "morelinks",
@@ -488,7 +488,7 @@
                 "subscribers": "532 million subscribers",
                 "videosCount": "1K videos",
                 "bio": "SUBSCRIBE FOR A COOKIE!",
-                "avatar": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "avatar": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY",
                 "banner": null,
                 "url": "https://www.youtube.com/@MrBeast",
                 "videos": [
@@ -497,7 +497,7 @@
                         "views": "67M",
                         "age": "7d ago",
                         "duration": "23:06",
-                        "thumb": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                        "thumb": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY"
                     }
                 ]
             }

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Douyin Downloader (sumber: snaptik.fi /api/tiktok)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Support Download Story Juga (video & foto/slideshow Douyin, juga link TikTok).
  *       Semua link media di hasil diubah ke server Ayaka sendiri:
@@ -16,7 +16,7 @@ import { proxyUrl } from '../scrapr/_handler';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const SNAP = 'https://snaptik.fi';
 const ENDPOINT = '/api/tiktok';
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36';

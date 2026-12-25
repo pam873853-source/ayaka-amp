@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Apple Music — cari lagu/album/artis, detail track, album + daftar lagu, profil artis
  * (album & top songs), serta lirik (synced/plain) lewat LRCLIB.
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Sumber data: iTunes Search/Lookup API (music.apple.com) & lrclib.net
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).

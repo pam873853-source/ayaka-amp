@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    const BASE = 'https://ayakasync-am.my.id/api/v1';
+    const BASE = 'https://ayakasync.biz.id/api/v1';
     const CREATOR = 'ayakaapi';
     const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
 

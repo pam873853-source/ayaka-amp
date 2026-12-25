@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * TikTok Downloader
  * Creator: ayakaapi

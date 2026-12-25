@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Dataset soal game buatan AyakaSync (disimpan langsung di server Ayaka, tanpa API pihak ketiga)

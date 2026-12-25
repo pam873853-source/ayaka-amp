@@ -11,6 +11,6 @@ await build({
     target: 'node18',
     packages: 'external',
     // createRequire: modul CommonJS (router/scrapr) memanggil require('axios'), dll. di dalam bundle ESM
-    banner: { js: "// FILE HASIL BUILD dari folder /router (Ayaka Motion Rest Api | ayakasync-am.my.id ©Ayaka). Jangan diedit langsung, edit file .ts lalu jalankan: npm run build:routers\nimport { createRequire as __ayakaCreateRequire } from 'module';\nconst require = __ayakaCreateRequire(import.meta.url);" },
+    banner: { js: "// FILE HASIL BUILD dari folder /router (Ayaka Motion Rest Api | ayakasync.biz.id ©Ayaka). Jangan diedit langsung, edit file .ts lalu jalankan: npm run build:routers\nimport { createRequire as __ayakaCreateRequire } from 'module';\nconst require = __ayakaCreateRequire(import.meta.url);" },
     logLevel: 'info'
 });

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Email Generator (temp mail) — buat email sementara, baca inbox, ambil OTP & link verifikasi
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Endpoint mandiri (tidak terkait /am/send atau /am/verif). Semua request lewat server Ayaka
  *       (API key amk_ milik user). Provider: generator.email
  *

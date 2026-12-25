@@ -1,6 +1,6 @@
 // =====================================================================
 // AYAKA SYNC REST API v1
-// Base URL : https://ayakasync-am.my.id/api/v1
+// Base URL : https://ayakasync.biz.id/api/v1
 // Auth     : header `X-API-Key: amk_xxx`  ATAU  `Authorization: Bearer amk_xxx`
 // =====================================================================
 import { neon } from '@neondatabase/serverless';
@@ -125,11 +125,11 @@ const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const fmtWita = (ts) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', dateStyle: 'long', timeStyle: 'short' }).format(new Date(ts)) + ' WITA';
 function blocked(res, acc, email) {
     const msg = !acc.user
-        ? `API key ini terdaftar untuk ${email}, tapi email tersebut belum punya akun di https://ayakasync-am.my.id. Daftar/login dengan email itu, atau buat API key baru memakai email akun Pro / Enterprise kamu.`
+        ? `API key ini terdaftar untuk ${email}, tapi email tersebut belum punya akun di https://ayakasync.biz.id. Daftar/login dengan email itu, atau buat API key baru memakai email akun Pro / Enterprise kamu.`
         : acc.unclaimed || !acc.until
-        ? `Plan Free untuk ${email} belum aktif. Login lalu klaim Starter (3 hari) di menu Profil https://ayakasync-am.my.id, atau upgrade ke Plan Pro / Enterprise.`
-        : `Starter Plan Free 3 hari untuk ${email} sudah habis (${fmtWita(acc.until)}). Klaim Starter lagi di menu Profil (seminggu sekali) atau upgrade ke Plan Pro / Enterprise di https://ayakasync-am.my.id`;
-    return fail(res, 403, msg, { result: { owner: email, akun_terdaftar: !!acc.user, plan: acc.plan, expired_at: acc.until ? new Date(acc.until).toISOString() : null, upgrade: 'https://ayakasync-am.my.id' } });
+        ? `Plan Free untuk ${email} belum aktif. Login lalu klaim Starter (3 hari) di menu Profil https://ayakasync.biz.id, atau upgrade ke Plan Pro / Enterprise.`
+        : `Starter Plan Free 3 hari untuk ${email} sudah habis (${fmtWita(acc.until)}). Klaim Starter lagi di menu Profil (seminggu sekali) atau upgrade ke Plan Pro / Enterprise di https://ayakasync.biz.id`;
+    return fail(res, 403, msg, { result: { owner: email, akun_terdaftar: !!acc.user, plan: acc.plan, expired_at: acc.until ? new Date(acc.until).toISOString() : null, upgrade: 'https://ayakasync.biz.id' } });
 }
 
 // Endpoint khusus Plan Pro & Enterprise:
@@ -141,8 +141,8 @@ const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
 export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]);
 function requirePro(key, res) {
     if (key.access?.pro) return true;
-    fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync-am.my.id',
-        { result: { plan: key.access?.plan || 'free', required: ['pro', 'enterprise', 'max', 'ultimate'], upgrade: 'https://ayakasync-am.my.id' } });
+    fail(res, 403, 'Endpoint ini khusus Plan Pro & Enterprise. Upgrade plan akun ' + (key.owner_email || '') + ' di https://ayakasync.biz.id',
+        { result: { plan: key.access?.plan || 'free', required: ['pro', 'enterprise', 'max', 'ultimate'], upgrade: 'https://ayakasync.biz.id' } });
     return false;
 }
 
@@ -201,7 +201,7 @@ async function runRouter(fn, route, req, res, t0) {
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     const rreq = { method: req.method, headers: req.headers || {}, query: q, body: b && typeof b === 'object' ? b : {},
-        apiKey: readKey(req), baseUrl: 'https://ayakasync-am.my.id/api/v1' };
+        apiKey: readKey(req), baseUrl: 'https://ayakasync.biz.id/api/v1' };
     const rres = {
         status(c) { code = Number(c) || 200; return rres; },
         set(f, v) {
@@ -269,7 +269,7 @@ export default async function handler(req, res) {
             message: 'Ayaka Sync REST API online',
             result: {
                 name: 'Ayaka Sync API', version: VERSION,
-                base_url: 'https://ayakasync-am.my.id/api/v1',
+                base_url: 'https://ayakasync.biz.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
                 endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'GET /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()

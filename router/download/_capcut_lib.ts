@@ -1,6 +1,6 @@
 // @ts-nocheck
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Library CapCut (template, pencarian, download tanpa watermark, kreator) — tanpa login
  * Creator: AyakaSync (t.me/AyakaSync)

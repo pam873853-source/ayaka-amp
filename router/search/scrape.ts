@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
@@ -50,7 +50,7 @@ export const searchWikipedia = wrap(async (req, res) => {
     const query = need(q(req, 'q', 'query', 'text'), 'q', 'Bali');
     const lang = /^[a-z]{2,3}$/.test(q(req, 'lang')) ? q(req, 'lang') : 'id';
     const api = `https://${lang}.wikipedia.org/w/api.php`;
-    const h = { 'User-Agent': 'AyakaSyncBot/1.0 (https://ayakasync-am.my.id)' };
+    const h = { 'User-Agent': 'AyakaSyncBot/1.0 (https://ayakasync.biz.id)' };
     const s = await axios.get(api, { params: { action: 'query', list: 'search', srsearch: query, srlimit: 5, format: 'json' }, headers: h, timeout: 20000 });
     const hits = s.data?.query?.search || [];
     if (!hits.length) throw notFound('Artikel tidak ditemukan');

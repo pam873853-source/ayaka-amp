@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * BMKG: Gempa Terbaru, Gempa Terkini, Gempa Dirasakan, Potensi Tsunami, Berita & Prakiraan Cuaca
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://www.bmkg.go.id (data.bmkg.go.id/DataMKG/TEWS, api.bmkg.go.id/publik/prakiraan-cuaca)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: BMKG menolak request tanpa header browser (403) -> pakai User-Agent Chrome + Referer www.bmkg.go.id.
@@ -15,7 +15,7 @@ import { CREATOR, CHANNEL, q, proxy } from '../_ayaka';
 
 type Handler = (req: Request, res: Response) => any;
 
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const TEWS = 'https://data.bmkg.go.id/DataMKG/TEWS';
 const CUACA = 'https://api.bmkg.go.id/publik/prakiraan-cuaca';
 const WEB = 'https://www.bmkg.go.id/';

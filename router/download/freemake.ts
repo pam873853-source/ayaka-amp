@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Freemake YouTube Downloader (sumber: m.freemake.com/free_video_downloader_keen)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Tool online Freemake hanya menerima link / ID video YouTube.
  *       Semua link download di hasil diubah ke server Ayaka sendiri:
@@ -17,7 +17,7 @@ import { proxyUrl } from '../scrapr/_handler';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const PAGE_URL = 'https://m.freemake.com/free_video_downloader_keen/';
 const API_BASE = 'https://downloader.freemake.com/';
 const USER_AGENT = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';

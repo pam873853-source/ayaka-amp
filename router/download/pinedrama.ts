@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * PineDrama Home, Discover, Search, Detail, Episodes, Recommend & Download
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://play.google.com/store/apps/details?id=com.ss.android.ttmd.video (api.tiktokv.com)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: ID collection / video PineDrama > 16 digit -> dibaca sebagai string (JSON aman, tidak terpotong).
@@ -16,7 +16,7 @@ import { proxyUrl } from '../scrapr/_handler';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const API = 'https://api.tiktokv.com';
 const UA = 'com.ss.android.ttmd.video/482040 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A; Cronet/TTNetVersion:abc)';
 

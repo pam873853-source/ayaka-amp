@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * CapCut Template Downloader
  * Creator: t.me/OlpiEditz
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Download Video Template Capcut HD
  */
 import { Request, Response } from '../_types';

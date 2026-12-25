@@ -1907,7 +1907,7 @@
                 "name": "url",
                 "required": true,
                 "description": "Website yang dijadikan aplikasi Android",
-                "example": "https://ayakasync-am.my.id"
+                "example": "https://ayakasync.biz.id"
             },
             {
                 "name": "name",
@@ -1925,7 +1925,7 @@
                 "name": "icon",
                 "required": false,
                 "description": "Link gambar ikon PNG/JPG/WEBP maks 2 MB (default logo Ayaka)",
-                "example": "https://ayakasync-am.my.id/images/favicon-192x192.png"
+                "example": "https://ayakasync.biz.id/images/favicon-192x192.png"
             },
             {
                 "name": "version",
@@ -1999,7 +1999,7 @@
                 "width": 1600,
                 "height": 1200,
                 "size": 322272,
-                "url": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY",
+                "url": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY",
                 "urlOriginal": "https://oss-vesdk-wink-sh.meituyun.com.cn/aigc_result/....jpeg"
             }
         }
@@ -2071,7 +2071,7 @@
                         "mime": "image/png",
                         "url": "https://files.chalxz.my.id/f/b439f0ee-5d17-4d1a-9740-fd59371489d1",
                         "expiresAt": "2026-12-28T11:51:48.332+00:00",
-                        "proxyUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                        "proxyUrl": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY"
                     }
                 ]
             }
@@ -2119,7 +2119,7 @@
                         "mime": "image/png",
                         "url": "https://files.chalxz.my.id/f/b439f0ee-5d17-4d1a-9740-fd59371489d1",
                         "expiresAt": "2026-12-28T11:51:48.332+00:00",
-                        "proxyUrl": "https://ayakasync-am.my.id/api/v1/download/proxy?t=...&apikey=APIKEY"
+                        "proxyUrl": "https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=APIKEY"
                     }
                 ]
             }

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * SEOmator Free SEO Tools (sumber: seomator.com/free-tools)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Semua request lewat server Ayaka (base URL + API key amk_ milik user):
  *       /api/v1/tools/seo/<nama-tool>
@@ -15,7 +15,7 @@ import { Request, Response } from '../_types';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const TOOLS_API = 'https://seomator-geo-audit.emreelbeyoglu.workers.dev';
 const SCHEMA_PROFILE_VERSION = '2026-07-26.2';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36';

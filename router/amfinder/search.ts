@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * AM Search — cari video preset Alight Motion (TikTok) berdasarkan kata kunci
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Sumber dibatasi 5 request/menit per key → hasil di-cache 15 menit per kata kunci.
  *       Atur env IZZXD_APIKEY bila key sumber diganti.

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * TikTok Search Video
  * Creator: t.me/AyakaSync
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Cari video TikTok berdasarkan kata kunci (sumber getdl.space, cadangan tikwm & nexray)
  */
@@ -134,7 +134,7 @@ export default async function tiktokSearch(req: Request, res: Response) {
     }
     if (!data) return fail(res, 502, `Gagal mencari video TikTok: ${errors.join(' | ')}`);
 
-    const base = req.baseUrl || 'https://ayakasync-am.my.id/api/v1';
+    const base = req.baseUrl || 'https://ayakasync.biz.id/api/v1';
     const key = req.apiKey;
 
     const results = data.videos.slice(0, count).map((v, i) => {

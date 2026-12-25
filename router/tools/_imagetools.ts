@@ -1,6 +1,6 @@
 // @ts-nocheck
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Image Tools engine — katalog imagetools.to + operasi PNG murni (tanpa dependensi), dipakai router/tools/imagetools.ts
  */

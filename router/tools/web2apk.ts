@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Web2APK Builder - ubah website jadi APK Android (sumber: rfweb2apk.rfdevv.com)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Semua request lewat server Ayaka (base URL + API key amk_ milik user):
  *       /api/v1/tools/web2apk?url=&name=&package=&icon=
@@ -18,7 +18,7 @@ import { proxyUrl } from '../scrapr/_handler';
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
 const ORIGIN = 'https://rfweb2apk.rfdevv.com';
-const DEFAULT_ICON = 'https://ayakasync-am.my.id/images/favicon-192x192.png';
+const DEFAULT_ICON = 'https://ayakasync.biz.id/images/favicon-192x192.png';
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36';
 const BUILD_TIMEOUT_MS = 57000;   // Vercel maxDuration 60 detik
 const MAX_ICON_BYTES = 2 * 1024 * 1024;

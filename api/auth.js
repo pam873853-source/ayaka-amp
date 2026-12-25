@@ -8,7 +8,7 @@
 // Env yang dibutuhkan (Vercel → Settings → Environment Variables):
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 //   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET
-//   PUBLIC_URL (opsional, contoh: https://ayakasync-am.my.id)
+//   PUBLIC_URL (opsional, contoh: https://ayakasync.biz.id)
 // Redirect URI yang didaftarkan di Google / GitHub:
 //   {PUBLIC_URL}/api/auth/google/callback
 //   {PUBLIC_URL}/api/auth/github/callback

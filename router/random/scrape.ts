@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
@@ -12,7 +12,7 @@ import { Request, Response } from '../_types';
 import { ok, fail, q, pick, proxy, wrap, bad, Handler, getJson, svgToPng, sendImage, esc, wrapLines, CREATOR } from '../_ayaka';
 
 const BROWSER = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
-const BOT = 'AyakaSync/1.0 (+https://ayakasync-am.my.id)';
+const BOT = 'AyakaSync/1.0 (+https://ayakasync.biz.id)';
 const get = (url: string, ua = BROWSER) => axios.get(url, { timeout: 15000, headers: { 'User-Agent': ua } }).then((r) => r.data);
 const nonce = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -145,7 +145,7 @@ export const randomQuotesimage = wrap(async (req, res) => {
     const [text, author] = QUOTES[id];
     const theme = THEMES[id % THEMES.length];
     if (/^(image|png)$/i.test(q(req, 'format', 'type'))) return sendImage(res, await svgToPng(quoteSvg(text, author, theme)), 'image/png');
-    const base = req.baseUrl || 'https://ayakasync-am.my.id/api/v1';
+    const base = req.baseUrl || 'https://ayakasync.biz.id/api/v1';
     const key = req.apiKey ? `&apikey=${encodeURIComponent(req.apiKey)}` : '';
     return ok(res, { type: 'quotesimage', id, quote: text, author, url: `${base}/random/quotesimage?id=${id}&format=image${key}` });
 });

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Twitter / X Downloader
  * Creator: t.me/OlpiEditz
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Downloader Nya Fast & HD
  */
 import * as cheerio from 'cheerio';

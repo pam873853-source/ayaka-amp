@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Hatsu Komik (home, featured, rilis baru, update, project, genre, cari, katalog, detail, chapter, baca)
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://new.hatsu.to
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: data diambil dari API publik Hatsu. Semua gambar (cover, background, halaman chapter)

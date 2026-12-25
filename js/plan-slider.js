@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion | ayakasync-am.my.id ©Ayaka
+ * Ayaka Motion | ayakasync.biz.id ©Ayaka
  * Slide horizontal untuk kartu Plan Free / Pro / Enterprise
  */
 (function () {

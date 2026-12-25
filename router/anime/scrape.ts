@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
@@ -10,7 +10,7 @@ import * as cheerio from 'cheerio';
 import { Request, Response } from '../_types';
 import { ok, fail, q, pick, proxy, wrap, bad, UA, Handler } from '../_ayaka';
 
-const H = { 'User-Agent': 'AyakaSync/1.0 (+https://ayakasync-am.my.id)' };
+const H = { 'User-Agent': 'AyakaSync/1.0 (+https://ayakasync.biz.id)' };
 const get = (url: string) => axios.get(url, { timeout: 12000, headers: H }).then((r) => r.data);
 
 // Sumber gambar per jenis (dicoba berurutan, berhenti di yang pertama sukses)

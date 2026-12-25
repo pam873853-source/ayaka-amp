@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
@@ -134,7 +134,7 @@ export const canvasKalender = image(async req => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1226"/><stop offset="1" stop-color="#1a1440"/></linearGradient></defs>` +
         `<rect width="100%" height="100%" fill="url(#g)"/><text x="${W / 2}" y="110" font-size="64" font-weight="700" text-anchor="middle" fill="#fff">${esc(BULAN[m])} ${y}</text>` +
         `<text x="${W / 2}" y="160" font-size="26" text-anchor="middle" fill="#9aa4c7">Kalender • AyakaSync</text>${cells}` +
-        `<text x="${W / 2}" y="${H - 35}" font-size="22" text-anchor="middle" fill="#6b7399">ayakasync-am.my.id</text></svg>`;
+        `<text x="${W / 2}" y="${H - 35}" font-size="22" text-anchor="middle" fill="#6b7399">ayakasync.biz.id</text></svg>`;
     return svgToPng(svg);
 });
 

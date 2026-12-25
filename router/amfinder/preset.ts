@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * preset am search
  * Creator: AyakaSync
@@ -143,7 +143,7 @@ const isVideoHost = (u: string) => /^https:\/\/([a-z0-9-]+\.)*(tiktokcdn(-[a-z]+
 function videoProxyUrl(req: Request, src: string) {
     const p = new URLSearchParams({ src });
     if (req.apiKey) p.set('apikey', req.apiKey);
-    return `${req.baseUrl || 'https://ayakasync-am.my.id/api/v1'}/amfinder/preset/video?${p.toString()}`;
+    return `${req.baseUrl || 'https://ayakasync.biz.id/api/v1'}/amfinder/preset/video?${p.toString()}`;
 }
 
 // GET /api/v1/amfinder/preset/video?src=<link video dari hasil preset>

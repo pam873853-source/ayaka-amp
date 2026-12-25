@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * YouTube Comments
  * Creator: t.me/OlpiEditz
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Mengambil 20 Komentar Dari YouTube Video
  */
 import { Innertube } from 'youtubei.js';

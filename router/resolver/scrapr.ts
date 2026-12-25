@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Link Resolver - dipindahkan dari folder lib github.com/coflyn/scrapr (MIT)
  * Urutan provider sesuai hasil uji coba 19-12-2026 (yang lolos di depan, sisanya cadangan)

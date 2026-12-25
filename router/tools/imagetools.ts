@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Image Tools — edit, efek, transform, analisis warna, generator & katalog tool gambar
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua proses gambar jalan di server Ayaka sendiri (tanpa API pihak ketiga).
  *       Input bisa JPG/PNG/WEBP/GIF/AVIF/TIFF (otomatis diubah ke PNG dulu), output PNG.
  */

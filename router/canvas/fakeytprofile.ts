@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Fake YouTube Profile Card (Canvas v2) — desktop & mobile, tema dark / light, bisa ambil data channel asli
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Saluran Info Endpoint: https://whatsapp.com/channel/0029VbENXAJIt5s512xENd0Z
  * GitHub: https://github.com/pam873853-source/ayaka-amp
@@ -18,7 +18,7 @@ import { CREATOR, CHANNEL, q, sendImage, proxy } from '../_ayaka';
 
 type Handler = (req: Request, res: Response) => any;
 
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const MAX_IMG = 8 * 1024 * 1024;
 
@@ -195,7 +195,7 @@ export async function renderYtProfile(o: any = {}): Promise<Buffer> {
         mode = 'desktop', theme = 'dark', name = 'AyakaSync', handle = '@ayakasync', verified = true,
         subscribers = '1.24M subscribers', videosCount = '342 videos',
         bio = 'Ayaka Motion Rest Api — scraper, downloader, canvas & tools gratis.',
-        link = 'ayakasync-am.my.id', moreLinks = 'and 2 more links', avatar = null, banner = null,
+        link = 'ayakasync.biz.id', moreLinks = 'and 2 more links', avatar = null, banner = null,
         subscribed = false, isOwn = false, showJoin = true, activeTab = 'Videos',
         tabs = ['Home', 'Videos', 'Shorts', 'Live', 'Playlists', 'Posts'], sortChips = ['Latest', 'Popular', 'Oldest'],
         activeChip = 'Latest', showTopbar = true, videos = []

@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Melolo search, home, download
  * Creator: ayakaapi
@@ -114,7 +114,7 @@ function proxyUrl(req: Request, source: string, direct: string, episode: number)
         ? new URLSearchParams({ url: source, episode: String(episode) })
         : new URLSearchParams({ src: direct, episode: String(episode) });
     if (req.apiKey) p.set('apikey', req.apiKey);
-    return `${req.baseUrl || 'https://ayakasync-am.my.id/api/v1'}/download/melolo/stream?${p.toString()}`;
+    return `${req.baseUrl || 'https://ayakasync.biz.id/api/v1'}/download/melolo/stream?${p.toString()}`;
 }
 
 // GET /api/v1/download/melolo/home

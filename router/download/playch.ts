@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Play Channel (playch) — cari lagu YouTube, jadikan voice note (PTT) OGG Opus + waveform
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Semua proses di server Ayaka (yt-search + ffmpeg). Hasil siap dikirim bot
  *       sebagai PTT ke channel / chat WhatsApp (audio + waveform).
@@ -22,7 +22,7 @@ import yts from 'yt-search';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
-const BASE = 'https://ayakasync-am.my.id/api/v1';
+const BASE = 'https://ayakasync.biz.id/api/v1';
 const UA = 'Mozilla/5.0';
 const RELAY = (id: string) => `https://youtubeultra.com/api/download/jobs/v18-${id}/file?relay=1`;
 const FFMPEG_URL = 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz';

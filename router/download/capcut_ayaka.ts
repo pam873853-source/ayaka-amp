@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * CapCut — download template tanpa watermark, preview, paket template, pencarian, detail, kategori & stalk kreator
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Base: https://www.capcut.com/ — dipindah dari gist.github.com/ayashiiiyo/0285b2efa3e3a74fa5ffc2c2b9e47723 (capcut.mjs)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: tanpa login. Download tanpa watermark & paket template hanya untuk template gratis (bukan Pro).

@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * React Channel WhatsApp — kirim reaksi emoji ke postingan WhatsApp Channel
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (pemanggil pakai API key amk_ milik user).
  *       Provider upstream: api-cloud.my.id (dipanggil dari server, key upstream tidak pernah dikirim ke client).
  *       Isi env APICLOUD_API_KEY (API key api-cloud.my.id) untuk kuota lebih besar & membuka v3/v4.

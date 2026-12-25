@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * GetZip - Simpan Website ke ZIP
  * Creator: AyakaSync (t.me/AyakaSync)
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
  * Note: Download source website (HTML/CSS/JS/asset) jadi file .zip
  *       Sumber utama api.ikyyxd.my.id (saveweb2zip), cadangan langsung saveweb2zip.com
@@ -69,7 +69,7 @@ async function viaSaveweb(url: string, opts: { mobile: boolean; structure: boole
 
 export default async function getzip(req: Request, res: Response) {
     const url = String(req.query.url || req.body?.url || '').trim();
-    if (!url) return fail(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync-am.my.id");
+    if (!url) return fail(res, 400, "Parameter 'url' diperlukan. Contoh: ?url=https://ayakasync.biz.id");
     if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) return fail(res, 400, 'URL harus diawali http:// atau https://');
 
     const flag = (v: any) => /^(1|true|yes|ya)$/i.test(String(v ?? ''));
@@ -86,7 +86,7 @@ export default async function getzip(req: Request, res: Response) {
     }
     if (!out) return fail(res, 502, `Gagal mengambil website: ${errors.join(' | ')}`);
 
-    const base = req.baseUrl || 'https://ayakasync-am.my.id/api/v1';
+    const base = req.baseUrl || 'https://ayakasync.biz.id/api/v1';
     const key = req.apiKey;
     const download = out.id
         ? `${base}/tools/getzip/download?id=${encodeURIComponent(out.id)}&name=${encodeURIComponent(zipName(url))}${key ? `&apikey=${encodeURIComponent(key)}` : ''}`

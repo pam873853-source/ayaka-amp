@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * Search Sticker Telegram Pack — cari sticker pack Telegram lewat kata kunci (hasil banyak)
  * Creator: AyakaSync
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Sumber sigstick.com (Next.js): buildId diambil dinamis dari halaman utama, di-cache 30 menit
  *       dan otomatis diperbarui bila sudah tidak berlaku (404). Hasil pencarian di-cache 10 menit.

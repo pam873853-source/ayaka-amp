@@ -1,9 +1,9 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * MediaFire Downloader
  * Creator: AyakaApi
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Credit asal: t.me/OlpiEditz
  * Note: Langsung Dari Link mediafire.com tanpa menggunakan lib cheerio
  */

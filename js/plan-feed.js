@@ -1,5 +1,5 @@
 /*
- * Ayaka Motion | ayakasync-am.my.id ©Ayaka
+ * Ayaka Motion | ayakasync.biz.id ©Ayaka
  * Notifikasi real-time "baru beli Plan" (Pro / Enterprise / Max / Ultimate / Tambah Limit).
  * Muncul dari atas layar di semua menu, dengan suara /assets/sounds/plan-notif.mp3.
  * Nama & email sudah disensor dari server (action getPlanFeed).

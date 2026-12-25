@@ -1,10 +1,10 @@
 /*
- * Ayaka Motion Rest Api | ayakasync-am.my.id
+ * Ayaka Motion Rest Api | ayakasync.biz.id
  * ©Ayaka
  * File Uploader (Chalxz Uploader) — upload gambar, video, audio, dokumen, arsip, apk, dll
  * Creator: AyakaSync (t.me/AyakaSync)
  * Saluran: https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o
- * RestApis: ayakasync-am.my.id
+ * RestApis: ayakasync.biz.id
  * Note: Semua request lewat server Ayaka (API key amk_ milik user).
  *       Maksimal 20 file per request, total ±48 MB (batas server Chalxz ~50 MB).
  *       Input: url (link file publik, bisa banyak dipisah koma), file/base64 (POST JSON),
