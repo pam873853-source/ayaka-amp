@@ -1203,11 +1203,11 @@
                 <i class="fa-solid fa-ticket text-xl"></i>
                 <div>
                     <h3 class="text-sm font-black uppercase">Punya Kode Diskon?</h3>
-                    <p class="text-[10px] font-bold text-black/70">Masukkan kode AYK dari admin untuk potongan harga.</p>
+                    <p class="text-[10px] font-bold text-black/70">Masukkan kode diskon dari admin untuk potongan harga.</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-7KQ2MX" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
+                <input type="text" id="discount-code-input" placeholder="Contoh: AYK-7KQ2MX / JUMATBERKAH" class="flex-1 neo-input px-3 py-2 text-xs font-mono uppercase tracking-widest">
                 <button type="button" onclick="applyDiscountCode()" id="btn-apply-discount" class="neo-btn-dark px-4 py-2 text-xs flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-check"></i> Pakai
                 </button>
@@ -1575,11 +1575,8 @@
             </div>
             <div id="admin-manual-wrap" class="hidden">
                 <label for="admin-manual-code" class="block text-xs font-black uppercase mb-1">Kode Redeem Manual</label>
-                <div class="flex items-stretch">
-                    <span class="neo-input px-3 py-3 text-sm font-black font-mono bg-black text-yellow-300 rounded-r-none border-r-0 flex items-center">AYK-</span>
-                    <input type="text" id="admin-manual-code" maxlength="16" autocomplete="off" spellcheck="false" placeholder="PROMO2026" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" class="w-full neo-input rounded-l-none px-3 py-3 text-sm font-black font-mono tracking-widest uppercase">
-                </div>
-                <p class="text-[10px] font-bold text-black/70 mt-1">4-12 huruf/angka. Awalan AYK- ditambahkan otomatis. Kode harus unik.</p>
+                <input type="text" id="admin-manual-code" maxlength="16" autocomplete="off" spellcheck="false" placeholder="JUMATBERKAH" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" class="w-full neo-input px-3 py-3 text-sm font-black font-mono tracking-widest uppercase text-center">
+                <p class="text-[10px] font-bold text-black/70 mt-1">4-16 huruf/angka, tanpa awalan AYK-. Kode tersimpan persis seperti yang diketik dan harus unik.</p>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -2202,8 +2199,7 @@
             let customCode = '';
             if (manual) {
                 customCode = (document.getElementById('admin-manual-code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-                if (customCode.startsWith('AYK') && customCode.length > 7) customCode = customCode.slice(3);
-                if (!/^[A-Z0-9]{4,12}$/.test(customCode)) { window.showCustomToast("Kode manual harus 4-12 huruf/angka!"); return; }
+                if (!/^[A-Z0-9]{4,16}$/.test(customCode)) { window.showCustomToast("Kode manual harus 4-16 huruf/angka!"); return; }
             }
             const qty = parseInt(document.getElementById('admin-generate-qty').value, 10) || 1;
             const amount = parseInt(document.getElementById('admin-generate-amount')?.value, 10) || 5000;
@@ -2215,7 +2211,7 @@
             const old = btn.innerHTML;
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat kode...';
             try {
-                const r = await ayakaDb('adminCreateDiscounts', Object.assign(manual ? { qty: 1, amount, days, customCode: 'AYK' + customCode } : { qty, amount, days }, adminCred()));
+                const r = await ayakaDb('adminCreateDiscounts', Object.assign(manual ? { qty: 1, amount, days, customCode } : { qty, amount, days }, adminCred()));
                 const expStr = new Date(r.expiresAt).toLocaleString('id-ID');
                 listEl.innerHTML = r.codes.map(c => `
                     <div class="bg-yellow-50 border-2 border-black p-2 rounded-lg flex flex-col items-center justify-center mb-1">

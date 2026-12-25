@@ -194,11 +194,13 @@ function maskEmail(e) {
 function isAdmin(data) {
     return String(data.adminUser || '').trim().toUpperCase() === ADMIN_USER && String(data.adminPass || '') === ADMIN_PASS;
 }
-// Format kode diskon: AYK-XXXXX (strip & spasi opsional saat diketik user)
+// Format kode diskon: AYK-XXXXX untuk kode otomatis (strip & spasi opsional saat diketik user).
+// Kode manual buatan admin bebas tanpa awalan AYK: 4-16 huruf/angka, disimpan apa adanya (huruf besar).
 function normDiscount(c) {
     const raw = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!/^AYK[A-Z0-9]{4,12}$/.test(raw)) return '';
-    return 'AYK-' + raw.slice(3);
+    if (/^AYK[A-Z0-9]{4,12}$/.test(raw)) return 'AYK-' + raw.slice(3);
+    if (/^[A-Z0-9]{4,16}$/.test(raw)) return raw;
+    return '';
 }
 function newDiscountCode() {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -682,7 +684,7 @@ export default async function handler(req, res) {
                 const sess = await getSession(sql, req);
                 if (!sess || sess.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Login dulu untuk memakai kode diskon' });
                 const code = normDiscount(data.code);
-                if (!code) return res.status(400).json({ success: false, error: 'Format kode diskon tidak valid (contoh: AYK-7KQ2MX)' });
+                if (!code) return res.status(400).json({ success: false, error: 'Format kode diskon tidak valid (contoh: AYK-7KQ2MX atau JUMATBERKAH)' });
                 const d = await findUsableDiscount(code, String(sess.user.email || '').toLowerCase());
                 if (!d) return res.status(404).json({ success: false, error: await discountError(code) });
                 return res.status(200).json({ success: true, code, amount: Number(d.amount), expiresAt: Number(d.expires_at) });
@@ -743,12 +745,10 @@ export default async function handler(req, res) {
                 const amount = Math.min(14000, Math.max(1000, parseInt(data.amount, 10) || 5000));
                 const days = Math.min(30, Math.max(1, parseInt(data.days, 10) || 2));
                 const exp = now + days * 24 * 60 * 60 * 1000;
-                // Mode manual: admin menentukan sendiri kodenya (awalan AYK- otomatis ditambahkan)
+                // Mode manual: admin menentukan sendiri kodenya, tanpa awalan AYK-
                 if (data.customCode != null && String(data.customCode).trim() !== '') {
-                    let raw = String(data.customCode).toUpperCase().replace(/[^A-Z0-9]/g, '');
-                    if (!raw.startsWith('AYK')) raw = 'AYK' + raw;
-                    const c = normDiscount(raw);
-                    if (!c) return res.status(400).json({ success: false, error: 'Kode manual harus 4-12 huruf/angka setelah AYK- (contoh: AYK-PROMO2026)' });
+                    const c = normDiscount(data.customCode);
+                    if (!c) return res.status(400).json({ success: false, error: 'Kode manual harus 4-16 huruf/angka (contoh: JUMATBERKAH)' });
                     const r = await sql`INSERT INTO discount_codes (code, amount, created_at, expires_at) VALUES (${c}, ${amount}, ${now}, ${exp})
                         ON CONFLICT (code) DO NOTHING RETURNING code`;
                     if (!r.length) return res.status(409).json({ success: false, error: `Kode ${c} sudah ada, gunakan kode lain` });
