@@ -23568,6 +23568,10 @@ var TOOLS_V3_PLANS = {
 // router/index.ts
 var prefixed = (folder, r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
 var routePlans = { ...TOOLS_V3_PLANS };
+var routeVersions = {
+  ...Object.fromEntries(Object.keys(toolsV2Routes).map((k) => ["tools/" + k, "2"])),
+  ...Object.fromEntries(Object.keys(toolsV3Routes).map((k) => ["tools/" + k, "3"]))
+};
 var routers = {
   ...prefixed("cek", cekRoutes),
   ...prefixed("canvas", canvasRoutes),
@@ -23770,5 +23774,6 @@ var routers = {
 };
 export {
   routePlans,
+  routeVersions,
   routers
 };

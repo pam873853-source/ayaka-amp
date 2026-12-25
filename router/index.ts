@@ -108,6 +108,11 @@ const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(
 
 // Plan minimal per route (pro = semua plan berbayar, max = Max & Ultimate, ultimate = Ultimate saja)
 export const routePlans: Record<string, 'pro' | 'max' | 'ultimate'> = { ...TOOLS_V3_PLANS };
+// Versi API lewat path: /api/v2/tools/<nama> -> tools/<nama>-v2, /api/v3/tools/<nama> -> tools/<nama>-v3
+export const routeVersions: Record<string, string> = {
+    ...Object.fromEntries(Object.keys(toolsV2Routes).map(k => ['tools/' + k, '2'])),
+    ...Object.fromEntries(Object.keys(toolsV3Routes).map(k => ['tools/' + k, '3'])),
+};
 
 export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('cek', cekRoutes),

@@ -11,7 +11,7 @@ import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am
 import { getMaintenance } from './_lib/guard.js';
 import { apiAccess, orderPrefixOf, getSession, ORDER_PREFIX_RE } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
-import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS } from './_lib/routers.js';
+import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS, routeVersions as ROUTE_VERSIONS } from './_lib/routers.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'AyakaSync';
@@ -272,8 +272,18 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key, Authorization');
     if (req.method === 'OPTIONS') return res.status(204).end();
 
-    const route = String(req.query?.__route || '').replace(/^\/+|\/+$/g, '').toLowerCase();
-    if (req.query) delete req.query.__route;
+    let route = String(req.query?.__route || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    // /api/v2/... dan /api/v3/... (rewrite vercel.json -> __ver): tools/<nama> -> tools/<nama>-v<ver>
+    const apiVer = String(req.query?.__ver || '').replace(/\D/g, '');
+    if (req.query) { delete req.query.__route; delete req.query.__ver; }
+    if (apiVer) {
+        const GENERIC = ['', 'status', 'health', 'me', 'keys', 'keys/create', 'keys/set', 'keys/revoke', 'stats'];
+        const versioned = `${route}-v${apiVer}`;
+        if (ROUTE_VERSIONS?.[versioned] === apiVer) route = versioned;
+        else if (!GENERIC.includes(route)) {
+            return send(res, 404, { message: `Endpoint /api/v${apiVer}/${route} tidak ada. Lihat daftar endpoint di https://ayakasync.biz.id` });
+        }
+    }
     const t0 = Date.now();
 
     if (route === '' || route === 'status') {

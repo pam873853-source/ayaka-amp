@@ -2188,7 +2188,7 @@
     },
     {
         "name": "Base64 Encode V2",
-        "endpoint": "/api/v1/tools/base64-v2",
+        "endpoint": "/api/v2/tools/base64",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2203,7 +2203,7 @@
     },
     {
         "name": "Base64 Decode V2",
-        "endpoint": "/api/v1/tools/base64dec-v2",
+        "endpoint": "/api/v2/tools/base64dec",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2218,7 +2218,7 @@
     },
     {
         "name": "HEX Decode V2",
-        "endpoint": "/api/v1/tools/hexdec-v2",
+        "endpoint": "/api/v2/tools/hexdec",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2233,7 +2233,7 @@
     },
     {
         "name": "Kalkulator V2",
-        "endpoint": "/api/v1/tools/calc-v2",
+        "endpoint": "/api/v2/tools/calc",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2248,7 +2248,7 @@
     },
     {
         "name": "Password Generator V2",
-        "endpoint": "/api/v1/tools/password-v2",
+        "endpoint": "/api/v2/tools/password",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2269,7 +2269,7 @@
     },
     {
         "name": "UUID Generator V2",
-        "endpoint": "/api/v1/tools/uuid-v2",
+        "endpoint": "/api/v2/tools/uuid",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2284,7 +2284,7 @@
     },
     {
         "name": "Random Kucing V2",
-        "endpoint": "/api/v1/tools/cat-v2",
+        "endpoint": "/api/v2/tools/cat",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2298,7 +2298,7 @@
     },
     {
         "name": "Random Anjing V2",
-        "endpoint": "/api/v1/tools/dog-v2",
+        "endpoint": "/api/v2/tools/dog",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2312,7 +2312,7 @@
     },
     {
         "name": "Fakta Unik V2",
-        "endpoint": "/api/v1/tools/faktaunik-v2",
+        "endpoint": "/api/v2/tools/faktaunik",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2327,7 +2327,7 @@
     },
     {
         "name": "Random Quotes V2",
-        "endpoint": "/api/v1/tools/quotes-v2",
+        "endpoint": "/api/v2/tools/quotes",
         "filename": "v2",
         "method": "GET",
         "params": [],
@@ -2335,7 +2335,7 @@
     },
     {
         "name": "Cuaca V2",
-        "endpoint": "/api/v1/tools/cuaca-v2",
+        "endpoint": "/api/v2/tools/cuaca",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2350,7 +2350,7 @@
     },
     {
         "name": "QR Code Generator V2",
-        "endpoint": "/api/v1/tools/qr-v2",
+        "endpoint": "/api/v2/tools/qr",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2371,7 +2371,7 @@
     },
     {
         "name": "Emoji Mix V2",
-        "endpoint": "/api/v1/tools/emojimix-v2",
+        "endpoint": "/api/v2/tools/emojimix",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2397,7 +2397,7 @@
     },
     {
         "name": "Short URL V2",
-        "endpoint": "/api/v1/tools/shorturl-v2",
+        "endpoint": "/api/v2/tools/shorturl",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2417,7 +2417,7 @@
     },
     {
         "name": "Screenshot Website V2",
-        "endpoint": "/api/v1/tools/ssweb-v2",
+        "endpoint": "/api/v2/tools/ssweb",
         "filename": "v2",
         "method": "GET",
         "description": "Screenshot diambil Chromium di server Ayaka",
@@ -2450,7 +2450,7 @@
     },
     {
         "name": "Image to PDF V2",
-        "endpoint": "/api/v1/tools/topdf-v2",
+        "endpoint": "/api/v2/tools/topdf",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2471,7 +2471,7 @@
     },
     {
         "name": "Sticker to Image V2",
-        "endpoint": "/api/v1/tools/toimg-v2",
+        "endpoint": "/api/v2/tools/toimg",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2486,7 +2486,7 @@
     },
     {
         "name": "Sticker to Video V2",
-        "endpoint": "/api/v1/tools/tovid-v2",
+        "endpoint": "/api/v2/tools/tovid",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2501,7 +2501,7 @@
     },
     {
         "name": "Image to URL V2",
-        "endpoint": "/api/v1/tools/tourl-v2",
+        "endpoint": "/api/v2/tools/tourl",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2516,7 +2516,7 @@
     },
     {
         "name": "Text to Speech V2",
-        "endpoint": "/api/v1/tools/tts-v2",
+        "endpoint": "/api/v2/tools/tts",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2542,7 +2542,7 @@
     },
     {
         "name": "Git Clone V2",
-        "endpoint": "/api/v1/tools/gitclone-v2",
+        "endpoint": "/api/v2/tools/gitclone",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2562,7 +2562,7 @@
     },
     {
         "name": "HD Upscale V2",
-        "endpoint": "/api/v1/tools/hd-v2",
+        "endpoint": "/api/v2/tools/hd",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2588,7 +2588,7 @@
     },
     {
         "name": "Remove Background V2",
-        "endpoint": "/api/v1/tools/removebg-v2",
+        "endpoint": "/api/v2/tools/removebg",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2608,7 +2608,7 @@
     },
     {
         "name": "Web2APK Builder V2",
-        "endpoint": "/api/v1/tools/web2apk-v2",
+        "endpoint": "/api/v2/tools/web2apk",
         "filename": "v2",
         "method": "GET",
         "params": [
@@ -2629,7 +2629,7 @@
     },
     {
         "name": "Read More V3",
-        "endpoint": "/api/v1/tools/readmore-v3",
+        "endpoint": "/api/v3/tools/readmore",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2644,7 +2644,7 @@
     },
     {
         "name": "Style Teks V3",
-        "endpoint": "/api/v1/tools/styleteks-v3",
+        "endpoint": "/api/v3/tools/styleteks",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2665,7 +2665,7 @@
     },
     {
         "name": "CJS to ESM V3",
-        "endpoint": "/api/v1/tools/cjstoesm-v3",
+        "endpoint": "/api/v3/tools/cjstoesm",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2680,7 +2680,7 @@
     },
     {
         "name": "ESM to CJS V3",
-        "endpoint": "/api/v1/tools/esmtocjs-v3",
+        "endpoint": "/api/v3/tools/esmtocjs",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2695,7 +2695,7 @@
     },
     {
         "name": "Kalkulator MBG V3",
-        "endpoint": "/api/v1/tools/kalkulatormbg-v3",
+        "endpoint": "/api/v3/tools/kalkulatormbg",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2710,7 +2710,7 @@
     },
     {
         "name": "Hitung WR MLBB V3",
-        "endpoint": "/api/v1/tools/hitungwrmlbb-v3",
+        "endpoint": "/api/v3/tools/hitungwrmlbb",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2737,7 +2737,7 @@
     },
     {
         "name": "NIK Parser V3",
-        "endpoint": "/api/v1/tools/nikparser-v3",
+        "endpoint": "/api/v3/tools/nikparser",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2752,7 +2752,7 @@
     },
     {
         "name": "IP Who V3",
-        "endpoint": "/api/v1/tools/ipwho-v3",
+        "endpoint": "/api/v3/tools/ipwho",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2767,7 +2767,7 @@
     },
     {
         "name": "DNS Lookup V3",
-        "endpoint": "/api/v1/tools/lookup-v3",
+        "endpoint": "/api/v3/tools/lookup",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2782,7 +2782,7 @@
     },
     {
         "name": "Get Paste V3",
-        "endpoint": "/api/v1/tools/getpaste-v3",
+        "endpoint": "/api/v3/tools/getpaste",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2797,7 +2797,7 @@
     },
     {
         "name": "Text to QR V3",
-        "endpoint": "/api/v1/tools/txt2qr-v3",
+        "endpoint": "/api/v3/tools/txt2qr",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2818,7 +2818,7 @@
     },
     {
         "name": "Cek ID Channel WA V3",
-        "endpoint": "/api/v1/tools/cekidch-v3",
+        "endpoint": "/api/v3/tools/cekidch",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2833,7 +2833,7 @@
     },
     {
         "name": "Emoji to Image V3",
-        "endpoint": "/api/v1/tools/emojitoimage-v3",
+        "endpoint": "/api/v3/tools/emojitoimage",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2866,7 +2866,7 @@
     },
     {
         "name": "Screenshot Web V3",
-        "endpoint": "/api/v1/tools/ssweb-v3",
+        "endpoint": "/api/v3/tools/ssweb",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2893,7 +2893,7 @@
     },
     {
         "name": "QR Custom V3",
-        "endpoint": "/api/v1/tools/qrcustom-v3",
+        "endpoint": "/api/v3/tools/qrcustom",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2933,7 +2933,7 @@
     },
     {
         "name": "Carbon Code V3",
-        "endpoint": "/api/v1/tools/carbon-v3",
+        "endpoint": "/api/v3/tools/carbon",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2973,7 +2973,7 @@
     },
     {
         "name": "Emoji to Animasi V3",
-        "endpoint": "/api/v1/tools/emojitoanimasi-v3",
+        "endpoint": "/api/v3/tools/emojitoanimasi",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -2995,7 +2995,7 @@
     },
     {
         "name": "Quote WhatsApp V3",
-        "endpoint": "/api/v1/tools/qwa-v3",
+        "endpoint": "/api/v3/tools/qwa",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3041,7 +3041,7 @@
     },
     {
         "name": "Invoice Maker V3",
-        "endpoint": "/api/v1/tools/invoicemaker-v3",
+        "endpoint": "/api/v3/tools/invoicemaker",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3087,7 +3087,7 @@
     },
     {
         "name": "DaFont Search V3",
-        "endpoint": "/api/v1/tools/dafont-v3",
+        "endpoint": "/api/v3/tools/dafont",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3109,7 +3109,7 @@
     },
     {
         "name": "DaFont Download V3",
-        "endpoint": "/api/v1/tools/dafont-download-v3",
+        "endpoint": "/api/v3/tools/dafont-download",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3125,7 +3125,7 @@
     },
     {
         "name": "OCR Gambar V3",
-        "endpoint": "/api/v1/tools/ocr-v3",
+        "endpoint": "/api/v3/tools/ocr",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3147,7 +3147,7 @@
     },
     {
         "name": "Sticker to Image V3",
-        "endpoint": "/api/v1/tools/toimg-v3",
+        "endpoint": "/api/v3/tools/toimg",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3169,7 +3169,7 @@
     },
     {
         "name": "Cek Phishing V3",
-        "endpoint": "/api/v1/tools/phishing-v3",
+        "endpoint": "/api/v3/tools/phishing",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3185,7 +3185,7 @@
     },
     {
         "name": "HD Image V3",
-        "endpoint": "/api/v1/tools/hd-v3",
+        "endpoint": "/api/v3/tools/hd",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3207,7 +3207,7 @@
     },
     {
         "name": "Unblur Image V3",
-        "endpoint": "/api/v1/tools/unblur-v3",
+        "endpoint": "/api/v3/tools/unblur",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3229,7 +3229,7 @@
     },
     {
         "name": "Video to Audio V3",
-        "endpoint": "/api/v1/tools/toaudio-v3",
+        "endpoint": "/api/v3/tools/toaudio",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3245,7 +3245,7 @@
     },
     {
         "name": "To Voice Note V3",
-        "endpoint": "/api/v1/tools/tovn-v3",
+        "endpoint": "/api/v3/tools/tovn",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3261,7 +3261,7 @@
     },
     {
         "name": "To Video V3",
-        "endpoint": "/api/v1/tools/tovideo-v3",
+        "endpoint": "/api/v3/tools/tovideo",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3277,7 +3277,7 @@
     },
     {
         "name": "Cari Bug Kode V3",
-        "endpoint": "/api/v1/tools/caribug-v3",
+        "endpoint": "/api/v3/tools/caribug",
         "filename": "v3",
         "method": "GET",
         "params": [
@@ -3299,7 +3299,7 @@
     },
     {
         "name": "Send NGL V3",
-        "endpoint": "/api/v1/tools/sendngl-v3",
+        "endpoint": "/api/v3/tools/sendngl",
         "filename": "v3",
         "method": "GET",
         "params": [

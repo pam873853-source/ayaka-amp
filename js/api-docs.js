@@ -4,6 +4,7 @@
 import { userAccountState, onAccountChange, PLAN_CONFIG, serverNow } from './user-session.js';
 
 const BASE = 'https://ayakasync.biz.id/api/v1';
+const epBase = (ep) => ep && ep.api ? 'https://ayakasync.biz.id' + ep.api : BASE;
 const CREATOR = 'ayakaapi';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
 const KEY_STORE = 'ayaka-api-key';
@@ -106,9 +107,9 @@ const authHeader = () => state.authStyle === 'bearer'
 
 // GET: parameter dikirim lewat query string (?q=...)
 function epUrl(ep) {
-    if (ep.method !== 'GET' || !ep.body) return BASE + ep.path;
+    if (ep.method !== 'GET' || !ep.body) return epBase(ep) + ep.path;
     const qs = new URLSearchParams(Object.entries(ep.body).filter(([, v]) => v !== '' && v != null)).toString();
-    return BASE + ep.path + (qs ? '?' + qs : '');
+    return epBase(ep) + ep.path + (qs ? '?' + qs : '');
 }
 
 function reqCode(ep, lang) {
@@ -394,18 +395,21 @@ async function loadRestEndpoints() {
         if (!Array.isArray(list) || !list.length) return;
         if (!GROUPS.some(g => g[0] === folder)) GROUPS.push([folder, label]);
         list.forEach(e => {
-            const path = String(e.endpoint || '').replace(/^\/api\/v1/, '');
+            // Versi API dari path: /api/v1, /api/v2, /api/v3
+            const api = (String(e.endpoint || '').match(/^\/api\/v\d+/) || ['/api/v1'])[0];
+            const path = String(e.endpoint || '').replace(/^\/api\/v\d+/, '');
             const key = path.replace(/^\//, '');
-            const id = 'rest-' + key.replace(/[^a-z0-9]+/gi, '-');
+            const vkey = api === '/api/v1' ? key : api.slice(5) + '/' + key;
+            const id = 'rest-' + vkey.replace(/[^a-z0-9]+/gi, '-');
             if (!path || ENDPOINTS.some(x => x.id === id)) return;
             const params = (e.params || []).map(p => [p.name, 'string', p.required ? 'wajib' : 'opsional', p.description || '']);
             const body = params.length ? Object.fromEntries((e.params || []).map(p => [p.name, p.example || ''])) : null;
             const isImg = e.response === 'image' || e.response === 'video';
             ENDPOINTS.push({
                 id, group: folder, plan: ['PRO', 'MAX', 'ULTIMATE'].includes(String(e.plan || '').toUpperCase()) ? String(e.plan).toUpperCase() : (PRO_FOLDERS.includes(key.split('/')[0]) ? 'PRO' : 'FREE'), method: String(e.method || 'GET').toUpperCase(), path, auth: true,
-                title: e.name || key, desc: REST_DESC[key] || e.description || (e.name || key), params, body,
+                api, title: e.name || key, desc: REST_DESC[vkey] || e.description || (e.name || key), params, body,
                 image: isImg, imageType: e.response === 'video' ? 'video/mp4' : (isImg ? 'image/png' : null),
-                sample: { status: true, code: 200, creator: e.sample?.creator || CREATOR, channel: e.sample?.channel || CHANNEL, message: 'Sukses', endpoint: '/api/v1' + path, result: REST_SAMPLE[key] ?? e.sample ?? {}, time_ms: 1200 }
+                sample: { status: true, code: 200, creator: e.sample?.creator || CREATOR, channel: e.sample?.channel || CHANNEL, message: 'Sukses', endpoint: api + path, result: REST_SAMPLE[vkey] ?? e.sample ?? {}, time_ms: 1200 }
             });
             added++;
         });
@@ -419,7 +423,7 @@ function matchQ(ep) {
     const q = ui.q.trim().toLowerCase();
     if (!q) return true;
     const label = (GROUPS.find(g => g[0] === ep.group) || [])[1] || '';
-    const hay = [ep.path, '/api/v1' + ep.path, ep.title, ep.desc, ep.method, ep.group, label, ep.plan].join(' ').toLowerCase().replace(/<[^>]+>/g, '');
+    const hay = [ep.path, (ep.api || '/api/v1') + ep.path, ep.title, ep.desc, ep.method, ep.group, label, ep.plan].join(' ').toLowerCase().replace(/<[^>]+>/g, '');
     return q.split(/\s+/).every(w => hay.includes(w));
 }
 
@@ -512,7 +516,7 @@ function render() {
             <button type="button" class="api-ep-row" data-ep-toggle="${ep.id}" aria-expanded="${ui.open[ep.id] ? 'true' : 'false'}">
                 <span class="api-m api-m-${ep.method.toLowerCase()}">${ep.method}</span>
                 <span class="api-ep-txt">
-                    <code class="api-path">/api/v1${ep.path}</code>
+                    <code class="api-path">${ep.api || '/api/v1'}${ep.path}</code>
                     <span class="api-ep-sub">${ep.title}</span>
                 </span>
                 <span class="api-plan api-plan-${ep.plan.toLowerCase()}">${ep.plan}</span>
@@ -551,7 +555,7 @@ async function apiFetch(ep, bodyObj) {
         const [hk, hv] = authHeader(); headers[hk] = hv;
     }
     if (ep.method === 'POST') headers['Content-Type'] = 'application/json';
-    let path = '/api/v1' + ep.path;
+    let path = (ep.api || '/api/v1') + ep.path;
     if (ep.method === 'GET' && bodyObj) { const qs = new URLSearchParams(bodyObj).toString(); if (qs) path += '?' + qs; }
     const res = await fetch(path, { method: ep.method, headers, body: ep.method === 'POST' ? JSON.stringify(bodyObj || {}) : undefined });
     const ct = res.headers.get('content-type') || '';

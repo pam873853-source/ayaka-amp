@@ -43,6 +43,14 @@
             "destination": "/api/fluxpay-webhook"
         },
         {
+            "source": "/api/v2/:path*",
+            "destination": "/api/v1?__route=:path*&__ver=2"
+        },
+        {
+            "source": "/api/v3/:path*",
+            "destination": "/api/v1?__route=:path*&__ver=3"
+        },
+        {
             "source": "/api/v1/:path*",
             "destination": "/api/v1?__route=:path*"
         }

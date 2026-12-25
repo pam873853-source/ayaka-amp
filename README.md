@@ -164,7 +164,12 @@ Dihitung unik per perangkat di tabel `site_visitors` (lihat `db/schema.sql`). Pe
 
 ## Tools V3 (dari tools.zip)
 
-Endpoint baru dengan akhiran `-v3` di `router/tools/v3.ts`, tidak mengganggu endpoint lama. Semua jalan di `https://ayakasync.biz.id/api/v1/tools/<nama>-v3` dengan API key.
+Versi API sekarang ada di path, bukan di akhiran nama endpoint:
+
+- Tools V2 (`router/tools/v2.ts`): `https://ayakasync.biz.id/api/v2/tools/<nama>` (contoh `/api/v2/tools/base64`)
+- Tools V3 (`router/tools/v3.ts`): `https://ayakasync.biz.id/api/v3/tools/<nama>` (contoh `/api/v3/tools/readmore`)
+
+Endpoint `/api/v1` tetap sama dan tidak terganggu. Rewrite di `vercel.json` meneruskan `/api/v2/*` dan `/api/v3/*` ke `api/v1.js` (`__ver`), lalu dipetakan lewat `routeVersions`. Semua butuh API key.
 
 | Plan | Endpoint |
 |------|----------|
