@@ -98,6 +98,8 @@ import { winkRoutes } from './tools/wink';
 import { capcutDownloadRoutes, capcutSearchRoutes, capcutStalkRoutes } from './download/capcut_ayaka';
 import { uploaderChalxzRoutes } from './tools/uploader-chalxz';
 import { scanlyRoutes } from './tools/scanly';
+// AyakaSync — Tools V2 (padanan plugin tools.zip, semua lewat server Ayaka)
+import { toolsV2Routes } from './tools/v2';
 //@@IMPORTS@@
 
 const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [`${folder}/${k}`, v]));
@@ -148,6 +150,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('search', capcutSearchRoutes),
     ...prefixed('stalker', capcutStalkRoutes),
     ...prefixed('tools', scanlyRoutes),
+    ...prefixed('tools', toolsV2Routes),
     //@@SPREADS@@
     'ai/ayaka': ayaka,
     'ai/duckai': duckai,

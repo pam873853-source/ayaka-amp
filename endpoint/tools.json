@@ -2185,5 +2185,446 @@
                 "processTime": "1982 ms"
             }
         }
+    },
+    {
+        "name": "Base64 Encode V2",
+        "endpoint": "/api/v1/tools/base64-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks yang di-encode",
+                "example": "Halo Ayaka"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Base64 Decode V2",
+        "endpoint": "/api/v1/tools/base64dec-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks Base64",
+                "example": "SGFsbyBBeWFrYQ=="
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "HEX Decode V2",
+        "endpoint": "/api/v1/tools/hexdec-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks HEX",
+                "example": "48656c6c6f"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Kalkulator V2",
+        "endpoint": "/api/v1/tools/calc-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "expr",
+                "required": true,
+                "description": "Ekspresi matematika (+ - * / % ^ dan kurung)",
+                "example": "(2+3)*4^2/10"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Password Generator V2",
+        "endpoint": "/api/v1/tools/password-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "length",
+                "required": false,
+                "description": "Panjang 4-128 (default 12)",
+                "example": "20"
+            },
+            {
+                "name": "symbols",
+                "required": false,
+                "description": "false = tanpa simbol",
+                "example": "true"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "UUID Generator V2",
+        "endpoint": "/api/v1/tools/uuid-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "count",
+                "required": false,
+                "description": "Jumlah UUID 1-50 (default 1)",
+                "example": "3"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Random Kucing V2",
+        "endpoint": "/api/v1/tools/cat-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung gambar, bukan JSON"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Random Anjing V2",
+        "endpoint": "/api/v1/tools/dog-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "direct",
+                "required": false,
+                "description": "true = langsung gambar, bukan JSON"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Fakta Unik V2",
+        "endpoint": "/api/v1/tools/faktaunik-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "lang",
+                "required": false,
+                "description": "en atau de (default en)",
+                "example": "en"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Random Quotes V2",
+        "endpoint": "/api/v1/tools/quotes-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [],
+        "response": "json"
+    },
+    {
+        "name": "Cuaca V2",
+        "endpoint": "/api/v1/tools/cuaca-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "kota",
+                "required": true,
+                "description": "Nama kota",
+                "example": "Denpasar"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "QR Code Generator V2",
+        "endpoint": "/api/v1/tools/qr-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks / link untuk QR",
+                "example": "https://ayakasync.biz.id"
+            },
+            {
+                "name": "size",
+                "required": false,
+                "description": "Ukuran 100-1000 px (default 400)",
+                "example": "400"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Emoji Mix V2",
+        "endpoint": "/api/v1/tools/emojimix-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "emoji1",
+                "required": true,
+                "description": "Emoji pertama",
+                "example": "😂"
+            },
+            {
+                "name": "emoji2",
+                "required": true,
+                "description": "Emoji kedua",
+                "example": "😭"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil JSON berisi link"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Short URL V2",
+        "endpoint": "/api/v1/tools/shorturl-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link asli",
+                "example": "https://ayakasync.biz.id"
+            },
+            {
+                "name": "alias",
+                "required": false,
+                "description": "Alias custom TinyURL"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Screenshot Website V2",
+        "endpoint": "/api/v1/tools/ssweb-v2",
+        "filename": "v2",
+        "method": "GET",
+        "description": "Screenshot diambil Chromium di server Ayaka",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link website",
+                "example": "https://github.com"
+            },
+            {
+                "name": "device",
+                "required": false,
+                "description": "desktop, tablet, atau mobile (default desktop)",
+                "example": "mobile"
+            },
+            {
+                "name": "theme",
+                "required": false,
+                "description": "light atau dark",
+                "example": "dark"
+            },
+            {
+                "name": "full",
+                "required": false,
+                "description": "true = full page"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Image to PDF V2",
+        "endpoint": "/api/v1/tools/topdf-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar, bisa banyak dipisah koma (maks 20). Bisa juga POST JSON { image: base64 }",
+                "example": "https://cdn2.thecatapi.com/images/MTYwMDkyOQ.jpg"
+            },
+            {
+                "name": "filename",
+                "required": false,
+                "description": "Nama file PDF",
+                "example": "ayaka"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Sticker to Image V2",
+        "endpoint": "/api/v1/tools/toimg-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link stiker WebP / gambar. Bisa juga POST JSON { image: base64 }",
+                "example": "https://ayakasync.biz.id/images/ayaka-logo.webp"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Sticker to Video V2",
+        "endpoint": "/api/v1/tools/tovid-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link stiker WebP bergerak",
+                "example": "https://mathiasbynens.be/demo/animated-webp-supported.webp"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Image to URL V2",
+        "endpoint": "/api/v1/tools/tourl-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar JPG/PNG/GIF/WEBP maks 10 MB. Bisa juga POST JSON { image: base64 }",
+                "example": "https://cdn2.thecatapi.com/images/MTYwMDkyOQ.jpg"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "Text to Speech V2",
+        "endpoint": "/api/v1/tools/tts-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks maks 1000 karakter",
+                "example": "Halo, selamat datang di Ayaka Sync"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Kode bahasa (default id)",
+                "example": "id"
+            },
+            {
+                "name": "slow",
+                "required": false,
+                "description": "true = suara pelan"
+            }
+        ],
+        "response": "file"
+    },
+    {
+        "name": "Git Clone V2",
+        "endpoint": "/api/v1/tools/gitclone-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link repository GitHub",
+                "example": "https://github.com/sindresorhus/is"
+            },
+            {
+                "name": "branch",
+                "required": false,
+                "description": "Branch (default branch utama repo)"
+            }
+        ],
+        "response": "json"
+    },
+    {
+        "name": "HD Upscale V2",
+        "endpoint": "/api/v1/tools/hd-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar",
+                "example": "https://cdn2.thecatapi.com/images/MTYwMDkyOQ.jpg"
+            },
+            {
+                "name": "scale",
+                "required": false,
+                "description": "2, 3, atau 4 (default 2)",
+                "example": "2"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil JSON berisi link"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Remove Background V2",
+        "endpoint": "/api/v1/tools/removebg-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar",
+                "example": "https://cdn2.thecatapi.com/images/MTYwMDkyOQ.jpg"
+            },
+            {
+                "name": "json",
+                "required": false,
+                "description": "true = hasil JSON berisi link"
+            }
+        ],
+        "response": "image"
+    },
+    {
+        "name": "Web2APK Builder V2",
+        "endpoint": "/api/v1/tools/web2apk-v2",
+        "filename": "v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Website yang dijadikan aplikasi Android",
+                "example": "https://ayakasync.biz.id"
+            },
+            {
+                "name": "name",
+                "required": true,
+                "description": "Nama aplikasi",
+                "example": "Ayaka Motion"
+            }
+        ],
+        "response": "json"
     }
 ]
