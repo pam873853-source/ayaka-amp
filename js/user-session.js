@@ -467,8 +467,16 @@ const authUi = { mode: 'login', tsEnabled: null, siteKey: '', widget: null, toke
 function tsMsg(text, cls = '') { const el = $('auth-ts-status'); if (el) { el.textContent = text; el.className = 'auth-ts-status ' + cls; } }
 function syncSubmit() {
     const btn = $('auth-submit'); if (!btn) return;
-    btn.disabled = authUi.tsEnabled === true && !authUi.token;
+    const agreed = Boolean($('auth-agree')?.checked);
+    btn.disabled = !agreed || (authUi.tsEnabled === true && !authUi.token);
+    document.querySelectorAll('.auth-oauth-btn').forEach(a => { a.classList.toggle('is-off', !agreed); a.setAttribute('aria-disabled', String(!agreed)); });
 }
+// Kotak centang "Saya sudah memenuhi syarat ini" wajib dicentang sebelum login / daftar
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'auth-agree') { e.target.closest('.auth-check')?.classList.remove('is-warn'); syncSubmit(); } });
+document.addEventListener('click', (e) => {
+    const a = e.target.closest('.auth-oauth-btn'); if (!a) return;
+    if (!$('auth-agree')?.checked) { e.preventDefault(); $('auth-agree')?.closest('.auth-check')?.classList.add('is-warn'); showToast('Centang "Saya sudah memenuhi syarat ini" dulu', 'warn'); }
+}, true);
 function loadTs() {
     return new Promise((resolve, reject) => {
         if (window.turnstile) return resolve(window.turnstile);
@@ -524,6 +532,7 @@ window.openAuthModal = function(mode = 'login') {
     window.setAuthMode(mode);
     m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('auth-open');
+    syncSubmit();
     setupAuthTurnstile();
     setTimeout(() => (authUi.mode === 'register' ? $('auth-username') : $('auth-email'))?.focus({ preventScroll: true }), 380);
 };
@@ -552,6 +561,7 @@ window.handleAuthSubmit = async function(e) {
     if (reg && username.length < 2) return showToast('Nama pengguna minimal 2 karakter', 'warn');
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return showToast('Format email tidak valid', 'warn');
     if (password.length < 6) return showToast('Sandi minimal 6 karakter', 'warn');
+    if (!$('auth-agree')?.checked) { $('auth-agree')?.closest('.auth-check')?.classList.add('is-warn'); return showToast('Centang "Saya sudah memenuhi syarat ini" dulu', 'warn'); }
     if (authUi.tsEnabled && !authUi.token) return showToast('Selesaikan verifikasi Cloudflare dulu', 'warn');
     const btn = $('auth-submit'); const old = btn?.innerHTML;
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat sesi real-time...'; }
