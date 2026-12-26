@@ -276,9 +276,6 @@ body .qris-box .neo-btn-dark { background: #0a0a0a !important; color: #fff !impo
 .doc-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--soft2); font-size: 11px; font-weight: 600; color: var(--t2); line-height: 1.5; }
 .doc-note i { margin-top: 2px; color: var(--ink); }
 .doc-community { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.doc-video { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; }
-.doc-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.doc-video-link { max-width: 340px; margin: 0 auto; }
 .doc-comm-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft2); color: var(--t2); transition: border-color .2s, transform .2s; }
 .doc-comm-item:hover { border-color: var(--ink); transform: translateY(-1px); }
 .doc-comm-item > i:first-child { width: 22px; text-align: center; font-size: 18px; color: var(--ink); }
