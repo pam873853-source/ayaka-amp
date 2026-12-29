@@ -110,6 +110,16 @@ const prefixed = (folder: string, r: Record<string, any>) => Object.fromEntries(
 // Plan minimal per route (pro = semua plan berbayar, max = Max & Ultimate, ultimate = Ultimate saja)
 export const routePlans: Record<string, 'pro' | 'max' | 'ultimate'> = { ...TOOLS_V3_PLANS };
 // Versi API lewat path: /api/v2/tools/<nama> -> tools/<nama>-v2, /api/v3/tools/<nama> -> tools/<nama>-v3
+// Alias (nama lain untuk endpoint yang sama). Tetap bisa dipanggil, tapi tidak dihitung
+// di statistik total endpoint supaya angkanya sama dengan daftar menu Endpoint (folder /endpoint)
+export const routeAliases: Record<string, string> = {
+    'canvas/ytprofile': 'canvas/fakeytprofile',
+    'stalker/ig': 'stalker/instagram',
+    'download/savetiktok-id': 'download/savetiktok',
+    'download/pinedrama/download': 'download/pinedrama',
+    'tools/nsfw-scanner': 'tools/scanly'
+};
+
 export const routeVersions: Record<string, string> = {
     ...Object.fromEntries(Object.keys(toolsV2Routes).map(k => ['tools/' + k, '2'])),
     ...Object.fromEntries(Object.keys(toolsV3Routes).map(k => ['tools/' + k, '3'])),

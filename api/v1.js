@@ -11,7 +11,7 @@ import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am
 import { getMaintenance } from './_lib/guard.js';
 import { apiAccess, orderPrefixOf, getSession, ORDER_PREFIX_RE } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
-import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS, routeVersions as ROUTE_VERSIONS } from './_lib/routers.js';
+import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS, routeVersions as ROUTE_VERSIONS, routeAliases as ROUTE_ALIASES } from './_lib/routers.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
 const CREATOR = 'AyakaSync';
@@ -186,7 +186,8 @@ async function getStats(minutes = 60) {
     const map = new Map(series.map(r => [Number(r.bucket), r.hits]));
     const points = [];
     for (let t = start; t <= end; t += 60000) points.push({ t, hits: map.get(t) || 0 });
-    const routes = Object.keys(REST_ROUTERS);
+    // Alias tidak dihitung (sama dengan endpoint utamanya) -> total = jumlah endpoint di menu Endpoint
+    const routes = Object.keys(REST_ROUTERS).filter(r => !ROUTE_ALIASES?.[r]);
     const categories = {};
     for (const r of routes) { const c = r.split('/')[0]; categories[c] = (categories[c] || 0) + 1; }
     categories.core = CORE_ENDPOINTS.length;
