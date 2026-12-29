@@ -1427,3 +1427,42 @@ html[data-theme="dark"] .ic-shine, .dark .ic-shine { background: linear-gradient
 @media (min-width: 768px) { .ld-chibi { right: 28px; bottom: 24px; } .ld-chibi img { height: 160px; max-width: 146px; } }
 .landing.ld-hidden .ld-chibi { display: none; }
 @media (prefers-reduced-motion: reduce) { .ld-chibi img { animation: none; } }
+
+/* ---------- Animasi pencet bottom nav (lihat js/nav-press.js) ---------- */
+.bottom-nav .bn-press > button { overflow: visible; isolation: isolate; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.bottom-nav .bn-press > button:active:not(:disabled) { transform: scale(.92); }
+.bottom-nav .bn-press > button > i { display: inline-block; }
+.bottom-nav .bn-press > button > .bn-fx,
+.bottom-nav .bn-press > button > .bn-wave { position: absolute; pointer-events: none; overflow: visible; max-width: none; white-space: normal; }
+.bn-fx { inset: -7px; z-index: 2; color: var(--ink); }
+.bn-ring { position: absolute; inset: 0; opacity: 0; transform: scale(.6); }
+.bn-ring svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.bn-ring circle { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bn-dots { position: absolute; inset: 0; }
+.bn-dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: currentColor; opacity: 0;
+    transform: rotate(var(--a)) translateY(-14px) scale(.4); }
+.bn-fx.is-hold .bn-ring { opacity: .9; transform: scale(1); transition: opacity .18s ease, transform .3s cubic-bezier(.3,1.5,.5,1); animation: bn-spin 1.6s linear infinite; }
+.bn-fx.is-hold .bn-dot { opacity: 1; transform: rotate(var(--a)) translateY(-26px) scale(1); transition: opacity .2s ease, transform .35s cubic-bezier(.3,1.5,.5,1); animation: bn-orbit 1.6s linear infinite; }
+.bn-fx.is-burst .bn-ring { animation: bn-ring-out .45s ease-out forwards; }
+.bn-fx.is-burst .bn-dot { animation: bn-dot-out .55s cubic-bezier(.2,.7,.3,1) forwards; }
+.bn-wave { inset: -2px; border-radius: 18px; border: 2px solid var(--ink); z-index: -1; animation: bn-wave .7s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes bn-spin { to { transform: scale(1) rotate(360deg); } }
+@keyframes bn-orbit {
+    from { transform: rotate(var(--a)) translateY(-26px); }
+    to   { transform: rotate(calc(var(--a) + 360deg)) translateY(-26px); }
+}
+@keyframes bn-ring-out {
+    from { opacity: .9; transform: scale(1); }
+    to   { opacity: 0; transform: scale(1.45); }
+}
+@keyframes bn-dot-out {
+    from { opacity: 1; transform: rotate(var(--a)) translateY(-26px) scale(1); }
+    to   { opacity: 0; transform: rotate(calc(var(--a) + 40deg)) translateY(-44px) scale(.2); }
+}
+@keyframes bn-wave {
+    from { opacity: .55; transform: scale(.85); }
+    to   { opacity: 0; transform: scale(1.5, 1.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bn-fx, .bn-wave { display: none !important; }
+}
