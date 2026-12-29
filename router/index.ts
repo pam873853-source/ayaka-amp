@@ -89,6 +89,7 @@ import { beritaRoutes } from './berita/scrape';
 // AyakaSync — Galaxy Arena (PlayFab)
 import { galaxyArenaRoutes } from './stalker/galaxy_arena';
 import { linktreeRoutes } from './stalker/linktree';
+import { tiktokV2Routes } from './stalker/tiktok_v2';
 // AyakaSync — Ebook BacaGratis (bacagratis.my.id)
 import { ebookRoutes } from './search/ebook';
 // AyakaSync — Apple Music (iTunes Search/Lookup + LRCLIB), diproses server Ayaka sendiri
@@ -164,6 +165,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('berita', beritaRoutes),
     ...prefixed('stalker', galaxyArenaRoutes),
     ...prefixed('stalker', linktreeRoutes),
+    ...prefixed('stalker', tiktokV2Routes),
     ...prefixed('search', ebookRoutes),
     ...prefixed('search', applemusicRoutes),
     ...prefixed('tools', winkRoutes),

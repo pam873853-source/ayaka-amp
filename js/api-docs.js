@@ -301,6 +301,7 @@ const REST_FOLDERS = [
     ['berita', 'Berita']
 ];
 const REST_DESC = {
+    'stalker/tiktok-v2': 'Stalk profil TikTok lengkap: followers, following, likes, jumlah video, video publik terbaru (views, likes, komentar, share, save, musik), engagement rate, serta hashtag & musik teratas. Isi username atau link profil, limit 1-20 (default 10). Proses ±6-15 detik.',
     'ai/nanobanana': 'Edit gambar pakai prompt teks dengan Nano Banana (unwatermark.ai). Isi url gambar + prompt (GET) atau POST JSON { file: base64, prompt, ratio }. Proses ±20-45 detik; kalau respon 202 (masih diproses), cek lagi pakai ?job=<job_id>.',
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',

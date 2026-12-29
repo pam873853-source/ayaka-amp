@@ -104,6 +104,78 @@
         }
     },
     {
+        "name": "TikTok Stalk V2",
+        "endpoint": "/api/v1/stalker/tiktok-v2",
+        "filename": "tiktok_v2",
+        "method": "GET",
+        "params": [
+            {
+                "name": "username",
+                "required": true,
+                "description": "Username TikTok atau link profil",
+                "example": "tiktok"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah video publik yang diambil (1-20, default 10)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Stalk profil TikTok lengkap: statistik akun, video publik (views, likes, komentar, share, musik), ringkasan performa, hashtag & musik teratas. Scraper by Sinjuganteng.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "username": "tiktok",
+            "nickname": "TikTok",
+            "id": "107955",
+            "sec_uid": "MS4wLjABAAAAv7iSuuXDJGDvJkmH_vz1qkDZYo1apxgzaxdBSeIuPiM",
+            "avatar": "https://ayakasync.biz.id/api/v1/download/proxy?t=...",
+            "verified": true,
+            "private": false,
+            "bio": "Your next discovery is waiting on TikTok.",
+            "followers": 98300000,
+            "following": 2,
+            "likes": 473900000,
+            "videos": 1534,
+            "friends": 2,
+            "is_live": false,
+            "url": "https://www.tiktok.com/@tiktok",
+            "summary": {
+                "sampled_videos": 10,
+                "engagement_rate_by_views": 1.2,
+                "top_hashtags": [],
+                "top_music": [
+                    {
+                        "name": "I'll Believe in Anything",
+                        "count": 1
+                    }
+                ]
+            },
+            "video_list": [
+                {
+                    "id": "7724477482014887199",
+                    "type": "video",
+                    "description": "from sports to supernatural horror, search '2026 Trends'...",
+                    "created_at": "2026-12-28T21:57:44.000Z",
+                    "cover": "https://ayakasync.biz.id/api/v1/download/proxy?t=...",
+                    "views": 146000,
+                    "likes": 1196,
+                    "comments": 419,
+                    "shares": 74,
+                    "saves": 93,
+                    "music": {
+                        "title": "I'll Believe in Anything",
+                        "author": "Wolf Parade"
+                    },
+                    "url": "https://www.tiktok.com/@tiktok/video/7724477482014887199"
+                }
+            ],
+            "scraper": "Sinjuganteng"
+        }
+    },
+    {
         "name": "Stalk NPM Package",
         "endpoint": "/api/v1/stalker/npm",
         "filename": "extra",
