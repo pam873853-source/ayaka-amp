@@ -41,6 +41,60 @@
         "response": "json"
     },
     {
+        "name": "Nano Banana (Edit Gambar AI)",
+        "endpoint": "/api/v1/ai/nanobanana",
+        "filename": "nanobanana",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar yang mau diedit (atau POST JSON { file: base64 })",
+                "example": "https://picsum.photos/id/237/512/512.jpg"
+            },
+            {
+                "name": "prompt",
+                "required": true,
+                "description": "Instruksi edit gambar",
+                "example": "pakaikan kacamata hitam ke anjingnya"
+            },
+            {
+                "name": "ratio",
+                "required": false,
+                "description": "match_input_image (default), 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9",
+                "example": "match_input_image"
+            },
+            {
+                "name": "job",
+                "required": false,
+                "description": "job_id untuk cek hasil yang masih diproses (status 202)"
+            }
+        ],
+        "response": "json",
+        "description": "Edit gambar pakai prompt teks dengan Nano Banana (unwatermark.ai), rotasi proxy otomatis",
+        "sample": {
+            "status": true,
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "message": "Gambar berhasil diedit dengan Nano Banana",
+            "result": {
+                "job_id": "19930731-326d-45e4-b4a0-e0ab00ef9d4d",
+                "status": "completed",
+                "prompt": "pakaikan kacamata hitam ke anjingnya",
+                "ratio": "match_input_image",
+                "input_mode": "url",
+                "proxy_attempt": 1,
+                "image": "https://ayakasync.biz.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYnMwLnRtcGltZ3MuY29tL2RhdGFybS9waG90by1lZGl0b3Iv...",
+                "images": [
+                    "https://ayakasync.biz.id/api/v1/download/proxy?t=eyJ1IjoiaHR0cHM6Ly9wYnMwLnRtcGltZ3MuY29tL2RhdGFybS9waG90by1lZGl0b3Iv..."
+                ],
+                "input_image": "https://ayakasync.biz.id/api/v1/download/proxy?t=...",
+                "source": "https://unwatermark.ai/nano-banana-editor/",
+                "timestamp": "2026-12-29T02:30:00.000Z"
+            }
+        }
+    },
+    {
         "name": "AI Assistant",
         "endpoint": "/api/v1/ai/aiassist",
         "filename": "scrape",

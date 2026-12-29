@@ -301,6 +301,7 @@ const REST_FOLDERS = [
     ['berita', 'Berita']
 ];
 const REST_DESC = {
+    'ai/nanobanana': 'Edit gambar pakai prompt teks dengan Nano Banana (unwatermark.ai). Isi url gambar + prompt (GET) atau POST JSON { file: base64, prompt, ratio }. Proses ±20-45 detik; kalau respon 202 (masih diproses), cek lagi pakai ?job=<job_id>.',
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',
     'ai/ayaka': 'Ngobrol dengan Ayaka AI. Kirim "session" dari respon sebelumnya untuk melanjutkan percakapan.',
     'download/facebook': 'Ambil link download video Facebook (SD & HD).',
@@ -356,6 +357,7 @@ const REST_DESC = {
 const REST_SAMPLE = {
     'download/playch': { title: '.Feast - Nina (Official Lyric Video)', author: '.Feast', duration: 283, duration_text: '4:43', views: 158941278, thumbnail: 'https://i.ytimg.com/vi/iQo-8wx0l0Y/hq720.jpg', video_url: 'https://www.youtube.com/watch?v=iQo-8wx0l0Y', mimetype: 'audio/ogg; codecs=opus', ptt: true, size: 2241595, waveform: [39, 39, 45, 58, 60, 59, 66, 61, '...'], waveform_base64: 'JyctOjw7Qj1CRmRkZGRkV0dXU0ZKRUFCQGJk...', audio_url: 'https://cdn.droptocdn.com/files/14169439-.../.Feast_-_Nina_Official_Lyric_Video.ogg', audio_expires_at: '2026-12-23T01:57:52.452Z', download_url: 'https://ayakasync.biz.id/api/v1/download/playch?query=...&direct=true&apikey=amk_xxx' },
     'tools/cdn': { creator: 'AyakaSync', id: '104ccfc1-9ec7-4f4a-9f52-dc0773d30467', url: 'https://cdn.droptocdn.com/files/104ccfc1-9ec7-4f4a-9f52-dc0773d30467/googlelogo_color_272x92dp.png', filename: 'googlelogo_color_272x92dp.png', size: 13504, mimetype: 'image/png', expires_at: '2026-12-22T19:37:00.000Z', retention_days: 1 },
+    'ai/nanobanana': { job_id: '849ccc96-a26b-4230-a55f-9eeacf4cadc9', status: 'completed', prompt: 'pakaikan kacamata hitam ke anjingnya', ratio: 'match_input_image', input_mode: 'url', proxy_attempt: 1, image: 'https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=amk_xxx', images: ['https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=amk_xxx'], input_image: 'https://ayakasync.biz.id/api/v1/download/proxy?t=...&apikey=amk_xxx', source: 'https://unwatermark.ai/nano-banana-editor/', timestamp: '2026-12-29T02:11:43.009Z' },
     'ai/duckai': { prompt: 'scraper itu apa sih', response: 'Scraper itu program yang otomatis mengambil data dari situs web, misalnya judul artikel atau harga produk...', title: 'Pengambil data otomatis', model: 'gpt-6-luna', attempt: 1, duration_ms: 3376, timestamp: '2026-12-19T11:02:38.000Z' },
     'ai/ayaka': { response: 'Halo Kak! Aku Ayaka 😊 Ada yang bisa aku bantu?', session: 'eyJyZXN1bWVBcnJheSI6...' },
     'download/facebook': { title: 'Facebook Video', description: 'No Description', sd: 'https://video.xx.fbcdn.net/...sd.mp4', hd: 'https://video.xx.fbcdn.net/...hd.mp4' },
