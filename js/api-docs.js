@@ -301,6 +301,7 @@ const REST_FOLDERS = [
     ['berita', 'Berita']
 ];
 const REST_DESC = {
+    'stalker/mlbb': 'Stalk akun Mobile Legends: Bang Bang lewat server game resmi Moonton: nama, level, rank & rank tertinggi, lokasi, followers, likes, jumlah hero/skin, total match, win rate, MVP, statistik per mode, 10 hero terbanyak, serta match terakhir. Isi id + zone (atau id=1114917746 (13486)). Proses ±5-30 detik.',
     'stalker/tiktok-v2': 'Stalk profil TikTok lengkap: followers, following, likes, jumlah video, video publik terbaru (views, likes, komentar, share, save, musik), engagement rate, serta hashtag & musik teratas. Isi username atau link profil, limit 1-20 (default 10). Proses ±6-15 detik.',
     'ai/nanobanana': 'Edit gambar pakai prompt teks dengan Nano Banana (unwatermark.ai). Isi url gambar + prompt (GET) atau POST JSON { file: base64, prompt, ratio }. Proses ±20-45 detik; kalau respon 202 (masih diproses), cek lagi pakai ?job=<job_id>.',
     'ai/duckai': 'Tanya jawab dengan Duck.ai (DuckDuckGo) tanpa login. Pilih model lewat "model": gpt-6-luna (default), claude-haiku-5-5, atau mistral-small-2603.',

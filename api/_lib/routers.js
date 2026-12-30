@@ -6065,12 +6065,12 @@ var require_stalk_tiktok = __commonJS({
   "router/stalker/_stalk-tiktok.cjs"(exports, module) {
     "use strict";
     var CREATOR17 = "Sinjuganteng";
-    var SOURCE11 = "https://www.tiktok.com";
-    var cache6 = /* @__PURE__ */ new Map();
+    var SOURCE12 = "https://www.tiktok.com";
+    var cache7 = /* @__PURE__ */ new Map();
     function sleep15(ms) {
       return new Promise((resolve3) => setTimeout(resolve3, ms));
     }
-    function absoluteUrl2(value, base = SOURCE11) {
+    function absoluteUrl2(value, base = SOURCE12) {
       if (!value) return null;
       try {
         return new URL(String(value).replaceAll("&amp;", "&"), base).href;
@@ -6088,13 +6088,13 @@ var require_stalk_tiktok = __commonJS({
       return username;
     }
     function profileUrl(username) {
-      return `${SOURCE11}/@${encodeURIComponent(cleanUsername(username))}`;
+      return `${SOURCE12}/@${encodeURIComponent(cleanUsername(username))}`;
     }
     function liveUrl(username) {
       return `${profileUrl(username)}/live`;
     }
     async function fetchPage3(url, { cacheMs = 6e4, retries = 3 } = {}) {
-      const cached2 = cache6.get(url);
+      const cached2 = cache7.get(url);
       if (cached2 && Date.now() - cached2.time < cacheMs) return cached2.value;
       let lastError;
       for (let attempt = 1; attempt <= retries; attempt++) {
@@ -6108,7 +6108,7 @@ var require_stalk_tiktok = __commonJS({
               "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
               "accept-language": "id-ID,id;q=0.9,en;q=0.8",
               accept: "text/html,application/xhtml+xml",
-              referer: `${SOURCE11}/`
+              referer: `${SOURCE12}/`
             }
           });
           const html2 = await response.text();
@@ -6119,7 +6119,7 @@ var require_stalk_tiktok = __commonJS({
           if (!response.ok) throw new Error(`TikTok HTTP ${response.status}: ${url}`);
           const blocked = detectBlock(html2, response.url);
           const value = { html: html2, finalUrl: response.url, blocked };
-          if (!blocked) cache6.set(url, { time: Date.now(), value });
+          if (!blocked) cache7.set(url, { time: Date.now(), value });
           return value;
         } catch (error) {
           lastError = error;
@@ -6179,7 +6179,7 @@ var require_stalk_tiktok = __commonJS({
       );
       return decodeEntities3(match?.[1] || match?.[2] || match?.[3] || "");
     }
-    function imageFrom(html2, baseUrl = SOURCE11) {
+    function imageFrom(html2, baseUrl = SOURCE12) {
       const img2 = String(html2).match(/<img\b[^>]*>/i)?.[0] || "";
       return absoluteUrl2(attr(img2, "src") || attr(img2, "data-src"), baseUrl);
     }
@@ -6307,7 +6307,7 @@ var require_stalk_tiktok = __commonJS({
           cover: absoluteUrl2(firstString(music.coverLarge, music.coverMedium, music.coverThumb)) || null
         } : null,
         hashtags: Array.isArray(raw.textExtra || raw.text_extra) ? [...new Set((raw.textExtra || raw.text_extra).map((item) => item?.hashtagName || item?.hashtag_name).filter(Boolean))] : [...new Set([...description.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((match) => match[1]))],
-        url: username ? `${SOURCE11}/@${encodeURIComponent(username)}/${isPhoto ? "photo" : "video"}/${id}` : `${SOURCE11}/video/${id}`
+        url: username ? `${SOURCE12}/@${encodeURIComponent(username)}/${isPhoto ? "photo" : "video"}/${id}` : `${SOURCE12}/video/${id}`
       };
     }
     function normalizeLive(raw) {
@@ -6359,7 +6359,7 @@ var require_stalk_tiktok = __commonJS({
         collectFromJson(child, output2, seenObjects, depth + 1);
       }
     }
-    function parseAnchors(html2, baseUrl = SOURCE11) {
+    function parseAnchors(html2, baseUrl = SOURCE12) {
       const users = /* @__PURE__ */ new Map();
       const videos = /* @__PURE__ */ new Map();
       const lives = /* @__PURE__ */ new Map();
@@ -6445,7 +6445,7 @@ var require_stalk_tiktok = __commonJS({
       }
       return merged;
     }
-    function parsePage(html2, baseUrl = SOURCE11) {
+    function parsePage(html2, baseUrl = SOURCE12) {
       const fromJson = { users: /* @__PURE__ */ new Map(), videos: /* @__PURE__ */ new Map(), lives: /* @__PURE__ */ new Map() };
       for (const json of embeddedJson(html2)) collectFromJson(json, fromJson);
       const fromAnchors = parseAnchors(html2, baseUrl);
@@ -6530,7 +6530,7 @@ var require_stalk_tiktok = __commonJS({
           continue;
         }
         if (!/(^|\.)tiktok\.com$/i.test(url.hostname)) continue;
-        const clean5 = `${SOURCE11}${url.pathname}`;
+        const clean5 = `${SOURCE12}${url.pathname}`;
         if (seen.has(clean5)) continue;
         seen.add(clean5);
         const after = html2.slice(match.index, match.index + 2500);
@@ -6676,8 +6676,8 @@ var require_stalk_tiktok = __commonJS({
     async function profileFallback(username) {
       const result = { user: null, videos: [], oembed: null, engine: null, errors: [] };
       try {
-        const url = `${SOURCE11}/oembed?url=${encodeURIComponent(profileUrl(username))}`;
-        const page2 = await fetchText3(url, { referer: `${SOURCE11}/` });
+        const url = `${SOURCE12}/oembed?url=${encodeURIComponent(profileUrl(username))}`;
+        const page2 = await fetchText3(url, { referer: `${SOURCE12}/` });
         result.oembed = JSON.parse(page2.text);
       } catch (error) {
         result.errors.push(`oembed: ${error.message}`);
@@ -6724,8 +6724,8 @@ var require_stalk_tiktok = __commonJS({
         `${video.url}?lang=en`,
         `${video.url}?is_from_webapp=1&sender_device=pc`,
         `https://m.tiktok.com/@${encodeURIComponent(username)}/video/${video.id}`,
-        `${SOURCE11}/player/v1/${video.id}?description=1&music_info=1`,
-        `${SOURCE11}/embed/v2/${video.id}`,
+        `${SOURCE12}/player/v1/${video.id}?description=1&music_info=1`,
+        `${SOURCE12}/embed/v2/${video.id}`,
         video.url
       ];
       for (const url of urls) {
@@ -6776,7 +6776,7 @@ var require_stalk_tiktok = __commonJS({
       const sourceErrors = [];
       if (page2.blocked || exact.followers == null || videos.length < 10) {
         try {
-          const embedPage = await fetchPage3(`${SOURCE11}/embed/@${encodeURIComponent(username)}`);
+          const embedPage = await fetchPage3(`${SOURCE12}/embed/@${encodeURIComponent(username)}`);
           const embedParsed = parsePage(embedPage.html, embedPage.finalUrl);
           const embedUser = embedParsed.users.find((user2) => user2.username.toLowerCase() === username.toLowerCase()) || {};
           exact = {
@@ -6786,7 +6786,7 @@ var require_stalk_tiktok = __commonJS({
           const embedVideos = embedParsed.videos.filter((video) => !video.author?.username || video.author.username.toLowerCase() === username.toLowerCase()).map((video) => ({
             ...video,
             author: video.author || { username, url: profileUrl(username) },
-            url: video.url.includes("/@") ? video.url : `${SOURCE11}/@${encodeURIComponent(username)}/${video.type}/${video.id}`,
+            url: video.url.includes("/@") ? video.url : `${SOURCE12}/@${encodeURIComponent(username)}/${video.type}/${video.id}`,
             source: "profile-embed"
           }));
           videos = mergeUnique(videos, embedVideos, (video) => video.id).slice(0, Math.max(1, Number(limit) || 30));
@@ -6800,7 +6800,7 @@ var require_stalk_tiktok = __commonJS({
       videos = videos.map((video) => ({
         ...video,
         author: video.author || { username, url: profileUrl(username) },
-        url: video.url.includes("/@") ? video.url : `${SOURCE11}/@${encodeURIComponent(username)}/${video.type}/${video.id}`
+        url: video.url.includes("/@") ? video.url : `${SOURCE12}/@${encodeURIComponent(username)}/${video.type}/${video.id}`
       }));
       const beforeEnrich = JSON.stringify(videos);
       videos = await enrichVideos(videos, username);
@@ -6914,7 +6914,7 @@ var require_stalk_tiktok = __commonJS({
           ok: false,
           status: 400,
           creator: CREATOR17,
-          source: SOURCE11,
+          source: SOURCE12,
           data: { message: "file ini khusus stalk aja" }
         };
       }
@@ -6923,7 +6923,7 @@ var require_stalk_tiktok = __commonJS({
           ok: true,
           status: 200,
           creator: CREATOR17,
-          source: SOURCE11,
+          source: SOURCE12,
           data: await stalk4(input.username || input.input, { limit: input.limit })
         };
       } catch (error) {
@@ -6931,18 +6931,1147 @@ var require_stalk_tiktok = __commonJS({
           ok: false,
           status: 500,
           creator: CREATOR17,
-          source: SOURCE11,
+          source: SOURCE12,
           data: { message: error.message }
         };
       }
     }
     module.exports = {
       creator: CREATOR17,
-      source: SOURCE11,
+      source: SOURCE12,
       actions,
       runAction,
       stalk: stalk4
     };
+  }
+});
+
+// router/stalker/_mlbb.cjs
+var require_mlbb = __commonJS({
+  "router/stalker/_mlbb.cjs"(exports, module) {
+    var net3 = __require("node:net");
+    var zlib2 = __require("node:zlib");
+    var RANK_GROUPS = [
+      { name: "Warrior", start: 1, end: 10, divisions: 3 },
+      { name: "Elite", start: 11, end: 25, divisions: 3 },
+      { name: "Master", start: 26, end: 45, divisions: 4 },
+      { name: "Grandmaster", start: 46, end: 75, divisions: 5 },
+      { name: "Epic", start: 76, end: 105, divisions: 5 },
+      { name: "Legend", start: 106, end: 135, divisions: 5 },
+      { name: "Mythic", start: 136, end: 160, divisions: 0 },
+      { name: "Mythical Honor", start: 161, end: 185, divisions: 0 },
+      { name: "Mythical Glory", start: 186, end: 235, divisions: 0 },
+      { name: "Glorious Mythic", start: 236, end: 9999, divisions: 0 }
+    ];
+    var DIVISIONS = { 3: ["III", "II", "I"], 4: ["IV", "III", "II", "I"], 5: ["V", "IV", "III", "II", "I"] };
+    var rankOf = (value) => {
+      const level = Number(value);
+      if (!Number.isFinite(level) || level <= 0) return null;
+      const group = RANK_GROUPS.find((item) => level >= item.start && level <= item.end);
+      if (!group) return { level, name: "Unranked", division: null, fullName: "Unranked" };
+      if (!group.divisions) return { level, name: group.name, division: null, fullName: group.name };
+      const span = (group.end - group.start + 1) / group.divisions;
+      const index = Math.min(group.divisions - 1, Math.floor((level - group.start) / span));
+      const division = DIVISIONS[group.divisions][index];
+      return { level, name: group.name, division, fullName: `${group.name} ${division}` };
+    };
+    var MlbbError = class extends Error {
+      constructor(message, details = {}) {
+        super(message);
+        this.name = "MlbbError";
+        this.code = details.code;
+        this.status = details.status;
+        this.url = details.url;
+        this.body = details.body;
+      }
+    };
+    var asNumber = (value, label) => {
+      const number = Number(value);
+      if (!Number.isSafeInteger(number) || number <= 0) throw new MlbbError(`${label} must be a positive integer`);
+      return number;
+    };
+    var parseTarget = (value, zoneId) => {
+      if (value && typeof value === "object") {
+        return { roleId: asNumber(value.roleId, "roleId"), zoneId: asNumber(value.zoneId, "zoneId") };
+      }
+      if (zoneId !== void 0 && zoneId !== null) {
+        return { roleId: asNumber(value, "roleId"), zoneId: asNumber(zoneId, "zoneId") };
+      }
+      const text2 = String(value ?? "").trim();
+      const match = text2.match(/^(\d{3,})\s*(?:[\(\[]\s*(\d{2,})\s*[\)\]]|[,/|:\-\s]\s*(\d{2,}))$/);
+      if (!match) throw new MlbbError('pass roleId and zoneId, or a string like "12345678 (1234)"');
+      return { roleId: asNumber(match[1], "roleId"), zoneId: asNumber(match[2] ?? match[3], "zoneId") };
+    };
+    var GAME_VERSION = "2.2.23.1264.1";
+    var GAME_AUTH_HOST = "login.ml.youngjoygame.com";
+    var GAME_AUTH_PORT = 30021;
+    var GAME_OP_AUTH_SC = 1879048705;
+    var GAME_OP_UPGRADE = 1879049473;
+    var GAME_OP_UPGRADE_SC = 1879049729;
+    var GAME_OP_CONNECT = 1879085390;
+    var GAME_OP_CONNECT_SC = 1879085646;
+    var GAME_OP_ROLE = 1879110990;
+    var GAME_OP_ROLE_SC = 1879111246;
+    var GAME_OP_PROFILE = 1879088975;
+    var GAME_OP_PROFILE_SC = 1879089231;
+    var GAME_OP_NOT_FOUND = 1879089820;
+    var GAME_OP_STATS = 1879103124;
+    var GAME_OP_STATS_SC = 1879103380;
+    var GAME_OP_HISTORY = 1879103637;
+    var GAME_OP_HISTORY_SC = 1879103893;
+    var GAME_TEMPLATES = {
+      loginInner: "cAABAQFFrwhwQFhhbmRfY2Q5ZTQ1OWVhNzA4YTk0OGQ1YzJmNWE2Y2E4ODM4Y2ZhODM0NTZhZWI3ZTg5OTIyMTQ2ZDU1YWQtZTVkMi00MDYyLTgwZmYtOTAwMTEwZmI0YzQ1QXtncHNfYWRpZD0xNDZkNTVhZC1lNWQyLTQwNjItODBmZi05MDAxMTBmYjRjNDUmYW5kcm9pZF9pZD1hODM0NTZhZWI3ZTg5OTIyJmRldmljZV91bmlxdWVfaWQ9Y2Q5ZTQ1OWVhNzA4YTk0OGQ1YzJmNWE2Y2E4ODM4Y2ZCDTIuMi4xNi4xMjMyLjFDB2FuZF91c2FEAmVuBQJJAlVTTREyMDE5LTIuMDEuMDA1Ni4wOE6IAWdwc19hZGlkPTE0NmQ1NWFkLWU1ZDItNDA2Mi04MGZmLTkwMDExMGZiNGM0NSZhbmRyb2lkX2lkPWE4MzQ1NmFlYjdlODk5MjImaWRmYT0maWRmdj0mb3NfdmVyc2lvbj0xMyZkZXZpY2VfbmFtZT0yMTA4MTExMVJHJmlzc2ltdWxhdG9yPTBvDwFABGlkZmFAJDE0NmQ1NWFkLWU1ZDItNDA2Mi04MGZmLTkwMDExMGZiNGM0NX8QEAFBPWJ1aWxkX2JyYW5kPVJlZG1pJmJ1aWxkX2RldmljZT1tZXJsaW54JmxvZ2luc3ZpcD0mY291bnRyaWVzPTSAfxNAB2FuZHJvaWRDJDE0NmQ1NWFkLWU1ZDItNDA2Mi04MGZmLTkwMDExMGZiNGM0NUQQYTgzNDU2YWViN2U4OTkyMkUkNjA1N2QxMmYtNTM4NC0xMmEyLTNmN2YtMWU1ZmQzMTA2YWQ1RiA3OTdjNTIzM2I5MTg4NTUwNmE4M2YwMzUwM2Y4YTE5OYBPFFhhbmRfY2Q5ZTQ1OWVhNzA4YTk0OGQ1YzJmNWE2Y2E4ODM4Y2ZhODM0NTZhZWI3ZTg5OTIyMTQ2ZDU1YWQtZTVkMi00MDYyLTgwZmYtOTAwMTEwZmI0YzQ1TxUgY2Q5ZTQ1OWVhNzA4YTk0OGQ1YzJmNWE2Y2E4ODM4Y2ZPFgxhb3NwX21lcmxpbnhPFwJlbg8YZQ8ZAU8afGNIQUJBVU1CTUVRQk1JQkJKUWkyVlVvNzVMMHY4bllFYnJTeTJudWhET0RvZ0RmcG9YZ2xRRG5xNGVMUUFmZ3d4UVJDS0dJMlkyUTBZbU5sT0daaU5UTm1ZV1psT0RjMU1HUmtORGRsWTJNNE9ESmlNbUV4Wm1NeE56ZUFPGyA3Yjc2ODllOWIzZDhmMDM5ZTUwMzQ1YjZkMGVhN2NiYQ8ctgEPHQVPJCQyZWE5YWVmMi0zZGRlLTRlNWMtYTY5MS0wOTM3ZDVhY2RmY2JPJQMxODIPJlpPKiBlZTliZjhhNDE2YWYzMjJhMTJkZDlmZjllNTAzNjc0NQ8sAoCA",
+      checkUpgrade: "cADRoq6eAUFES1o5eU5mbCtlazZkNC9FemdtdExldU11eVNyUHJ0OW5XeSt5K1kwRkQzKzNrQis4VnVmUGwrbTlrcE9HSkYxN0FnPT1CDTIuMi4xNi4xMjMyLjEFgkhGB2FuZF91c2FKDjE1OC4xNDAuMTcwLjgxC9Oo/N8FDAFNAlVTDw9ZDxECTxICSURfExRAKTQ0X3Jlc291cmNlbWFuYWdlP3siZ3JvdXBfdGFnIjoiY29udHJvbCJ9QCk0MjJfY3BsdXNkb3dubG9hZD97Imdyb3VwX3RhZyI6ImNvbnRyb2wifUAhNzBfcHJvZF9tbGJicmVjX29ic2VydmVfMjAyNjAzMjU/QC03MF9wcm9kX21sYmJyZWNfYnV5X2ZpbHRlcl9zdHJhdGVneV8yMDI2MDMyNj9AMTcwX3Byb2RfbWxiYnJlY19taW5pYnV5X2ZpbHRlcl9zdHJhdGVneV8yMDI2MDMyNj9AFDYwX1NlYXNvbkhlcm9Qb29sXzI/QBNkaXNwYXRjaGVyXzg4Ml9vbGQ/QB44OF9lbnRlcl9iYXR0bGVfY29yeV8yP2NvbnRyb2xAGjg4Ml9haV9yZWNvbW1hbmRhdGlvbl9wcm8/QBc4OF9lbnRlcl9iYXR0bGVfY29yeV80P0ANMTZfbW9sYV9vbGQxP0AcMTZfcHNzX3ZlcnNpb24xX2hvdXlhbmd5YW5nP0ArMTZfYWlfcmVjb21tYW5kYXRpb25fb25seW0yX29sZHBsYXllcj90ZXN0MUASMTZfU2Vhc29uSGVyb1Bvb2w/QBwxNl9Mb3dSZXNPcmRlcl9uZXcwOTI4P3Rlc3QyQAwxNl9yZWRkb3RzMT9AFTE2X2VudGVyX2JhdHRsZV9jb3J5P0AVMTZfTG9naW5UaW1lT3B0aW1pemU/QBcxNl9Mb3dSZXNPcmRlcl9uZXcxMDIwP0AXMTZfTG93UmVzT3JkZXJfbmV3MTExMj9PFCBkZGUzN2ViNzQxNzg0YmEyYmVmYjY5NGY4YjE2NDhkNw8VtgEPFloPFwIPGAGAgA==",
+      netConnect: "cADRoq6eAUFEQi80MnVFakcrMUI0YnFFRjhiQnovRzVKNnNTODE0YzNpR2wwSHdFRWxpTWZaOUc1Mno5ZGhqUTdLT0NUR3ZpaEFnPT0CgkhEDTIuMi4xNi4xMjM1LjEGAkcOMTU4LjE0MC4xNzAuODFICTIxMTgxMjMyMkkCSURKEGUwNzQ3NDZkN2E4MjU0NTVLDTIuMi4yMy4xMjM1LjFNB2FuZF91c2FOF1hpYW9taSAyMTA4MTExMVJHLUFSTTY0Tw9YYW5kX2NkOWU0NTllYTcwOGE5NDhkNWMyZjVhNmNhODgzOGNmYTgzNDU2YWViN2U4OTkyMjE0NmQ1NWFkLWU1ZDItNDA2Mi04MGZmLTkwMDExMGZiNGM0NU8RDTIuMi4xNi4xMjMyLjFPEgBPExBhODM0NTZhZWI3ZTg5OTIyfxRAB2FuZHJvaWRBAEIAQyQxNDZkNTVhZC1lNWQyLTQwNjItODBmZi05MDAxMTBmYjRjNDVEEGE4MzQ1NmFlYjdlODk5MjJFJDYwNTdkMTJmLTUzODQtMTJhMi0zZjdmLTFlNWZkMzEwNmFkNUYgNzk3YzUyMzNiOTE4ODU1MDZhODNmMDM1MDNmOGExOTlHAEgAgA8XtwFPGABPGSQyZWE5YWVmMi0zZGRlLTRlNWMtYTY5MS0wOTM3ZDVhY2RmY2JPGgMxODOAgA==",
+      roleInit: "cABlQQdhbmRfdXNhAgJDF1hpYW9taSAyMTA4MTExMVJHLUFSTTY0RAJlbgWAiXoGnR1HAklESFhhbmRfY2Q5ZTQ1OWVhNzA4YTk0OGQ1YzJmNWE2Y2E4ODM4Y2ZhODM0NTZhZWI3ZTg5OTIyMTQ2ZDU1YWQtZTVkMi00MDYyLTgwZmYtOTAwMTEwZmI0YzQ1SQgxODcyLDg2NEoQYTgzNDU2YWViN2U4OTkyMksATABNJDE0NmQ1NWFkLWU1ZDItNDA2Mi04MGZmLTkwMDExMGZiNGM0NU8PIEFuZHJvaWQgT1MgMTM7VFEzQS4yNTAxMDYuMDAzLlMzTxARMjAxOS0yLjAxLjAwNTYuMDhPERRQVC4gRWthIE1hcyBSZXB1Ymxpa08SAE8TAA8UBA8VAg8WAU8XAE8YBDIwMTl/GUARWGlhb21pIDIxMDgxMTExUkdBEkhhcmR3YXJlCTogTVQ2NzY5WkIITWFsaS1HNTIDnR0EAYBPGlpwNWFRWTdGYzY2VngzNmxEZTlJaG1HTmxsMDdKcmpRWSszRzc0d3lwYkQvQmYzN2RiN2J5ZkR4TGI2Rzl4SW80M0VCeHliRjVRK051Z1pjbUx4SzVkcWJpNTdPGw0yLjIuMTYuMTIzNS4xTxwNMi4yLjIzLjEyMzUuMU8dEGE4MzQ1NmFlYjdlODk5MjJPHiBjZDllNDU5ZWE3MDhhOTQ4ZDVjMmY1YTZjYTg4MzhjZk8fIDc5N2M1MjMzYjkxODg1NTA2YTgzZjAzNTAzZjhhMTk5DyABfyFAB2FuZHJvaWRBAEIAQyQxNDZkNTVhZC1lNWQyLTQwNjItODBmZi05MDAxMTBmYjRjNDVEEGE4MzQ1NmFlYjdlODk5MjJFJDYwNTdkMTJmLTUzODQtMTJhMi0zZjdmLTFlNWZkMzEwNmFkNUYgNzk3YzUyMzNiOTE4ODU1MDZhODNmMDM1MDNmOGExOTlHAEgAgE8iEmNvbS5tb2JpbGUubGVnZW5kc38kgA8lAU8mIDEyNWZjMDZiOGU1YmJhZDE2YzA3ZWQ0NzAzMTczNDVkDyfKstDXBg8otwFPKgBPKyQyZWE5YWVmMi0zZGRlLTRlNWMtYTY5MS0wOTM3ZDVhY2RmY2JPLAMxODNfMQJAE1N5c3RlbV9TdXJwcmlzZUNhcmRAGFN5c3RlbV9NYWluSW50ZXJmYWNlMjAyNA8yAg8z0QVPNCBhYTZhN2UwNzA5MmM3Y2VjMmUwOTcxMjljMjQwNTliY082AA86Ak87AE88AE8+AA8/AYCA",
+      battleData: "cADRoq6eAQGCSEwAgIA=",
+      history: "cACCSAHRoq6eAYCA"
+    };
+    var SDP_INT = 0;
+    var SDP_NEG = 1;
+    var SDP_FLOAT = 2;
+    var SDP_DOUBLE = 3;
+    var SDP_STRING = 4;
+    var SDP_LIST = 5;
+    var SDP_MAP = 6;
+    var SDP_STRUCT = 7;
+    var SDP_END = 8;
+    var readVar = (buffer, position) => {
+      let value = 0n;
+      let shift = 0n;
+      let index = position;
+      for (; ; ) {
+        if (index >= buffer.length) throw new MlbbError("truncated varint");
+        const byte = buffer[index++];
+        value |= BigInt(byte & 127) << shift;
+        if (!(byte & 128)) break;
+        shift += 7n;
+        if (shift > 70n) throw new MlbbError("varint too long");
+      }
+      return { value, next: index };
+    };
+    var writeVar = (value) => {
+      let rest = BigInt(value);
+      const bytes = [];
+      do {
+        let byte = Number(rest & 0x7fn);
+        rest >>= 7n;
+        if (rest !== 0n) byte |= 128;
+        bytes.push(byte);
+      } while (rest !== 0n);
+      return Buffer.from(bytes);
+    };
+    var readSdpHead = (buffer, position) => {
+      const byte = buffer[position++];
+      const type = byte >> 4;
+      let tag = byte & 15;
+      if (tag === 15) {
+        const extended = readVar(buffer, position);
+        tag = Number(extended.value);
+        position = extended.next;
+      }
+      return { type, tag, next: position };
+    };
+    var decodeSdpNode = (buffer, position) => {
+      const head = readSdpHead(buffer, position);
+      const index = head.next;
+      if (head.type === SDP_INT) {
+        const value = readVar(buffer, index);
+        return [{ tag: head.tag, type: SDP_INT, v: value.value }, value.next];
+      }
+      if (head.type === SDP_NEG) {
+        const value = readVar(buffer, index);
+        return [{ tag: head.tag, type: SDP_NEG, v: -value.value }, value.next];
+      }
+      if (head.type === SDP_FLOAT) {
+        return [{ tag: head.tag, type: SDP_FLOAT, v: buffer.readFloatLE(index) }, index + 4];
+      }
+      if (head.type === SDP_DOUBLE) {
+        return [{ tag: head.tag, type: SDP_DOUBLE, v: buffer.readDoubleLE(index) }, index + 8];
+      }
+      if (head.type === SDP_STRING) {
+        const length = readVar(buffer, index);
+        const size = Number(length.value);
+        return [{ tag: head.tag, type: SDP_STRING, raw: Buffer.from(buffer.subarray(length.next, length.next + size)) }, length.next + size];
+      }
+      if (head.type === SDP_LIST) {
+        const count = readVar(buffer, index);
+        const items = [];
+        let cursor = count.next;
+        for (let i = 0n; i < count.value; i += 1n) {
+          const [node, next] = decodeSdpNode(buffer, cursor);
+          items.push(node);
+          cursor = next;
+        }
+        return [{ tag: head.tag, type: SDP_LIST, items }, cursor];
+      }
+      if (head.type === SDP_MAP) {
+        const count = readVar(buffer, index);
+        const entries = [];
+        let cursor = count.next;
+        for (let i = 0n; i < count.value; i += 1n) {
+          const [key, keyNext] = decodeSdpNode(buffer, cursor);
+          const [value, valueNext] = decodeSdpNode(buffer, keyNext);
+          entries.push([key, value]);
+          cursor = valueNext;
+        }
+        return [{ tag: head.tag, type: SDP_MAP, entries }, cursor];
+      }
+      if (head.type === SDP_STRUCT) {
+        const fields = [];
+        let cursor = index;
+        for (; ; ) {
+          if (cursor >= buffer.length) throw new MlbbError("unclosed struct");
+          if (buffer[cursor] >> 4 === SDP_END) {
+            const closing = readSdpHead(buffer, cursor);
+            cursor = closing.next;
+            break;
+          }
+          const [node, next] = decodeSdpNode(buffer, cursor);
+          fields.push(node);
+          cursor = next;
+        }
+        return [{ tag: head.tag, type: SDP_STRUCT, fields }, cursor];
+      }
+      if (head.type === SDP_END) return [{ tag: head.tag, type: SDP_END }, index];
+      throw new MlbbError(`unknown SDP type ${head.type}`);
+    };
+    var decodeSdp = (buffer) => {
+      const nodes = [];
+      let cursor = 0;
+      while (cursor < buffer.length) {
+        const [node, next] = decodeSdpNode(buffer, cursor);
+        nodes.push(node);
+        cursor = next;
+      }
+      return nodes;
+    };
+    var writeSdpHead = (tag, type) => {
+      if (tag < 15) return Buffer.from([type << 4 | tag]);
+      return Buffer.concat([Buffer.from([type << 4 | 15]), writeVar(tag)]);
+    };
+    var encodeSdpNode = (node) => {
+      const head = writeSdpHead(node.tag, node.type);
+      if (node.type === SDP_INT || node.type === SDP_NEG) {
+        return Buffer.concat([head, writeVar(node.type === SDP_NEG ? -node.v : node.v)]);
+      }
+      if (node.type === SDP_FLOAT) {
+        const body = Buffer.alloc(4);
+        body.writeFloatLE(node.v);
+        return Buffer.concat([head, body]);
+      }
+      if (node.type === SDP_DOUBLE) {
+        const body = Buffer.alloc(8);
+        body.writeDoubleLE(node.v);
+        return Buffer.concat([head, body]);
+      }
+      if (node.type === SDP_STRING) {
+        return Buffer.concat([head, writeVar(node.raw.length), node.raw]);
+      }
+      if (node.type === SDP_LIST) {
+        return Buffer.concat([head, writeVar(node.items.length), ...node.items.map(encodeSdpNode)]);
+      }
+      if (node.type === SDP_MAP) {
+        const pairs = node.entries.flatMap(([key, value]) => [encodeSdpNode(key), encodeSdpNode(value)]);
+        return Buffer.concat([head, writeVar(node.entries.length), ...pairs]);
+      }
+      if (node.type === SDP_STRUCT) {
+        return Buffer.concat([head, ...node.fields.map(encodeSdpNode), writeSdpHead(0, SDP_END)]);
+      }
+      if (node.type === SDP_END) return head;
+      throw new MlbbError(`unknown SDP type ${node.type}`);
+    };
+    var encodeSdp = (nodes) => Buffer.concat(nodes.map(encodeSdpNode));
+    var sdpTag = (nodes, tag) => Array.isArray(nodes) ? nodes.find((node) => node.tag === tag) || null : null;
+    var sdpInt = (nodes, tag, fallback = 0) => {
+      const field = sdpTag(nodes, tag);
+      if (!field || field.type !== SDP_INT && field.type !== SDP_NEG) return fallback;
+      return Number(field.v);
+    };
+    var sdpBig = (nodes, tag, fallback = "0") => {
+      const field = sdpTag(nodes, tag);
+      if (!field || field.type !== SDP_INT && field.type !== SDP_NEG) return fallback;
+      return String(field.v);
+    };
+    var sdpText = (nodes, tag) => {
+      const field = sdpTag(nodes, tag);
+      if (!field || field.type !== SDP_STRING) return null;
+      return field.raw.toString("utf8");
+    };
+    var setSdp = (nodes, tag, value) => {
+      const field = sdpTag(nodes, tag);
+      if (!field) throw new MlbbError(`template field ${tag} is missing`);
+      if (typeof value === "string") {
+        field.type = SDP_STRING;
+        field.raw = Buffer.from(value, "utf8");
+        delete field.v;
+      } else {
+        const big = BigInt(value);
+        field.type = big < 0n ? SDP_NEG : SDP_INT;
+        field.v = big < 0n ? -big : big;
+        delete field.raw;
+      }
+      delete field.items;
+      delete field.entries;
+      delete field.fields;
+      return nodes;
+    };
+    var sleep15 = (ms) => new Promise((resolve3) => setTimeout(resolve3, ms));
+    var authWrap = (inner) => {
+      const payload = zlib2.zstdCompressSync(inner);
+      const head = Buffer.alloc(4);
+      head.writeUInt16BE(4096, 0);
+      head.writeUInt16BE(payload.length + 4, 2);
+      return Buffer.concat([head, payload]);
+    };
+    var innerFrame = (opcode, seq, body) => {
+      const head = Buffer.alloc(6);
+      head.writeUInt32BE(opcode >>> 0, 0);
+      head[4] = seq & 255;
+      head[5] = 69;
+      return Buffer.concat([head, writeVar(body.length - 1), body]);
+    };
+    var parseInner = (raw) => {
+      const opcode = raw.readUInt32BE(0);
+      for (let index = 4; index < Math.min(raw.length - 1, 24); index += 1) {
+        if (raw[index] !== 69 && raw[index] !== 70) continue;
+        const declared = readVar(raw, index + 1);
+        const end = declared.next + Number(declared.value) + 1;
+        if (end <= raw.length) return { opcode, body: raw.subarray(declared.next, end), consumed: end };
+      }
+      throw new MlbbError("cannot parse game auth frame");
+    };
+    var pushInnerFrames = (raw, push) => {
+      let rest = raw;
+      while (rest.length >= 7) {
+        let frame = null;
+        try {
+          frame = parseInner(rest);
+        } catch (error) {
+          frame = null;
+        }
+        if (!frame) {
+          const zf = readZoneFrame(rest);
+          if (!zf) {
+            if (process.env.MLBB_DEBUG) console.error("raw-frame len", rest.length, rest.toString("hex"));
+            return;
+          }
+          push({ opcode: zf.opcode, body: zf.body });
+          rest = rest.subarray(zf.length);
+          continue;
+        }
+        push({ opcode: frame.opcode, body: frame.body });
+        rest = rest.subarray(frame.consumed);
+      }
+    };
+    var readZoneFrame = (buffer) => {
+      if (buffer.length < 9) return null;
+      const length = buffer.readUInt32BE(0);
+      if (length < 9 || length > buffer.length) return null;
+      const opcode = buffer.readUInt32BE(4);
+      const limit = Math.min(length - 1, 24);
+      for (let index = 8; index < limit; index += 1) {
+        if (buffer[index] !== 69 && buffer[index] !== 70) continue;
+        let declared = null;
+        try {
+          declared = readVar(buffer, index + 1);
+        } catch {
+          return null;
+        }
+        const end = declared.next + Number(declared.value) + 1;
+        if (end === length) return { length, opcode, body: buffer.subarray(declared.next, end) };
+      }
+      return { length, opcode, body: buffer.subarray(9, length) };
+    };
+    var zoneFrame = (opcode, seq, msgId, body, flag = 0) => {
+      const head = Buffer.from([seq & 255]);
+      const middle = flag ? Buffer.concat([Buffer.from([flag & 255]), writeVar(msgId)]) : writeVar(msgId);
+      const payload = Buffer.concat([head, middle, Buffer.from([69]), writeVar(body.length - 1), body]);
+      const outer = Buffer.alloc(8);
+      outer.writeUInt32BE(payload.length + 8, 0);
+      outer.writeUInt32BE(opcode >>> 0, 4);
+      return Buffer.concat([outer, payload]);
+    };
+    var AuthLink = class {
+      constructor(host, port, timeout) {
+        this.host = host;
+        this.port = port;
+        this.timeout = timeout;
+        this.buffer = Buffer.alloc(0);
+        this.frames = [];
+        this.waiters = [];
+      }
+      open() {
+        return new Promise((resolve3, reject) => {
+          this.socket = net3.connect({ host: this.host, port: this.port });
+          this.socket.setNoDelay(true);
+          const timer = setTimeout(() => {
+            this.socket.destroy();
+            reject(new MlbbError("connect timeout " + this.host, { status: 504 }));
+          }, this.timeout);
+          this.socket.once("connect", () => {
+            clearTimeout(timer);
+            resolve3();
+          });
+          this.socket.once("error", (error) => {
+            clearTimeout(timer);
+            reject(error);
+          });
+          this.socket.on("data", (chunk2) => this.receive(chunk2));
+          this.socket.on("close", () => {
+            while (this.waiters.length) this.waiters.shift().reject(new MlbbError("auth connection closed"));
+          });
+        });
+      }
+      receive(chunk2) {
+        this.buffer = Buffer.concat([this.buffer, chunk2]);
+        for (; ; ) {
+          if (this.buffer.length >= 4 && this.buffer.readUInt16BE(0) === 4096) {
+            const total = this.buffer.readUInt16BE(2);
+            if (total < 4 || this.buffer.length < total) return;
+            const raw = zlib2.zstdDecompressSync(this.buffer.subarray(4, total));
+            this.buffer = this.buffer.subarray(total);
+            pushInnerFrames(raw, (frame) => this.push(frame));
+            continue;
+          }
+          const plain = readZoneFrame(this.buffer);
+          if (!plain) return;
+          this.buffer = this.buffer.subarray(plain.length);
+          this.push(plain);
+        }
+      }
+      push(frame) {
+        const waiter = this.waiters.shift();
+        if (waiter) waiter.resolve(frame);
+        else this.frames.push(frame);
+      }
+      read(timeout = this.timeout) {
+        if (this.frames.length) return Promise.resolve(this.frames.shift());
+        return new Promise((resolve3, reject) => {
+          const timer = setTimeout(() => {
+            const index = this.waiters.findIndex((entry) => entry.resolve === resolve3);
+            if (index >= 0) this.waiters.splice(index, 1);
+            reject(new MlbbError("auth server did not respond", { status: 408 }));
+          }, timeout);
+          this.waiters.push({ resolve: (frame) => {
+            clearTimeout(timer);
+            resolve3(frame);
+          }, reject });
+        });
+      }
+      async expect(opcode, timeout = this.timeout) {
+        const deadline = Date.now() + timeout;
+        for (; ; ) {
+          const left = deadline - Date.now();
+          if (left <= 0) throw new MlbbError("auth server did not respond", { status: 408 });
+          const frame = await this.read(left);
+          if (frame.opcode === opcode) return frame;
+        }
+      }
+      writeRaw(buffer) {
+        this.socket.write(buffer);
+      }
+      close() {
+        if (this.socket) this.socket.destroy();
+      }
+    };
+    var GameLink = class {
+      constructor(host, port, timeout) {
+        this.host = host;
+        this.port = port;
+        this.timeout = timeout;
+        this.buffer = Buffer.alloc(0);
+        this.frames = [];
+        this.waiters = [];
+      }
+      open() {
+        return new Promise((resolve3, reject) => {
+          this.socket = net3.connect({ host: this.host, port: this.port });
+          this.socket.setNoDelay(true);
+          const timer = setTimeout(() => {
+            this.socket.destroy();
+            reject(new MlbbError("connect timeout " + this.host, { status: 504 }));
+          }, this.timeout);
+          this.socket.once("connect", () => {
+            clearTimeout(timer);
+            resolve3();
+          });
+          this.socket.once("error", (error) => {
+            clearTimeout(timer);
+            reject(error);
+          });
+          this.socket.on("data", (chunk2) => this.receive(chunk2));
+          this.socket.on("close", () => {
+            while (this.waiters.length) this.waiters.shift().reject(new MlbbError("game connection closed"));
+          });
+        });
+      }
+      receive(chunk2) {
+        this.buffer = Buffer.concat([this.buffer, chunk2]);
+        for (; ; ) {
+          if (this.buffer.length >= 4 && this.buffer.readUInt16BE(0) === 4096) {
+            const total = this.buffer.readUInt16BE(2);
+            if (total < 4 || this.buffer.length < total) return;
+            const raw = zlib2.zstdDecompressSync(this.buffer.subarray(4, total));
+            this.buffer = this.buffer.subarray(total);
+            pushInnerFrames(raw, (frame2) => this.push(frame2));
+            continue;
+          }
+          const frame = readZoneFrame(this.buffer);
+          if (!frame) return;
+          this.buffer = this.buffer.subarray(frame.length);
+          this.push(frame);
+        }
+      }
+      push(frame) {
+        const waiter = this.waiters.shift();
+        if (waiter) waiter.resolve(frame);
+        else this.frames.push(frame);
+      }
+      read(timeout = this.timeout) {
+        if (this.frames.length) return Promise.resolve(this.frames.shift());
+        return new Promise((resolve3, reject) => {
+          const timer = setTimeout(() => {
+            const index = this.waiters.findIndex((entry) => entry.resolve === resolve3);
+            if (index >= 0) this.waiters.splice(index, 1);
+            reject(new MlbbError("game server did not respond", { status: 408 }));
+          }, timeout);
+          this.waiters.push({ resolve: (frame) => {
+            clearTimeout(timer);
+            resolve3(frame);
+          }, reject });
+        });
+      }
+      async expect(opcode, timeout = this.timeout) {
+        const deadline = Date.now() + timeout;
+        for (; ; ) {
+          const left = deadline - Date.now();
+          if (left <= 0) throw new MlbbError(`game server did not answer opcode 0x${opcode.toString(16)}`, { status: 408 });
+          const frame = await this.read(left);
+          if (frame.opcode === opcode) return frame;
+          if (opcode === GAME_OP_PROFILE_SC && frame.opcode === GAME_OP_NOT_FOUND) {
+            throw new MlbbError("account not found", { status: 404, code: "NOT_FOUND" });
+          }
+        }
+      }
+      writeRaw(buffer) {
+        this.socket.write(buffer);
+      }
+      close() {
+        if (this.socket) this.socket.destroy();
+      }
+    };
+    var parseServerAddress = (value) => {
+      const text2 = String(value || "").trim();
+      const parts = text2.split(":");
+      const port = Number(parts[1]);
+      return { host: parts[0] || text2, port: Number.isSafeInteger(port) && port > 0 ? port : 30103 };
+    };
+    var fieldsOf = (node) => node && node.type === SDP_STRUCT && node.fields || [];
+    var sdpPlain = (node) => {
+      if (!node) return null;
+      if (node.type === SDP_INT || node.type === SDP_NEG) return String(node.v);
+      if (node.type === SDP_FLOAT || node.type === SDP_DOUBLE) return Number(node.v);
+      if (node.type === SDP_STRING) return node.raw.toString("utf8");
+      if (node.type === SDP_LIST) return (node.items || []).map(sdpPlain);
+      if (node.type === SDP_MAP) return (node.entries || []).map(([key, value]) => [sdpPlain(key), sdpPlain(value)]);
+      if (node.type === SDP_STRUCT) {
+        const out2 = {};
+        for (const field of node.fields || []) out2[field.tag] = sdpPlain(field);
+        return out2;
+      }
+      return null;
+    };
+    var sdpTagMap = (nodes) => {
+      const out2 = {};
+      for (const node of nodes || []) out2[node.tag] = sdpPlain(node);
+      return out2;
+    };
+    var sdpTextList = (node) => (node && node.items || []).map((item) => item.type === SDP_STRING ? item.raw.toString("utf8") : String(sdpPlain(item)));
+    var isoFromSeconds = (seconds) => {
+      const value = Number(seconds);
+      return Number.isFinite(value) && value > 0 ? new Date(value * 1e3).toISOString() : null;
+    };
+    var COLLECTION_QUALITY = { 1: "common", 2: "exceptional", 3: "deluxe", 4: "exquisite", 5: "grand", 6: "legend" };
+    var decodeCollection = (node) => {
+      if (!node || node.type !== SDP_STRUCT) return null;
+      const fields = node.fields || [];
+      const qualities = {};
+      for (const [key, value] of (sdpTag(fields, 4) || {}).entries || []) {
+        const name = COLLECTION_QUALITY[sdpInt([key], 0)];
+        if (name) qualities[name] = sdpInt([value], 0);
+      }
+      return {
+        level: sdpInt(fields, 0),
+        points: sdpInt(fields, 1),
+        nextLevelPoints: sdpInt(fields, 10),
+        qualities,
+        maxedQualities: sdpInt(fields, 8),
+        season: sdpInt(fields, 9)
+      };
+    };
+    var decodeAffinity = (node) => (node && node.items || []).map((item) => {
+      const fields = fieldsOf(item);
+      return {
+        roleId: sdpBig(fields, 0),
+        zoneId: sdpInt(fields, 1),
+        name: sdpText(fields, 2),
+        level: sdpInt(fields, 3),
+        relation: sdpInt(fields, 6) === 1 ? "partner" : "sibling",
+        value: sdpInt(fields, 7)
+      };
+    });
+    var decodeVisitors = (node) => (node && node.items || []).map((item) => {
+      const fields = fieldsOf(item);
+      return {
+        roleId: sdpBig(fields, 0),
+        zoneId: sdpInt(fields, 1),
+        facePath: sdpText(fields, 2),
+        level: sdpInt(fields, 3),
+        faceId: sdpInt(fields, 4)
+      };
+    });
+    var decodePlayerBase = (fields) => {
+      const rankLevel = sdpInt(fields, 6);
+      return {
+        roleId: sdpInt(fields, 0),
+        zoneId: sdpInt(fields, 1),
+        name: sdpText(fields, 2),
+        level: sdpInt(fields, 3),
+        faceId: sdpInt(fields, 4),
+        nationality: sdpInt(fields, 5),
+        rankLevel,
+        rank: rankOf(rankLevel),
+        rankPoints: rankLevel,
+        highestRankPoints: sdpInt(fields, 148),
+        lastLogin: sdpInt(fields, 21),
+        lastLoginAt: isoFromSeconds(sdpInt(fields, 21)),
+        facePath: sdpText(fields, 14),
+        signature: sdpText(fields, 19),
+        creditScore: sdpInt(fields, 20),
+        gender: sdpInt(fields, 13),
+        status: sdpInt(fields, 15),
+        certified: sdpInt(fields, 16) === 1,
+        nameDisplay: { title: sdpText(fields, 17), tag: sdpText(fields, 18) },
+        achievementScore: sdpInt(fields, 8),
+        totalMatches: sdpInt(fields, 22),
+        battleLikes: sdpInt(fields, 24),
+        following: sdpInt(fields, 25),
+        followers: sdpInt(fields, 149),
+        likes: sdpInt(fields, 77),
+        watcherNum: sdpInt(fields, 75),
+        heroCount: sdpInt(fields, 9),
+        skinCount: sdpInt(fields, 10),
+        pvpRank: sdpInt(fields, 11),
+        clientVersion: sdpText(fields, 12),
+        teamId: sdpBig(fields, 34),
+        title: sdpPlain(sdpTag(fields, 40)),
+        mcl: {
+          weekly: sdpPlain(sdpTag(fields, 28)),
+          season: sdpPlain(sdpTag(fields, 29))
+        },
+        location: sdpTextList(sdpTag(fields, 74)),
+        countryCode: sdpText(fields, 136),
+        skins: ((sdpTag(fields, 92) || {}).items || []).map((item) => sdpInt(fieldsOf(item), 0)),
+        collection: decodeCollection(sdpTag(fields, 118)),
+        emblem: sdpPlain(sdpTag(fields, 134)),
+        visitors: decodeVisitors(sdpTag(fields, 27)),
+        affinity: decodeAffinity(sdpTag(fields, 82)),
+        tags: sdpTagMap(fields)
+      };
+    };
+    var decodeHeroDatas = (nodes) => (nodes || []).map((item) => {
+      const fields = fieldsOf(item);
+      return {
+        heroId: sdpInt(fields, 0),
+        matches: sdpInt(fields, 1),
+        wins: sdpInt(fields, 2),
+        skinId: sdpInt(fields, 3),
+        skinSource: sdpInt(fields, 4)
+      };
+    });
+    var decodeRecordDetail = (fields) => ({
+      camp: sdpInt(fields, 1),
+      position: sdpInt(fields, 2),
+      heroId: sdpInt(fields, 3),
+      equipment: ((sdpTag(fields, 4) || {}).items || []).map((item) => sdpInt(fieldsOf(item), 0)),
+      kills: sdpInt(fields, 5),
+      deaths: sdpInt(fields, 6),
+      assists: sdpInt(fields, 7),
+      money: sdpInt(fields, 8),
+      maxKillNoDeath: sdpInt(fields, 9),
+      monsters: sdpInt(fields, 11),
+      heroDamage: sdpInt(fields, 12),
+      towerDamage: sdpInt(fields, 13)
+    });
+    var decodeBattleRecord = (nodes) => (nodes || []).map((item) => {
+      const fields = fieldsOf(item);
+      return {
+        battleId: sdpBig(fields, 0),
+        duration: sdpInt(fields, 1),
+        time: sdpInt(fields, 2),
+        winCamp: sdpInt(fields, 3),
+        pvpType: sdpInt(fields, 4),
+        valid: sdpInt(fields, 6) === 1,
+        detail: decodeRecordDetail(fieldsOf(sdpTag(fields, 7)))
+      };
+    });
+    var decodeStatsByType = (field) => {
+      const out2 = {};
+      for (const [key, value] of field.entries || []) {
+        const type = String(sdpInt([key], 0));
+        out2[type] = {
+          matches: sdpInt(value.fields || [], 0),
+          wins: sdpInt(value.fields || [], 1),
+          mvp: sdpInt(value.fields || [], 2),
+          avg: {
+            kda: sdpInt(value.fields || [], 8) / 100,
+            join: sdpInt(value.fields || [], 9) / 100,
+            money: sdpInt(value.fields || [], 10),
+            damage: sdpInt(value.fields || [], 11),
+            taken: sdpInt(value.fields || [], 12),
+            tower: sdpInt(value.fields || [], 13)
+          },
+          heroes: decodeHeroDatas((sdpTag(value.fields || [], 66) || {}).items)
+        };
+      }
+      return out2;
+    };
+    var decodeGameStats = (body, roleId, zoneId) => {
+      const nodes = decodeSdp(body);
+      const root = sdpTag(nodes, 0) || { fields: [] };
+      const fields = root.fields || [];
+      const base = sdpTag(fields, 19);
+      const baseFields = base && base.fields ? base.fields : [];
+      const total = sdpInt(fields, 0);
+      const wins = sdpInt(fields, 1);
+      return {
+        roleId: sdpInt(fields, 17) || roleId,
+        zoneId: sdpInt(fields, 18) || zoneId,
+        name: sdpText(baseFields, 2),
+        totalMatches: total,
+        wins,
+        losses: Math.max(0, total - wins),
+        winRate: total > 0 ? Number((wins / total * 100).toFixed(2)) : 0,
+        weekMatches: sdpInt(fields, 2),
+        weekScore: sdpInt(fields, 3),
+        reputation: sdpInt(fields, 4),
+        mvp: sdpInt(fields, 5),
+        loseMvp: sdpInt(fields, 23),
+        kills: {
+          double: sdpInt(fields, 6),
+          triple: sdpInt(fields, 7),
+          quadra: sdpInt(fields, 8),
+          penta: sdpInt(fields, 9),
+          overFive: sdpInt(fields, 10)
+        },
+        avg: {
+          kda: sdpInt(fields, 11) / 100,
+          join: sdpInt(fields, 12) / 100,
+          money: sdpInt(fields, 13),
+          damage: sdpInt(fields, 14),
+          taken: sdpInt(fields, 15),
+          tower: sdpInt(fields, 16)
+        },
+        seasonMaxRankId: sdpInt(fields, 24),
+        displayAchieveId: sdpInt(fields, 20),
+        beSupport: sdpInt(fields, 25),
+        profile: decodePlayerBase(baseFields),
+        heroes: decodeHeroDatas((sdpTag(fields, 30) || {}).items),
+        matches: decodeBattleRecord((sdpTag(fields, 31) || {}).items),
+        byType: decodeStatsByType(sdpTag(fields, 32) || { entries: [] })
+      };
+    };
+    var GameSession = class {
+      constructor(link, auth, options2 = {}) {
+        this.link = link;
+        this.auth = auth;
+        this.timeout = options2.timeout || 12e3;
+        this.msgId = 0;
+        this.seq = 0;
+      }
+      async request(opcode, expect, body, flag = 0, retries = 1) {
+        let error = null;
+        for (let attempt = 0; attempt <= retries; attempt += 1) {
+          try {
+            this.msgId += 1;
+            this.seq = this.seq % 250 + 1;
+            const frame = zoneFrame(opcode, flag ? 1 : this.seq, this.msgId, body, flag);
+            if (process.env.MLBB_DEBUG) console.error("send", opcode.toString(16), "msg", this.msgId, "len", body.length, frame.toString("hex").slice(0, 70));
+            this.link.writeRaw(frame);
+            const reply = await this.link.expect(expect, this.timeout);
+            if (process.env.MLBB_DEBUG) console.error("recv", expect.toString(16), reply.body.length, reply.body.toString("hex").slice(0, 40));
+            return reply;
+          } catch (cause) {
+            error = cause;
+            if (cause && cause.status === 404) throw cause;
+            if (attempt < retries) await sleep15(700);
+          }
+        }
+        throw error;
+      }
+      async profile(roleId, zoneId) {
+        const nodes = decodeSdp(Buffer.from(GAME_TEMPLATES.battleData, "base64"));
+        setSdp(nodes[0].fields, 0, roleId);
+        setSdp(nodes[0].fields, 1, zoneId);
+        const frame = await this.request(GAME_OP_PROFILE, GAME_OP_PROFILE_SC, encodeSdp(nodes));
+        const fields = decodeSdp(frame.body);
+        const base = sdpTag(fields, 0) || { fields: [] };
+        return { roleId, zoneId, ...decodePlayerBase(base.fields || []) };
+      }
+      async stats(roleId, zoneId) {
+        const nodes = decodeSdp(Buffer.from(GAME_TEMPLATES.battleData, "base64"));
+        setSdp(nodes[0].fields, 0, roleId);
+        setSdp(nodes[0].fields, 1, zoneId);
+        const frame = await this.request(GAME_OP_STATS, GAME_OP_STATS_SC, encodeSdp(nodes), 1, 2);
+        return decodeGameStats(frame.body, roleId, zoneId);
+      }
+      async history(roleId, zoneId) {
+        const nodes = decodeSdp(Buffer.from(GAME_TEMPLATES.history, "base64"));
+        setSdp(nodes[0].fields, 0, zoneId);
+        setSdp(nodes[0].fields, 1, roleId);
+        let frame;
+        try {
+          frame = await this.request(GAME_OP_HISTORY, GAME_OP_HISTORY_SC, encodeSdp(nodes), 1, 1);
+        } catch {
+          return [];
+        }
+        const fields = decodeSdp(frame.body);
+        const root = sdpTag(fields, 0) || { fields: [] };
+        const list4 = sdpTag(root.fields || [], 2);
+        if (!list4 || list4.type !== SDP_LIST) return [];
+        return (list4.items || []).map((item) => sdpBig(fieldsOf(item), 0));
+      }
+      close() {
+        this.link.close();
+      }
+    };
+    var gameAuth = async (options2 = {}) => {
+      const timeout = options2.timeout || 12e3;
+      const link = new AuthLink(options2.authHost || GAME_AUTH_HOST, options2.authPort || GAME_AUTH_PORT, timeout);
+      await link.open();
+      try {
+        link.writeRaw(authWrap(Buffer.from(GAME_TEMPLATES.loginInner, "base64")));
+        const authFrame = await link.expect(GAME_OP_AUTH_SC, timeout);
+        if (process.env.MLBB_DEBUG) console.error("AUTH_SC body", authFrame.body.toString("hex"));
+        const authRoot = sdpTag(decodeSdp(authFrame.body), 0) || { fields: [] };
+        const authNodes = authRoot.fields || [];
+        const account = sdpInt(authNodes, 0);
+        const sessionKey = sdpText(authNodes, 1);
+        const ip = sdpText(authNodes, 7);
+        const zoneField = sdpTag(authNodes, 2);
+        const zoneId = zoneField && zoneField.fields ? sdpInt(zoneField.fields, 0) : options2.zoneId;
+        if (!account || !sessionKey) throw new MlbbError("game auth did not return an account");
+        const upgrade = decodeSdp(Buffer.from(GAME_TEMPLATES.checkUpgrade, "base64"));
+        setSdp(upgrade[0].fields, 0, account);
+        setSdp(upgrade[0].fields, 1, sessionKey);
+        setSdp(upgrade[0].fields, 5, zoneId);
+        setSdp(upgrade[0].fields, 10, ip);
+        setSdp(upgrade[0].fields, 11, Math.floor(Date.now() / 1e3));
+        link.writeRaw(authWrap(innerFrame(GAME_OP_UPGRADE, 1, encodeSdp(upgrade))));
+        const upgradeFrame = await link.expect(GAME_OP_UPGRADE_SC, timeout);
+        if (process.env.MLBB_DEBUG) console.error("UPGRADE_SC body", upgradeFrame.body.toString("hex"));
+        const upgradeNodes = (sdpTag(decodeSdp(upgradeFrame.body), 0) || { fields: [] }).fields || [];
+        const server = sdpText(upgradeNodes, 1);
+        const version = sdpText(upgradeNodes, 2) || GAME_VERSION;
+        if (!server) throw new MlbbError("game auth did not return a zone address");
+        const address = parseServerAddress(server);
+        return { account, sessionKey, ip, zoneId, host: address.host, port: address.port, version };
+      } finally {
+        link.close();
+      }
+    };
+    var authWithRetry = async (options2 = {}) => {
+      const attempts = options2.authAttempts ?? 6;
+      const delay = options2.authRetryDelay ?? 2500;
+      const deadline = options2.deadline || Infinity;
+      let lastError;
+      for (let attempt = 1; attempt <= attempts; attempt += 1) {
+        try {
+          return await gameAuth(options2);
+        } catch (error) {
+          lastError = error;
+          if (attempt >= attempts || Date.now() + delay > deadline) break;
+          await sleep15(delay);
+        }
+      }
+      throw lastError;
+    };
+    var guestLogin = async (options2 = {}) => {
+      if (typeof zlib2.zstdCompressSync !== "function") throw new MlbbError("Node 22.15+ is required for the game protocol");
+      const auth = await authWithRetry(options2);
+      const link = new GameLink(auth.host, auth.port, options2.timeout || 12e3);
+      await link.open();
+      const session3 = new GameSession(link, auth, options2);
+      try {
+        const connect = decodeSdp(Buffer.from(GAME_TEMPLATES.netConnect, "base64"));
+        setSdp(connect[0].fields, 0, auth.account);
+        setSdp(connect[0].fields, 1, auth.sessionKey);
+        setSdp(connect[0].fields, 2, auth.zoneId);
+        setSdp(connect[0].fields, 7, auth.ip);
+        setSdp(connect[0].fields, 4, auth.version);
+        setSdp(connect[0].fields, 17, auth.version);
+        const reply = await session3.request(GAME_OP_CONNECT, GAME_OP_CONNECT_SC, encodeSdp(connect));
+        if (process.env.MLBB_DEBUG) console.error("CONNECT_SC body", reply.body.toString("hex"));
+        const connectFields = (sdpTag(decodeSdp(reply.body), 0) || { fields: [] }).fields || [];
+        const reconnectCode = sdpInt(connectFields, 1) || 0;
+        if (reconnectCode !== 0 && reconnectCode !== 3600) {
+          throw new MlbbError(`game zone connect rejected by server (code ${reconnectCode})`);
+        }
+        await sleep15(options2.roleDelay ?? 350);
+        await session3.request(GAME_OP_ROLE, GAME_OP_ROLE_SC, Buffer.from(GAME_TEMPLATES.roleInit, "base64"), 0, 2);
+        return session3;
+      } catch (error) {
+        link.close();
+        throw error;
+      }
+    };
+    var gameProfile = async (session3, roleId, zoneId) => {
+      if (!(session3 instanceof GameSession)) throw new MlbbError("pass a session from guestLogin()");
+      const ids = parseTarget(roleId, zoneId);
+      return session3.profile(ids.roleId, ids.zoneId);
+    };
+    var gameStats = async (session3, roleId, zoneId) => {
+      if (!(session3 instanceof GameSession)) throw new MlbbError("pass a session from guestLogin()");
+      const ids = parseTarget(roleId, zoneId);
+      return session3.stats(ids.roleId, ids.zoneId);
+    };
+    var gameHistory = async (session3, roleId, zoneId) => {
+      if (!(session3 instanceof GameSession)) throw new MlbbError("pass a session from guestLogin()");
+      const ids = parseTarget(roleId, zoneId);
+      return session3.history(ids.roleId, ids.zoneId);
+    };
+    var playerStats = async (roleId, zoneId, options2 = {}) => {
+      const ids = parseTarget(roleId, zoneId);
+      const session3 = await guestLogin(options2);
+      try {
+        return await session3.stats(ids.roleId, ids.zoneId);
+      } finally {
+        session3.close();
+      }
+    };
+    var fullStats = async (roleId, zoneId, options2 = {}) => {
+      const ids = parseTarget(roleId, zoneId);
+      const session3 = await guestLogin(options2);
+      try {
+        const profile = await session3.profile(ids.roleId, ids.zoneId);
+        const stats = await session3.stats(ids.roleId, ids.zoneId);
+        const history = await session3.history(ids.roleId, ids.zoneId);
+        return { profile, stats, history };
+      } finally {
+        session3.close();
+      }
+    };
+    var stalk4 = async (target, options2 = {}) => {
+      const ids = parseTarget(target);
+      const result = {
+        roleId: ids.roleId,
+        zoneId: ids.zoneId,
+        profile: null,
+        stats: null,
+        history: null,
+        errors: {}
+      };
+      const capture = async (key, task) => {
+        try {
+          result[key] = await task();
+        } catch (error) {
+          result.errors[key] = error.message;
+        }
+      };
+      let game = null;
+      try {
+        game = await guestLogin(options2);
+        await capture("profile", () => game.profile(ids.roleId, ids.zoneId));
+        await capture("stats", () => game.stats(ids.roleId, ids.zoneId));
+        await capture("history", () => game.history(ids.roleId, ids.zoneId));
+      } catch (error) {
+        for (const key of ["profile", "stats", "history"]) {
+          if (!result.errors[key]) result.errors[key] = error.message;
+        }
+      } finally {
+        if (game) game.close();
+      }
+      return result;
+    };
+    var withSession = (fn) => async (roleId, zoneId) => {
+      let lastError;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (attempt) await sleep15(2500);
+        const session3 = await guestLogin();
+        try {
+          return await fn(session3, roleId, zoneId);
+        } catch (error) {
+          lastError = error;
+        } finally {
+          session3.close();
+        }
+      }
+      throw lastError;
+    };
+    var commands = { stalk: stalk4, profile: withSession(gameProfile), stats: withSession(gameStats), history: withSession(gameHistory), fullStats, playerStats };
+    async function main([command, ...args]) {
+      if (!Object.hasOwn(commands, command)) throw new Error(`pakai: ${Object.keys(commands).join(", ")}`);
+      const result = await commands[command](...args);
+      console.log(JSON.stringify({ status: true, result }, null, 2));
+    }
+    if (__require.main === module) {
+      main(process.argv.slice(2)).catch((error) => {
+        console.log(JSON.stringify({ status: false, message: error.message }, null, 2));
+        process.exitCode = 1;
+      });
+    }
+    var HERO_NAMES = {
+      1: "Miya",
+      2: "Balmond",
+      3: "Saber",
+      4: "Alice",
+      5: "Nana",
+      6: "Tigreal",
+      7: "Alucard",
+      8: "Karina",
+      9: "Akai",
+      10: "Franco",
+      11: "Bane",
+      12: "Bruno",
+      13: "Clint",
+      14: "Rafaela",
+      15: "Eudora",
+      16: "Zilong",
+      17: "Fanny",
+      18: "Layla",
+      19: "Minotaur",
+      20: "Lolita",
+      21: "Hayabusa",
+      22: "Freya",
+      23: "Gord",
+      24: "Natalia",
+      25: "Kagura",
+      26: "Chou",
+      27: "Sun",
+      28: "Alpha",
+      29: "Ruby",
+      30: "Yin Sun Shin",
+      31: "Moskov",
+      32: "Johnson",
+      33: "Cyclops",
+      34: "Estes",
+      35: "Hilda",
+      36: "Aurora",
+      37: "Lapu-Lapu",
+      38: "Vexana",
+      39: "Roger",
+      40: "Karrie",
+      41: "Gatotkaca",
+      42: "Harley",
+      43: "Irithel",
+      44: "Grock",
+      45: "Argus",
+      46: "Odette",
+      47: "Lancelot",
+      48: "Diggie",
+      49: "Hylos",
+      50: "Zhask",
+      51: "Helcurt",
+      52: "Pharsa",
+      53: "Lesley",
+      54: "Jawhead",
+      55: "Angela",
+      56: "Gusion",
+      57: "Valir",
+      58: "Martis",
+      59: "Uranus",
+      60: "Hanabi",
+      61: "Chang'e",
+      62: "Kaja",
+      63: "Selena",
+      64: "Aldous",
+      65: "Claude",
+      66: "Vale",
+      67: "Leomord",
+      68: "Lunox",
+      69: "Hanzo",
+      70: "Belerick",
+      71: "Kimmy",
+      72: "Thamuz",
+      73: "Harith",
+      74: "Minsitthar",
+      75: "Kadita",
+      76: "Faramis",
+      77: "Badang",
+      78: "Khufra",
+      79: "Granger",
+      80: "Guinevere",
+      81: "Esmeralda",
+      82: "Terizla",
+      83: "X.Borg",
+      84: "Ling",
+      85: "Dyrroth",
+      86: "Lylia",
+      87: "Baxia",
+      88: "Masha",
+      89: "Wanwan",
+      90: "Silvanna",
+      91: "Cecilion",
+      92: "Carmilla",
+      93: "Atlas",
+      94: "Popol and Kupa",
+      95: "Yu Zhong",
+      96: "Luo Yi",
+      97: "Benedetta",
+      98: "Khaleed",
+      99: "Barats",
+      100: "Brody",
+      101: "Yve",
+      102: "Mathilda",
+      103: "Paquito",
+      104: "Gloo",
+      105: "Beatrix",
+      106: "Phoveus",
+      107: "Natan",
+      108: "Aulus",
+      109: "Aamon",
+      110: "Valentina",
+      111: "Edith",
+      112: "Floryn",
+      113: "Yin",
+      114: "Melissa",
+      115: "Xavier",
+      116: "Julian",
+      117: "Fredrinn",
+      118: "Joy",
+      119: "Novaria",
+      120: "Arlott",
+      121: "Ixia",
+      122: "Nolan",
+      123: "Cici",
+      124: "Chip",
+      125: "Zhuxin",
+      126: "Suyou",
+      127: "Lukas",
+      128: "Kalea",
+      129: "Zetian",
+      130: "Obsidia",
+      131: "Sora",
+      132: "Marcel",
+      133: "Hirara",
+      134: "Dori"
+    };
+    var PVP_MODE_LABELS = {
+      1: "Classic",
+      2: "Ranked",
+      4: "Brawl",
+      9: "Custom",
+      12: "Arcade",
+      17: "VS AI",
+      21: "Survival",
+      39: "Chess",
+      47: "Magic Chess",
+      88: "MCL",
+      89: "Tournament",
+      164: "Rising"
+    };
+    module.exports = { ...commands, guestLogin, parseTarget, rankOf, MlbbError, HERO_NAMES, PVP_MODE_LABELS };
   }
 });
 
@@ -7442,7 +8571,7 @@ function withTimeout(p, ms, name) {
 function scraprRoute(opts2) {
   const order = Object.keys(opts2.providers);
   const param = opts2.param || "url";
-  return async function handler5(req, res) {
+  return async function handler6(req, res) {
     const url = String(req.query[param] || req.body?.[param] || "").trim();
     if (!url) return fail2(res, 400, `Parameter '${param}' diperlukan.`);
     if (!/^https?:\/\//i.test(url)) return fail2(res, 400, "URL harus diawali http:// atau https://");
@@ -10849,16 +11978,16 @@ var pair = (req) => {
 };
 var funJadian = wrap(async (req, res) => {
   const [a, b] = pair(req);
-  const pct = rand(0, 100);
-  const status = pct > 80 ? "Cocok banget! \u{1F48D}" : pct > 50 ? "Ada chemistry \u{1F495}" : pct > 30 ? "Masih bisa dicoba" : "Kurang cocok \u{1F605}";
-  return ok2(res, { name1: a, name2: b, percentage: pct, status });
+  const pct2 = rand(0, 100);
+  const status = pct2 > 80 ? "Cocok banget! \u{1F48D}" : pct2 > 50 ? "Ada chemistry \u{1F495}" : pct2 > 30 ? "Masih bisa dicoba" : "Kurang cocok \u{1F605}";
+  return ok2(res, { name1: a, name2: b, percentage: pct2, status });
 });
 var funJodoh = wrap(async (req, res) => {
   const [a, b] = pair(req);
   if (a.toLowerCase() === b.toLowerCase()) throw bad("Tidak bisa mengecek jodoh dengan diri sendiri");
-  const pct = rand(1, 100);
-  const status = pct > 80 ? "JODOH SEPADAN! Cepat nikahin!" : pct > 60 ? "COCOK BANGET! Lanjutkan ke pelaminan." : pct > 40 ? "LUMAYAN. Bisa dipertimbangkan." : pct > 20 ? "HMMM. Mending temenan aja deh." : "TIDAK COCOK. Jangan dipaksa, sakit hati nanti.";
-  return ok2(res, { name1: a, name2: b, percentage: pct, status });
+  const pct2 = rand(1, 100);
+  const status = pct2 > 80 ? "JODOH SEPADAN! Cepat nikahin!" : pct2 > 60 ? "COCOK BANGET! Lanjutkan ke pelaminan." : pct2 > 40 ? "LUMAYAN. Bisa dipertimbangkan." : pct2 > 20 ? "HMMM. Mending temenan aja deh." : "TIDAK COCOK. Jangan dipaksa, sakit hati nanti.";
+  return ok2(res, { name1: a, name2: b, percentage: pct2, status });
 });
 var funKhodam = wrap(async (req, res) => {
   const name = need(q(req, "name", "nama", "text"), "name", "Ayaka");
@@ -10867,8 +11996,8 @@ var funKhodam = wrap(async (req, res) => {
 });
 var funRate = wrap(async (req, res) => {
   const text2 = need(q(req, "text"), "text", "kecantikan aku");
-  const pct = rand(0, 100);
-  return ok2(res, { text: text2, rate: pct, bar: "\u2588".repeat(Math.floor(pct / 10)) + "\u2591".repeat(10 - Math.floor(pct / 10)) });
+  const pct2 = rand(0, 100);
+  return ok2(res, { text: text2, rate: pct2, bar: "\u2588".repeat(Math.floor(pct2 / 10)) + "\u2591".repeat(10 - Math.floor(pct2 / 10)) });
 });
 var funSuit = wrap(async (req, res) => {
   const valid = ["batu", "gunting", "kertas"];
@@ -20730,6 +21859,163 @@ var handler4 = async (req, res) => {
 };
 var tiktokV2Routes = { "tiktok-v2": handler4 };
 
+// router/stalker/mlbb.ts
+var import_mlbb = __toESM(require_mlbb(), 1);
+var SOURCE5 = "https://m.mobilelegends.com";
+var SCRAPER2 = "zeprhx";
+var TIME_LIMIT2 = 52e3;
+var AUTH_BUDGET = 34e3;
+var NET_TIMEOUT = 8e3;
+var CACHE_TTL = 5 * 6e4;
+var cache6 = /* @__PURE__ */ new Map();
+var fail41 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE5, message });
+var heroName = (id) => import_mlbb.default.HERO_NAMES[id] || (id ? `Hero ${id}` : null);
+var modeName = (id) => import_mlbb.default.PVP_MODE_LABELS[Number(id)] || `Mode #${id}`;
+var pct = (w3, m) => m > 0 ? Number((w3 / m * 100).toFixed(2)) : 0;
+var iso2 = (s) => Number(s) > 0 ? new Date(Number(s) * 1e3).toISOString() : null;
+function parseIds(req) {
+  const id = q(req, "id", "userid", "user_id", "roleid", "role_id", "q", "text");
+  const zone2 = q(req, "zone", "zoneid", "zone_id", "server", "server_id");
+  if (!id) throw Object.assign(new Error("Parameter 'id' wajib diisi. Contoh: id=1114917746&zone=13486 atau id=1114917746 (13486)"), { status: 400 });
+  try {
+    return import_mlbb.default.parseTarget(id, zone2 || void 0);
+  } catch {
+    throw Object.assign(new Error("ID / zone MLBB tidak valid. Contoh: id=1114917746&zone=13486 atau id=1114917746 (13486)"), { status: 400 });
+  }
+}
+async function once(roleId, zoneId, authDeadline) {
+  const session3 = await import_mlbb.default.guestLogin({ timeout: NET_TIMEOUT, authAttempts: 10, authRetryDelay: 2e3, deadline: authDeadline });
+  try {
+    let profile = null;
+    try {
+      profile = await session3.profile(roleId, zoneId);
+    } catch (e) {
+      throw Object.assign(e instanceof Error ? e : new Error(String(e)), { profileFailed: true });
+    }
+    if (!profile || !profile.name) throw Object.assign(new Error("profil kosong"), { profileFailed: true });
+    let stats = null;
+    try {
+      stats = await session3.stats(roleId, zoneId);
+    } catch {
+      stats = null;
+    }
+    return { profile, stats };
+  } finally {
+    session3.close();
+  }
+}
+async function lookup(roleId, zoneId) {
+  const start = Date.now();
+  let last = null;
+  let profileFails = 0;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const left = start + TIME_LIMIT2 - Date.now();
+    if (attempt > 1 && left < 15e3) break;
+    try {
+      return await once(roleId, zoneId, Math.min(start + AUTH_BUDGET, Date.now() + left - 12e3));
+    } catch (e) {
+      if (/Node 22/.test(e?.message || "")) throw e;
+      last = e;
+      if (e?.profileFailed && ++profileFails >= 2) break;
+    }
+  }
+  if (profileFails >= 2) {
+    throw Object.assign(new Error(`Akun MLBB ${roleId} (${zoneId}) tidak ditemukan. Cek lagi ID dan zone-nya`), { status: 404 });
+  }
+  throw last || new Error("server game tidak merespon");
+}
+function mapProfile(p) {
+  return {
+    role_id: p.roleId,
+    zone_id: p.zoneId,
+    name: p.name,
+    level: p.level,
+    rank: p.rank?.fullName || null,
+    rank_level: p.rankLevel,
+    country: p.countryCode ? String(p.countryCode).toUpperCase() : null,
+    location: (p.location || []).filter(Boolean).join(", ") || null,
+    signature: p.signature || "",
+    followers: p.followers,
+    following: p.following,
+    likes: p.likes,
+    hero_count: p.heroCount,
+    skin_count: p.skinCount,
+    total_matches: p.totalMatches,
+    achievement_score: p.achievementScore,
+    collection: p.collection ? { level: p.collection.level, points: p.collection.points, next_level_points: p.collection.nextLevelPoints, qualities: p.collection.qualities } : null,
+    certified: p.certified
+  };
+}
+function mapStats(s) {
+  if (!s) return null;
+  const heroes = (s.heroes || []).filter((h) => h.matches > 0).sort((a, b) => b.matches - a.matches).slice(0, 10).map((h) => ({ hero_id: h.heroId, hero: heroName(h.heroId), matches: h.matches, wins: h.wins, win_rate: pct(h.wins, h.matches) }));
+  const modes = Object.entries(s.byType || {}).map(([id, m]) => ({ mode_id: Number(id), mode: modeName(id), matches: m.matches, wins: m.wins, win_rate: pct(m.wins, m.matches), mvp: m.mvp, avg_kda: m.avg?.kda ?? null })).filter((m) => m.matches > 0).sort((a, b) => b.matches - a.matches);
+  const matches = (s.matches || []).map((m) => {
+    const d = m.detail || {};
+    return {
+      battle_id: m.battleId,
+      mode: modeName(m.pvpType),
+      result: d.camp && m.winCamp ? d.camp === m.winCamp ? "Menang" : "Kalah" : null,
+      hero: heroName(d.heroId),
+      kda: `${d.kills ?? 0}/${d.deaths ?? 0}/${d.assists ?? 0}`,
+      gold: d.money ?? null,
+      hero_damage: d.heroDamage ?? null,
+      tower_damage: d.towerDamage ?? null,
+      duration_sec: m.duration,
+      played_at: iso2(m.time)
+    };
+  });
+  return {
+    total_matches: s.totalMatches,
+    wins: s.wins,
+    losses: s.losses,
+    win_rate: s.winRate,
+    season_highest_rank: import_mlbb.default.rankOf(s.seasonMaxRankId)?.fullName || null,
+    mvp: s.mvp,
+    lose_mvp: s.loseMvp,
+    kills: { double: s.kills?.double, triple: s.kills?.triple, quadra: s.kills?.quadra, penta: s.kills?.penta, savage: s.kills?.overFive },
+    avg: { kda: s.avg?.kda, participation: s.avg?.join, gold: s.avg?.money, damage: s.avg?.damage, damage_taken: s.avg?.taken, tower_damage: s.avg?.tower },
+    modes,
+    top_heroes: heroes,
+    recent_matches: matches
+  };
+}
+var handler5 = async (req, res) => {
+  let ids;
+  try {
+    ids = parseIds(req);
+  } catch (e) {
+    return fail41(res, 400, e.message);
+  }
+  const key = `${ids.roleId}:${ids.zoneId}`;
+  const hit = cache6.get(key);
+  let d = hit && Date.now() - hit.t < CACHE_TTL ? hit.v : null;
+  if (!d) try {
+    d = await Promise.race([
+      lookup(ids.roleId, ids.zoneId),
+      new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("Server Moonton terlalu lama merespon, coba lagi beberapa saat"), { status: 504 })), TIME_LIMIT2 + 3e3))
+    ]);
+  } catch (e) {
+    const code = Number(e?.status) || 502;
+    if (code === 404 || code === 400) return fail41(res, code, e.message);
+    if (/Node 22/.test(e?.message || "")) return fail41(res, 500, "Server belum memakai Node.js 22.15+ (dibutuhkan untuk protokol game MLBB)");
+    return fail41(res, code === 504 ? 504 : 502, "Gagal mengambil data MLBB: " + (e?.message || e) + ". Coba lagi beberapa saat");
+  }
+  if (d.stats && !(hit && hit.v === d)) {
+    cache6.set(key, { t: Date.now(), v: d });
+    if (cache6.size > 500) cache6.delete(cache6.keys().next().value);
+  }
+  const result = {
+    ...mapProfile(d.profile),
+    stats: mapStats(d.stats),
+    note: d.stats ? null : "Statistik sedang tidak bisa diambil, coba lagi beberapa saat.",
+    scraper: SCRAPER2,
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  return res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: "Sukses", source: SOURCE5, result });
+};
+var mlbbStalkRoutes = { mlbb: handler5 };
+
 // router/search/ebook.ts
 import axios24 from "axios";
 var SITE6 = "https://bacagratis.my.id";
@@ -20823,7 +22109,7 @@ var ebookRoutes = {
 };
 
 // router/search/applemusic.ts
-var SOURCE5 = "https://music.apple.com/";
+var SOURCE6 = "https://music.apple.com/";
 var SEARCH_URL = "https://itunes.apple.com/search";
 var LOOKUP_URL = "https://itunes.apple.com/lookup";
 var LYRICS_URL = "https://lrclib.net/api/search";
@@ -20845,7 +22131,7 @@ function artwork(url) {
   const t = String(url);
   return /\d+x\d+bb/i.test(t) ? t.replace(/\d+x\d+bb/i, "600x600bb") : t.replace("100x100", "600x600");
 }
-var media2 = (req, u, name) => u ? proxy(req, u, SOURCE5, name) : null;
+var media2 = (req, u, name) => u ? proxy(req, u, SOURCE6, name) : null;
 function numericId(raw) {
   const c = String(raw || "").trim().replace(/^id/i, "");
   if (!/^\d+$/.test(c)) return null;
@@ -20920,7 +22206,7 @@ async function getJson3(url, timeout = 15e3, tries = 3) {
   }
   throw last;
 }
-async function lookup(id, entity, opt2 = {}) {
+async function lookup2(id, entity, opt2 = {}) {
   const n = numericId(id);
   if (!n) throw bad("ID tidak valid (harus angka)");
   const u = new URL(LOOKUP_URL);
@@ -20934,18 +22220,18 @@ async function lookup(id, entity, opt2 = {}) {
   return j.results;
 }
 async function getTrack(req, id, c) {
-  const s = (await lookup(id, null, { country: c })).find((i) => i.wrapperType === "track");
+  const s = (await lookup2(id, null, { country: c })).find((i) => i.wrapperType === "track");
   if (!s) throw notFound2("Track tidak ditemukan");
   return mapSong(req, s);
 }
 async function getAlbum(req, id, c) {
-  const r = await lookup(id, "song", { country: c });
+  const r = await lookup2(id, "song", { country: c });
   const a = r.find((i) => i.wrapperType === "collection");
   if (!a) throw notFound2("Album tidak ditemukan");
   return { ...mapAlbum(req, a), tracks: r.filter((i) => i.wrapperType === "track").map((i) => mapSong(req, i)) };
 }
 async function getArtist(req, id, c, songLimit = 25) {
-  const [albums, songs] = await Promise.all([lookup(id, "album", { country: c }), lookup(id, "song", { country: c, limit: songLimit || 25 })]);
+  const [albums, songs] = await Promise.all([lookup2(id, "album", { country: c }), lookup2(id, "song", { country: c, limit: songLimit || 25 })]);
   const a = albums.find((i) => i.wrapperType === "artist");
   if (!a) throw notFound2("Artist tidak ditemukan");
   return {
@@ -21066,7 +22352,7 @@ var applemusicRoutes = {
 // router/tools/wink.ts
 import crypto10 from "crypto";
 import fs5 from "fs";
-var SOURCE6 = "https://wink.ai/";
+var SOURCE7 = "https://wink.ai/";
 var BASE24 = "https://vesdk.meitu.com";
 var SIGN_ID = "6363893335161044992";
 var WEB_CLIENT_ID = "1189857476";
@@ -21109,13 +22395,13 @@ var ALIASES = {};
 for (const [k, f] of Object.entries(FEATURES)) for (const a of f.aliases || []) ALIASES[a] = k;
 var LEVEL_POLLING = { "v1": 1, "v2": 11, "v3": 13, "v4": 54, "p1": 2, "p2": 12, "p3": 24 };
 var err17 = (status, message) => Object.assign(new Error(message), { status });
-var fail41 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE6, message });
-var send8 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message, source: SOURCE6, result });
+var fail42 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE7, message });
+var send8 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message, source: SOURCE7, result });
 var wrap22 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
-    return fail41(res, Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502), e?.message || "Gagal memproses Wink AI");
+    return fail42(res, Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502), e?.message || "Gagal memproses Wink AI");
   }
 };
 var sleep14 = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21587,7 +22873,7 @@ var NOT_LIVE_REASONS = {
   templatePackage: "the editable template package and draft are only served anonymously for free templates (biz_vip_pay 0); this template is Pro/premium or its premium status is unknown, so the package is not live for it and no package file was fetched",
   searchCreatorByUsername: "username search answers anonymously with an empty user list on both the web and app planes and the profile slug route only accepts the opaque public_id, so creators are reachable by public_id or numeric uid only"
 };
-var fail42 = (code, message, extra = {}) => {
+var fail43 = (code, message, extra = {}) => {
   throw Object.assign(new Error(message), { code, ...extra });
 };
 var prune = (value) => Array.isArray(value) ? value.map(prune) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, prune(item)]).filter(([, item]) => item !== void 0 && item !== null && item !== "" && !(Array.isArray(item) && !item.length))) : value;
@@ -21596,13 +22882,13 @@ var positiveInt = (value) => {
   const parsed = int2(value);
   return parsed > 0 ? parsed : void 0;
 };
-var iso2 = (epoch) => Number(epoch) > 0 ? new Date(Number(epoch) * 1e3).toISOString() : void 0;
+var iso3 = (epoch) => Number(epoch) > 0 ? new Date(Number(epoch) * 1e3).toISOString() : void 0;
 var clamp2 = (value, fallback, min, max) => Math.min(max, Math.max(min, Math.trunc(Number(value)) || fallback));
 var cleanText2 = (value) => typeof value === "string" ? value.trim() || void 0 : void 0;
 var detailUrl = (id) => `${WEB2}/template-detail/${id}`;
 var requireTemplateId = (value) => {
   const id = String(value ?? "").trim();
-  if (!/^\d{10,}$/.test(id)) fail42("CAPCUT_INVALID_INPUT", "template id must be a numeric CapCut template id");
+  if (!/^\d{10,}$/.test(id)) fail43("CAPCUT_INVALID_INPUT", "template id must be a numeric CapCut template id");
   return id;
 };
 var parseBigIds = (text2) => JSON.parse(text2.replace(/"(id|uid|web_uid|template_id|music_id|vid|pageID|pageId|package_id|task_id|asset_id|entry_id|file_id)":(\d{15,})/g, '"$1":"$2"'));
@@ -21611,35 +22897,35 @@ async function request2(url, options2 = {}) {
   try {
     response = await fetch(url, { ...options2, headers: { "user-agent": UA37, ...options2.headers || {} }, signal: AbortSignal.timeout(3e4) });
   } catch (error) {
-    fail42("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
+    fail43("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
   }
-  if (response.status === 429) fail42("CAPCUT_RATE_LIMITED", `${new URL(url).hostname} returned HTTP 429; stop and back off before retrying`);
+  if (response.status === 429) fail43("CAPCUT_RATE_LIMITED", `${new URL(url).hostname} returned HTTP 429; stop and back off before retrying`);
   return response;
 }
 async function getText2(url) {
   const response = await request2(url, { headers: { accept: "text/html" } });
   const text2 = await response.text();
-  if (response.status === 404) fail42("CAPCUT_NOT_FOUND", `${new URL(url).pathname} returned HTTP 404`);
-  if (!response.ok) fail42("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}`);
+  if (response.status === 404) fail43("CAPCUT_NOT_FOUND", `${new URL(url).pathname} returned HTTP 404`);
+  if (!response.ok) fail43("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}`);
   return text2;
 }
 async function postJson2(url, body, headers3 = {}) {
   const response = await request2(url, { method: "POST", headers: { accept: "application/json", "content-type": "application/json", ...headers3 }, body: typeof body === "string" ? body : JSON.stringify(body) });
   const text2 = await response.text();
-  if (!response.ok) fail42("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}: ${text2.slice(0, 120)}`);
+  if (!response.ok) fail43("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}: ${text2.slice(0, 120)}`);
   try {
     return parseBigIds(text2);
   } catch {
-    fail42("CAPCUT_PARSE_ERROR", `${new URL(url).hostname} returned non-JSON`);
+    fail43("CAPCUT_PARSE_ERROR", `${new URL(url).hostname} returned non-JSON`);
   }
 }
 function routerData(html2) {
   const match = html2.match(/id="__MODERN_ROUTER_DATA__"[^>]*>(\{[\s\S]*?\})<\/script>/);
-  if (!match) fail42("CAPCUT_PARSE_ERROR", "CapCut SSR page carried no __MODERN_ROUTER_DATA__ block");
+  if (!match) fail43("CAPCUT_PARSE_ERROR", "CapCut SSR page carried no __MODERN_ROUTER_DATA__ block");
   try {
     return JSON.parse(match[1]);
   } catch {
-    fail42("CAPCUT_PARSE_ERROR", "CapCut SSR router data was not valid JSON");
+    fail43("CAPCUT_PARSE_ERROR", "CapCut SSR router data was not valid JSON");
   }
 }
 var findKey = (value, key) => {
@@ -21672,7 +22958,7 @@ function templateItem(item) {
     coverUrl: cleanText2(item.coverUrl || item.cover_url),
     previewUrl: cleanText2(item.videoUrl || item.video_url),
     previewWatermark: "CapCut logo burned into the public preview video",
-    uploadedAt: iso2(structured.uploadDate || item.createTime || item.create_time),
+    uploadedAt: iso3(structured.uploadDate || item.createTime || item.create_time),
     creatorName: cleanText2(creator.name || item.author?.name)
   });
 }
@@ -21697,7 +22983,7 @@ async function categories() {
 }
 async function categoryTemplates(tag, options2 = {}) {
   const slug = String(tag || "").trim().replace(/^\/+|\/+$/g, "");
-  if (!/^[a-z0-9][a-z0-9/-]*$/i.test(slug)) fail42("CAPCUT_INVALID_INPUT", "category tag must be a CapCut template tag slug such as anniversary");
+  if (!/^[a-z0-9][a-z0-9/-]*$/i.test(slug)) fail43("CAPCUT_INVALID_INPUT", "category tag must be a CapCut template tag slug such as anniversary");
   const page2 = clamp2(options2.page, 1, 1, 1e3);
   const data = routerData(await getText2(`${WEB2}/template/${slug}${page2 > 1 ? `?page=${page2}` : ""}`));
   const resolved = findKey(data, "videoTemplateListResolved");
@@ -21717,7 +23003,7 @@ async function home2() {
 }
 async function kepPost(path6, body) {
   const data = await postJson2(`${WEB2}${path6}?app_id=${WEB_APP_ID}`, body);
-  if (data.status !== void 0 && Number(data.status) !== 1e3) fail42("CAPCUT_API_ERROR", `CapCut KEP ${path6} returned status ${data.status}`);
+  if (data.status !== void 0 && Number(data.status) !== 1e3) fail43("CAPCUT_API_ERROR", `CapCut KEP ${path6} returned status ${data.status}`);
   return data.data || {};
 }
 async function relatedTemplates(templateId) {
@@ -21734,7 +23020,7 @@ async function relatedTemplates(templateId) {
 }
 async function searchTemplates(keyword, options2 = {}) {
   const query2 = cleanText2(keyword);
-  if (!query2) fail42("CAPCUT_INVALID_INPUT", "keyword is required");
+  if (!query2) fail43("CAPCUT_INVALID_INPUT", "keyword is required");
   const regionCode = cleanText2(options2.regionCode) || "US";
   const language = cleanText2(options2.language) || "en";
   const cursor = String(options2.cursor ?? "0");
@@ -21744,7 +23030,7 @@ async function searchTemplates(keyword, options2 = {}) {
     const seedId = seed.videoTemplateList?.videoTemplates?.[0]?.templateId;
     if (seedId) pageId = (await relatedTemplates(seedId)).relatedKeywordPages?.[0]?.pageId;
   }
-  if (!pageId) fail42("CAPCUT_API_ERROR", "CapCut KEP search could not harvest a valid pageID for this keyword");
+  if (!pageId) fail43("CAPCUT_API_ERROR", "CapCut KEP search could not harvest a valid pageID for this keyword");
   const data = await kepPost("/kep/api/getKepTemplateList", {
     appID: WEB_APP_ID,
     pageID: pageId,
@@ -21775,7 +23061,7 @@ async function searchTemplates(keyword, options2 = {}) {
 }
 async function similarTemplates(keyword, options2 = {}) {
   const query2 = cleanText2(keyword);
-  if (!query2) fail42("CAPCUT_INVALID_INPUT", "keyword is required");
+  if (!query2) fail43("CAPCUT_INVALID_INPUT", "keyword is required");
   const data = await postJson2(`${WEB2}/template-detail/api/similar-templates?app_id=${WEB_APP_ID}`, {
     template_id: options2.templateId ? requireTemplateId(options2.templateId) : "",
     region_code: (cleanText2(options2.regionCode) || "us").toLowerCase(),
@@ -21804,16 +23090,16 @@ async function resolveTemplateId(input) {
     const location2 = response.headers.get("location") || "";
     const resolved = location2.match(/template-detail\/(?:[^/?#]+\/)?(\d{10,})/) || location2.match(/[?&]template_id=(\d{10,})/);
     if (resolved) return resolved[1];
-    fail42("CAPCUT_NOT_FOUND", "CapCut share link did not resolve to a template id");
+    fail43("CAPCUT_NOT_FOUND", "CapCut share link did not resolve to a template id");
   }
-  fail42("CAPCUT_INVALID_INPUT", "template id, template-detail URL, or capcut.com/tv2 share link is required");
+  fail43("CAPCUT_INVALID_INPUT", "template id, template-detail URL, or capcut.com/tv2 share link is required");
 }
 async function templateDetail(input) {
   const id = await resolveTemplateId(input);
   const data = routerData(await getText2(detailUrl(id)));
   const detail6 = findKey(data, "templateDetail");
   if (!detail6 || String(detail6.templateId || "") !== id || !cleanText2(detail6.title)) {
-    fail42("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found or is region-locked`);
+    fail43("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found or is region-locked`);
   }
   const recommend2 = findKey(data, "recommendList") || [];
   return prune({
@@ -21837,7 +23123,7 @@ async function templateDetail(input) {
     previewWatermark: "CapCut logo burned into the public preview video",
     capabilities: detail6.capabilityName || [],
     language: cleanText2(detail6.ugcLang),
-    createdAt: iso2(detail6.createTime),
+    createdAt: iso3(detail6.createTime),
     creator: prune({
       name: cleanText2(detail6.author?.name),
       avatarUrl: cleanText2(detail6.author?.avatarUrl),
@@ -21865,7 +23151,7 @@ async function probeFile(url) {
 }
 async function previewDownload(input) {
   const detail6 = await templateDetail(input);
-  if (!detail6.previewUrl) fail42("CAPCUT_NOT_FOUND", `CapCut template ${detail6.id} served no public preview video`);
+  if (!detail6.previewUrl) fail43("CAPCUT_NOT_FOUND", `CapCut template ${detail6.id} served no public preview video`);
   const { contentType, sizeBytes } = await probeFile(detail6.previewUrl);
   return prune({
     id: detail6.id,
@@ -21895,7 +23181,7 @@ function webSignHeaders(path6) {
 }
 async function signedPostRaw(host, path6, body, headers3 = {}) {
   const data = await postJson2(`${host}${path6}`, body, { ...webSignHeaders(path6), ...headers3 });
-  if (String(data.ret) !== "0") fail42("CAPCUT_API_ERROR", `CapCut ${path6} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
+  if (String(data.ret) !== "0") fail43("CAPCUT_API_ERROR", `CapCut ${path6} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
   return data;
 }
 async function signedPost(host, path6, body, headers3 = {}) {
@@ -21922,11 +23208,11 @@ async function ccWebTemplate(id) {
       lastError = error;
     }
   }
-  fail42("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found on the cc_web plane (${lastError?.message || "no response"})`);
+  fail43("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found on the cc_web plane (${lastError?.message || "no response"})`);
 }
 function assertFreeTemplate(item, feature) {
   if (item?.biz_vip_pay !== 0 && item?.biz_vip_pay !== "0") {
-    fail42("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
   }
   return item;
 }
@@ -21935,7 +23221,7 @@ async function freeTemplate(id, feature) {
 }
 function assertFeedFreeTemplate(item, feature) {
   if (!item || "biz_vip_pay" in item && item.biz_vip_pay !== 0 && item.biz_vip_pay !== "0") {
-    fail42("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
   }
   let needPurchase;
   try {
@@ -21944,7 +23230,7 @@ function assertFeedFreeTemplate(item, feature) {
     needPurchase = void 0;
   }
   if (needPurchase !== false) {
-    fail42("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item.biz_vip_pay, needPurchase });
+    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item.biz_vip_pay, needPurchase });
   }
   return item;
 }
@@ -21955,7 +23241,7 @@ async function downloadTemplateNoWatermark(input) {
   const item = assertFeedFreeTemplate((data.templates || []).find((entry) => String(entry.id) === id), "downloadTemplateNoWatermark");
   await freeTemplate(id, "downloadTemplateNoWatermark");
   const originUrl = cleanText2(item.origin_video_info?.video_url);
-  if (!originUrl) fail42("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no clean origin video anonymously`);
+  if (!originUrl) fail43("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no clean origin video anonymously`);
   const { contentType, sizeBytes } = await probeFile(originUrl);
   return prune({
     id,
@@ -22000,7 +23286,7 @@ async function templatePackage(input, options2 = {}) {
   const id = await resolveTemplateId(input);
   const free = assertFreeTemplate(await freeTemplate(id, "templatePackage"), "templatePackage");
   const packageUrl = cleanText2(free.template_url);
-  if (!packageUrl) fail42("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no editable template package anonymously`);
+  if (!packageUrl) fail43("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no editable template package anonymously`);
   const { contentType, sizeBytes } = await probeFile(packageUrl);
   const draft = free.draft_parse_info || {};
   return prune({
@@ -22046,9 +23332,9 @@ async function templatePackage(input, options2 = {}) {
 }
 async function transferId(uid) {
   const value = String(uid ?? "").trim();
-  if (!/^\d{10,}$/.test(value)) fail42("CAPCUT_INVALID_INPUT", "uid must be a numeric CapCut creator uid");
+  if (!/^\d{10,}$/.test(value)) fail43("CAPCUT_INVALID_INPUT", "uid must be a numeric CapCut creator uid");
   const data = await editPost("/lv/v1/web/transfer_id", { uid: value });
-  if (!data.public_id) fail42("CAPCUT_NOT_FOUND", `CapCut uid ${value} did not resolve to a public_id`);
+  if (!data.public_id) fail43("CAPCUT_NOT_FOUND", `CapCut uid ${value} did not resolve to a public_id`);
   return prune({ uid: value, publicId: data.public_id, profileUrl: `${WEB2}/profile/${data.public_id}` });
 }
 function creatorRef(input) {
@@ -22057,12 +23343,12 @@ function creatorRef(input) {
   if (inUrl) return { public_id: inUrl[1] };
   if (/^\d{10,}$/.test(value)) return { uid: value };
   if (/^[A-Za-z0-9_-]{20,}$/.test(value)) return { public_id: value };
-  fail42("CAPCUT_INVALID_INPUT", "creator public_id, numeric uid, or capcut.com/profile URL is required; username lookup is not live");
+  fail43("CAPCUT_INVALID_INPUT", "creator public_id, numeric uid, or capcut.com/profile URL is required; username lookup is not live");
 }
 async function creatorProfile(input) {
   const ref = creatorRef(input);
   const data = await editPost("/lv/v1/web/homepage/profile", ref);
-  if (!data.public_id && !data.uid) fail42("CAPCUT_NOT_FOUND", "CapCut creator was not found");
+  if (!data.public_id && !data.uid) fail43("CAPCUT_NOT_FOUND", "CapCut creator was not found");
   return prune({
     uid: data.uid ? String(data.uid) : void 0,
     publicId: data.public_id,
@@ -22083,7 +23369,7 @@ async function resolveUid(input) {
   const ref = creatorRef(input);
   if (ref.uid) return ref.uid;
   const profile = await creatorProfile(input);
-  if (!profile.uid) fail42("CAPCUT_NOT_FOUND", "CapCut creator public_id did not resolve to a numeric uid");
+  if (!profile.uid) fail43("CAPCUT_NOT_FOUND", "CapCut creator public_id did not resolve to a numeric uid");
   return profile.uid;
 }
 var creatorSummary = (user2) => prune({
@@ -22101,7 +23387,7 @@ async function followerCounts(input) {
   const uid = await resolveUid(input);
   const data = await feedPost("/lv/v1/homepage/profile", `{"uid":${uid}}`);
   const user2 = data.user || {};
-  if (!user2.uid) fail42("CAPCUT_NOT_FOUND", `CapCut creator uid ${uid} was not found on the app profile plane`);
+  if (!user2.uid) fail43("CAPCUT_NOT_FOUND", `CapCut creator uid ${uid} was not found on the app profile plane`);
   const statistics = data.user_statistics || {};
   return prune({
     ...creatorSummary(user2),
@@ -22122,7 +23408,7 @@ async function followerCounts(input) {
 async function relationList(kind, input, options2 = {}) {
   const uid = await resolveUid(input);
   const cursor = String(options2.cursor ?? "0").trim();
-  if (!/^\d+$/.test(cursor)) fail42("CAPCUT_INVALID_INPUT", "cursor must be a non-negative integer cursor from the previous page");
+  if (!/^\d+$/.test(cursor)) fail43("CAPCUT_INVALID_INPUT", "cursor must be a non-negative integer cursor from the previous page");
   const count = clamp2(options2.count, 20, 1, 20);
   const data = await feedPost(`/lv/v1/relation/${kind}_list`, `{"uid":${uid},"count":${count},"cursor":${cursor}}`);
   const users = (data.relation_list || []).map((entry) => creatorSummary(entry.user || entry));
@@ -22162,7 +23448,7 @@ async function creatorTemplates(input, options2 = {}) {
     playCount: int2(item.play_amount),
     durationMs: int2(item.duration),
     slotCount: int2(item.fragment_count),
-    createdAt: iso2(item.create_time)
+    createdAt: iso3(item.create_time)
   }));
   const author = data.templates?.[0]?.author || {};
   return prune({
@@ -22191,7 +23477,7 @@ async function creatorShowcase(input, options2 = {}) {
   const showcase = (data.show_case_list || []).map((item) => prune({
     id: String(item.file_id || item.id || "") || void 0,
     title: cleanText2(item.title || item.name),
-    createdAt: iso2(item.create_time)
+    createdAt: iso3(item.create_time)
   }));
   return prune({
     hasMore: data.has_more,
@@ -22234,7 +23520,7 @@ async function stalkCreator(input, options2 = {}) {
 }
 
 // router/download/capcut_ayaka.ts
-var SOURCE7 = "https://www.capcut.com/";
+var SOURCE8 = "https://www.capcut.com/";
 var CODE = {
   CAPCUT_INVALID_INPUT: 400,
   CAPCUT_NOT_FOUND: 404,
@@ -22248,14 +23534,14 @@ var MSG = {
   CAPCUT_NOT_LIVE: "Template ini Pro / premium, jadi download tanpa watermark & paket template tidak tersedia. Gunakan /download/capcut-preview (dengan watermark).",
   CAPCUT_RATE_LIMITED: "CapCut membatasi permintaan (HTTP 429), coba lagi beberapa saat lagi."
 };
-var fail43 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE7, message });
-var send9 = (res, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: "Sukses", source: SOURCE7, result });
+var fail44 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE8, message });
+var send9 = (res, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: "Sukses", source: SOURCE8, result });
 var bad2 = (message) => Object.assign(new Error(message), { code: "CAPCUT_INVALID_INPUT" });
 var MEDIA_KEY = /(cover|preview|origin|package|avatar|download|play)Url$/i;
 function proxied(req, v, key = "") {
   if (Array.isArray(v)) return v.map((x) => proxied(req, x, key));
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, proxied(req, x, k)]));
-  if (typeof v === "string" && MEDIA_KEY.test(key) && /^https?:\/\//i.test(v)) return proxy(req, v, SOURCE7);
+  if (typeof v === "string" && MEDIA_KEY.test(key) && /^https?:\/\//i.test(v)) return proxy(req, v, SOURCE8);
   return v;
 }
 function clean4(v) {
@@ -22268,7 +23554,7 @@ var wrap23 = (fn) => async (req, res) => {
     return send9(res, proxied(req, clean4(await fn(req))));
   } catch (e) {
     const code = CODE[e?.code] || (e?.name === "TimeoutError" ? 504 : 500);
-    return fail43(res, code, MSG[e?.code] || e?.message || "Gagal mengambil data CapCut");
+    return fail44(res, code, MSG[e?.code] || e?.message || "Gagal mengambil data CapCut");
   }
 };
 var need11 = (req, label, ...names) => {
@@ -22316,7 +23602,7 @@ var capcutSearchRoutes = {
 var capcutStalkRoutes = { "capcut": stalk3, "capcut-followers": followers, "capcut-following": following };
 
 // router/tools/uploader.ts
-var SOURCE8 = "https://uploader.chalxz.my.id/";
+var SOURCE9 = "https://uploader.chalxz.my.id/";
 var UPLOAD_URL = "https://uploader.chalxz.my.id/api/upload";
 var MAX_FILES = 20;
 var MAX_TOTAL = 48 * 1024 * 1024;
@@ -22352,14 +23638,14 @@ var MIME3 = {
 };
 var EXT = Object.fromEntries(Object.entries(MIME3).reverse().map(([e, m]) => [m, e]));
 var err18 = (status, message) => Object.assign(new Error(message), { status });
-var fail44 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE8, message });
-var ok10 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE8, message, result });
+var fail45 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message });
+var ok10 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message, result });
 var wrap24 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502);
-    return fail44(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
+    return fail45(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
   }
 };
 var formatBytes = (b) => {
@@ -22488,7 +23774,7 @@ var uploader = wrap24(async (req, res) => {
     uploadedAt: f.uploadedAt,
     url: https(f.url),
     downloadUrl: https(f.downloadUrl),
-    proxyUrl: proxy(req, https(f.downloadUrl), SOURCE8, f.originalName)
+    proxyUrl: proxy(req, https(f.downloadUrl), SOURCE9, f.originalName)
   }));
   const totalBytes = items.reduce((a, it) => a + it.buffer.length, 0);
   return ok10(res, `${files.length} file berhasil diupload`, { totalFiles: files.length, totalBytes, totalSize: formatBytes(totalBytes), files });
@@ -22496,18 +23782,18 @@ var uploader = wrap24(async (req, res) => {
 
 // router/tools/uploader-chalxz.ts
 var BASE25 = String(process.env.CHALXZ_BASE_URL || "https://uploader.chalxz.my.id").replace(/\/+$/, "");
-var SOURCE9 = BASE25 + "/";
+var SOURCE10 = BASE25 + "/";
 var UA38 = "AyakaSync/1.0 (+https://ayakasync.biz.id)";
 var HARD_MAX_MB = 50;
 var err19 = (status, message) => Object.assign(new Error(message), { status });
-var fail45 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message });
-var ok11 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message, result });
+var fail46 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message });
+var ok11 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message, result });
 var wrap25 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502);
-    return fail45(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
+    return fail46(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
   }
 };
 async function getJson4(url, init = {}, ms = 2e4) {
@@ -22585,7 +23871,7 @@ var uploaderChalxz = wrap25(async (req, res) => {
   const files = [];
   for (const it of items) {
     const f = await uploadChalxz(it);
-    files.push({ ...f, proxyUrl: proxy(req, f.url, SOURCE9, f.name) });
+    files.push({ ...f, proxyUrl: proxy(req, f.url, SOURCE10, f.name) });
   }
   const totalBytes = items.reduce((a, it) => a + it.buffer.length, 0);
   const cfg = await config();
@@ -22603,21 +23889,21 @@ var uploaderChalxzRoutes = { "uploader-chalxz": uploaderChalxz, "uploader": uplo
 // router/tools/scanly.ts
 import fs6 from "fs";
 import path5 from "path";
-var SOURCE10 = "https://scanly.co/nsfw-scanner";
+var SOURCE11 = "https://scanly.co/nsfw-scanner";
 var MODEL_URL = "https://scanly.co/assets/models/nsfwjs/";
 var MAX_BYTES2 = 15 * 1024 * 1024;
 var MAX_SIDE3 = 2048;
 var SIZE = 224;
 var CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"];
 var err20 = (status, message) => Object.assign(new Error(message), { status });
-var fail46 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message });
-var ok12 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message, result });
+var fail47 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE11, message });
+var ok12 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE11, message, result });
 var wrap26 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 500);
-    return fail46(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
+    return fail47(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
   }
 };
 var formatBytes2 = (b) => {
@@ -22770,7 +24056,7 @@ async function scan(input) {
   const s = Object.fromEntries(CLASSES.map((c, i) => [c.toLowerCase(), probs[i]]));
   const explicit = s.porn + s.hentai;
   const verdict = explicit > 0.3 ? "Explicit" : s.sexy > 0.3 ? "Suggestive" : "Safe";
-  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const pct2 = (v) => `${(v * 100).toFixed(1)}%`;
   const fmtName = format === "jpeg" ? "jpeg" : format;
   const result = {
     mode: input.mode,
@@ -22787,7 +24073,7 @@ async function scan(input) {
     riskScore: Math.min(100, Math.max(0, Math.round(explicit * 100))),
     dominantClass: predictions[0].className,
     dominantProbability: predictions[0].probability,
-    percentages: { neutral: pct(s.neutral), drawing: pct(s.drawing), sexy: pct(s.sexy), hentai: pct(s.hentai), porn: pct(s.porn) },
+    percentages: { neutral: pct2(s.neutral), drawing: pct2(s.drawing), sexy: pct2(s.sexy), hentai: pct2(s.hentai), porn: pct2(s.porn) },
     scores: { neutral: s.neutral, drawing: s.drawing, sexy: s.sexy, hentai: s.hentai, porn: s.porn },
     predictions
   };
@@ -24306,7 +25592,7 @@ var ipwho = wrap(async (req, res) => {
     utc: data.timezone?.utc || null
   }, "Info IP");
 });
-var lookup2 = wrap(async (req, res) => {
+var lookup3 = wrap(async (req, res) => {
   const domain = need13(req, "domain", "q", "url").replace(/^(https?:\/\/)?(www\.)?/i, "").split(/[/?#]/)[0].toLowerCase();
   if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,}$/i.test(domain)) throw bad("Domain tidak valid, contoh: google.com");
   const TYPES = ["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA"];
@@ -24758,7 +26044,7 @@ var toolsV3Routes = {
   "hitungwrmlbb-v3": hitungwrmlbb,
   "nikparser-v3": nikparser,
   "ipwho-v3": ipwho,
-  "lookup-v3": lookup2,
+  "lookup-v3": lookup3,
   "getpaste-v3": getpaste,
   "txt2qr-v3": txt2qr,
   "cekidch-v3": cekidch,
@@ -24846,6 +26132,7 @@ var routers = {
   ...prefixed("stalker", galaxyArenaRoutes),
   ...prefixed("stalker", linktreeRoutes),
   ...prefixed("stalker", tiktokV2Routes),
+  ...prefixed("stalker", mlbbStalkRoutes),
   ...prefixed("search", ebookRoutes),
   ...prefixed("search", applemusicRoutes),
   ...prefixed("tools", winkRoutes),

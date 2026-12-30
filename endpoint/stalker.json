@@ -176,6 +176,96 @@
         }
     },
     {
+        "name": "MLBB Stalk",
+        "endpoint": "/api/v1/stalker/mlbb",
+        "filename": "mlbb",
+        "method": "GET",
+        "params": [
+            {
+                "name": "id",
+                "required": true,
+                "description": "User ID (role ID) Mobile Legends, bisa juga format 1114917746 (13486)",
+                "example": "1114917746"
+            },
+            {
+                "name": "zone",
+                "required": false,
+                "description": "Zone ID / server (wajib bila tidak ditulis di parameter id)",
+                "example": "13486"
+            }
+        ],
+        "response": "json",
+        "description": "Stalk akun Mobile Legends: Bang Bang lewat server game resmi Moonton: profil, rank, lokasi, followers, statistik per mode, 10 hero terbanyak, dan match terakhir. Scraper by zeprhx.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "role_id": 1114917746,
+            "zone_id": 13486,
+            "name": "Outrageous Dominance",
+            "level": 57,
+            "rank": "Grandmaster V",
+            "rank_level": 47,
+            "country": "ID",
+            "location": "Indonesia, Kalimantan Tengah",
+            "followers": 468,
+            "following": 58,
+            "likes": 780,
+            "hero_count": 58,
+            "skin_count": 83,
+            "total_matches": 1382,
+            "stats": {
+                "total_matches": 1382,
+                "wins": 726,
+                "losses": 656,
+                "win_rate": 52.53,
+                "season_highest_rank": "Grandmaster V",
+                "mvp": 137,
+                "kills": {
+                    "double": 478,
+                    "triple": 101,
+                    "quadra": 23,
+                    "penta": 3,
+                    "savage": 197
+                },
+                "modes": [
+                    {
+                        "mode_id": 2,
+                        "mode": "Ranked",
+                        "matches": 786,
+                        "wins": 446,
+                        "win_rate": 56.74,
+                        "mvp": 113,
+                        "avg_kda": 3.84
+                    }
+                ],
+                "top_heroes": [
+                    {
+                        "hero_id": 7,
+                        "hero": "Alucard",
+                        "matches": 149,
+                        "wins": 83,
+                        "win_rate": 55.7
+                    }
+                ],
+                "recent_matches": [
+                    {
+                        "battle_id": "629218968398802210",
+                        "mode": "Ranked",
+                        "result": "Menang",
+                        "hero": "Granger",
+                        "kda": "4/4/7",
+                        "gold": 7312,
+                        "hero_damage": 25642,
+                        "tower_damage": 2022,
+                        "duration_sec": 744,
+                        "played_at": "2026-01-03T15:09:39.000Z"
+                    }
+                ]
+            },
+            "scraper": "zeprhx"
+        }
+    },
+    {
         "name": "Stalk NPM Package",
         "endpoint": "/api/v1/stalker/npm",
         "filename": "extra",
