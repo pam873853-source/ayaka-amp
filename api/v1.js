@@ -9,6 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { sendMagicLink, verifyAndApply, bulkGenerate, PRODUCTS } from './_lib/am.js';
 import { getMaintenance } from './_lib/guard.js';
+import { stockCounts, claimStock, STOCK_MAX_CLAIM } from './_lib/amstock.js';
 import { apiAccess, orderPrefixOf, getSession, ORDER_PREFIX_RE } from './_lib/account.js';
 // Ayaka Motion Rest Api: router dari folder /router (hasil build: npm run build:routers)
 import { routers as REST_ROUTERS, routePlans as ROUTE_PLANS, routeVersions as ROUTE_VERSIONS, routeAliases as ROUTE_ALIASES } from './_lib/routers.js';
@@ -136,7 +137,7 @@ function blocked(res, acc, email) {
 // - Alight Motion (magic-link, activate, bulk)
 // - Kategori REST: ai, maker, sticker, stalker, amfinder
 // - React Channel WhatsApp v3 & v4 (tools/reactch-v3, tools/reactch-v4)
-const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk', 'tools/reactch-v3', 'tools/reactch-v4'];
+const PRO_ROUTES = ['am/send', 'am/verif', 'am/bulk', 'am/bulk-stock', 'magic-link', 'send-magic-link', 'activate', 'verify', 'bulk', 'tools/reactch-v3', 'tools/reactch-v4'];
 const PRO_FOLDERS = ['ai', 'maker', 'sticker', 'stalker', 'amfinder', 'canvas'];
 export const isProRoute = (route) => PRO_ROUTES.includes(route) || PRO_FOLDERS.includes(String(route).split('/')[0]) || !!ROUTE_PLANS?.[route];
 // Tingkatan plan per endpoint (Tools V3): pro = Pro/Enterprise/Max/Ultimate, max = Max & Ultimate, ultimate = Ultimate saja
@@ -160,7 +161,7 @@ function requirePro(key, res) {
 
 // ---------- Statistik request (per menit) ----------
 const CORE_ENDPOINTS = ['status', 'keys', 'me', 'keys/revoke', 'keys/set'];
-const AM_ENDPOINTS = ['am/send', 'am/verif', 'am/bulk'];
+const AM_ENDPOINTS = ['am/send', 'am/verif', 'am/bulk', 'am/stock', 'am/bulk-stock'];
 async function recordRequest(route) {
     const bucket = Math.floor(Date.now() / 60000) * 60000;
     const r = String(route || 'status').slice(0, 80);
@@ -294,7 +295,7 @@ export default async function handler(req, res) {
                 name: 'Ayaka Sync API', version: VERSION,
                 base_url: 'https://ayakasync.biz.id/api/v1',
                 auth: ['X-API-Key: amk_xxx', 'Authorization: Bearer amk_xxx'],
-                endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'GET /am/verif', 'POST /am/bulk', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
+                endpoints: ['GET /health', 'GET /stats', 'POST /keys', 'GET /me', 'POST /am/send', 'GET /am/verif', 'POST /am/bulk', 'GET /am/stock', 'GET|POST /am/bulk-stock', 'POST /keys/revoke', 'POST /keys/set', ...Object.keys(REST_ROUTERS).map(r => 'GET /' + r)],
                 server_time: new Date().toISOString()
             }
         });
@@ -444,6 +445,29 @@ export default async function handler(req, res) {
                     message: 'Aktivasi premium berhasil',
                     result: { email: r.email, package: productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium', product_id: productId, order_id: r.orderId, time_ms: Date.now() - t0 }
                 });
+            }
+            case 'am/stock': {
+                // Info stok akun premium (diisi manual admin) untuk Bulk Akun
+                const c = await stockCounts(sql);
+                return send(res, 200, { message: c.available ? `Stok akun premium tersedia ${c.available}` : 'Stok akun premium sedang habis',
+                    result: { available: c.available, max_per_request: STOCK_MAX_CLAIM, next: 'GET /api/v1/am/bulk-stock?jumlah=1', time_ms: Date.now() - t0 } });
+            }
+            case 'am/bulk-stock': {
+                // Ambil akun premium dari stok admin. Limit akun pemilik API key dipotong sesuai jumlah akun yang didapat.
+                if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'Gunakan method GET atau POST');
+                const b = { ...(req.query || {}), ...(req.method === 'POST' ? getBody(req) : {}) };
+                const qty = b.jumlah ?? b.amount ?? b.qty ?? b.count ?? 1;
+                const owner = String(key.owner_email || '').toLowerCase();
+                const u = key.access?.user || (await sql`SELECT * FROM users WHERE lower(email) = ${owner} ORDER BY updated_at DESC LIMIT 1`)[0];
+                if (!u) return fail(res, 403, `Akun website untuk ${owner} belum terdaftar. Login dulu di https://ayakasync.biz.id`);
+                try {
+                    const r = await claimStock(sql, u, qty, 'api');
+                    return send(res, 200, { message: `Berhasil mengambil ${r.received} akun premium dari stok`,
+                        result: { accounts: r.accounts, requested: r.requested, received: r.received, limit_used: r.limit_used, remaining_limit: r.user?.remainingLimit ?? r.user?.remaining_limit ?? null, stock_left: r.stock_left, owner, time_ms: Date.now() - t0 } });
+                } catch (e) {
+                    if ([400, 401, 403, 409].includes(e.code)) return fail(res, e.code, e.message, { result: e.extra || null });
+                    throw e;
+                }
             }
             case 'am/bulk':
             case 'bulk': {

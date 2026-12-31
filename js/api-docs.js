@@ -70,12 +70,31 @@ const ENDPOINTS = [
     },
     {
         id: 'bulk', group: 'am', plan: 'PRO', method: 'POST', path: '/am/bulk', auth: true,
-        title: 'Bulk akun generator', desc: 'Generate akun Alight Motion Premium massal berdasarkan Order ID.',
+        title: 'Bulk akun (Order ID)', desc: 'Generate akun Alight Motion Premium massal berdasarkan Order ID pesanan.',
         params: [['orderId', 'string', 'wajib', 'Order ID pesanan bulk']],
         body: { orderId: 'ORDER-123' },
         sample: {
             status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Bulk akun berhasil dibuat',
             result: { result: [{ email: 'user1@mail.com', password: '••••••' }] }, time_ms: 1530
+        }
+    },
+    {
+        id: 'am-stock', group: 'am', plan: 'FREE', method: 'GET', path: '/am/stock', auth: true,
+        title: 'Cek stok akun premium', desc: 'Lihat jumlah akun Alight Motion Premium yang tersedia di stok admin (dipakai Bulk Akun).',
+        params: [],
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Stok akun premium tersedia 25',
+            result: { available: 25, max_per_request: 10, next: 'GET /api/v1/am/bulk-stock?jumlah=1', time_ms: 41 }
+        }
+    },
+    {
+        id: 'am-bulk-stock', group: 'am', plan: 'PRO', method: 'GET', path: '/am/bulk-stock', auth: true,
+        title: 'Bulk akun premium (stok admin)', desc: 'Ambil 1-10 akun Alight Motion Premium siap pakai dari stok yang diisi admin, sama seperti menu Bulk Akun di sidebar. 1 akun = 1 limit akun pemilik API key; limit hanya dipotong sesuai akun yang didapat. Bisa juga POST JSON { jumlah }.',
+        params: [['jumlah', 'number', 'opsional', 'Jumlah akun 1-10 (default 1)']],
+        body: { jumlah: 2 },
+        sample: {
+            status: true, code: 200, creator: CREATOR, channel: CHANNEL, message: 'Berhasil mengambil 2 akun premium dari stok',
+            result: { accounts: [{ id: 12, email: 'akun1@gmail.com', password: '••••••', package: '1 Tahun Premium', note: null, claimed_at: '2027-01-01T03:00:00.000Z' }, { id: 13, email: 'akun2@gmail.com', password: '••••••', package: '1 Tahun Premium', note: null, claimed_at: '2027-01-01T03:00:00.000Z' }], requested: 2, received: 2, limit_used: 2, remaining_limit: 98, stock_left: 23, owner: 'kamu@gmail.com', time_ms: 220 }
         }
     },
     {

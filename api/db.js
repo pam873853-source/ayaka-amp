@@ -2,6 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import { ensureSiteTables, getMaintenance, setMaintenance, registerUniqueVisitor, getTotalVisits, getStat, isHuman, turnstileEnabled, verifyTurnstileToken } from './_lib/guard.js';
 import crypto from 'node:crypto';
 import { fluxpayEnabled, createQrisCharge, getTransaction, cancelTransaction, mapStatus } from './_lib/fluxpay.js';
+import { stockCounts, addStock, listStock, deleteStock, releaseStock, myStock, claimStock, stockPub, STOCK_MAX_CLAIM } from './_lib/amstock.js';
 import { ensureAccountTables, authWithPassword, me, logout, mySessions, revokeSession, consumeLimit, myBills, getSession, applyPlan, publicUser, sweepExpired, PLAN_DEF, updateProfile, getAvatar, claimStarter, claimPaidOrders, sweepIdleFree } from './_lib/account.js';
 
 const sql = process.env.NEON_DATABASE_URL ? neon(process.env.NEON_DATABASE_URL) : null;
@@ -838,6 +839,50 @@ export default async function handler(req, res) {
                 const pu = publicUser(applied.user);
                 return res.status(200).json({ success: true, order: { ...o, limit: pu.remainingLimit }, user: pu, addon: !!applied.addon,
                     invoiceId: applied.invoiceId, renewing: applied.renewing, periodStart: applied.periodStart, periodEnd: applied.periodEnd });
+            }
+            // ---------- STOK AKUN ALIGHT MOTION PREMIUM (Bulk Akun) ----------
+            case 'adminAmStockAdd': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                try { const r = await addStock(sql, data.text, data.package); return res.status(200).json({ success: true, ...r, counts: await stockCounts(sql) }); }
+                catch (e) { return res.status(e.code === 400 ? 400 : 500).json({ success: false, error: e.message }); }
+            }
+            case 'adminAmStockList': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                res.setHeader('Cache-Control', 'no-store');
+                const rows = await listStock(sql, { status: data.status, q: data.q, limit: data.limit });
+                return res.status(200).json({ success: true, rows, counts: await stockCounts(sql) });
+            }
+            case 'adminAmStockDelete': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const deleted = await deleteStock(sql, { ids: data.ids, mode: data.mode });
+                return res.status(200).json({ success: true, deleted, counts: await stockCounts(sql) });
+            }
+            case 'adminAmStockRelease': {
+                if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });
+                const released = await releaseStock(sql, data.ids);
+                return res.status(200).json({ success: true, released, counts: await stockCounts(sql) });
+            }
+            case 'amStockInfo': {
+                res.setHeader('Cache-Control', 'no-store');
+                const c = await stockCounts(sql);
+                return res.status(200).json({ success: true, available: c.available, max_per_claim: STOCK_MAX_CLAIM });
+            }
+            case 'amStockClaim': {
+                const s = await getSession(sql, req);
+                if (!s || s.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                try {
+                    const r = await claimStock(sql, s.user, data.amount, 'web');
+                    return res.status(200).json({ success: true, ...r });
+                } catch (e) {
+                    return res.status([400, 401, 403, 409].includes(e.code) ? e.code : 500).json({ success: false, error: e.message, ...(e.extra || {}) });
+                }
+            }
+            case 'amStockMine': {
+                res.setHeader('Cache-Control', 'no-store');
+                const s = await getSession(sql, req);
+                if (!s || s.ended) return res.status(401).json({ success: false, loggedIn: false, error: 'Sesi login berakhir. Silakan login lagi.' });
+                const rows = await myStock(sql, s.user.email, data.limit);
+                return res.status(200).json({ success: true, rows: rows.map(stockPub) });
             }
             case 'adminListOrders': {
                 if (!isAdmin(data)) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });

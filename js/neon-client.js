@@ -49,6 +49,15 @@ export class NeonClient {
     async adminListOrders(cred) { return (await orderCall('adminListOrders', cred)).rows || []; }
     async adminSetOrderStatus(cred, orderId, status) { return (await orderCall('adminSetOrderStatus', { ...cred, orderId, status })).order; }
 
+    // Stok akun Alight Motion Premium (Bulk Akun)
+    async amStockInfo() { return orderCall('amStockInfo'); }
+    async amStockClaim(amount) { return orderCall('amStockClaim', { amount }); }
+    async amStockMine(limit = 50) { return (await orderCall('amStockMine', { limit })).rows || []; }
+    async adminAmStockAdd(cred, text, pkg) { return orderCall('adminAmStockAdd', { ...cred, text, package: pkg }); }
+    async adminAmStockList(cred, opts = {}) { return orderCall('adminAmStockList', { ...cred, ...opts }); }
+    async adminAmStockDelete(cred, opts = {}) { return orderCall('adminAmStockDelete', { ...cred, ...opts }); }
+    async adminAmStockRelease(cred, ids) { return orderCall('adminAmStockRelease', { ...cred, ids }); }
+
     isConfigured() { return true; }
 
     // Site status / maintenance / total pengunjung

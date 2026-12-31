@@ -783,7 +783,7 @@
         <section class="neo-card p-5 space-y-1.5">
             <span class="text-[10px] font-black tracking-widest bg-zinc-900 px-2 py-0.5 border border-black rounded uppercase">Endpoint</span>
             <h2 class="text-xl font-black pt-1">REST API Ayaka Sync</h2>
-            <p class="text-[11px] font-semibold text-gray-500">Endpoint send, verif &amp; bulk khusus Plan Pro; lainnya bisa dipakai akun Free. Lihat contoh kode cURL, JavaScript, Python, PHP, Node.js & Go, lalu uji langsung ke server.</p>
+            <p class="text-[11px] font-semibold text-gray-500">Endpoint send, verif, bulk &amp; bulk-stock khusus Plan Pro; lainnya bisa dipakai akun Free. Lihat contoh kode cURL, JavaScript, Python, PHP, Node.js & Go, lalu uji langsung ke server.</p>
             <div class="flex flex-wrap gap-1.5 pt-2">
                 <a href="#doc-endpoints" class="doc-chip">Endpoints</a>
                 <a href="#doc-api" class="doc-chip">Base URL</a>
@@ -910,11 +910,11 @@
     <main id="view-bulk" class="space-y-4 flex-1 hidden transition-all pt-2">
         <section class="neo-card p-4 space-y-1 bg-white">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 px-2 py-0.5 border border-black rounded">BULK GENERATOR</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-300 px-2 py-0.5 border border-black rounded">BULK AKUN</span>
                 <span id="bulk-access-badge" class="text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-red-300">TERKUNCI (FREE)</span>
             </div>
             <h1 class="text-xl font-black mt-1">Bulk Akun Premium</h1>
-            <p class="text-xs font-semibold text-gray-600">Generate akun Alight Motion Premium otomatis menggunakan Order ID khusus member Plan Pro & Enterprise.</p>
+            <p class="text-xs font-semibold text-gray-600">Ambil akun Alight Motion Premium siap pakai dari stok admin. Khusus member Plan Pro, Enterprise, Max & Ultimate.</p>
         </section>
         <section id="bulk-locked-box" class="neo-card-yellow p-5 space-y-3 text-center">
             <div class="w-12 h-12 mx-auto rounded-full bg-white border-2 border-black flex items-center justify-center text-xl shadow-[2px_2px_0px_#000]"><i class="fa-solid fa-lock text-lg"></i></div>
@@ -928,23 +928,39 @@
         </section>
         <section id="bulk-unlocked-box" class="neo-card p-5 space-y-4 bg-white hidden">
             <div class="flex items-center justify-between border-b-2 border-black pb-2">
-                <span class="text-[10px] font-black uppercase text-gray-500">API ENDPOINT BULK CUSTOM</span>
+                <span class="text-[10px] font-black uppercase text-gray-500">STOK AKUN PREMIUM</span>
                 <span class="text-[10px] font-black text-emerald-600 font-mono" id="bulk-limit-info">Sisa Limit: 100</span>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Stok tersedia</span><span id="bulk-stock-count" class="font-mono text-lg font-black">-</span></div>
+                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Maks per ambil</span><span id="bulk-stock-max" class="font-mono text-lg font-black">10</span></div>
+            </div>
             <div>
-                <label class="block text-xs font-black uppercase mb-1">Order ID Google Play (GPA)</label>
-                <input type="text" id="bulk-order-id" value="GPA.4576-3245-7865-87609" placeholder="Contoh: GPA.4576-3245-7865-87609" class="w-full neo-input px-3.5 py-3 text-xs font-mono">
+                <label for="bulk-qty" class="block text-xs font-black uppercase mb-1">Jumlah akun</label>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="bulkQtyStep(-1)" class="neo-btn w-11 h-11 text-sm shrink-0" aria-label="Kurangi"><i class="fa-solid fa-minus"></i></button>
+                    <input type="number" id="bulk-qty" value="1" min="1" max="10" inputmode="numeric" class="w-full neo-input px-3.5 py-3 text-sm font-mono text-center">
+                    <button type="button" onclick="bulkQtyStep(1)" class="neo-btn w-11 h-11 text-sm shrink-0" aria-label="Tambah"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <p class="text-[10px] font-semibold text-gray-500 mt-1.5">1 akun = 1 limit. Akun diambil dari stok yang diisi admin, dan tersimpan di "Akun Saya" di bawah.</p>
             </div>
             <button type="button" onclick="handleGenerateBulkAccount()" id="btn-generate-bulk" class="w-full neo-btn-yellow py-3.5 text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Bulk Akun Sekarang
+                <i class="fa-solid fa-box-open"></i> Ambil Akun Premium
             </button>
         </section>
         <section id="bulk-results-section" class="space-y-2.5 hidden">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-300 px-2 py-0.5 border border-black rounded">HASIL GENERATE AKUN</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-300 px-2 py-0.5 border border-black rounded">AKUN DIDAPAT</span>
                 <span id="bulk-runtime-badge" class="text-[10px] font-mono font-bold text-gray-600">0ms</span>
             </div>
             <div id="bulk-results-list" class="space-y-2.5"></div>
+        </section>
+        <section id="bulk-mine-section" class="neo-card p-4 bg-white space-y-2.5 hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-black">Akun Saya</span>
+                <button type="button" onclick="loadMyStockAccounts()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+            </div>
+            <div id="bulk-mine-list" class="space-y-2"><p class="text-[11px] font-semibold text-gray-500">Belum ada akun yang diambil.</p></div>
         </section>
     </main>
 
@@ -1564,6 +1580,45 @@
             </div>
         </section>
 
+        <!-- Stok akun Alight Motion Premium (dipakai Bulk Akun & /api/v1/am/bulk-stock) -->
+        <section class="neo-card p-4 space-y-3" id="admin-amstock-section">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span class="text-sm font-black block">Stok Akun Premium</span>
+                    <span class="text-[10px] font-semibold text-gray-500">Dibagikan lewat Bulk Akun di sidebar & endpoint /am/bulk-stock</span>
+                </div>
+                <button type="button" onclick="amStockAdminLoad()" class="neo-btn px-3 py-1.5 text-[10px] flex items-center gap-1 shrink-0"><i class="fa-solid fa-rotate"></i> Muat</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-lg bg-zinc-100 px-2 py-2"><span class="mono-label block !text-[9px]">Tersedia</span><span id="ams-available" class="font-mono font-black text-base">-</span></div>
+                <div class="rounded-lg bg-zinc-100 px-2 py-2"><span class="mono-label block !text-[9px]">Diambil</span><span id="ams-claimed" class="font-mono font-black text-base">-</span></div>
+                <div class="rounded-lg bg-zinc-100 px-2 py-2"><span class="mono-label block !text-[9px]">Total</span><span id="ams-total" class="font-mono font-black text-base">-</span></div>
+            </div>
+            <label for="ams-text" class="block text-[10px] font-black uppercase">Tambah akun (1 baris 1 akun)</label>
+            <textarea id="ams-text" rows="5" placeholder="email@gmail.com|password&#10;email2@gmail.com:password2&#10;email3@gmail.com|password3|catatan" class="w-full neo-input px-3 py-2.5 text-xs font-mono"></textarea>
+            <div class="flex gap-2">
+                <select id="ams-package" class="neo-input px-3 py-2.5 text-xs flex-1" aria-label="Paket">
+                    <option value="1y">1 Tahun Premium</option>
+                    <option value="1m">1 Bulan Premium</option>
+                </select>
+                <button type="button" onclick="amStockAdminAdd()" id="ams-add-btn" class="neo-btn-dark px-4 py-2.5 text-xs flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah</button>
+            </div>
+            <p class="text-[10px] font-semibold text-gray-500">Format: email|password, email:password, atau email password. Email yang sudah ada di stok otomatis dilewati.</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <select id="ams-filter" onchange="amStockAdminLoad()" class="neo-input px-3 py-2 text-[11px]" aria-label="Filter status">
+                    <option value="all">Semua</option>
+                    <option value="available">Tersedia</option>
+                    <option value="claimed">Sudah diambil</option>
+                </select>
+                <input id="ams-search" type="search" placeholder="Cari email / pengambil" onkeydown="if(event.key==='Enter')amStockAdminLoad()" class="neo-input px-3 py-2 text-[11px] flex-1 min-w-[140px]">
+            </div>
+            <div id="ams-list" class="space-y-1.5 max-h-80 overflow-y-auto"><p class="text-[11px] font-semibold text-gray-500">Login admin lalu tekan Muat.</p></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="amStockAdminBulkDelete('claimed')" class="neo-btn py-2 text-[10px] flex items-center justify-center gap-1"><i class="fa-solid fa-broom"></i> Hapus yang sudah diambil</button>
+                <button type="button" onclick="amStockAdminBulkDelete('available')" class="neo-btn py-2 text-[10px] flex items-center justify-center gap-1 text-red-600"><i class="fa-solid fa-trash-can"></i> Kosongkan stok tersedia</button>
+            </div>
+        </section>
+
         <!-- Pengunjung real-time -->
         <section class="neo-card p-4 space-y-3" id="admin-visitors-section">
             <div class="flex items-start justify-between gap-2">
@@ -2062,8 +2117,8 @@
     </script>
 
     <!-- ============ JAVASCRIPT APP ============ -->
-    <script type="module" src="/js/app.js?v=8"></script>
-    <script type="module" src="/js/api-docs.js?v=6"></script>
+    <script type="module" src="/js/app.js?v=9"></script>
+    <script type="module" src="/js/api-docs.js?v=7"></script>
     <script src="/js/docs-curl-anim.js?v=1" defer></script>
     <script src="/js/docs-theme.js?v=2" defer></script>
     <script src="/js/nav-chibi.js?v=2" defer></script>
@@ -2078,6 +2133,7 @@
     <script src="/js/flow-anim.js"></script>
     <script src="/js/count-up.js?v=1"></script>
     <script type="module" src="/js/admin-visitors.js?v=3"></script>
+    <script type="module" src="/js/am-stock-admin.js?v=1"></script>
     <script src="/js/plan-slider.js?v=2"></script>
     <script src="/js/activation-feed.js?v=1"></script>
     <script src="/js/plan-feed.js?v=1"></script>
