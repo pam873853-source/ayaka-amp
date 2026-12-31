@@ -1,4 +1,4 @@
-/* Docs: pilihan gaya tampilan & warna aksen (disimpan di localStorage) */
+/* Pilihan gaya tampilan & warna aksen untuk seluruh aplikasi (disimpan di localStorage) */
 (function () {
     var STYLES = ['default', 'neo', 'glass', 'liquid', 'pixel'];
     var ACCENTS = ['mono', 'red', 'purple', 'green', 'blue', 'pink'];
@@ -13,13 +13,12 @@
         document.head.appendChild(l);
     }
     function apply(style, accent) {
-        var v = document.getElementById('view-docs');
-        if (!v) return;
-        v.setAttribute('data-doc-style', style);
-        v.setAttribute('data-doc-accent', accent);
+        var b = document.body;
+        b.setAttribute('data-doc-style', style);
+        b.setAttribute('data-doc-accent', accent);
         if (style === 'pixel') loadPixelFont();
-        v.querySelectorAll('[data-doc-style-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.docStyleBtn === style)); });
-        v.querySelectorAll('[data-accent]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.accent === accent)); });
+        document.querySelectorAll('[data-doc-style-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.docStyleBtn === style)); });
+        document.querySelectorAll('[data-accent]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.accent === accent)); });
     }
     function init() {
         var v = document.getElementById('view-docs');
