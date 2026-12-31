@@ -174,8 +174,35 @@ async function ensureTables() {
 
 
 // ---------- Pesanan / Order ----------
-const ADMIN_USER = (process.env.ADMIN_USER || 'OLPI STORE').toUpperCase();
-const ADMIN_PASS = process.env.ADMIN_PASS || 'AYAKA12';
+// Kredensial admin: utama dari database (site_settings.admin_credentials, password di-hash scrypt,
+// bisa diganti lewat action adminSetCredentials). Env ADMIN_USER/ADMIN_PASS hanya dipakai bila belum ada di DB.
+const ENV_ADMIN_USER = (process.env.ADMIN_USER || 'OLPI STORE').toUpperCase();
+const ENV_ADMIN_PASS = process.env.ADMIN_PASS || 'AYAKA12';
+let adminCreds = { loaded: false, row: null, at: 0, error: false };
+const verifiedPass = new Map();   // cache hasil verifikasi scrypt (per instance)
+async function loadAdminCreds(force = false) {
+    if (!force && adminCreds.loaded && Date.now() - adminCreds.at < 30000) return adminCreds;
+    try {
+        const r = await sql`SELECT value FROM site_settings WHERE key = 'admin_credentials'`;
+        const row = r.length ? JSON.parse(r[0].value) : null;
+        if (JSON.stringify(row) !== JSON.stringify(adminCreds.row)) verifiedPass.clear();
+        adminCreds = { loaded: true, row, at: Date.now(), error: false };
+    } catch (e) {
+        console.error('loadAdminCreds', e.message);
+        adminCreds = { ...adminCreds, loaded: true, at: Date.now(), error: true };
+    }
+    return adminCreds;
+}
+function hashAdminPass(pass, salt) { return crypto.scryptSync(String(pass), Buffer.from(salt, 'hex'), 32).toString('hex'); }
+function checkAdminPass(pass, row) {
+    const k = row.hash + ':' + crypto.createHash('sha256').update(String(pass)).digest('hex');
+    if (verifiedPass.has(k)) return verifiedPass.get(k);
+    const a = Buffer.from(hashAdminPass(pass, row.salt), 'hex'), b = Buffer.from(row.hash, 'hex');
+    const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+    if (verifiedPass.size > 50) verifiedPass.clear();
+    verifiedPass.set(k, ok);
+    return ok;
+}
 // Sensor nama & email untuk feed publik aktivasi
 function maskPart(t, keep = 2) {
     const c = [...String(t || '')];
@@ -193,7 +220,13 @@ function maskEmail(e) {
     return maskPart(u, 2) + (d ? '@' + d : '');
 }
 function isAdmin(data) {
-    return String(data.adminUser || '').trim().toUpperCase() === ADMIN_USER && String(data.adminPass || '') === ADMIN_PASS;
+    const user = String(data?.adminUser || '').trim().toUpperCase();
+    const pass = String(data?.adminPass || '');
+    if (!user || !pass) return false;
+    const row = adminCreds.row;
+    if (row?.user && row?.hash && row?.salt) return user === String(row.user).toUpperCase() && checkAdminPass(pass, row);
+    if (adminCreds.error) return false;   // DB gagal dibaca: tolak, jangan jatuh ke kredensial lama
+    return user === ENV_ADMIN_USER && pass === ENV_ADMIN_PASS;
 }
 // Format kode diskon: AYK-XXXXX untuk kode otomatis (strip & spasi opsional saat diketik user).
 // Kode manual buatan admin bebas tanpa awalan AYK: 4-16 huruf/angka, disimpan apa adanya (huruf besar).
@@ -287,6 +320,7 @@ export default async function handler(req, res) {
     // Auto Account Cleaner cadangan (selain cron): jalan maksimal 1x / 6 jam, tidak menggagalkan request
     if (action === 'getSiteStatus' || action === 'getActivationFeed') { try { await sweepIdleFree(sql); } catch (e) { console.error('idle sweep', e.message); } }
     const PUBLIC_ACTIONS = ['getSiteStatus', 'leavePresence', 'updatePresence', 'getActiveVisitors', 'recordUptime', 'getUptimeStats'];
+    await loadAdminCreds();
     const admin = isAdmin(data);
     if (!admin && !PUBLIC_ACTIONS.includes(action) && !action?.startsWith('admin')) {
         if (!(await isHuman(req))) return res.status(403).json({ success: false, human: false, error: 'Verifikasi Cloudflare diperlukan. Muat ulang halaman.' });
@@ -739,6 +773,21 @@ export default async function handler(req, res) {
                 }
                 if (!admin) return res.status(401).json({ success: false, error: 'Username atau Password Salah!' });
                 return res.status(200).json({ success: true });
+            }
+            case 'adminSetCredentials': {
+                // Ganti username & password admin (wajib kredensial admin saat ini)
+                if (!admin) return res.status(401).json({ success: false, error: 'Username atau password admin saat ini salah' });
+                const newUser = String(data.newUser || '').trim().replace(/\s+/g, ' ');
+                const newPass = String(data.newPass || '');
+                if (newUser.length < 3 || newUser.length > 40) return res.status(400).json({ success: false, error: 'Username baru harus 3-40 karakter' });
+                if (newPass.length < 10 || newPass.length > 128) return res.status(400).json({ success: false, error: 'Password baru minimal 10 karakter' });
+                if (!/[A-Za-z]/.test(newPass) || !/[0-9]/.test(newPass)) return res.status(400).json({ success: false, error: 'Password baru harus berisi huruf dan angka' });
+                const salt = crypto.randomBytes(16).toString('hex');
+                const val = JSON.stringify({ user: newUser.toUpperCase(), salt, hash: hashAdminPass(newPass, salt), updated_at: now });
+                await sql`INSERT INTO site_settings (key, value, updated_at) VALUES ('admin_credentials', ${val}, ${now})
+                    ON CONFLICT (key) DO UPDATE SET value = ${val}, updated_at = ${now}`;
+                await loadAdminCreds(true);
+                return res.status(200).json({ success: true, user: newUser.toUpperCase() });
             }
             case 'adminCreateDiscounts': {
                 if (!admin) return res.status(401).json({ success: false, error: 'Akses admin ditolak' });

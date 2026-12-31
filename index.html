@@ -1595,6 +1595,18 @@
             <p class="text-xs font-semibold text-gray-300">Selamat datang di pusat kendali Ayaka Motion.</p>
         </section>
 
+        <!-- Ganti username & password admin -->
+        <section class="neo-card p-4 bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-black"><i class="fa-solid fa-user-shield mr-1"></i> Keamanan Admin</span>
+                <span class="text-[10px] font-semibold text-gray-500">Disimpan ter-hash di database</span>
+            </div>
+            <input id="adm-cred-user" type="text" autocomplete="off" placeholder="Username admin baru" class="w-full neo-input px-3 py-2.5 text-xs">
+            <input id="adm-cred-pass" type="password" autocomplete="new-password" placeholder="Password baru (min. 10, huruf + angka)" class="w-full neo-input px-3 py-2.5 text-xs">
+            <input id="adm-cred-pass2" type="password" autocomplete="new-password" placeholder="Ulangi password baru" class="w-full neo-input px-3 py-2.5 text-xs">
+            <button type="button" onclick="adminChangeCredentials()" id="adm-cred-btn" class="w-full neo-btn-dark py-2.5 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-key"></i> Ganti Username & Password</button>
+        </section>
+
         <!-- Maintenance real-time -->
         <section class="neo-card p-4 space-y-3 admin-maint" id="admin-maint-card" data-on="0">
             <div class="flex items-center justify-between gap-2">

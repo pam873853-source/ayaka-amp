@@ -116,3 +116,27 @@ function sync() {
 if (view) new MutationObserver(sync).observe(view, { attributes: true, attributeFilter: ['class'] });
 window.addEventListener('ayaka-admin-change', () => setTimeout(sync, 50));
 sync();
+
+
+// ---------- Ganti username & password admin ----------
+window.adminChangeCredentials = async function () {
+    const cred = adminCred();
+    if (!cred) return showToast('Login admin dulu', 'error');
+    const newUser = ($('adm-cred-user')?.value || '').trim();
+    const newPass = $('adm-cred-pass')?.value || '';
+    if (newPass !== ($('adm-cred-pass2')?.value || '')) return showToast('Ulangi password tidak sama', 'error');
+    const ok = await (window.showConfirm ? window.showConfirm(`Ganti kredensial admin ke username "${newUser}"? Login lama tidak berlaku lagi.`) : Promise.resolve(confirm('Ganti kredensial admin?')));
+    if (!ok) return;
+    const btn = $('adm-cred-btn');
+    if (btn) btn.disabled = true;
+    try {
+        const r = await fetch('/api/db', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'adminSetCredentials', data: { ...cred, newUser, newPass } }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.success) throw new Error(j.error || `Server ${r.status}`);
+        try { sessionStorage.setItem('ayaka-admin-cred', JSON.stringify({ adminUser: j.user, adminPass: newPass })); } catch (e) { /* abaikan */ }
+        ['adm-cred-user', 'adm-cred-pass', 'adm-cred-pass2'].forEach(id => { if ($(id)) $(id).value = ''; });
+        showToast(`Kredensial admin diganti. Username: ${j.user}`, 'success');
+    } catch (e) {
+        showToast('Gagal: ' + e.message, 'error');
+    } finally { if (btn) btn.disabled = false; }
+};
