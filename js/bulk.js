@@ -23,6 +23,8 @@ export const MAIL_PROVIDERS = {
         domain: 'akunlama.com',
         api: 'https://akunlama.com/api',
         inboxUrl: (name) => `https://akunlama.com/inbox/${encodeURIComponent(name)}`,
+        // link langsung ke email, mis. https://akunlama.com/inbox/ayakasync/message/us/02d6425e-...
+        messageUrl: (name, region, key) => `https://akunlama.com/inbox/${encodeURIComponent(name)}/message/${encodeURIComponent(region)}/${encodeURIComponent(key)}`,
         async list(name) {
             const r = await fetch(`${this.api}/list?recipient=${encodeURIComponent(name)}`, { cache: 'no-store' });
             if (!r.ok) throw new Error(`Inbox akunlama error ${r.status}`);
@@ -74,7 +76,10 @@ async function waitForMagicLink(provider, name, sentAt, onTick) {
             const ts = Number(m.timestamp || 0) * (Number(m.timestamp) < 1e12 ? 1000 : 1);
             if (ts && ts < sentAt - 120000) { seen.add(k); continue; }
             const link = extractMagicLink(await provider.read(m));
-            if (link) { const m = safeDecode(link).match(/oobCode=([a-zA-Z0-9_-]+)/i); return m ? m[1] : link; }
+            if (link) {
+                const oob = safeDecode(link).match(/oobCode=([a-zA-Z0-9_-]+)/i);
+                return { code: oob ? oob[1] : link, region: m.storage.region || 'us', key: k };
+            }
             seen.add(k);
         }
     }
@@ -182,8 +187,10 @@ async function generateWithProvider(providerKey, qty) {
             await postJson('/api/send-magic-link', { email });
             push(`[${i + 1}/${qty}] Menunggu email masuk di inbox ${provider.label}...`);
             const tickIdx = log.length - 1;
-            const link = await waitForMagicLink(provider, name, sentAt, (s) => { log[tickIdx] = { text: `[${i + 1}/${qty}] Menunggu email masuk di inbox ${provider.label}... ${s}s` }; setProgress(log.slice(-6)); });
+            const found = await waitForMagicLink(provider, name, sentAt, (s) => { log[tickIdx] = { text: `[${i + 1}/${qty}] Menunggu email masuk di inbox ${provider.label}... ${s}s` }; setProgress(log.slice(-6)); });
             push(`[${i + 1}/${qty}] Link ditemukan, mengaktifkan premium...`);
+            const link = found.code;
+            if (provider.messageUrl && found.key) acc.inbox = provider.messageUrl(name, found.region, found.key);
             const r = await postJson('/api/verify-apply', { email, link, productId });
             acc.status = 'ok'; acc.orderId = r.orderId || null;
             await consumeActivationLimit(1);
