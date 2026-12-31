@@ -189,7 +189,7 @@ async function loadAdminCreds(force = false) {
         adminCreds = { loaded: true, row, at: Date.now(), error: false };
     } catch (e) {
         console.error('loadAdminCreds', e.message);
-        adminCreds = { ...adminCreds, loaded: true, at: Date.now(), error: true };
+        adminCreds = { ...adminCreds, loaded: true, at: Date.now(), error: true, errorMsg: e.message };
     }
     return adminCreds;
 }
@@ -773,6 +773,11 @@ export default async function handler(req, res) {
                 }
                 if (!admin) return res.status(401).json({ success: false, error: 'Username atau Password Salah!' });
                 return res.status(200).json({ success: true });
+            }
+            case 'adminCredStatus': {
+                // Diagnostik tanpa data sensitif: sumber kredensial admin aktif
+                const c = await loadAdminCreds(true);
+                return res.status(200).json({ success: true, source: c.row?.hash ? 'database' : 'env', error: c.error ? (c.errorMsg || true) : false, user_set: !!c.row?.user, updated_at: c.row?.updated_at || null });
             }
             case 'adminSetCredentials': {
                 // Ganti username & password admin (wajib kredensial admin saat ini)
