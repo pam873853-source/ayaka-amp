@@ -7,7 +7,9 @@
 //   tahun dihitung dari jam perangkat, tidak ada angka yang di-hardcode.
 // - Selama CELEBRATE_DAYS hari pertama Januari, animasi tampil sekali
 //   per sesi saat website dibuka.
-// - Uji coba: tambahkan ?ny=play atau ?ny=countdown di URL,
+// - Hero landing page: petasan menyala terus selama LANDING_DAYS hari
+//   pertama Januari + lencana "Selamat Tahun Baru <tahun>".
+// - Uji coba: tambahkan ?ny=play, ?ny=landing atau ?ny=countdown di URL,
 //   atau panggil window.ayakaNewYear.play() di console.
 // =====================================================================
 (function () {
@@ -16,7 +18,8 @@
 
     const CELEBRATE_DAYS = 3;      // 1–3 Januari animasi tampil saat website dibuka
     const SHOW_MS = 11000;         // durasi overlay perayaan
-    const COUNTDOWN_FROM = 10;     // detik hitung mundur sebelum 00:00
+    const COUNTDOWN_FROM = 10;
+    const LANDING_DAYS = 7;        // 1–7 Januari petasan menyala di hero landing page     // detik hitung mundur sebelum 00:00
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ---------- CSS ----------
@@ -43,6 +46,14 @@
 .ny-count{font-family:'Archivo Black',sans-serif;font-size:clamp(110px,40vw,240px);line-height:1;color:#fff;text-shadow:0 0 30px rgba(255,200,90,.8),0 0 70px rgba(255,80,140,.5)}
 .ny-count.ny-tick{animation:nyTick .9s ease-out}
 .ny-count-label{font-size:clamp(12px,3.4vw,15px);font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-top:6px}
+.ld-hero.ld-ny{position:relative;isolation:isolate}
+.ld-hero.ld-ny>*:not(.ld-ny-canvas){position:relative;z-index:1}
+.ld-ny-canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100vw;height:100%;z-index:0;pointer-events:none;display:block}
+.ld-ny-badge{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;margin-left:8px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#ff3d7f,#ff8a3d,#ffc93d,#ff8a3d,#ff3d7f);background-size:200% 100%;animation:nyBadge 4s linear infinite;box-shadow:0 4px 18px rgba(255,110,80,.35);vertical-align:middle}
+.ld-ny-badge b{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:.02em}
+@media (max-width:420px){.ld-ny-badge{margin:8px 0 0}}
+@keyframes nyBadge{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.ld-ny-badge{animation:none}}
 @keyframes nyPop{0%{opacity:0;transform:translateY(40px) scale(.4) rotate(-12deg)}100%{opacity:1;transform:none}}
 @keyframes nyGlow{from{filter:drop-shadow(0 0 14px rgba(255,190,80,.6)) drop-shadow(0 0 30px rgba(255,80,140,.35))}to{filter:drop-shadow(0 0 26px rgba(255,220,120,.95)) drop-shadow(0 0 60px rgba(255,80,140,.6))}}
 @keyframes nyTick{0%{transform:scale(1.8);opacity:.4}25%{opacity:1}100%{transform:scale(1);opacity:.9}}
@@ -52,8 +63,94 @@
     style.textContent = css;
     document.head.appendChild(style);
 
+    // ---------- Mesin petasan (dipakai overlay & landing page) ----------
+    const HUES = [0, 28, 45, 120, 190, 210, 280, 320];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    function createFireworks(cv, opt) {
+        opt = opt || {};
+        const c2 = cv.getContext('2d');
+        const rockets = [], sparks = [];
+        const max = opt.max || (reduce ? 250 : 1400);
+        const scale = opt.scale || 1;
+        let w = 0, h = 0, raf = null, on = false, timer = null, rate = 600;
+        function size() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const r = opt.sizeOf ? opt.sizeOf() : { width: window.innerWidth, height: window.innerHeight };
+            w = Math.max(1, r.width); h = Math.max(1, r.height);
+            cv.width = w * dpr; cv.height = h * dpr;
+            c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function launch(tx, ty) {
+            rockets.push({
+                x: rand(w * 0.15, w * 0.85), y: h + 10,
+                tx: tx != null ? tx : rand(w * 0.1, w * 0.9),
+                ty: ty != null ? ty : rand(h * (opt.top || 0.12), h * (opt.bottom || 0.45)),
+                hue: HUES[(Math.random() * HUES.length) | 0], trail: []
+            });
+        }
+        function explode(x, y, hue) {
+            const ring = Math.random() < 0.2;
+            const n = Math.round((reduce ? 30 : (ring ? 120 : 80)) * scale);
+            for (let i = 0; i < n && sparks.length < max; i++) {
+                const a = (Math.PI * 2 * i) / n + rand(-0.05, 0.05);
+                const sp = (ring ? rand(4.5, 5.5) : rand(1.2, 5.2)) * Math.sqrt(scale);
+                sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                    hue: Math.random() < 0.25 ? (hue + 40) % 360 : hue,
+                    life: 1, decay: rand(0.010, 0.02), glitter: Math.random() < 0.3 });
+            }
+        }
+        function frame() {
+            if (!on) return;
+            c2.globalCompositeOperation = 'destination-out';
+            c2.fillStyle = 'rgba(0,0,0,0.22)';
+            c2.fillRect(0, 0, w, h);
+            c2.globalCompositeOperation = opt.blend || 'lighter';
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                const dx = r.tx - r.x, dy = r.ty - r.y;
+                r.x += dx * 0.06; r.y += dy * 0.06 - 1.2;
+                r.trail.push([r.x, r.y]); if (r.trail.length > 8) r.trail.shift();
+                c2.strokeStyle = `hsla(${r.hue},100%,${opt.light || 75}%,.9)`;
+                c2.lineWidth = 2;
+                c2.beginPath();
+                r.trail.forEach(([px, py], k) => (k ? c2.lineTo(px, py) : c2.moveTo(px, py)));
+                c2.stroke();
+                if (Math.abs(dy) < 8 || r.y <= r.ty) { explode(r.x, r.y, r.hue); rockets.splice(i, 1); }
+            }
+            const base = opt.light ? opt.light - 20 : 55;
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.045;
+                s.x += s.vx; s.y += s.vy;
+                s.life -= s.decay;
+                if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                const alpha = s.glitter ? s.life * (Math.random() < 0.5 ? 1 : 0.25) : s.life;
+                c2.fillStyle = `hsla(${s.hue},100%,${base + s.life * 25}%,${alpha})`;
+                c2.beginPath();
+                c2.arc(s.x, s.y, (1.2 + s.life * 1.6) * Math.max(0.8, scale), 0, Math.PI * 2);
+                c2.fill();
+            }
+            raf = requestAnimationFrame(frame);
+        }
+        function start(ms) {
+            if (ms) rate = ms;
+            if (!on) { on = true; size(); raf = requestAnimationFrame(frame); }
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if (document.hidden) return;
+                launch();
+                if (!reduce && Math.random() < (opt.double || 0.45)) launch();
+            }, rate);
+        }
+        function stop() {
+            on = false; clearInterval(timer); timer = null; cancelAnimationFrame(raf);
+            rockets.length = 0; sparks.length = 0; c2.clearRect(0, 0, w, h);
+        }
+        return { start, stop, launch, size, get on() { return on; } };
+    }
+
     // ---------- Overlay DOM ----------
-    let overlay, canvas, ctx, center, hideTimer = null, raf = null, running = false;
+    let overlay, canvas, center, fx, hideTimer = null;
     function ensureDom() {
         if (overlay) return;
         overlay = document.createElement('div');
@@ -67,102 +164,69 @@
         center.className = 'ny-center';
         overlay.append(canvas, center);
         document.body.appendChild(overlay);
-        ctx = canvas.getContext('2d');
-        resize();
-        window.addEventListener('resize', resize);
+        fx = createFireworks(canvas);
+        window.addEventListener('resize', () => fx.on && fx.size());
         overlay.addEventListener('click', (e) => {
-            if (overlay.dataset.mode === 'show') { e.target.closest('.ny-close') ? hide() : launch(e.clientX, e.clientY * 0.9); }
+            if (overlay.dataset.mode === 'show') { e.target.closest('.ny-close') ? hide() : fx.launch(e.clientX, e.clientY * 0.9); }
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('ny-on')) hide(); });
     }
-    let W = 0, H = 0, DPR = 1;
-    function resize() {
-        if (!canvas) return;
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = W * DPR; canvas.height = H * DPR;
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
+    const launch = () => fx && fx.launch();
+    const startFireworks = (ms) => { fx.start(ms); landingPause(true); };
+    const stopFireworks = () => { fx.stop(); landingPause(false); };
 
-    // ---------- Fireworks engine ----------
-    const rockets = [], sparks = [];
-    const HUES = [0, 28, 45, 120, 190, 210, 280, 320];
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const MAX_SPARKS = reduce ? 250 : 1400;
-
-    function launch(tx, ty) {
-        const x = rand(W * 0.15, W * 0.85);
-        rockets.push({
-            x, y: H + 10,
-            tx: tx != null ? tx : rand(W * 0.12, W * 0.88),
-            ty: ty != null ? ty : rand(H * 0.12, H * 0.45),
-            hue: HUES[(Math.random() * HUES.length) | 0],
-            trail: []
-        });
+    // ---------- Petasan di landing page (hero) ----------
+    let ldFx = null, ldHero = null, ldBadge = null, ldWanted = false, ldPaused = false, ldInView = true;
+    const ldOpt = { max: reduce ? 120 : 600, scale: 0.7, top: 0.06, bottom: 0.5, double: 0.3 };
+    function ldTheme() {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        ldOpt.blend = dark ? 'lighter' : 'source-over';
+        ldOpt.light = dark ? 75 : 58;
     }
-    function explode(x, y, hue) {
-        const type = Math.random();
-        const n = reduce ? 30 : (type < 0.2 ? 120 : 80);
-        for (let i = 0; i < n && sparks.length < MAX_SPARKS; i++) {
-            const a = (Math.PI * 2 * i) / n + rand(-0.05, 0.05);
-            const sp = type < 0.2 ? rand(4.5, 5.5) : rand(1.2, 5.2);   // 20% bentuk ring
-            sparks.push({
-                x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-                hue: Math.random() < 0.25 ? (hue + 40) % 360 : hue,
-                life: 1, decay: rand(0.010, 0.02),
-                glitter: Math.random() < 0.3
-            });
+    function ldUpdate() {
+        if (!ldFx) return;
+        const ld = document.getElementById('landing');
+        const visible = ld && !ld.classList.contains('ld-hidden');
+        const run = ldWanted && !ldPaused && ldInView && visible && !document.hidden;
+        if (run && !ldFx.on) ldFx.start(reduce ? 1800 : 900);
+        else if (!run && ldFx.on) ldFx.stop();
+    }
+    function landingPause(p) { ldPaused = p; ldUpdate(); }
+    function landingOn(year) {
+        ldHero = ldHero || document.getElementById('ld-top') || document.querySelector('.ld-hero');
+        if (!ldHero) return;
+        ldWanted = true;
+        if (!ldFx) {
+            ldHero.classList.add('ld-ny');
+            const cv = document.createElement('canvas');
+            cv.className = 'ld-ny-canvas';
+            cv.setAttribute('aria-hidden', 'true');
+            ldHero.insertBefore(cv, ldHero.firstChild);
+            ldTheme();
+            ldOpt.sizeOf = () => ({ width: cv.clientWidth, height: cv.clientHeight });
+            ldFx = createFireworks(cv, ldOpt);
+            new MutationObserver(ldTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+            const ld = document.getElementById('landing');
+            if (ld) new MutationObserver(ldUpdate).observe(ld, { attributes: true, attributeFilter: ['class'] });
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((en) => { ldInView = en[0].isIntersecting; ldUpdate(); }, { root: ld || null }).observe(ldHero);
+            }
+            document.addEventListener('visibilitychange', ldUpdate);
+            window.addEventListener('resize', () => ldFx.on && ldFx.size());
         }
-    }
-    function frame() {
-        if (!running) return;
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.fillRect(0, 0, W, H);
-        ctx.globalCompositeOperation = 'lighter';
-
-        for (let i = rockets.length - 1; i >= 0; i--) {
-            const r = rockets[i];
-            const dx = r.tx - r.x, dy = r.ty - r.y;
-            r.x += dx * 0.06; r.y += dy * 0.06 - 1.2;
-            r.trail.push([r.x, r.y]); if (r.trail.length > 8) r.trail.shift();
-            ctx.strokeStyle = `hsla(${r.hue},100%,75%,.9)`;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            r.trail.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-            ctx.stroke();
-            if (Math.abs(dy) < 8 || r.y <= r.ty) { explode(r.x, r.y, r.hue); rockets.splice(i, 1); }
+        if (!ldBadge) {
+            ldBadge = document.createElement('span');
+            ldBadge.className = 'ld-ny-badge';
+            const pill = ldHero.querySelector('.ld-pill');
+            pill ? pill.insertAdjacentElement('afterend', ldBadge) : ldHero.insertBefore(ldBadge, ldHero.children[1] || null);
         }
-        for (let i = sparks.length - 1; i >= 0; i--) {
-            const s = sparks[i];
-            s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.045;
-            s.x += s.vx; s.y += s.vy;
-            s.life -= s.decay;
-            if (s.life <= 0) { sparks.splice(i, 1); continue; }
-            const alpha = s.glitter ? s.life * (Math.random() < 0.5 ? 1 : 0.25) : s.life;
-            ctx.fillStyle = `hsla(${s.hue},100%,${55 + s.life * 25}%,${alpha})`;
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, 1.2 + s.life * 1.6, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        raf = requestAnimationFrame(frame);
+        ldBadge.innerHTML = `<i class="fa-solid fa-champagne-glasses"></i> Selamat Tahun Baru <b>${year}</b>`;
+        ldUpdate();
     }
-    let autoTimer = null;
-    function startFireworks(rate) {
-        if (!running) { running = true; raf = requestAnimationFrame(frame); }
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
-            if (document.hidden) return;
-            launch();
-            if (!reduce && Math.random() < 0.45) launch();
-        }, rate);
-    }
-    function stopFireworks() {
-        running = false;
-        clearInterval(autoTimer); autoTimer = null;
-        cancelAnimationFrame(raf);
-        rockets.length = 0; sparks.length = 0;
-        if (ctx) ctx.clearRect(0, 0, W, H);
+    function landingOff() {
+        ldWanted = false;
+        if (ldBadge) { ldBadge.remove(); ldBadge = null; }
+        ldUpdate();
     }
 
     // ---------- Tampilan ----------
@@ -229,7 +293,7 @@
         if (y !== lastYear) {
             lastYear = y;
             counting = false;
-            if (y > 1970) show(y);
+            if (y > 1970) { show(y); landingOn(y); }
             return;
         }
         // Hitung mundur 10 detik terakhir tanggal 31 Desember
@@ -241,6 +305,8 @@
         } else if (counting && left > COUNTDOWN_FROM) {
             counting = false; hide();
         }
+        // Matikan petasan landing setelah masa perayaan lewat
+        if (ldWanted && !forceLanding && !inLandingWindow(now)) landingOff();
     }
     function alignedLoop() {
         tick();
@@ -251,6 +317,10 @@
     function inCelebration(d) {
         return d.getMonth() === 0 && d.getDate() <= CELEBRATE_DAYS;
     }
+    function inLandingWindow(d) {
+        return d.getMonth() === 0 && d.getDate() <= LANDING_DAYS;
+    }
+    let forceLanding = false;
     function seen(year) {
         try { return sessionStorage.getItem('ayk_ny_seen_' + year) === '1'; } catch (e) { return false; }
     }
@@ -258,6 +328,9 @@
     function init() {
         const params = new URLSearchParams(location.search);
         const test = params.get('ny');
+        const now0 = new Date();
+        forceLanding = test === 'play' || test === 'landing';
+        if (forceLanding || inLandingWindow(now0)) landingOn(+params.get('year') || now0.getFullYear());
         alignedLoop();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
@@ -280,7 +353,11 @@
         step();
     }
 
-    window.ayakaNewYear = { play: (y) => show(y || new Date().getFullYear()), countdown: simulateCountdown, hide };
+    window.ayakaNewYear = {
+        play: (y) => show(y || new Date().getFullYear()), countdown: simulateCountdown, hide,
+        landing: (y) => { forceLanding = true; landingOn(y || new Date().getFullYear()); },
+        landingOff: () => { forceLanding = false; landingOff(); }
+    };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
