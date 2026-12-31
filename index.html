@@ -755,7 +755,7 @@
         <section id="doc-bulk" class="neo-card p-5 space-y-3 scroll-mt-48">
             <span class="mono-label">05 — Bulk Akun</span>
             <h3 class="text-base font-black">Generate akun premium massal</h3>
-            <p class="text-xs font-semibold text-gray-600">Khusus member Pro & Enterprise. Masukkan Order ID di tab Bulk Akun, lalu sistem membuat akun Alight Motion Premium otomatis. Hasilnya bisa langsung disalin.</p>
+            <p class="text-xs font-semibold text-gray-600">Khusus member Pro & Enterprise. Pilih jumlah akun dan penyedia email sementara (akunlama.com) di tab Bulk Akun, lalu sistem membuat akun Alight Motion Premium otomatis. Tiap akun punya link inbox, dan hasilnya bisa disalin atau diunduh .txt.</p>
         </section>
 
         <section id="doc-ai" class="neo-card p-5 space-y-3 scroll-mt-48">
@@ -914,7 +914,7 @@
                 <span id="bulk-access-badge" class="text-[10px] font-black uppercase px-2 py-0.5 border border-black rounded bg-red-300">TERKUNCI (FREE)</span>
             </div>
             <h1 class="text-xl font-black mt-1">Bulk Akun Premium</h1>
-            <p class="text-xs font-semibold text-gray-600">Ambil akun Alight Motion Premium siap pakai dari stok admin. Khusus member Plan Pro, Enterprise, Max & Ultimate.</p>
+            <p class="text-xs font-semibold text-gray-600">Buat beberapa akun Alight Motion Premium sekaligus pakai email sementara (akunlama.com), atau ambil dari stok admin. Limit hanya dipotong untuk akun yang berhasil dibuat. Khusus member Plan Pro, Enterprise, Max & Ultimate.</p>
         </section>
         <section id="bulk-locked-box" class="neo-card-yellow p-5 space-y-3 text-center">
             <div class="w-12 h-12 mx-auto rounded-full bg-white border-2 border-black flex items-center justify-center text-xl shadow-[2px_2px_0px_#000]"><i class="fa-solid fa-lock text-lg"></i></div>
@@ -928,33 +928,57 @@
         </section>
         <section id="bulk-unlocked-box" class="neo-card p-5 space-y-4 bg-white hidden">
             <div class="flex items-center justify-between border-b-2 border-black pb-2">
-                <span class="text-[10px] font-black uppercase text-gray-500">STOK AKUN PREMIUM</span>
+                <span class="text-[10px] font-black uppercase text-gray-500">GENERATE AKUN PREMIUM</span>
                 <span class="text-[10px] font-black text-emerald-600 font-mono" id="bulk-limit-info">Sisa Limit: 100</span>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Stok tersedia</span><span id="bulk-stock-count" class="font-mono text-lg font-black">-</span></div>
-                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Maks per ambil</span><span id="bulk-stock-max" class="font-mono text-lg font-black">10</span></div>
-            </div>
             <div>
-                <label for="bulk-qty" class="block text-xs font-black uppercase mb-1">Jumlah akun</label>
+                <label for="bulk-qty" class="block text-xs font-black uppercase mb-1"><i class="fa-solid fa-layer-group mr-1"></i> Jumlah akun (1-<span id="bulk-qty-max">10</span>)</label>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="bulkQtyStep(-1)" class="neo-btn w-11 h-11 text-sm shrink-0" aria-label="Kurangi"><i class="fa-solid fa-minus"></i></button>
                     <input type="number" id="bulk-qty" value="1" min="1" max="10" inputmode="numeric" class="w-full neo-input px-3.5 py-3 text-sm font-mono text-center">
                     <button type="button" onclick="bulkQtyStep(1)" class="neo-btn w-11 h-11 text-sm shrink-0" aria-label="Tambah"><i class="fa-solid fa-plus"></i></button>
                 </div>
-                <p class="text-[10px] font-semibold text-gray-500 mt-1.5">1 akun = 1 limit. Akun diambil dari stok yang diisi admin, dan tersimpan di "Akun Saya" di bawah.</p>
+                <p id="bulk-qty-hint" class="text-[10px] font-semibold text-gray-500 mt-1.5">Memakai 1 limit.</p>
+            </div>
+            <div>
+                <label for="bulk-provider" class="block text-xs font-black uppercase mb-1">Penyedia email sementara</label>
+                <select id="bulk-provider" onchange="bulkProviderChanged()" class="w-full neo-input px-3.5 py-3 text-sm font-semibold">
+                    <option value="akunlama" selected>akunlama.com</option>
+                    <option value="stock">Stok admin (akun siap pakai)</option>
+                </select>
+                <p id="bulk-provider-hint" class="text-[10px] font-semibold text-gray-500 mt-1.5">Inbox tiap akun tersedia lewat link inbox di hasil.</p>
+            </div>
+            <div id="bulk-package-wrap">
+                <label for="bulk-package" class="block text-xs font-black uppercase mb-1">Paket premium</label>
+                <select id="bulk-package" class="w-full neo-input px-3.5 py-3 text-sm font-semibold">
+                    <option value="am.full.sub.annual.19q4" selected>1 Tahun Premium</option>
+                    <option value="am.full.sub.monthly">1 Bulan Premium</option>
+                </select>
+            </div>
+            <div id="bulk-stock-info" class="grid grid-cols-2 gap-2 hidden">
+                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Stok tersedia</span><span id="bulk-stock-count" class="font-mono text-lg font-black">-</span></div>
+                <div class="rounded-xl bg-zinc-100 px-3 py-2.5"><span class="mono-label block !text-[9px]">Maks per ambil</span><span id="bulk-stock-max" class="font-mono text-lg font-black">10</span></div>
             </div>
             <button type="button" onclick="handleGenerateBulkAccount()" id="btn-generate-bulk" class="w-full neo-btn-yellow py-3.5 text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-box-open"></i> Ambil Akun Premium
+                <i class="fa-solid fa-bolt"></i> Generate sekarang
             </button>
+            <div id="bulk-progress" class="hidden p-2.5 bg-zinc-100 border-2 border-black rounded-lg font-mono text-[11px] font-bold space-y-1"></div>
         </section>
-        <section id="bulk-results-section" class="space-y-2.5 hidden">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-300 px-2 py-0.5 border border-black rounded">AKUN DIDAPAT</span>
-                <span id="bulk-runtime-badge" class="text-[10px] font-mono font-bold text-gray-600">0ms</span>
+        <section id="bulk-results-section" class="neo-card p-0 bg-white overflow-hidden hidden">
+            <div class="flex items-center gap-3 p-4 border-b-2 border-black bg-emerald-50">
+                <div class="w-10 h-10 shrink-0 rounded-lg bg-emerald-200 border-2 border-black flex items-center justify-center"><i class="fa-solid fa-check text-emerald-700"></i></div>
+                <div class="min-w-0">
+                    <div id="bulk-results-title" class="text-sm font-black">Berhasil dibuat 0 akun</div>
+                    <div id="bulk-results-sub" class="text-[11px] font-semibold text-gray-500">Semua akun aktif Premium.</div>
+                </div>
+                <span id="bulk-runtime-badge" class="ml-auto text-[10px] font-mono font-bold text-gray-600">0ms</span>
             </div>
-            <div id="bulk-results-list" class="space-y-2.5"></div>
+            <div id="bulk-results-list" class="divide-y-2 divide-black/10"></div>
         </section>
+        <div id="bulk-results-actions" class="grid grid-cols-2 gap-2 hidden">
+            <button type="button" onclick="bulkCopyAll()" class="neo-btn py-2.5 text-[11px] flex items-center justify-center gap-1.5"><i class="fa-regular fa-copy"></i> Salin semua</button>
+            <button type="button" onclick="bulkDownloadTxt()" class="neo-btn py-2.5 text-[11px] flex items-center justify-center gap-1.5"><i class="fa-solid fa-download"></i> Unduh .txt</button>
+        </div>
         <section id="bulk-mine-section" class="neo-card p-4 bg-white space-y-2.5 hidden">
             <div class="flex items-center justify-between">
                 <span class="text-sm font-black">Akun Saya</span>

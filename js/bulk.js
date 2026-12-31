@@ -1,14 +1,205 @@
 // =======================================================
-// BULK AKUN — ambil akun Alight Motion Premium dari stok admin
-// (stok diisi manual di halaman Admin · server: /api/db amStock*)
+// BULK AKUN — generate akun Alight Motion Premium massal
+//  • Provider email sementara akunlama.com (inbox: https://akunlama.com/inbox/<nama>)
+//    alur per akun: buat email acak → /api/send-magic-link → baca inbox akunlama
+//    → ambil link oobCode → /api/verify-apply → potong 1 limit
+//  • Stok admin (diisi manual di halaman Admin · server: /api/db amStock*)
 // =======================================================
 import { showToast } from './utils.js';
 import { neonDb } from './neon-client.js';
-import { userAccountState, PLAN_CONFIG, applyServerUser, ensureUserLoggedInForActivation } from './user-session.js';
+import { userAccountState, PLAN_CONFIG, applyServerUser, ensureUserLoggedInForActivation, consumeActivationLimit } from './user-session.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let maxPerClaim = 10;
+
+// ---------- Provider email sementara ----------
+const GEN_MAX = 10;                 // maks akun per sekali generate
+const INBOX_TIMEOUT_MS = 90000;     // batas tunggu email magic link per akun
+const INBOX_POLL_MS = 3000;
+export const MAIL_PROVIDERS = {
+    akunlama: {
+        label: 'akunlama.com',
+        domain: 'akunlama.com',
+        api: 'https://akunlama.com/api',
+        inboxUrl: (name) => `https://akunlama.com/inbox/${encodeURIComponent(name)}`,
+        async list(name) {
+            const r = await fetch(`${this.api}/list?recipient=${encodeURIComponent(name)}`, { cache: 'no-store' });
+            if (!r.ok) throw new Error(`Inbox akunlama error ${r.status}`);
+            const j = await r.json();
+            return Array.isArray(j) ? j : [];
+        },
+        async read(msg) {
+            const { region, key } = msg?.storage || {};
+            if (!region || !key) return '';
+            const q = `region=${encodeURIComponent(region)}&key=${encodeURIComponent(key)}`;
+            let html = '';
+            try { html = await (await fetch(`${this.api}/getHtml?${q}`, { cache: 'no-store' })).text(); } catch (e) { /* fallback */ }
+            if (/oobCode/i.test(html)) return html;
+            try { return html + '\n' + JSON.stringify(await (await fetch(`${this.api}/getKey?${q}`, { cache: 'no-store' })).json()); } catch (e) { return html; }
+        }
+    }
+};
+let lastResults = [];
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function randomLocal() {
+    const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    let s = '';
+    const buf = new Uint32Array(8); crypto.getRandomValues(buf);
+    for (const n of buf) s += abc[n % abc.length];
+    return 'amprem' + s.slice(0, 6);
+}
+// Ambil link magic (yang memuat oobCode) dari isi email
+function extractMagicLink(body) {
+    const txt = String(body || '').replace(/&amp;/g, '&').replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+    const hrefs = [...txt.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m => m[1]);
+    const urls = [...txt.matchAll(/https?:\/\/[^\s"'<>\\]+/gi)].map(m => m[0]);
+    return [...hrefs, ...urls].find(u => /oobCode/i.test(u) || /oobCode/i.test(safeDecode(u))) || null;
+}
+function safeDecode(u) { try { return decodeURIComponent(decodeURIComponent(u)); } catch (e) { try { return decodeURIComponent(u); } catch (e2) { return u; } } }
+
+async function waitForMagicLink(provider, name, sentAt, onTick) {
+    const t0 = Date.now();
+    const seen = new Set();
+    while (Date.now() - t0 < INBOX_TIMEOUT_MS) {
+        await sleep(INBOX_POLL_MS);
+        onTick?.(Math.round((Date.now() - t0) / 1000));
+        let list = [];
+        try { list = await provider.list(name); } catch (e) { continue; }
+        // pesan terbaru dulu
+        list.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+        for (const m of list) {
+            const k = m?.storage?.key; if (!k || seen.has(k)) continue;
+            const ts = Number(m.timestamp || 0) * (Number(m.timestamp) < 1e12 ? 1000 : 1);
+            if (ts && ts < sentAt - 120000) { seen.add(k); continue; }
+            const link = extractMagicLink(await provider.read(m));
+            if (link) { const m = safeDecode(link).match(/oobCode=([a-zA-Z0-9_-]+)/i); return m ? m[1] : link; }
+            seen.add(k);
+        }
+    }
+    throw new Error('Email magic link tidak masuk ke inbox (timeout)');
+}
+
+async function postJson(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch (e) { /* non-JSON */ }
+    if (!r.ok || j.success === false) throw new Error(j.error || `HTTP ${r.status}`);
+    return j;
+}
+
+function setProgress(lines) {
+    const el = $('bulk-progress'); if (!el) return;
+    if (!lines) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    el.classList.remove('hidden');
+    el.innerHTML = lines.map(l => `<div class="${l.cls || ''}">${esc(l.text)}</div>`).join('');
+}
+
+function generatedRow(acc, i) {
+    const ok = acc.status === 'ok';
+    return `
+        <div class="p-4 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-semibold text-gray-500">Akun ${i + 1}${ok ? '' : ' · <span class=\'text-red-600\'>gagal</span>'}</div>
+                    <div class="font-mono text-sm font-bold break-all">${esc(acc.email)}</div>
+                </div>
+                <button type="button" data-copy="${esc(acc.email)}" class="neo-btn w-9 h-9 shrink-0 text-xs flex items-center justify-center" aria-label="Salin email"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            ${acc.inbox ? `<a href="${esc(acc.inbox)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-black text-emerald-700 underline underline-offset-2">Buka inbox <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : ''}
+            ${ok ? `<div class="text-[10px] font-semibold text-gray-500">${esc(acc.package)}${acc.orderId ? ' · ' + esc(acc.orderId) : ''}</div>` : `<div class="text-[10px] font-semibold text-red-600 break-words">${esc(acc.error || 'Gagal')}</div>`}
+        </div>`;
+}
+
+function renderGenerated(results, ms) {
+    const ok = results.filter(r => r.status === 'ok');
+    $('bulk-results-section')?.classList.remove('hidden');
+    $('bulk-results-actions')?.classList.toggle('hidden', !ok.length);
+    if ($('bulk-results-title')) $('bulk-results-title').textContent = `Berhasil dibuat ${ok.length} akun`;
+    if ($('bulk-results-sub')) $('bulk-results-sub').textContent = ok.length === results.length ? 'Semua akun aktif Premium.' : `${results.length - ok.length} akun gagal, limitnya tidak dipotong.`;
+    if ($('bulk-runtime-badge')) $('bulk-runtime-badge').textContent = ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms)}ms`;
+    if ($('bulk-results-list')) $('bulk-results-list').innerHTML = results.map(generatedRow).join('');
+}
+
+window.bulkCopyAll = function () {
+    const ok = lastResults.filter(r => r.status === 'ok');
+    if (!ok.length) return showToast('Belum ada akun untuk disalin');
+    window.copyTextValue?.(ok.map(r => r.password ? `${r.email}|${r.password}` : (r.inbox ? `${r.email} | ${r.inbox}` : r.email)).join('\n'));
+};
+window.bulkDownloadTxt = function () {
+    const ok = lastResults.filter(r => r.status === 'ok');
+    if (!ok.length) return showToast('Belum ada akun untuk diunduh');
+    const lines = ok.map((r, i) => r.password
+        ? `${i + 1}. ${r.email}|${r.password} (${r.package || 'Premium'})`
+        : `${i + 1}. ${r.email}\n   Paket : ${r.package}\n   Inbox : ${r.inbox}`);
+    const blob = new Blob([`Bulk Akun Alight Motion Premium\n${new Date().toLocaleString('id-ID')}\n\n${lines.join('\n')}\n`], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `bulk-akun-${Date.now()}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+function currentProvider() { return $('bulk-provider')?.value || 'akunlama'; }
+function maxQty() { return currentProvider() === 'stock' ? maxPerClaim : GEN_MAX; }
+function updateQtyHint() {
+    const q = $('bulk-qty'); const n = Math.max(1, parseInt(q?.value, 10) || 1);
+    if ($('bulk-qty-hint')) $('bulk-qty-hint').textContent = `Memakai ${n} limit.`;
+}
+window.bulkProviderChanged = function () {
+    const stock = currentProvider() === 'stock';
+    $('bulk-stock-info')?.classList.toggle('hidden', !stock);
+    $('bulk-package-wrap')?.classList.toggle('hidden', stock);
+    if ($('bulk-provider-hint')) $('bulk-provider-hint').textContent = stock
+        ? 'Akun siap pakai dari stok admin, tersimpan di "Akun Saya" di bawah.'
+        : 'Inbox tiap akun tersedia lewat link inbox di hasil.';
+    const btn = $('btn-generate-bulk');
+    if (btn && !btn.disabled) btn.innerHTML = stock ? '<i class="fa-solid fa-box-open"></i> Ambil Akun Premium' : '<i class="fa-solid fa-bolt"></i> Generate sekarang';
+    const m = maxQty();
+    if ($('bulk-qty-max')) $('bulk-qty-max').textContent = m;
+    const q = $('bulk-qty'); if (q) { q.max = String(m); if ((parseInt(q.value, 10) || 1) > m) q.value = String(m); }
+    updateQtyHint();
+    if (stock) refreshStock();
+};
+document.addEventListener('input', (e) => { if (e.target?.id === 'bulk-qty') updateQtyHint(); });
+
+async function generateWithProvider(providerKey, qty) {
+    const provider = MAIL_PROVIDERS[providerKey];
+    const productId = $('bulk-package')?.value || 'am.full.sub.annual.19q4';
+    const pkgLabel = productId.includes('annual') ? '1 Tahun Premium' : '1 Bulan Premium';
+    const results = [];
+    const log = [];
+    const push = (text, cls) => { log.push({ text, cls }); setProgress(log.slice(-6)); };
+    for (let i = 0; i < qty; i++) {
+        if (userAccountState.remainingLimit < 1) { push(`Akun ${i + 1}: limit habis, berhenti.`, 'text-red-600'); break; }
+        const name = randomLocal();
+        const email = `${name}@${provider.domain}`;
+        const acc = { email, inbox: provider.inboxUrl(name), provider: provider.label, package: pkgLabel, status: 'pending' };
+        results.push(acc);
+        try {
+            push(`[${i + 1}/${qty}] Kirim magic link ke ${email}...`);
+            const sentAt = Date.now();
+            await postJson('/api/send-magic-link', { email });
+            push(`[${i + 1}/${qty}] Menunggu email masuk di inbox ${provider.label}...`);
+            const tickIdx = log.length - 1;
+            const link = await waitForMagicLink(provider, name, sentAt, (s) => { log[tickIdx] = { text: `[${i + 1}/${qty}] Menunggu email masuk di inbox ${provider.label}... ${s}s` }; setProgress(log.slice(-6)); });
+            push(`[${i + 1}/${qty}] Link ditemukan, mengaktifkan premium...`);
+            const r = await postJson('/api/verify-apply', { email, link, productId });
+            acc.status = 'ok'; acc.orderId = r.orderId || null;
+            await consumeActivationLimit(1);
+            try {
+                await neonDb.addActivation({ user: email, type: pkgLabel, timestamp: Date.now(), dateString: new Date().toDateString(), sender_id: userAccountState.sessionId || 'anon' });
+            } catch (e) { console.error('Neon add:', e); }
+            push(`[${i + 1}/${qty}] ✓ ${email} aktif Premium`, 'text-emerald-700');
+        } catch (err) {
+            acc.status = 'failed'; acc.error = err.message;
+            push(`[${i + 1}/${qty}] ✕ ${email}: ${err.message}`, 'text-red-600');
+        }
+        lastResults = results.slice();
+        renderGenerated(results, 0);
+    }
+    return results;
+}
 
 function fmtTime(iso) {
     if (!iso) return '-';
@@ -46,7 +237,7 @@ async function refreshStock() {
         maxPerClaim = r.max_per_claim || 10;
         if ($('bulk-stock-count')) $('bulk-stock-count').textContent = r.available;
         if ($('bulk-stock-max')) $('bulk-stock-max').textContent = maxPerClaim;
-        const q = $('bulk-qty'); if (q) q.max = String(maxPerClaim);
+        if (currentProvider() === 'stock') { const q = $('bulk-qty'); if (q) q.max = String(maxPerClaim); if ($('bulk-qty-max')) $('bulk-qty-max').textContent = maxPerClaim; }
         return r.available;
     } catch (e) {
         if ($('bulk-stock-count')) $('bulk-stock-count').textContent = '-';
@@ -56,7 +247,8 @@ async function refreshStock() {
 
 window.bulkQtyStep = function (d) {
     const q = $('bulk-qty'); if (!q) return;
-    q.value = String(Math.min(maxPerClaim, Math.max(1, (parseInt(q.value, 10) || 1) + d)));
+    q.value = String(Math.min(maxQty(), Math.max(1, (parseInt(q.value, 10) || 1) + d)));
+    updateQtyHint();
 };
 
 window.loadMyStockAccounts = async function () {
@@ -79,10 +271,30 @@ window.handleGenerateBulkAccount = async function () {
         window.setActiveTab('plan');
         return;
     }
+    const providerKey = currentProvider();
     const qty = Math.floor(Number($('bulk-qty')?.value || 1));
-    if (!Number.isFinite(qty) || qty < 1 || qty > maxPerClaim) { showToast(`Jumlah akun harus 1-${maxPerClaim}`); return; }
+    const max = maxQty();
+    if (!Number.isFinite(qty) || qty < 1 || qty > max) { showToast(`Jumlah akun harus 1-${max}`); return; }
     if (userAccountState.remainingLimit < qty) {
         showToast(`Sisa limit kamu ${userAccountState.remainingLimit}, tidak cukup untuk ${qty} akun.`);
+        return;
+    }
+    if (providerKey !== 'stock') {
+        const btn = $('btn-generate-bulk');
+        const t0 = performance.now();
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Membuat akun...'; }
+        try {
+            const results = await generateWithProvider(providerKey, qty);
+            lastResults = results;
+            renderGenerated(results, performance.now() - t0);
+            const ok = results.filter(r => r.status === 'ok').length;
+            showToast(ok ? `Berhasil membuat ${ok} dari ${qty} akun premium!` : 'Gagal membuat akun. Coba lagi.', ok ? 'success' : 'error');
+            if (window.syncNeonActivations) window.syncNeonActivations();
+        } catch (err) {
+            showToast('Gagal membuat akun: ' + err.message, 'error');
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Generate sekarang'; }
+        }
         return;
     }
     const btn = $('btn-generate-bulk');
@@ -92,8 +304,12 @@ window.handleGenerateBulkAccount = async function () {
         const r = await neonDb.amStockClaim(qty);
         if (r.user) applyServerUser(r.user);
         if ($('bulk-runtime-badge')) $('bulk-runtime-badge').textContent = `${Math.round(performance.now() - t0)}ms`;
+        lastResults = r.accounts.map(a => ({ ...a, status: 'ok', provider: 'stock' }));
         $('bulk-results-section')?.classList.remove('hidden');
-        if ($('bulk-results-list')) $('bulk-results-list').innerHTML = r.accounts.map(accountCard).join('');
+        $('bulk-results-actions')?.classList.toggle('hidden', !r.accounts.length);
+        if ($('bulk-results-title')) $('bulk-results-title').textContent = `Berhasil diambil ${r.received} akun`;
+        if ($('bulk-results-sub')) $('bulk-results-sub').textContent = 'Akun dari stok admin, aktif Premium.';
+        if ($('bulk-results-list')) $('bulk-results-list').innerHTML = `<div class="p-3 space-y-2.5">${r.accounts.map(accountCard).join('')}</div>`;
         if ($('bulk-stock-count')) $('bulk-stock-count').textContent = r.stock_left;
         showToast(r.received < r.requested ? `Dapat ${r.received} dari ${r.requested} akun (stok habis). Limit hanya dipotong ${r.received}.` : `Berhasil mengambil ${r.received} akun premium!`, 'success');
         window.loadMyStockAccounts();
@@ -107,7 +323,7 @@ window.handleGenerateBulkAccount = async function () {
 };
 
 // Muat stok & akun saya saat menu Bulk dibuka / status login berubah
-function onBulkOpen() { refreshStock(); window.loadMyStockAccounts(); }
+function onBulkOpen() { window.bulkProviderChanged(); refreshStock(); window.loadMyStockAccounts(); }
 const view = $('view-bulk');
 let shown = false;
 if (view) new MutationObserver(() => {
