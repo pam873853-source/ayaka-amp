@@ -1,0 +1,436 @@
+[
+    {
+        "name": "Chrome Suggest",
+        "endpoint": "/api/v1/chrome/suggest",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci pencarian",
+                "example": "google chrome"
+            },
+            {
+                "name": "vertical",
+                "required": false,
+                "description": "web (default), videos, atau images",
+                "example": "web"
+            },
+            {
+                "name": "hl",
+                "required": false,
+                "description": "Bahasa (default id)",
+                "example": "id"
+            }
+        ],
+        "response": "json",
+        "description": "Saran pencarian Google Chrome lengkap dengan skor relevance, bisa per vertikal video / gambar.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "vertical": "web",
+            "query": "google chrome",
+            "suggestions": [
+                {
+                    "text": "google chrome login",
+                    "relevance": 601
+                },
+                {
+                    "text": "google chrome untuk android",
+                    "relevance": 600
+                }
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome AI Mode Suggest",
+        "endpoint": "/api/v1/chrome/ai-suggest",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": false,
+                "description": "Kata kunci (kosong = ide prompt AI Mode)",
+                "example": "resep nasi goreng"
+            },
+            {
+                "name": "hl",
+                "required": false,
+                "description": "Bahasa (default id)",
+                "example": "id"
+            }
+        ],
+        "response": "json",
+        "description": "Saran prompt AI Mode Google (client chrome-mobile-aim) + link AI Mode siap buka. Bukan jawaban chat AI.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "query": "resep nasi goreng",
+            "suggestions": [
+                {
+                    "text": "resep nasi goreng sederhana",
+                    "relevance": 850,
+                    "aep": "42",
+                    "ai_mode_url": "https://www.google.com/search?udm=50&aep=11&hl=id&q=resep+nasi+goreng+sederhana"
+                }
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Google News",
+        "endpoint": "/api/v1/chrome/news",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": false,
+                "description": "Kata kunci berita (kosong = berita populer)",
+                "example": "teknologi"
+            },
+            {
+                "name": "hl",
+                "required": false,
+                "description": "Bahasa (default id)",
+                "example": "id"
+            },
+            {
+                "name": "gl",
+                "required": false,
+                "description": "Negara (default ID)",
+                "example": "ID"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah berita 1-100 (default 20)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari berita atau berita populer dari Google News RSS: judul, media, link, waktu terbit.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "\"teknologi\" - Google Berita",
+            "query": "teknologi",
+            "type": "search",
+            "total": 100,
+            "count": 1,
+            "items": [
+                {
+                    "title": "Video: Pertama Kalinya Big Tech di Silicon Valley Ungkap Pencurian Teknologi AI - 20detik",
+                    "source": "20detik",
+                    "sourceUrl": "https://20.detik.com",
+                    "link": "https://news.google.com/rss/articles/...",
+                    "pubDate": "Thu, 31 Dec 2026 01:56:37 GMT"
+                }
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Trending Search",
+        "endpoint": "/api/v1/chrome/trending",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "geo",
+                "required": false,
+                "description": "Kode negara 2 huruf (default ID)",
+                "example": "ID"
+            }
+        ],
+        "response": "json",
+        "description": "Pencarian yang sedang trending di Google Trends per negara, lengkap perkiraan traffic dan berita terkait.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "geo": "ID",
+            "count": 10,
+            "items": [
+                {
+                    "title": "cctv",
+                    "approxTraffic": "100+",
+                    "pubDate": "Thu, 31 Dec 2026 02:20:00 -0800",
+                    "picture": "https://ayakasync.biz.id/api/v1/download/proxy?t=...",
+                    "news": [
+                        {
+                            "title": "...",
+                            "url": "https://...",
+                            "source": "detikNews"
+                        }
+                    ]
+                }
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Text to Speech",
+        "endpoint": "/api/v1/chrome/tts",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "text",
+                "required": true,
+                "description": "Teks maks 200 karakter",
+                "example": "Halo, ini Google Chrome"
+            },
+            {
+                "name": "lang",
+                "required": false,
+                "description": "Kode bahasa (default id)",
+                "example": "id"
+            }
+        ],
+        "response": "file",
+        "description": "Ubah teks jadi suara MP3 lewat Google Translate TTS (client Chrome)."
+    },
+    {
+        "name": "Chrome Kalkulator",
+        "endpoint": "/api/v1/chrome/calc",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "expr",
+                "required": true,
+                "description": "Ekspresi matematika",
+                "example": "sqrt(144)+2*5"
+            }
+        ],
+        "response": "json",
+        "description": "Hitung ekspresi matematika memakai kalkulator Google Search.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "expression": "sqrt(144)+2*5",
+            "resultText": "22",
+            "result": 22,
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Konversi Satuan",
+        "endpoint": "/api/v1/chrome/convert-unit",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "value",
+                "required": true,
+                "description": "Nilai angka",
+                "example": "10"
+            },
+            {
+                "name": "from",
+                "required": true,
+                "description": "Satuan asal (bahasa Inggris)",
+                "example": "km"
+            },
+            {
+                "name": "to",
+                "required": true,
+                "description": "Satuan tujuan (bahasa Inggris)",
+                "example": "miles"
+            }
+        ],
+        "response": "json",
+        "description": "Konversi satuan (panjang, berat, suhu, dll.) memakai Google.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "value": 10,
+            "from": "km",
+            "to": "miles",
+            "result": 6.21371192,
+            "resultUnit": "miles",
+            "resultText": "6.21371192 miles",
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome YouTube Search",
+        "endpoint": "/api/v1/chrome/youtube",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci video",
+                "example": "lagu indonesia"
+            },
+            {
+                "name": "limit",
+                "required": false,
+                "description": "Jumlah video 1-20 (default 10)",
+                "example": "10"
+            }
+        ],
+        "response": "json",
+        "description": "Cari video YouTube: judul, channel, durasi, views, waktu upload, thumbnail.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "query": "lagu indonesia",
+            "source": "youtube",
+            "count": 1,
+            "videos": [
+                {
+                    "videoId": "mqCiUHLgFQ8",
+                    "title": "Top Hits Spotify Indonesia 2026",
+                    "channel": "Naila Fvnky",
+                    "duration": "1.25.13",
+                    "views": "1.201 x ditonton",
+                    "published": "1 bulan yang lalu",
+                    "thumbnail": "https://ayakasync.biz.id/api/v1/download/proxy?t=...",
+                    "url": "https://www.youtube.com/watch?v=mqCiUHLgFQ8"
+                }
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Google Lens",
+        "endpoint": "/api/v1/chrome/lens",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar JPG/PNG/WebP/BMP/TIFF (atau POST JSON { file: base64 })",
+                "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+            },
+            {
+                "name": "q",
+                "required": false,
+                "description": "Kata kunci pendamping gambar (link multimodal)",
+                "example": "logo"
+            }
+        ],
+        "response": "json",
+        "description": "Cari gambar dengan Google Lens: link hasil semua / visual / exact / produk / video siap dibuka di browser.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "image_fetched": true,
+            "width": 544,
+            "height": 184,
+            "result_url": "https://www.google.com/search?vsrid=...",
+            "tabs": {
+                "all": "https://www.google.com/search?...&udm=26",
+                "visual": "https://www.google.com/search?...&udm=44"
+            },
+            "query_url": "https://www.google.com/search?...&udm=24&lns_mode=mu",
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome OCR (Google Lens)",
+        "endpoint": "/api/v1/chrome/ocr",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar JPG/PNG/WebP/BMP/TIFF (atau POST JSON { file: base64 })",
+                "example": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png"
+            },
+            {
+                "name": "detail",
+                "required": false,
+                "description": "true = sertakan kata, posisi (bbox), dan objek terdeteksi",
+                "example": "false"
+            }
+        ],
+        "response": "json",
+        "description": "Baca teks di gambar (OCR) memakai Google Lens, lengkap deteksi bahasa.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "language": "en",
+            "text": "Google",
+            "width": 544,
+            "height": 184,
+            "blocks": [
+                "Google"
+            ],
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome App Info",
+        "endpoint": "/api/v1/chrome/app-info",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "country",
+                "required": false,
+                "description": "Kode negara App Store 2 huruf (default id)",
+                "example": "id"
+            }
+        ],
+        "response": "json",
+        "description": "Info aplikasi Google Chrome: paket Android + data iOS live (versi, rating, jumlah rating).",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "android": {
+                "name": "Google Chrome",
+                "package": "com.android.chrome",
+                "targetVersion": "159.0.8154.112",
+                "playUrl": "https://play.google.com/store/apps/details?id=com.android.chrome"
+            },
+            "ios": {
+                "name": "Google Chrome",
+                "bundleId": "com.google.chrome.ios",
+                "version": "160.0.8195.43",
+                "rating": 4.77,
+                "ratingCount": 254089,
+                "seller": "Google LLC",
+                "country": "id"
+            },
+            "scraper": "ayashiiiyo"
+        }
+    },
+    {
+        "name": "Chrome Search Link",
+        "endpoint": "/api/v1/chrome/link",
+        "filename": "index",
+        "method": "GET",
+        "params": [
+            {
+                "name": "q",
+                "required": true,
+                "description": "Kata kunci",
+                "example": "kucing"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "web (default), images, videos, news, atau ai",
+                "example": "images"
+            }
+        ],
+        "response": "json",
+        "description": "Buat link pencarian Google (web, gambar, video, berita) atau link AI Mode.",
+        "sample": {
+            "creator": "AyakaSync",
+            "channel": "https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o",
+            "query": "kucing",
+            "type": "images",
+            "url": "https://www.google.com/search?q=kucing&hl=id&udm=2",
+            "scraper": "ayashiiiyo"
+        }
+    }
+]

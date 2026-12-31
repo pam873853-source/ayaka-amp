@@ -298,9 +298,23 @@ const REST_FOLDERS = [
     // AyakaSync (padanan endpoint BetaBotz-MD2, diproses server sendiri)
     ['news', 'News'], ['primbon', 'Primbon'], ['emoji', 'Emoji'],
     // AyakaSync (kategori Berita)
-    ['berita', 'Berita']
+    ['berita', 'Berita'],
+    // AyakaSync (Google Chrome guest, gist ayashiiiyo)
+    ['chrome', 'Google Chrome']
 ];
 const REST_DESC = {
+    'chrome/suggest': 'Saran pencarian Google Chrome + skor relevance. Pilih vertical web (default), videos, atau images.',
+    'chrome/ai-suggest': 'Ide / saran prompt AI Mode Google + link AI Mode siap buka. Kosongkan q untuk ide prompt acak. Bukan jawaban chat AI.',
+    'chrome/news': 'Berita dari Google News: isi q untuk mencari, kosongkan untuk berita populer. Atur hl, gl, dan limit (1-100).',
+    'chrome/trending': 'Pencarian trending Google Trends per negara (geo, default ID) + perkiraan traffic dan berita terkait.',
+    'chrome/tts': 'Text to speech Google (MP3), maks 200 karakter. Untuk teks panjang pakai /api/v2/tools/tts.',
+    'chrome/calc': 'Kalkulator Google Search, contoh sqrt(144)+2*5, 15% of 200, 2^10.',
+    'chrome/convert-unit': 'Konversi satuan via Google, contoh value=10&from=km&to=miles (nama satuan bahasa Inggris).',
+    'chrome/youtube': 'Cari video YouTube: judul, channel, durasi, views, waktu upload, thumbnail (limit 1-20).',
+    'chrome/lens': 'Google Lens dari link gambar atau POST JSON { file: base64 }: link hasil semua / visual / exact / produk / video. Tambah q untuk pencarian gambar + teks.',
+    'chrome/ocr': 'Baca teks di gambar dengan Google Lens (JPG/PNG/WebP/BMP/TIFF). detail=true untuk posisi kata & objek.',
+    'chrome/app-info': 'Info aplikasi Google Chrome Android + iOS live (versi, rating, jumlah rating) per negara App Store.',
+    'chrome/link': 'Buat link pencarian Google: web, images, videos, news, atau ai (AI Mode).',
     'stalker/mlbb': 'Stalk akun Mobile Legends: Bang Bang lewat server game resmi Moonton: nama, level, rank & rank tertinggi, lokasi, followers, likes, jumlah hero/skin, total match, win rate, MVP, statistik per mode, 10 hero terbanyak, serta match terakhir. Isi id + zone (atau id=1114917746 (13486)). Proses ±5-30 detik.',
     'stalker/tiktok-v2': 'Stalk profil TikTok lengkap: followers, following, likes, jumlah video, video publik terbaru (views, likes, komentar, share, save, musik), engagement rate, serta hashtag & musik teratas. Isi username atau link profil, limit 1-20 (default 10). Proses ±6-15 detik.',
     'ai/nanobanana': 'Edit gambar pakai prompt teks dengan Nano Banana (unwatermark.ai). Isi url gambar + prompt (GET) atau POST JSON { file: base64, prompt, ratio }. Proses ±20-45 detik; kalau respon 202 (masih diproses), cek lagi pakai ?job=<job_id>.',
