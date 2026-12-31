@@ -23,7 +23,7 @@ function row(r) {
     return `<div class="rounded-lg border border-zinc-200 px-2.5 py-2 text-[11px] flex items-start justify-between gap-2">
         <div class="min-w-0 font-mono break-all">
             <div><b>${esc(r.email)}</b>${r.password ? ` <span class="text-gray-500">| ${esc(r.password)}</span>` : ''}</div>
-            <div class="text-[10px] text-gray-500">${esc(r.package)} · ditambah ${esc(fmt(r.added_at))}${r.note ? ' · ' + esc(r.note) : ''}</div>
+            <div class="text-[10px] text-gray-500">${esc(r.package)} · ditambah ${esc(fmt(r.added_at))}${r.note ? (/^https?:\/\//i.test(r.note) ? ` · <a href="${esc(r.note)}" target="_blank" rel="noopener" class="underline font-bold text-emerald-700">link inbox</a>` : ' · ' + esc(r.note)) : ''}</div>
             ${claimed ? `<div class="text-[10px] text-emerald-700">Diambil ${esc(r.claimed_by || '-')} (${esc(r.claimed_via || '-')}) · ${esc(fmt(r.claimed_at))}</div>` : ''}
         </div>
         <div class="flex flex-col items-end gap-1 shrink-0">

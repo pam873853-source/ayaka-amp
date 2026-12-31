@@ -276,8 +276,19 @@ function fmtTime(iso) {
     try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; }
 }
 
+// Link inbox akun stok: catatan berupa URL (mis. https://akunlama.com/inbox/<nama>/message/us/<key>)
+// atau otomatis dari email @akunlama.com
+const isUrl = (v) => /^https?:\/\/\S+$/i.test(String(v || '').trim());
+function stockInbox(acc) {
+    if (isUrl(acc.note)) return String(acc.note).trim();
+    const m = String(acc.email || '').match(/^([^@\s]+)@akunlama\.com$/i);
+    return m ? `https://akunlama.com/inbox/${encodeURIComponent(m[1])}` : null;
+}
+
 function accountCard(acc) {
     const both = acc.password ? `${acc.email}|${acc.password}` : acc.email;
+    const inbox = acc.inbox || stockInbox(acc);
+    const note = isUrl(acc.note) ? null : acc.note;
     return `
         <div class="neo-card p-3.5 bg-white space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -287,8 +298,9 @@ function accountCard(acc) {
             <div class="p-2.5 bg-zinc-100 border-2 border-black rounded-lg font-mono text-xs space-y-1 break-all">
                 <div><span class="text-gray-500">Email:</span> <b>${esc(acc.email)}</b></div>
                 ${acc.password ? `<div><span class="text-gray-500">Password:</span> <b>${esc(acc.password)}</b></div>` : ''}
-                ${acc.note ? `<div class="text-[10px] text-gray-500">${esc(acc.note)}</div>` : ''}
+                ${note ? `<div class="text-[10px] text-gray-500">${esc(note)}</div>` : ''}
             </div>
+            ${inbox ? `<a href="${esc(inbox)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-black text-emerald-700 underline underline-offset-2">Buka inbox <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : ''}
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" data-copy="${esc(acc.email)}" class="neo-btn py-2 text-[10px] flex items-center justify-center gap-1"><i class="fa-solid fa-copy"></i> Salin Email</button>
                 <button type="button" data-copy="${esc(both)}" class="neo-btn-yellow py-2 text-[10px] flex items-center justify-center gap-1"><i class="fa-solid fa-key"></i> Salin Akun</button>
@@ -376,11 +388,11 @@ window.handleGenerateBulkAccount = async function () {
         bulkLog(`Ambil ${qty} akun dari stok admin · sisa limit ${userAccountState.remainingLimit}`, 'sys');
         bulkLog(`POST /api/db amStockClaim { amount: ${qty} }`, 'net');
         const r = await neonDb.amStockClaim(qty);
-        r.accounts.forEach((a, i) => bulkLog(`[${i + 1}/${r.received}] ✓ ${a.email} (${a.package || 'Premium'})`, 'success'));
+        r.accounts.forEach((a, i) => { bulkLog(`[${i + 1}/${r.received}] ✓ ${a.email} (${a.package || 'Premium'})`, 'success'); const ib = stockInbox(a); if (ib) bulkLog(`[${i + 1}/${r.received}] Inbox: ${ib}`, 'info'); });
         bulkLog(`Selesai: dapat ${r.received} dari ${r.requested} akun · stok tersisa ${r.stock_left} · ${Math.round(performance.now() - t0)}ms`, r.received ? 'success' : 'warn');
         if (r.user) applyServerUser(r.user);
         if ($('bulk-runtime-badge')) $('bulk-runtime-badge').textContent = `${Math.round(performance.now() - t0)}ms`;
-        lastResults = r.accounts.map(a => ({ ...a, status: 'ok', provider: 'stock' }));
+        lastResults = r.accounts.map(a => ({ ...a, inbox: stockInbox(a), status: 'ok', provider: 'stock' }));
         $('bulk-results-section')?.classList.remove('hidden');
         $('bulk-results-actions')?.classList.toggle('hidden', !r.accounts.length);
         if ($('bulk-results-title')) $('bulk-results-title').textContent = `Berhasil diambil ${r.received} akun`;
