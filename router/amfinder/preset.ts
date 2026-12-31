@@ -64,14 +64,15 @@ async function getToken(jar: Jar) {
     for (let i = 0; i < seed.length; i++) c = (c << 5) - c + seed.charCodeAt(i) * 131 | 0;
     const env = { c: c || 1, sw: 1920, sh: 1080, cd: 24, dpr: 1, tz: 'Asia/Jakarta', tzo: -420, hc: 8, mtp: 0, w: true, d: true };
 
-    let n = 23063;
-    const s = `${o.salt}:${o.p}:${env.tz}:${env.tzo}:${env.cd}`;
+    // algoritma browser v3 (amfinder.web.id, Des 2026)
+    let n = 32315;
+    const s = `${o.salt}:${o.p}:${env.tz}:${env.tzo}:${env.cd}:${env.mtp}:${env.dpr}`;
     for (let e = 0; e < s.length; e++) { n = (n << 5) - n + s.charCodeAt(e) * (e + 1) | 0; n ^= n >>> 7; }
-    const bstr = `v2#${o.p}#${o.cid}#${o.salt}#${env.c}#${env.sw}x${env.sh}#${env.tz}#${env.tzo}#${env.hc}#${env.dpr}#${n}`;
+    const bstr = `v3#${o.p}#${o.cid}#${o.salt}#${env.c}#${env.sw}x${env.sh}#${env.tz}#${env.tzo}#${env.hc}#${env.dpr}#${env.mtp}#${n}`;
     const bsig = crypto.createHash('sha256').update(bstr).digest('hex');
 
     const msg = `${o.p}#${o.cid}#${did}#${o.ts}#${bsig}#${String(o.salt).slice(0, 8)}`;
-    const k2 = crypto.createHmac('sha256', Buffer.from(o.salt, 'hex')).update(`${o.p}:am-pow-v2`).digest();
+    const k2 = crypto.createHmac('sha256', Buffer.from(o.salt, 'hex')).update(`${o.p}:am-pow-v3`).digest();
     let u: Buffer = Buffer.from(msg);
     const rounds = Math.max(1, Math.min(1e5, Math.floor(o.rounds || 1)));
     for (let i = 0; i < rounds; i++) u = crypto.createHmac('sha256', k2).update(u).digest();

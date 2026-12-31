@@ -39,7 +39,14 @@ const readJson = async response => {
   return data.data;
 };
 const post = async (path, body, fnName, options = {}) => {
-  const response = await fetch(`${API}${path}`, { method: 'POST', headers: apiHeaders(fnName, options), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(20000) });
+  const send = opts => fetch(`${API}${path}`, { method: 'POST', headers: apiHeaders(fnName, opts), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(20000) });
+  let response = await send(options);
+  // kuota tamu per fingerprint habis (429) -> coba sekali lagi dengan fingerprint baru (hanya untuk membuat task)
+  if (response.status === 429 && !options.fingerprint && path === '/aikit/create') {
+    const fp = crypto.randomBytes(16).toString('hex');
+    response = await send({ ...options, fingerprint: fp });
+    if (response.ok) options.fingerprint = fp;
+  }
   return readJson(response);
 };
 /** Upload gambar (Buffer) ke CDN EzMaker, hasilnya path yang dipakai sebagai source_image */
@@ -96,6 +103,8 @@ export const removeWatermark = (buffer, options = {}) => {
   if (!WATERMARK_TYPES.includes(type)) fail('EZMAKER_BAD_TYPE', `type harus salah satu: ${WATERMARK_TYPES.join(', ')}`);
   return run('watermark', buffer, { type, ...(options.prompt ? { prompt: options.prompt } : {}) }, options);
 };
-export const magicEraser = (buffer, options = {}) => run('eraser', buffer, { type: 'objects', prompt: options.prompt || '' }, options);
+// demo-magic-eraser sering error di server EzMaker -> cadangan ke object remover (hasil setara)
+export const magicEraser = (buffer, options = {}) => run('eraser', buffer, { type: 'objects', prompt: options.prompt || '' }, options)
+  .catch(() => run('object', buffer, { type: 'remover', prompt: options.prompt || '' }, options));
 export const removeObject = (buffer, options = {}) => run('object', buffer, { type: 'remover', prompt: options.prompt || '' }, options);
 export const colorizePhoto = (buffer, options = {}) => run('colorize', buffer, {}, options);

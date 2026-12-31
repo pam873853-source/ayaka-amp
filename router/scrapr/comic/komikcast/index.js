@@ -114,9 +114,13 @@ async function scrape(url) {
       },
     };
   } catch (error) {
+    const st = error?.response?.status;
+    let message = error.message;
+    if (st === 404) message = "Chapter tidak ditemukan (404). Komikcast lama sudah tutup/berganti domain, banyak link lama tidak aktif lagi.";
+    else if (st === 403 || st === 503) message = `Komikcast menolak server (HTTP ${st}, kemungkinan proteksi Cloudflare). Coba lagi nanti.`;
     return {
       status: false,
-      message: error.message,
+      message,
     };
   }
 }

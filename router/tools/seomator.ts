@@ -12,6 +12,7 @@
  *       sekali bila jedanya pendek).
  */
 import { Request, Response } from '../_types';
+import * as L from './_seolocal';
 
 const CREATOR = 'AyakaSync';
 const CHANNEL = 'https://whatsapp.com/channel/0029VbEbK4dHgZWWJmXFP52o';
@@ -85,6 +86,7 @@ async function callTool(name: string, body: Record<string, any>, retried = false
             : `Tool SEOmator sedang penuh, coba lagi ${wait ? `dalam ±${Math.ceil(wait / 1000)} detik` : 'sebentar lagi'}.`,
         { retry_after_ms: wait || null });
     }
+    if (payload?.code === 'challenge') throw err(503, `Tool SEOmator ${name} sekarang wajib verifikasi Cloudflare (Turnstile) dari browser, jadi belum bisa dipakai lewat API. Tool on-page (meta-tags, redirect-chain, http-header, internal-links, keyword-density, mobile-friendly, robots-txt, sitemap-finder, crawlability, fetch-as-google, schema-generate) tetap jalan.`);
     if (!r.ok) throw err(r.status >= 500 ? 502 : r.status, payload?.error || `Tool SEOmator ${name} gagal (HTTP ${r.status})`);
     return payload?.data ?? payload;
 }
@@ -97,19 +99,19 @@ const wrap = (fn: Handler): Handler => async (req, res) => {
 // ---------- definisi tool: route -> handler ----------
 type Tool = { slug: string; name: string; route: string | null; live: boolean; reason?: string; params?: string };
 const CATALOG: Tool[] = [
-    { slug: 'free-domain-authority-checker', name: 'Domain Authority Checker', route: 'domain-authority', live: true, params: 'domain' },
-    { slug: 'page-authority-checker', name: 'Page Authority Checker', route: 'page-authority', live: true, params: 'url' },
-    { slug: 'free-backlink-checker-tool', name: 'Backlink Checker', route: 'backlink', live: true, params: 'target' },
-    { slug: 'free-keyword-research-tool', name: 'Keyword Research Tool', route: 'keyword-suggestions', live: true, params: 'keyword, location_code, language_code' },
-    { slug: 'free-keyword-competition-checker', name: 'Keyword Competition Checker', route: 'keyword-competition', live: true, params: 'keyword, location_code, language_code' },
-    { slug: 'find-competitor-keywords', name: 'Competitor Keywords Finder', route: 'ranked-keywords', live: true, params: 'target, location_code, language_code' },
-    { slug: 'organic-traffic-checker-free', name: 'Organic Traffic Checker', route: 'organic-traffic', live: true, params: 'target, location_code, language_code' },
-    { slug: 'google-serp-rank-checker', name: 'Google SERP Rank Checker', route: 'google-serp', live: true, params: 'keyword, device, depth' },
-    { slug: 'bing-serp-rank-checker', name: 'Bing SERP Rank Checker', route: 'bing-serp', live: true, params: 'keyword, device, depth' },
-    { slug: 'youtube-rank-checker', name: 'YouTube Rank Checker', route: 'youtube-serp', live: true, params: 'keyword' },
-    { slug: 'google-ai-overview-keywords-checker', name: 'Google AI Overview Checker', route: 'ai-overview', live: true, params: 'keyword' },
-    { slug: 'google-ai-mode-checker', name: 'Google AI Mode Checker', route: 'ai-mode', live: true, params: 'keyword' },
-    { slug: 'ai-brand-visibility-checker', name: 'AI Brand Visibility Checker', route: 'ai-brand-visibility', live: true, params: 'brand, limit' },
+    { slug: 'free-domain-authority-checker', name: 'Domain Authority Checker', route: 'domain-authority', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'domain' },
+    { slug: 'page-authority-checker', name: 'Page Authority Checker', route: 'page-authority', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'url' },
+    { slug: 'free-backlink-checker-tool', name: 'Backlink Checker', route: 'backlink', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'target' },
+    { slug: 'free-keyword-research-tool', name: 'Keyword Research Tool', route: 'keyword-suggestions', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword, location_code, language_code' },
+    { slug: 'free-keyword-competition-checker', name: 'Keyword Competition Checker', route: 'keyword-competition', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword, location_code, language_code' },
+    { slug: 'find-competitor-keywords', name: 'Competitor Keywords Finder', route: 'ranked-keywords', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'target, location_code, language_code' },
+    { slug: 'organic-traffic-checker-free', name: 'Organic Traffic Checker', route: 'organic-traffic', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'target, location_code, language_code' },
+    { slug: 'google-serp-rank-checker', name: 'Google SERP Rank Checker', route: 'google-serp', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword, device, depth' },
+    { slug: 'bing-serp-rank-checker', name: 'Bing SERP Rank Checker', route: 'bing-serp', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword, device, depth' },
+    { slug: 'youtube-rank-checker', name: 'YouTube Rank Checker', route: 'youtube-serp', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword' },
+    { slug: 'google-ai-overview-keywords-checker', name: 'Google AI Overview Checker', route: 'ai-overview', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword' },
+    { slug: 'google-ai-mode-checker', name: 'Google AI Mode Checker', route: 'ai-mode', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'keyword' },
+    { slug: 'ai-brand-visibility-checker', name: 'AI Brand Visibility Checker', route: 'ai-brand-visibility', live: false, reason: 'API SEOmator sekarang wajib Cloudflare Turnstile dari browser', params: 'brand, limit' },
     { slug: 'meta-tags-checker', name: 'Meta Tags Checker', route: 'meta-tags', live: true, params: 'url' },
     { slug: 'url-redirect-checker', name: 'URL Redirect Checker', route: 'redirect-chain', live: true, params: 'url' },
     { slug: 'http-header-checker', name: 'HTTP Header Checker', route: 'http-header', live: true, params: 'url (boleh beberapa, pisah koma), user_agent' },
@@ -134,6 +136,9 @@ const run = (label: string, tool: string, build: (req: Request) => Record<string
         if (check) check(data);
         return ok(res, `Berhasil (${label})`, data);
     });
+
+const local = (label: string, fn: (req: Request) => Promise<any>): Handler =>
+    wrap(async (req, res) => ok(res, `Berhasil (${label})`, await fn(req)));
 
 const urlTool = (label: string, tool: string) => run(label, tool, (req) => ({ url: need(req, 'url') }));
 const kwTool = (label: string, tool: string) => run(label, tool, (req) => ({ keyword: need(req, 'keyword', 'keyword', 'q', 'query'), ...locale(req) }));
@@ -190,33 +195,27 @@ export const seomatorRoutes: Record<string, Handler> = {
         brand: need(req, 'brand'),
         limit: num(pick(req, 'limit'), 10, 1, 50),
     })),
-    'seo/meta-tags': urlTool('Meta Tags', 'meta-tags'),
-    'seo/redirect-chain': urlTool('Redirect Chain', 'redirect-chain'),
-    'seo/http-header': run('HTTP Header', 'bulk-status', (req) => {
+    'seo/meta-tags': local('Meta Tags', (req) => L.metaTags(need(req, 'url'))),
+    'seo/redirect-chain': local('Redirect Chain', (req) => L.redirectChain(need(req, 'url'))),
+    'seo/http-header': local('HTTP Header', (req) => {
         const raw = pick(req, 'urls', 'url');
         const list = (Array.isArray(raw) ? raw : String(raw ?? '').split(/[\s,]+/)).map((u) => String(u).trim()).filter(Boolean);
         if (!list.length) throw err(400, "Parameter 'url' diperlukan (boleh beberapa, pisah koma).");
         if (list.length > 20) throw err(400, 'Maksimal 20 URL sekali cek.');
         const ua = pick(req, 'user_agent', 'userAgent');
-        return { urls: list, ...(ua ? { userAgent: String(ua) } : {}) };
+        return L.httpHeader(list, ua ? String(ua) : undefined);
     }),
-    'seo/internal-links': urlTool('Internal Links', 'link-analysis'),
-    'seo/keyword-density': urlTool('Keyword Density', 'keyword-density'),
-    'seo/mobile-friendly': urlTool('Mobile Friendly', 'mobile-support'),
-    'seo/robots-txt': urlTool('Robots.txt', 'robots'),
-    'seo/sitemap-finder': urlTool('Sitemap Finder', 'sitemap-finder'),
-    'seo/crawlability': urlTool('Crawlability', 'crawlability'),
-    'seo/fetch-as-google': urlTool('Fetch as Google', 'fetch-as-google'),
-    'seo/schema-generate': run('Schema Markup', 'schema-generate', (req) => {
+    'seo/internal-links': local('Internal Links', (req) => L.internalLinks(need(req, 'url'))),
+    'seo/keyword-density': local('Keyword Density', (req) => L.keywordDensity(need(req, 'url'))),
+    'seo/mobile-friendly': local('Mobile Friendly', (req) => L.mobileFriendly(need(req, 'url'))),
+    'seo/robots-txt': local('Robots.txt', (req) => L.robotsTxt(need(req, 'url'))),
+    'seo/sitemap-finder': local('Sitemap Finder', (req) => L.sitemapFinder(need(req, 'url'))),
+    'seo/crawlability': local('Crawlability', (req) => L.crawlability(need(req, 'url'))),
+    'seo/fetch-as-google': local('Fetch as Google', (req) => L.fetchAsGoogle(need(req, 'url'))),
+    'seo/schema-generate': local('Schema Markup', (req) => {
         const mode = String(pick(req, 'mode') || 'url').toLowerCase() === 'text' ? 'text' : 'url';
         const canonical = pick(req, 'canonical_url', 'canonicalUrl');
-        return {
-            mode,
-            input: need(req, 'input', 'input', 'url', 'text'),
-            locale: String(pick(req, 'locale', 'lang') || 'en'),
-            ...(canonical ? { canonicalUrl: String(canonical) } : {}),
-            profileVersion: SCHEMA_PROFILE_VERSION,
-        };
+        return L.schemaGenerate(need(req, 'input', 'input', 'url', 'text'), mode, String(pick(req, 'locale', 'lang') || 'en'), canonical ? String(canonical) : undefined);
     }),
     'seo/slug': wrap(async (req, res) => {
         const text = need(req, 'text', 'text', 'q');

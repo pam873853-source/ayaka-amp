@@ -1119,7 +1119,7 @@
                 "name": "url",
                 "required": true,
                 "description": "Link TeraBox",
-                "example": "https://www.terabox.com/s/1xxxxxxxxxxxxxxxxxxxxxx"
+                "example": "https://www.terabox.com/sharing/link?surl=xLZwx9ZdsJl37cmCt1XOsw"
             }
         ],
         "response": "json",

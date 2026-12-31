@@ -57,16 +57,39 @@ const countdown: Handler = wrap(async (req, res) => {
 
 // ---------- temp mail (mail.tm) ----------
 const MT = 'https://api.mail.tm';
-const tempmail: Handler = wrap(async (_req, res) => {
+const GM = 'https://api.guerrillamail.com/ajax.php';
+// mail.tm dulu; bila domain kosong / gagal -> Guerrilla Mail (token diawali "gm:")
+async function mailtmCreate() {
     const { data: dom } = await axios.get(MT + '/domains', { timeout: 15000 });
-    const domain = (dom['hydra:member'] || dom)[0]?.domain; if (!domain) throw new Error('Domain temp mail tidak tersedia');
+    const domain = (dom['hydra:member'] || dom)[0]?.domain; if (!domain) throw new Error('Domain mail.tm kosong');
     const address = `ayaka${crypto.randomBytes(5).toString('hex')}@${domain}`, password = crypto.randomBytes(9).toString('hex');
     await axios.post(MT + '/accounts', { address, password }, { timeout: 15000 });
     const { data: tk } = await axios.post(MT + '/token', { address, password }, { timeout: 15000 });
-    return ok(res, { email: address, token: tk.token, catatan: "Gunakan 'token' di endpoint tools/cek-msg-tmp-mail untuk membaca pesan masuk" });
+    return { email: address, token: tk.token, provider: 'mail.tm' };
+}
+async function gmCreate() {
+    const { data } = await axios.get(GM, { params: { f: 'get_email_address', lang: 'en' }, timeout: 15000, headers: { 'User-Agent': UA } });
+    if (!data?.email_addr || !data?.sid_token) throw new Error('Domain temp mail tidak tersedia');
+    return { email: data.email_addr, token: 'gm:' + data.sid_token, provider: 'guerrillamail', berlaku: '60 menit' };
+}
+const tempmail: Handler = wrap(async (_req, res) => {
+    let r: any;
+    try { r = await mailtmCreate(); } catch (e) { r = await gmCreate(); }
+    return ok(res, { ...r, catatan: "Gunakan 'token' di endpoint tools/cek-msg-tmp-mail untuk membaca pesan masuk" });
 });
 const cekmail: Handler = wrap(async (req, res) => {
-    const token = need(req, 'token'); const H = { Authorization: 'Bearer ' + token };
+    const token = need(req, 'token');
+    if (token.startsWith('gm:')) {
+        const sid = token.slice(3);
+        const { data } = await axios.get(GM, { params: { f: 'check_email', seq: 0, sid_token: sid }, timeout: 15000, headers: { 'User-Agent': UA } });
+        const list = (data?.list || []).slice(0, 10);
+        const pesan = await Promise.all(list.map(async (m: any) => {
+            const { data: d } = await axios.get(GM, { params: { f: 'fetch_email', email_id: m.mail_id, sid_token: sid }, timeout: 15000, headers: { 'User-Agent': UA } });
+            return { dari: d.mail_from, subjek: d.mail_subject, tanggal: d.mail_timestamp ? new Date(d.mail_timestamp * 1000).toISOString() : d.mail_date, teks: cheerio.load(String(d.mail_body || '')).text().trim() };
+        }));
+        return ok(res, { email: data?.email, total: pesan.length, pesan });
+    }
+    const H = { Authorization: 'Bearer ' + token };
     const { data } = await axios.get(MT + '/messages', { headers: H, timeout: 15000 });
     const list = data['hydra:member'] || data || [];
     const pesan = await Promise.all(list.slice(0, 10).map(async (m: any) => {
@@ -82,11 +105,32 @@ async function geocode(name: string) {
     const { data } = await axios.get('https://geocoding-api.open-meteo.com/v1/search', { params: { name, count: 1, language: 'id' }, timeout: 15000 });
     const g = data?.results?.[0]; if (!g) throw bad(`Lokasi '${name}' tidak ditemukan`); return g;
 }
+// Open-Meteo kadang kena limit harian (IP server dipakai bersama) -> cadangan wttr.in
+async function cuacaWttr(kota: string) {
+    const { data } = await axios.get(`https://wttr.in/${encodeURIComponent(kota)}`, { params: { format: 'j1', lang: 'id' }, timeout: 20000, headers: { 'User-Agent': 'curl/8.5.0' } });
+    const c = data?.current_condition?.[0]; const a = data?.nearest_area?.[0];
+    if (!c) throw bad(`Lokasi '${kota}' tidak ditemukan`);
+    const desc = (x: any) => x?.lang_id?.[0]?.value || x?.weatherDesc?.[0]?.value || '';
+    return {
+        lokasi: [a?.areaName?.[0]?.value, a?.region?.[0]?.value, a?.country?.[0]?.value].filter(Boolean).join(', ') || kota,
+        latitude: Number(a?.latitude) || null, longitude: Number(a?.longitude) || null, zona_waktu: null,
+        sekarang: { waktu: c.localObsDateTime || c.observation_time || null, cuaca: desc(c), suhu: c.temp_C + '°C', terasa: c.FeelsLikeC + '°C', kelembapan: c.humidity + '%', angin: c.windspeedKmph + ' km/j', arah_angin: c.winddirDegree + '°', tekanan: c.pressure + ' hPa', curah_hujan: c.precipMM + ' mm' },
+        prakiraan: (data.weather || []).map((d: any) => ({ tanggal: d.date, cuaca: desc(d.hourly?.[4] || d.hourly?.[0]), min: d.mintempC + '°C', max: d.maxtempC + '°C', peluang_hujan: Math.max(...(d.hourly || []).map((h: any) => Number(h.chanceofrain) || 0)) + '%' })),
+        sumber: 'wttr.in',
+    };
+}
 const cuaca: Handler = wrap(async (req, res) => {
-    const g = await geocode(need(req, 'kota', 'q', 'text'));
-    const { data } = await axios.get('https://api.open-meteo.com/v1/forecast', { timeout: 15000, params: { latitude: g.latitude, longitude: g.longitude, timezone: 'auto',
-        current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,precipitation',
-        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max', forecast_days: 3 } });
+    const kota = need(req, 'kota', 'q', 'text');
+    const g = await geocode(kota).catch((e: any) => { if (e?.status === 400 || /tidak ditemukan/.test(e?.message)) throw e; return null; });
+    let data: any = null;
+    if (g) {
+        try {
+            ({ data } = await axios.get('https://api.open-meteo.com/v1/forecast', { timeout: 15000, params: { latitude: g.latitude, longitude: g.longitude, timezone: 'auto',
+                current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,precipitation',
+                daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max', forecast_days: 3 } }));
+        } catch (e) { data = null; }
+    }
+    if (!g || !data?.current) return ok(res, await cuacaWttr(g ? `${g.latitude},${g.longitude}` : kota).then((r) => (g ? { ...r, lokasi: `${g.name}${g.admin1 ? ', ' + g.admin1 : ''}, ${g.country}` } : r)));
     const c = data.current;
     return ok(res, { lokasi: `${g.name}${g.admin1 ? ', ' + g.admin1 : ''}, ${g.country}`, latitude: g.latitude, longitude: g.longitude, zona_waktu: data.timezone,
         sekarang: { waktu: c.time, cuaca: WMO[c.weather_code] || String(c.weather_code), suhu: c.temperature_2m + '°C', terasa: c.apparent_temperature + '°C', kelembapan: c.relative_humidity_2m + '%', angin: c.wind_speed_10m + ' km/j', arah_angin: c.wind_direction_10m + '°', tekanan: c.pressure_msl + ' hPa', curah_hujan: c.precipitation + ' mm' },

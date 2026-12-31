@@ -45,7 +45,13 @@ async function fetchSource(query: string) {
     const qs = new URLSearchParams({ query, apikey: SRC_KEY() });
     let last = '';
     for (let i = 0; i < 2; i++) {
-        const h = await h2get(`${SRC}?${qs}`);
+        // coba fetch biasa (HTTP/1.1) dulu, lalu HTTP/2 -> sumber kadang menolak salah satunya
+        let h: { status: number; text: string };
+        try {
+            const f = await fetch(`${SRC}?${qs}`, { headers: { 'User-Agent': UA, Accept: 'application/json, */*' }, signal: AbortSignal.timeout(30000) });
+            h = { status: f.status, text: await f.text() };
+            if (h.status >= 500 || /Just a moment/i.test(h.text)) h = await h2get(`${SRC}?${qs}`);
+        } catch (e) { h = await h2get(`${SRC}?${qs}`); }
         const r = { status: h.status, ok: h.status >= 200 && h.status < 300 };
         const text = h.text;
         let j: any = null;

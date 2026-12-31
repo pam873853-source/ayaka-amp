@@ -56,10 +56,17 @@ const formatSize = (bytes: number | null) => {
     return `${v.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
 };
 
-let cache: { t: number; v: { android: string; windows: string | null; macos: string[] } } | null = null;
+let cache: { t: number; v: { android: string; windows: string | null; macos: string[]; blocked?: boolean } } | null = null;
 async function siteLinks() {
     if (cache && Date.now() - cache.t < 30 * 60e3) return cache.v;
-    const html = await fetchText(`${SITE}/download/android`);
+    let html = '';
+    try { html = await fetchText(`${SITE}/download/android`); }
+    catch (e) {
+        // ucweb.com memblokir sebagian IP server (HTTP 403) -> pakai link Android resmi pdds (tetap jalan)
+        const v = { android: ANDROID_FALLBACK, windows: null, macos: [] as string[], blocked: true };
+        cache = { t: Date.now() - 25 * 60e3, v };
+        return v;
+    }
     const boot = html.match(/src="([^"]*download_bootstrap[^"]*\.js)"/);
     if (!boot) throw err(502, 'Script download_bootstrap tidak ditemukan di ucweb.com');
     const js = await fetchText(new URL(boot[1], SITE).toString());
@@ -102,15 +109,15 @@ async function android(req: Request) {
     return { ...pack(req, 'android', src, info, 'apk'), package: 'com.UCMobile.intl', play_store: 'https://play.google.com/store/apps/details?id=com.UCMobile.intl' };
 }
 async function windows(req: Request) {
-    const { windows: src } = await siteLinks();
-    if (!src) throw err(404, 'Link UC Browser Windows tidak ditemukan di ucweb.com');
+    const { windows: src, blocked } = await siteLinks();
+    if (!src) throw err(blocked ? 503 : 404, blocked ? 'ucweb.com sedang menolak server Ayaka (HTTP 403), link Windows belum bisa diambil. Link Android tetap tersedia.' : 'Link UC Browser Windows tidak ditemukan di ucweb.com');
     const info = await resolve(src);
     if (!info.ok) throw err(502, `Link Windows UC Browser gagal (HTTP ${info.status})`);
     return pack(req, 'windows', src, info, 'exe');
 }
 async function macos(req: Request) {
-    const { macos: list } = await siteLinks();
-    if (!list.length) throw err(404, 'Link UC Browser macOS tidak ditemukan di ucweb.com');
+    const { macos: list, blocked } = await siteLinks();
+    if (!list.length) throw err(blocked ? 503 : 404, blocked ? 'ucweb.com sedang menolak server Ayaka (HTTP 403), link macOS belum bisa diambil. Link Android tetap tersedia.' : 'Link UC Browser macOS tidak ditemukan di ucweb.com');
     const out = await Promise.all(list.map(async (src) => {
         const info = await resolve(src);
         return info.ok ? pack(req, 'macos', src, info, 'dmg') : null;

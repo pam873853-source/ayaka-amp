@@ -8,6 +8,7 @@
  * Note: req scrape bawa url
  */
 import { Request, Response } from '../_types';
+import { mediaSpotify } from './scrapr';
 
 const HOST = 'musicfab.io';
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36';
@@ -139,6 +140,8 @@ export default async function spotifyHandler(req: Request, res: Response) {
 
         return res.json({ status: true, result: { ...info, type: 'url', extension: m.extension || 'mp3', download_url: r.url } });
     } catch (e: any) {
+        // musicfab sering down -> cadangan otomatis ke Spotify v2 (spotmate, soundloaders, dll)
+        try { return await mediaSpotify(req, res); } catch (e2) { /* lanjut ke pesan gagal */ }
         const msg = e?.name === 'TimeoutError' ? 'Timeout dari upstream' : (e?.message || 'Gagal download Spotify');
         return res.status(502).json({ status: false, message: msg });
     }

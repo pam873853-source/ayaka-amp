@@ -35,6 +35,7 @@ import pixiv_ajax from '../scrapr/pixiv/ajax';
 import rednote_direct from '../scrapr/rednote/direct';
 import reddit_rapidsave from '../scrapr/reddit/rapidsave';
 import terabox_sechno from '../scrapr/terabox/sechno';
+import terabox_direct from '../scrapr/terabox/direct';
 
 export const mediaTiktok = scraprRoute({ name: 'TikTok', hosts: /tiktok\.com|tt\.site/i, providers: { snaptik: tiktok_snaptik, ssstik: tiktok_ssstik, tiktokio: tiktok_tiktokio, tikdownloader: tiktok_tikdownloader } });
 export const mediaInstagram = scraprRoute({ name: 'Instagram', hosts: /instagram\.com/i, providers: { direct: instagram_direct, snapsave: instagram_snapsave, indown: instagram_indown } });
@@ -51,4 +52,4 @@ export const mediaBilibili = scraprRoute({ name: 'Bilibili', hosts: /bilibili\.(
 export const mediaPixiv = scraprRoute({ name: 'Pixiv', hosts: /pixiv\.net/i, providers: { ajax: pixiv_ajax } });
 export const mediaRednote = scraprRoute({ name: 'RedNote', hosts: /rednote\.com|xiaohongshu\.com|xhslink\.com/i, providers: { direct: rednote_direct } });
 export const mediaReddit = scraprRoute({ name: 'Reddit', hosts: /reddit\.com|redd\.it/i, providers: { rapidsave: reddit_rapidsave } });
-export const mediaTerabox = scraprRoute({ name: 'TeraBox', hosts: /terabox|1024tera|teraboxapp|4funbox|mirrobox|nephobox|freeterabox/i, providers: { sechno: terabox_sechno } });
+export const mediaTerabox = scraprRoute({ name: 'TeraBox', hosts: /terabox|1024tera|teraboxapp|4funbox|mirrobox|nephobox|freeterabox/i, providers: { terabox: terabox_direct, sechno: terabox_sechno } });
