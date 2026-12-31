@@ -17131,10 +17131,10 @@ var runJob = async (tasks, uploads, options2) => {
   const job = await readBody(createResponse);
   if (!createResponse.ok) apiError("create", createResponse, job);
   if (!job.id || !Array.isArray(job.tasks)) fail22("FREECONVERT_CREATE_FAILED", "Respon job tidak berisi id/tasks");
-  for (const upload3 of uploads) {
-    const task = job.tasks.find((item) => item.name === upload3.name) || job.tasks.find((item) => item.operation === "import/upload" && item.result?.form);
+  for (const upload4 of uploads) {
+    const task = job.tasks.find((item) => item.name === upload4.name) || job.tasks.find((item) => item.operation === "import/upload" && item.result?.form);
     if (!task?.result?.form?.url) fail22("FREECONVERT_CREATE_FAILED", "Task import tidak punya form upload");
-    await uploadFile(task.result.form, upload3.file, options2);
+    await uploadFile(task.result.form, upload4.file, options2);
   }
   const deadline = Date.now() + (options2.pollTimeoutMs || 6e5);
   let current = job;
@@ -21636,11 +21636,11 @@ var readJson = async (response) => {
   return data.data;
 };
 var post = async (path6, body, fnName, options2 = {}) => {
-  const send11 = (opts2) => fetch(`${API5}${path6}`, { method: "POST", headers: apiHeaders2(fnName, opts2), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(2e4) });
-  let response = await send11(options2);
+  const send12 = (opts2) => fetch(`${API5}${path6}`, { method: "POST", headers: apiHeaders2(fnName, opts2), body: JSON.stringify({ ...body, request_from: BRAND_ID, origin_from: BRAND_KEY }), signal: AbortSignal.timeout(2e4) });
+  let response = await send12(options2);
   if (response.status === 429 && !options2.fingerprint && path6 === "/aikit/create") {
     const fp = crypto9.randomBytes(16).toString("hex");
-    response = await send11({ ...options2, fingerprint: fp });
+    response = await send12({ ...options2, fingerprint: fp });
     if (response.ok) options2.fingerprint = fp;
   }
   return readJson(response);
@@ -23249,9 +23249,426 @@ var chromeRoutes = {
   link
 };
 
+// router/tools/iloveimg/iloveimg.mjs
+import { readFileSync } from "node:fs";
+var SITE6 = "iloveimg";
+var BASE_URL6 = "https://www.iloveimg.com";
+var USER_AGENT6 = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+var DEFAULT_TIMEOUT_MS = 9e4;
+var PAGE_CACHE_MS = 10 * 60 * 1e3;
+var API_VERSION = "v1";
+var UPSCALE_TOOL = "upscaleimage";
+var SCALES = Object.freeze([2, 4]);
+var DEFAULT_SCALE = 2;
+var TIERS = Object.freeze(["standard", "advanced"]);
+var DEFAULT_TIER = "standard";
+var MAX_INPUT_BYTES = 6 * 1024 * 1024;
+var TOOL_PAGES = Object.freeze({
+  upscaleimage: "/upscale-image"
+});
+var ENDPOINTS = Object.freeze({
+  gensp: "/b/gensp/{tool}",
+  upload: "/{apiVersion}/upload",
+  upscale: "/{apiVersion}/upscale"
+});
+var IloveimgError = class extends Error {
+  constructor(message, details = {}) {
+    super(message, details.cause ? { cause: details.cause } : void 0);
+    this.name = "IloveimgError";
+    this.status = details.status ?? null;
+    this.code = details.code ?? null;
+    this.payload = details.payload ?? null;
+    this.url = details.url ?? null;
+    this.method = details.method ?? null;
+  }
+};
+function optionsObject(options2) {
+  if (options2 === void 0 || options2 === null) return {};
+  if (typeof options2 !== "object" || Array.isArray(options2)) throw new TypeError("options must be an object");
+  return options2;
+}
+function requireText2(value, name) {
+  if (typeof value !== "string" || !value.trim()) throw new TypeError(`${name} must be a non-empty string`);
+  return value.trim();
+}
+function normalizeScale(value) {
+  if (value === void 0 || value === null || value === "") return DEFAULT_SCALE;
+  const n = typeof value === "string" ? Number(value) : value;
+  if (!SCALES.includes(n)) throw new RangeError(`scale must be one of ${SCALES.join(", ")} (got: ${value})`);
+  return n;
+}
+function normalizeTier(value) {
+  if (value === void 0 || value === null || value === "") return DEFAULT_TIER;
+  const t = String(value).trim().toLowerCase();
+  if (!TIERS.includes(t)) throw new TypeError(`tier must be one of ${TIERS.join(", ")} (got: ${value})`);
+  return t;
+}
+function jpegSize(buffer) {
+  let i = 2;
+  while (i + 9 < buffer.length) {
+    if (buffer[i] !== 255) {
+      i += 1;
+      continue;
+    }
+    const marker = buffer[i + 1];
+    if (marker === 255) {
+      i += 1;
+      continue;
+    }
+    if (marker === 1 || marker >= 208 && marker <= 216) {
+      i += 2;
+      continue;
+    }
+    if (marker >= 192 && marker <= 207 && marker !== 196 && marker !== 200 && marker !== 204) {
+      return { width: buffer.readUInt16BE(i + 7), height: buffer.readUInt16BE(i + 5) };
+    }
+    i += 2 + buffer.readUInt16BE(i + 2);
+  }
+  return { width: null, height: null };
+}
+function sniffImage2(buffer) {
+  if (!Buffer.isBuffer(buffer)) buffer = Buffer.from(buffer ?? new Uint8Array());
+  if (buffer.length > 24 && buffer[0] === 137 && buffer[1] === 80 && buffer[2] === 78 && buffer[3] === 71) {
+    return { mime: "image/png", ext: "png", width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  }
+  if (buffer.length > 3 && buffer[0] === 255 && buffer[1] === 216) {
+    return { mime: "image/jpeg", ext: "jpg", ...jpegSize(buffer) };
+  }
+  if (buffer.length > 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") {
+    return { mime: "image/webp", ext: "webp", width: null, height: null };
+  }
+  if (buffer.length >= 10 && buffer.toString("ascii", 0, 4) === "GIF8") {
+    return { mime: "image/gif", ext: "gif", width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) };
+  }
+  return { mime: "application/octet-stream", ext: "bin", width: null, height: null };
+}
+function resolveInput(data, opts2 = {}) {
+  let buffer;
+  if (typeof data === "string") {
+    buffer = readFileSync(data);
+  } else if (Buffer.isBuffer(data)) {
+    buffer = data;
+  } else if (data instanceof Uint8Array) {
+    buffer = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  } else {
+    throw new TypeError("input must be a file path, Buffer, or Uint8Array");
+  }
+  if (!buffer.length) throw new RangeError("input is empty");
+  if (buffer.length > MAX_INPUT_BYTES) throw new RangeError(`input exceeds the ${MAX_INPUT_BYTES / 1048576}MB limit`);
+  const sniffed = sniffImage2(buffer);
+  const name = opts2.name === void 0 || opts2.name === null || opts2.name === "" ? `image.${sniffed.ext}` : requireText2(opts2.name, "name");
+  const mimeType = opts2.mimeType ? requireText2(opts2.mimeType, "mimeType") : sniffed.mime;
+  return { buffer, name, mimeType, sniffed };
+}
+function parseConfig(html2) {
+  const source = String(html2 ?? "");
+  const marker = source.indexOf("ilovepdfConfig");
+  if (marker === -1) throw new IloveimgError("ilovepdfConfig not found in page", { code: "no_config" });
+  const start = source.indexOf("{", marker);
+  if (start === -1) throw new IloveimgError("ilovepdfConfig block malformed", { code: "no_config" });
+  let depth = 0;
+  let end = -1;
+  let inStr = false;
+  let esc2 = false;
+  for (let i = start; i < source.length; i += 1) {
+    const c = source[i];
+    if (esc2) {
+      esc2 = false;
+      continue;
+    }
+    if (c === "\\") {
+      esc2 = true;
+      continue;
+    }
+    if (c === '"') {
+      inStr = !inStr;
+      continue;
+    }
+    if (inStr) continue;
+    if (c === "{") depth += 1;
+    else if (c === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+  }
+  if (end === -1) throw new IloveimgError("ilovepdfConfig block unterminated", { code: "no_config" });
+  const config2 = tryParse(source.slice(start, end));
+  if (!config2) throw new IloveimgError("ilovepdfConfig is not valid JSON", { code: "no_config" });
+  const taskMatch = /ilovepdfConfig\.taskId\s*=\s*'([^']+)'/.exec(source);
+  if (taskMatch) config2.taskId = taskMatch[1];
+  return config2;
+}
+function workerUrl(server, site = SITE6) {
+  const s = requireText2(server, "server");
+  const t = requireText2(site, "site");
+  return `https://${s}.${t}.com`;
+}
+function pickWorker(servers, site = SITE6, exclude = []) {
+  if (!Array.isArray(servers) || !servers.length) throw new IloveimgError("No worker servers available", { code: "no_servers" });
+  const excluded = new Set(Array.isArray(exclude) ? exclude.map(String) : [String(exclude)]);
+  const pool2 = [...new Set(servers.map(String))].filter((s) => !excluded.has(s));
+  if (!pool2.length) throw new IloveimgError("All worker servers exhausted", { code: "no_servers" });
+  const server = pool2[Math.floor(Math.random() * pool2.length)];
+  return { server, url: workerUrl(server, site) };
+}
+function fixedWorker(worker, config2) {
+  const raw = requireText2(worker, "worker").replace(/\/+$/, "");
+  const host = raw.startsWith("https://") ? raw.slice(8) : raw.startsWith("http://") ? raw.slice(7) : raw;
+  const server = host.split(".")[0];
+  const site = config2?.site ?? SITE6;
+  if (!host.endsWith(`.${site}.com`)) throw new IloveimgError(`Worker host does not belong to ${site}: ${host}`, { code: "bad_worker" });
+  return { server, url: raw };
+}
+function tryParse(text2) {
+  try {
+    return JSON.parse(text2);
+  } catch {
+    return null;
+  }
+}
+function firstLine(text2) {
+  const line = String(text2 ?? "").trim().split(/\r?\n/)[0].trim();
+  return line && !line.startsWith("<") ? line.slice(0, 300) : "";
+}
+function errorBody(parsed) {
+  return parsed?.error && typeof parsed.error === "object" ? parsed.error : parsed;
+}
+function errorFromResponse(response, text2, url, method) {
+  const status = response.status;
+  const parsed = tryParse(text2);
+  const err22 = errorBody(parsed);
+  const message = (parsed ? null : firstLine(text2)) || typeof err22?.message === "string" && err22.message || `HTTP ${status}`;
+  const raw = err22?.code ?? err22?.type ?? parsed?.code ?? null;
+  const code = raw === "free-premium-exhausted" ? "limit_exceeded" : raw;
+  return new IloveimgError(message, { status, code, payload: parsed, url, method });
+}
+async function send9(url, options2 = {}) {
+  const { method = "GET", headers: headers3 = {}, body, timeoutMs = DEFAULT_TIMEOUT_MS, as = "text" } = options2;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let response;
+  let data;
+  try {
+    response = await fetch(url, { method, headers: headers3, body, signal: controller.signal });
+    data = as === "binary" ? Buffer.from(await response.arrayBuffer()) : await response.text();
+  } catch (error) {
+    clearTimeout(timer);
+    const timedOut = error?.name === "AbortError";
+    throw new IloveimgError(timedOut ? "Request timed out" : "Network error", {
+      code: timedOut ? "timeout" : "network_error",
+      url,
+      method,
+      cause: error
+    });
+  }
+  clearTimeout(timer);
+  if (!response.ok) throw errorFromResponse(response, typeof data === "string" ? data : "", url, method);
+  return { status: response.status, headers: response.headers, data };
+}
+function authHeaders(options2, config2) {
+  const headers3 = {
+    "User-Agent": options2.userAgent ?? USER_AGENT6,
+    Accept: "application/json"
+  };
+  if (config2?.token) headers3.Authorization = `Bearer ${config2.token}`;
+  return headers3;
+}
+var _pageCache = /* @__PURE__ */ new Map();
+function clearPageCache() {
+  _pageCache.clear();
+}
+async function getToolPage(tool2 = UPSCALE_TOOL, options2 = {}) {
+  const opts2 = optionsObject(options2);
+  const name = requireText2(tool2, "tool");
+  const page3 = TOOL_PAGES[name] ?? opts2.page ?? null;
+  if (!page3) throw new IloveimgError(`No known page for tool: ${tool2}`, { code: "unknown_tool" });
+  const cached2 = _pageCache.get(name);
+  if (cached2 && !opts2.refresh && Date.now() - cached2.at < (opts2.cacheMs ?? PAGE_CACHE_MS)) return cached2.value;
+  const url = `${BASE_URL6}${page3}`;
+  const result = await send9(url, {
+    headers: {
+      "User-Agent": opts2.userAgent ?? USER_AGENT6,
+      Accept: "text/html,application/xhtml+xml"
+    },
+    timeoutMs: opts2.timeoutMs
+  });
+  const config2 = parseConfig(result.data);
+  const value = { config: config2, html: result.data, url };
+  _pageCache.set(name, { at: Date.now(), value });
+  return value;
+}
+async function getSp(tool2 = UPSCALE_TOOL, options2 = {}) {
+  const opts2 = optionsObject(options2);
+  const name = requireText2(tool2, "tool");
+  const tier = normalizeTier(opts2.tier);
+  const preview2 = opts2.preview ?? true;
+  const params = new URLSearchParams({ ts: String(Date.now()) });
+  if (tier === "advanced") params.set("ai_tier", "advanced");
+  if (preview2) params.set("preview", "1");
+  const url = `${BASE_URL6}/b/gensp/${encodeURIComponent(name)}?${params}`;
+  const result = await send9(url, {
+    headers: {
+      "User-Agent": opts2.userAgent ?? USER_AGENT6,
+      Accept: "application/json",
+      "Content-Type": "application/json"
+    },
+    timeoutMs: opts2.timeoutMs
+  });
+  const parsed = tryParse(result.data);
+  if (!parsed || typeof parsed.payload !== "string" || !parsed.payload) {
+    throw new IloveimgError("Invalid gensp response", { code: "bad_gensp", status: result.status, url, method: "GET" });
+  }
+  return { payload: parsed.payload, exp: parsed.exp ?? null, remaining: parsed.remaining ?? null };
+}
+async function upload2(data, options2 = {}) {
+  const opts2 = optionsObject(options2);
+  const config2 = opts2.config;
+  if (!config2 || typeof config2 !== "object") throw new TypeError("options.config is required");
+  if (!config2.token) throw new IloveimgError("config missing token", { code: "no_token" });
+  if (!config2.taskId) throw new IloveimgError("config missing taskId", { code: "no_task" });
+  const input = resolveInput(data, opts2);
+  const worker = opts2.worker ?? pickWorker(config2.servers, config2.site).url;
+  const form = new FormData();
+  form.append("file", new Blob([input.buffer], { type: input.mimeType }), input.name);
+  form.append("name", input.name);
+  form.append("task", String(config2.taskId));
+  form.append("preview", "1");
+  const url = `${worker}/${API_VERSION}/upload`;
+  const result = await send9(url, {
+    method: "POST",
+    headers: authHeaders(opts2, config2),
+    body: form,
+    timeoutMs: opts2.timeoutMs
+  });
+  const parsed = tryParse(result.data);
+  if (!parsed || typeof parsed.server_filename !== "string" || !parsed.server_filename) {
+    throw new IloveimgError("Upload response missing server_filename", { code: "bad_upload", status: result.status, url, method: "POST" });
+  }
+  return { serverFilename: parsed.server_filename, worker, response: parsed };
+}
+async function upscale(data, options2 = {}) {
+  const opts2 = optionsObject(options2);
+  const scale = normalizeScale(opts2.scale);
+  const tier = normalizeTier(opts2.tier);
+  const input = resolveInput(data, opts2);
+  const retries = Number.isInteger(opts2.retries) && opts2.retries > 0 ? Math.min(opts2.retries, 5) : 3;
+  const pinned = opts2.worker ? fixedWorker(opts2.worker, opts2.config) : null;
+  const used = [];
+  let lastError = null;
+  for (let attempt = 0; attempt < retries; attempt += 1) {
+    let config2 = opts2.config ?? null;
+    try {
+      if (!config2) {
+        const page3 = await getToolPage(UPSCALE_TOOL, { refresh: attempt > 0 && used.length > 0, timeoutMs: opts2.timeoutMs });
+        config2 = page3.config;
+      }
+      const worker = pinned ?? pickWorker(config2.servers, config2.site, used);
+      used.push(worker.server);
+      const sp = (await getSp(UPSCALE_TOOL, { tier, preview: opts2.preview ?? true, timeoutMs: opts2.timeoutMs })).payload;
+      const up = await upload2(input.buffer, {
+        config: config2,
+        worker: worker.url,
+        name: input.name,
+        mimeType: input.mimeType,
+        timeoutMs: opts2.timeoutMs
+      });
+      const form = new FormData();
+      form.append("task", String(config2.taskId));
+      form.append("server_filename", up.serverFilename);
+      form.append("scale", String(scale));
+      form.append("sp", sp);
+      if (opts2.customInt !== void 0 && opts2.customInt !== null) form.append("custom_int", String(opts2.customInt));
+      const url = `${worker.url}/${API_VERSION}/upscale`;
+      const result = await send9(url, {
+        method: "POST",
+        headers: authHeaders(opts2, config2),
+        body: form,
+        timeoutMs: opts2.timeoutMs,
+        as: "binary"
+      });
+      const image3 = sniffImage2(result.data);
+      if (!image3.mime.startsWith("image/")) throw new IloveimgError("Upscale response is not an image", { code: "bad_response", status: result.status, url, method: "POST" });
+      return { buffer: result.data, ...image3, bytes: result.data.length, scale, tier, worker: worker.url, taskId: config2.taskId, serverFilename: up.serverFilename };
+    } catch (error) {
+      lastError = error;
+      if (error instanceof IloveimgError && error.status >= 400 && error.status < 500) {
+        if (error.status === 400 && /task/i.test(`${error.code ?? ""} ${error.message ?? ""}`)) {
+          clearPageCache();
+          continue;
+        }
+        throw error;
+      }
+      if (attempt < retries - 1) await new Promise((resolve3) => setTimeout(resolve3, 400 * (attempt + 1)));
+    }
+  }
+  throw lastError ?? new IloveimgError("Upscale failed", { code: "unknown" });
+}
+
+// router/tools/iloveimg/index.ts
+var SCRAPER4 = "ayashiiiyo";
+var MAX = 6 * 1024 * 1024;
+var fail42 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: "https://www.iloveimg.com", message });
+async function inputOf(req) {
+  const b64 = q(req, "file", "base64");
+  if (b64 && !/^https?:\/\//i.test(b64)) {
+    const m = b64.match(/^data:[^,]*;base64,(.*)$/s);
+    const buf = Buffer.from((m ? m[1] : b64).replace(/\s+/g, ""), "base64");
+    if (buf.length < 100) throw Object.assign(new Error("Parameter 'file' bukan base64 gambar yang valid"), { http: 400 });
+    return buf;
+  }
+  const url = q(req, "url", "image", "img", "link");
+  if (!url) throw Object.assign(new Error("Parameter 'url' (link gambar) atau 'file' (base64 via POST JSON) wajib diisi"), { http: 400 });
+  if (!/^https?:\/\//i.test(url)) throw Object.assign(new Error("Parameter 'url' harus diawali http:// atau https://"), { http: 400 });
+  try {
+    return await getBuffer(url, {}, 20 * 1024 * 1024);
+  } catch {
+    throw Object.assign(new Error("Gagal mengambil gambar dari link (pastikan link gambar langsung dan bisa diakses publik)"), { http: 400 });
+  }
+}
+var upscale2 = async (req, res) => {
+  try {
+    const s = (q(req, "scale") || "2").replace(/x$/i, "");
+    if (!["2", "4"].includes(s)) return fail42(res, 400, "Parameter 'scale' harus 2 atau 4");
+    const tier = (q(req, "tier") || "standard").toLowerCase();
+    if (!["standard", "advanced"].includes(tier)) return fail42(res, 400, "Parameter 'tier' harus standard atau advanced");
+    const type = (q(req, "type", "output") || "image").toLowerCase();
+    if (!["image", "json"].includes(type)) return fail42(res, 400, "Parameter 'type' harus image atau json");
+    const buf = await inputOf(req);
+    const src = sniffImage2(buf);
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(src.mime)) return fail42(res, 400, "File bukan gambar JPG / PNG / WebP / GIF");
+    if (buf.length > MAX) return fail42(res, 400, "Ukuran gambar maksimal 6 MB (batas iLoveIMG)");
+    const t0 = Date.now();
+    const r = await upscale(buf, { scale: Number(s), tier, timeoutMs: 5e4, retries: 3 });
+    const info4 = {
+      scale: r.scale,
+      tier: r.tier,
+      original: { mime: src.mime, width: src.width, height: src.height, bytes: buf.length },
+      result: { mime: r.mime, width: r.width, height: r.height, bytes: r.bytes },
+      duration_ms: Date.now() - t0,
+      scraper: SCRAPER4
+    };
+    if (type === "json") {
+      return res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: `Gambar berhasil di-upscale ${r.scale}x`, source: "https://www.iloveimg.com/upscale-image", result: { ...info4, image: `data:${r.mime};base64,${r.buffer.toString("base64")}` } });
+    }
+    res.set({ "X-Original-Size": `${src.width ?? "?"}x${src.height ?? "?"}`, "X-Result-Size": `${r.width ?? "?"}x${r.height ?? "?"}`, "X-Scale": String(r.scale), "Content-Disposition": `inline; filename="ayaka-upscale-${r.scale}x.${r.ext}"` });
+    return sendImage(res, r.buffer, r.mime);
+  } catch (e) {
+    if (e?.http) return fail42(res, e.http, e.message);
+    if (e instanceof RangeError || e instanceof TypeError) return fail42(res, 400, e.message);
+    if (e?.code === "limit_exceeded" || e?.status === 403 || e?.status === 429) return fail42(res, 429, tierMsg(e));
+    if (e?.code === "timeout") return fail42(res, 504, "iLoveIMG terlalu lama memproses gambar, coba lagi atau pakai gambar yang lebih kecil");
+    return fail42(res, 502, "Gagal upscale gambar di iLoveIMG: " + (e?.message || "unknown error"));
+  }
+};
+var tierMsg = (e) => e?.code === "limit_exceeded" ? "Kuota gratis iLoveIMG untuk tier ini sudah habis (tier advanced kuotanya sangat terbatas). Coba tier=standard atau ulangi nanti." : "iLoveIMG sedang membatasi permintaan, coba lagi beberapa saat";
+var iloveimgRoutes = { iloveimg: upscale2 };
+
 // router/search/ebook.ts
 import axios24 from "axios";
-var SITE6 = "https://bacagratis.my.id";
+var SITE7 = "https://bacagratis.my.id";
 var REST = "https://bejicowolnkzvrwspwki.supabase.co/rest/v1";
 var UA37 = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36";
 var FALLBACK_KEY = "sb_publishable_ezK0-R8nHeF9n59-6Ap3uw_MI2qFBOv";
@@ -23261,8 +23678,8 @@ async function siteKey(force = false) {
   if (!force && cached && Date.now() - cached.at < 6 * 36e5) return cached.key;
   let key = "";
   try {
-    const { data: html2 } = await axios24.get(SITE6, { timeout: 15e3, headers: { "User-Agent": UA37 } });
-    const scripts = [...String(html2).matchAll(/src=["']([^"']+\.js)["']/g)].map((m) => new URL(m[1], SITE6).href);
+    const { data: html2 } = await axios24.get(SITE7, { timeout: 15e3, headers: { "User-Agent": UA37 } });
+    const scripts = [...String(html2).matchAll(/src=["']([^"']+\.js)["']/g)].map((m) => new URL(m[1], SITE7).href);
     for (const u of scripts) {
       try {
         const { data: js } = await axios24.get(u, { timeout: 2e4, responseType: "text", headers: { "User-Agent": UA37 } });
@@ -23286,7 +23703,7 @@ async function supa(method, path6, opt2 = {}) {
     params: opt2.params,
     data: opt2.body,
     timeout: 2e4,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Origin: SITE6, Referer: SITE6 + "/", "User-Agent": UA37 }
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Origin: SITE7, Referer: SITE7 + "/", "User-Agent": UA37 }
   });
   try {
     return (await go(await siteKey())).data;
@@ -23309,7 +23726,7 @@ var book = (b) => ({
   allow_read_online: Boolean(b.allow_online_reading),
   allow_download: Boolean(b.allow_download),
   published_at: b.published_at || b.created_at || null,
-  url: `${SITE6}/ebook/${b.slug}`
+  url: `${SITE7}/ebook/${b.slug}`
 });
 var search5 = wrap(async (req, res) => {
   const query2 = q(req, "q", "query", "judul");
@@ -23628,13 +24045,13 @@ var ALIASES = {};
 for (const [k, f] of Object.entries(FEATURES)) for (const a of f.aliases || []) ALIASES[a] = k;
 var LEVEL_POLLING = { "v1": 1, "v2": 11, "v3": 13, "v4": 54, "p1": 2, "p2": 12, "p3": 24 };
 var err18 = (status, message) => Object.assign(new Error(message), { status });
-var fail42 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE7, message });
-var send9 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message, source: SOURCE7, result });
+var fail43 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE7, message });
+var send10 = (res, result, message = "Sukses") => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message, source: SOURCE7, result });
 var wrap22 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
-    return fail42(res, Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502), e?.message || "Gagal memproses Wink AI");
+    return fail43(res, Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502), e?.message || "Gagal memproses Wink AI");
   }
 };
 var sleep14 = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23789,7 +24206,7 @@ async function api2(method, urlPath, extra, gid) {
   const text2 = await r.text();
   return { status: r.status, body: text2, json: parseJson2(text2) || { meta: { code: -1, error: text2.slice(0, 200) } } };
 }
-function jpegSize(b) {
+function jpegSize2(b) {
   if (b.length < 4 || b[0] !== 255 || b[1] !== 216) return null;
   let i = 2;
   while (i + 9 < b.length) {
@@ -23874,14 +24291,14 @@ function parseMp4(b) {
   return { width: v.width, height: v.height, duration, fps: Math.round(fps * 1e3) / 1e3, frames: v.frames || 0 };
 }
 function inspectMedia(b) {
-  const jpg = jpegSize(b), png2 = jpg ? null : pngSize(b), webp = jpg || png2 ? null : webpSize(b);
+  const jpg = jpegSize2(b), png2 = jpg ? null : pngSize(b), webp = jpg || png2 ? null : webpSize(b);
   const s = jpg || png2 || webp;
   if (s) return { kind: "photo", mime: jpg ? "image/jpeg" : png2 ? "image/png" : "image/webp", ext: jpg ? "jpg" : png2 ? "png" : "webp", ...s, size: b.length };
   const mp4 = parseMp4(b);
   if (mp4) return { kind: "video", mime: "video/mp4", ext: "mp4", ...mp4, size: b.length };
   return null;
 }
-async function upload2(data, info4) {
+async function upload3(data, info4) {
   const type = info4.kind === "video" ? VIDEO_TYPE : PHOTO_TYPE;
   const params = [["app", "vesdk"], ["type", type], ["count", "1"], ["version", "1.2.0.9"], ["app_version", APP_VERSION], ["support_s3_upload", "true"], ["suffix", info4.ext], ["platform", "android"]];
   const { sig, sigTime, sigVersion } = sign2("upload/policy", params.map(([, v]) => v), UPLOAD_SIGN_ID);
@@ -24060,17 +24477,17 @@ var wink = wrap22(async (req, res) => {
     feature = { key: "super-res", ...sr, params: { sr_mode: sr.gears[g] } };
   }
   const label = feature ? feature.key : mode;
-  const src = await upload2(buf, info4);
+  const src = await upload3(buf, info4);
   const { msgId, gid } = await deliver(buildDelivery(src, info4, feature, level));
   const meta4 = { mode: label, media: info4.kind, input: { width: info4.width, height: info4.height, size: info4.size }, msg_id: msgId };
   const deadline = Date.now() + WAIT_MS;
   while (Date.now() < deadline) {
     await sleep14(3e3);
     const s = await query(msgId, gid);
-    if (s.state === "done") return send9(res, doneResult(req, s.item, meta4));
+    if (s.state === "done") return send10(res, doneResult(req, s.item, meta4));
     if (s.state === "failed") throw err18(502, `Task Wink gagal: ${s.r.error_code} ${s.r.error_msg || ""}`.trim());
   }
-  return send9(res, { ...meta4, state: "processing", progress: progressUrl(req, `${msgId}.${gid}`) }, "Masih diproses, cek hasilnya lewat link progress");
+  return send10(res, { ...meta4, state: "processing", progress: progressUrl(req, `${msgId}.${gid}`) }, "Masih diproses, cek hasilnya lewat link progress");
 });
 var winkProgress = wrap22(async (req, res) => {
   const raw = q(req, "msg_id", "id");
@@ -24079,11 +24496,11 @@ var winkProgress = wrap22(async (req, res) => {
   const msgId = i > 0 ? raw.slice(0, i) : raw;
   const gid = i > 0 ? raw.slice(i + 1) : await getGid();
   const s = await query(msgId, gid);
-  if (s.state === "done") return send9(res, doneResult(req, s.item, { msg_id: raw }));
+  if (s.state === "done") return send10(res, doneResult(req, s.item, { msg_id: raw }));
   if (s.state === "failed") throw err18(502, `Task Wink gagal: ${s.r.error_code} ${s.r.error_msg || ""}`.trim());
-  return send9(res, { msg_id: raw, state: s.state, progress: progressUrl(req, raw) }, s.state === "queued" ? "Masih antre" : "Masih diproses");
+  return send10(res, { msg_id: raw, state: s.state, progress: progressUrl(req, raw) }, s.state === "queued" ? "Masih antre" : "Masih diproses");
 });
-var winkFeatures = wrap22(async (_req, res) => send9(res, {
+var winkFeatures = wrap22(async (_req, res) => send10(res, {
   modes: { uhd: "AI UHD (video) / Super Resolution 4K (foto)", hd: "HD", superhd: "Super HD", portrait: "Portrait" },
   features: Object.entries(FEATURES).map(([key, f]) => ({ key, media: f.media, title: f.title, note: f.note || "", gears: f.gears ? Object.keys(f.gears) : [], aliases: f.aliases || [] }))
 }));
@@ -24106,7 +24523,7 @@ var NOT_LIVE_REASONS = {
   templatePackage: "the editable template package and draft are only served anonymously for free templates (biz_vip_pay 0); this template is Pro/premium or its premium status is unknown, so the package is not live for it and no package file was fetched",
   searchCreatorByUsername: "username search answers anonymously with an empty user list on both the web and app planes and the profile slug route only accepts the opaque public_id, so creators are reachable by public_id or numeric uid only"
 };
-var fail43 = (code, message, extra = {}) => {
+var fail44 = (code, message, extra = {}) => {
   throw Object.assign(new Error(message), { code, ...extra });
 };
 var prune = (value) => Array.isArray(value) ? value.map(prune) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, prune(item)]).filter(([, item]) => item !== void 0 && item !== null && item !== "" && !(Array.isArray(item) && !item.length))) : value;
@@ -24121,7 +24538,7 @@ var cleanText2 = (value) => typeof value === "string" ? value.trim() || void 0 :
 var detailUrl = (id) => `${WEB2}/template-detail/${id}`;
 var requireTemplateId = (value) => {
   const id = String(value ?? "").trim();
-  if (!/^\d{10,}$/.test(id)) fail43("CAPCUT_INVALID_INPUT", "template id must be a numeric CapCut template id");
+  if (!/^\d{10,}$/.test(id)) fail44("CAPCUT_INVALID_INPUT", "template id must be a numeric CapCut template id");
   return id;
 };
 var parseBigIds = (text2) => JSON.parse(text2.replace(/"(id|uid|web_uid|template_id|music_id|vid|pageID|pageId|package_id|task_id|asset_id|entry_id|file_id)":(\d{15,})/g, '"$1":"$2"'));
@@ -24130,35 +24547,35 @@ async function request2(url, options2 = {}) {
   try {
     response = await fetch(url, { ...options2, headers: { "user-agent": UA39, ...options2.headers || {} }, signal: AbortSignal.timeout(3e4) });
   } catch (error) {
-    fail43("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
+    fail44("CAPCUT_NETWORK_ERROR", `Request failed for ${new URL(url).hostname}: ${error.message}`);
   }
-  if (response.status === 429) fail43("CAPCUT_RATE_LIMITED", `${new URL(url).hostname} returned HTTP 429; stop and back off before retrying`);
+  if (response.status === 429) fail44("CAPCUT_RATE_LIMITED", `${new URL(url).hostname} returned HTTP 429; stop and back off before retrying`);
   return response;
 }
 async function getText2(url) {
   const response = await request2(url, { headers: { accept: "text/html" } });
   const text2 = await response.text();
-  if (response.status === 404) fail43("CAPCUT_NOT_FOUND", `${new URL(url).pathname} returned HTTP 404`);
-  if (!response.ok) fail43("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}`);
+  if (response.status === 404) fail44("CAPCUT_NOT_FOUND", `${new URL(url).pathname} returned HTTP 404`);
+  if (!response.ok) fail44("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}`);
   return text2;
 }
 async function postJson2(url, body, headers3 = {}) {
   const response = await request2(url, { method: "POST", headers: { accept: "application/json", "content-type": "application/json", ...headers3 }, body: typeof body === "string" ? body : JSON.stringify(body) });
   const text2 = await response.text();
-  if (!response.ok) fail43("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}: ${text2.slice(0, 120)}`);
+  if (!response.ok) fail44("CAPCUT_API_ERROR", `${new URL(url).hostname} returned HTTP ${response.status}: ${text2.slice(0, 120)}`);
   try {
     return parseBigIds(text2);
   } catch {
-    fail43("CAPCUT_PARSE_ERROR", `${new URL(url).hostname} returned non-JSON`);
+    fail44("CAPCUT_PARSE_ERROR", `${new URL(url).hostname} returned non-JSON`);
   }
 }
 function routerData(html2) {
   const match = html2.match(/id="__MODERN_ROUTER_DATA__"[^>]*>(\{[\s\S]*?\})<\/script>/);
-  if (!match) fail43("CAPCUT_PARSE_ERROR", "CapCut SSR page carried no __MODERN_ROUTER_DATA__ block");
+  if (!match) fail44("CAPCUT_PARSE_ERROR", "CapCut SSR page carried no __MODERN_ROUTER_DATA__ block");
   try {
     return JSON.parse(match[1]);
   } catch {
-    fail43("CAPCUT_PARSE_ERROR", "CapCut SSR router data was not valid JSON");
+    fail44("CAPCUT_PARSE_ERROR", "CapCut SSR router data was not valid JSON");
   }
 }
 var findKey = (value, key) => {
@@ -24216,7 +24633,7 @@ async function categories() {
 }
 async function categoryTemplates(tag, options2 = {}) {
   const slug = String(tag || "").trim().replace(/^\/+|\/+$/g, "");
-  if (!/^[a-z0-9][a-z0-9/-]*$/i.test(slug)) fail43("CAPCUT_INVALID_INPUT", "category tag must be a CapCut template tag slug such as anniversary");
+  if (!/^[a-z0-9][a-z0-9/-]*$/i.test(slug)) fail44("CAPCUT_INVALID_INPUT", "category tag must be a CapCut template tag slug such as anniversary");
   const page3 = clamp2(options2.page, 1, 1, 1e3);
   const data = routerData(await getText2(`${WEB2}/template/${slug}${page3 > 1 ? `?page=${page3}` : ""}`));
   const resolved = findKey(data, "videoTemplateListResolved");
@@ -24236,7 +24653,7 @@ async function home2() {
 }
 async function kepPost(path6, body) {
   const data = await postJson2(`${WEB2}${path6}?app_id=${WEB_APP_ID}`, body);
-  if (data.status !== void 0 && Number(data.status) !== 1e3) fail43("CAPCUT_API_ERROR", `CapCut KEP ${path6} returned status ${data.status}`);
+  if (data.status !== void 0 && Number(data.status) !== 1e3) fail44("CAPCUT_API_ERROR", `CapCut KEP ${path6} returned status ${data.status}`);
   return data.data || {};
 }
 async function relatedTemplates(templateId) {
@@ -24253,7 +24670,7 @@ async function relatedTemplates(templateId) {
 }
 async function searchTemplates(keyword, options2 = {}) {
   const query2 = cleanText2(keyword);
-  if (!query2) fail43("CAPCUT_INVALID_INPUT", "keyword is required");
+  if (!query2) fail44("CAPCUT_INVALID_INPUT", "keyword is required");
   const regionCode = cleanText2(options2.regionCode) || "US";
   const language = cleanText2(options2.language) || "en";
   const cursor = String(options2.cursor ?? "0");
@@ -24263,7 +24680,7 @@ async function searchTemplates(keyword, options2 = {}) {
     const seedId = seed.videoTemplateList?.videoTemplates?.[0]?.templateId;
     if (seedId) pageId = (await relatedTemplates(seedId)).relatedKeywordPages?.[0]?.pageId;
   }
-  if (!pageId) fail43("CAPCUT_API_ERROR", "CapCut KEP search could not harvest a valid pageID for this keyword");
+  if (!pageId) fail44("CAPCUT_API_ERROR", "CapCut KEP search could not harvest a valid pageID for this keyword");
   const data = await kepPost("/kep/api/getKepTemplateList", {
     appID: WEB_APP_ID,
     pageID: pageId,
@@ -24294,7 +24711,7 @@ async function searchTemplates(keyword, options2 = {}) {
 }
 async function similarTemplates(keyword, options2 = {}) {
   const query2 = cleanText2(keyword);
-  if (!query2) fail43("CAPCUT_INVALID_INPUT", "keyword is required");
+  if (!query2) fail44("CAPCUT_INVALID_INPUT", "keyword is required");
   const data = await postJson2(`${WEB2}/template-detail/api/similar-templates?app_id=${WEB_APP_ID}`, {
     template_id: options2.templateId ? requireTemplateId(options2.templateId) : "",
     region_code: (cleanText2(options2.regionCode) || "us").toLowerCase(),
@@ -24323,16 +24740,16 @@ async function resolveTemplateId(input) {
     const location2 = response.headers.get("location") || "";
     const resolved = location2.match(/template-detail\/(?:[^/?#]+\/)?(\d{10,})/) || location2.match(/[?&]template_id=(\d{10,})/);
     if (resolved) return resolved[1];
-    fail43("CAPCUT_NOT_FOUND", "CapCut share link did not resolve to a template id");
+    fail44("CAPCUT_NOT_FOUND", "CapCut share link did not resolve to a template id");
   }
-  fail43("CAPCUT_INVALID_INPUT", "template id, template-detail URL, or capcut.com/tv2 share link is required");
+  fail44("CAPCUT_INVALID_INPUT", "template id, template-detail URL, or capcut.com/tv2 share link is required");
 }
 async function templateDetail(input) {
   const id = await resolveTemplateId(input);
   const data = routerData(await getText2(detailUrl(id)));
   const detail6 = findKey(data, "templateDetail");
   if (!detail6 || String(detail6.templateId || "") !== id || !cleanText2(detail6.title)) {
-    fail43("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found or is region-locked`);
+    fail44("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found or is region-locked`);
   }
   const recommend2 = findKey(data, "recommendList") || [];
   return prune({
@@ -24384,7 +24801,7 @@ async function probeFile(url) {
 }
 async function previewDownload(input) {
   const detail6 = await templateDetail(input);
-  if (!detail6.previewUrl) fail43("CAPCUT_NOT_FOUND", `CapCut template ${detail6.id} served no public preview video`);
+  if (!detail6.previewUrl) fail44("CAPCUT_NOT_FOUND", `CapCut template ${detail6.id} served no public preview video`);
   const { contentType, sizeBytes } = await probeFile(detail6.previewUrl);
   return prune({
     id: detail6.id,
@@ -24414,7 +24831,7 @@ function webSignHeaders(path6) {
 }
 async function signedPostRaw(host, path6, body, headers3 = {}) {
   const data = await postJson2(`${host}${path6}`, body, { ...webSignHeaders(path6), ...headers3 });
-  if (String(data.ret) !== "0") fail43("CAPCUT_API_ERROR", `CapCut ${path6} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
+  if (String(data.ret) !== "0") fail44("CAPCUT_API_ERROR", `CapCut ${path6} returned ret ${data.ret}: ${data.errmsg || "unknown error"}`);
   return data;
 }
 async function signedPost(host, path6, body, headers3 = {}) {
@@ -24441,11 +24858,11 @@ async function ccWebTemplate(id) {
       lastError = error;
     }
   }
-  fail43("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found on the cc_web plane (${lastError?.message || "no response"})`);
+  fail44("CAPCUT_NOT_FOUND", `CapCut template ${id} was not found on the cc_web plane (${lastError?.message || "no response"})`);
 }
 function assertFreeTemplate(item, feature) {
   if (item?.biz_vip_pay !== 0 && item?.biz_vip_pay !== "0") {
-    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+    fail44("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
   }
   return item;
 }
@@ -24454,7 +24871,7 @@ async function freeTemplate(id, feature) {
 }
 function assertFeedFreeTemplate(item, feature) {
   if (!item || "biz_vip_pay" in item && item.biz_vip_pay !== 0 && item.biz_vip_pay !== "0") {
-    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
+    fail44("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item?.biz_vip_pay });
   }
   let needPurchase;
   try {
@@ -24463,7 +24880,7 @@ function assertFeedFreeTemplate(item, feature) {
     needPurchase = void 0;
   }
   if (needPurchase !== false) {
-    fail43("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item.biz_vip_pay, needPurchase });
+    fail44("CAPCUT_NOT_LIVE", `${APP} ${feature} is not live: ${NOT_LIVE_REASONS[feature]}`, { feature, bizVipPay: item.biz_vip_pay, needPurchase });
   }
   return item;
 }
@@ -24474,7 +24891,7 @@ async function downloadTemplateNoWatermark(input) {
   const item = assertFeedFreeTemplate((data.templates || []).find((entry) => String(entry.id) === id), "downloadTemplateNoWatermark");
   await freeTemplate(id, "downloadTemplateNoWatermark");
   const originUrl = cleanText2(item.origin_video_info?.video_url);
-  if (!originUrl) fail43("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no clean origin video anonymously`);
+  if (!originUrl) fail44("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no clean origin video anonymously`);
   const { contentType, sizeBytes } = await probeFile(originUrl);
   return prune({
     id,
@@ -24519,7 +24936,7 @@ async function templatePackage(input, options2 = {}) {
   const id = await resolveTemplateId(input);
   const free = assertFreeTemplate(await freeTemplate(id, "templatePackage"), "templatePackage");
   const packageUrl = cleanText2(free.template_url);
-  if (!packageUrl) fail43("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no editable template package anonymously`);
+  if (!packageUrl) fail44("CAPCUT_API_ERROR", `CapCut template ${id} is free but served no editable template package anonymously`);
   const { contentType, sizeBytes } = await probeFile(packageUrl);
   const draft = free.draft_parse_info || {};
   return prune({
@@ -24565,9 +24982,9 @@ async function templatePackage(input, options2 = {}) {
 }
 async function transferId(uid) {
   const value = String(uid ?? "").trim();
-  if (!/^\d{10,}$/.test(value)) fail43("CAPCUT_INVALID_INPUT", "uid must be a numeric CapCut creator uid");
+  if (!/^\d{10,}$/.test(value)) fail44("CAPCUT_INVALID_INPUT", "uid must be a numeric CapCut creator uid");
   const data = await editPost("/lv/v1/web/transfer_id", { uid: value });
-  if (!data.public_id) fail43("CAPCUT_NOT_FOUND", `CapCut uid ${value} did not resolve to a public_id`);
+  if (!data.public_id) fail44("CAPCUT_NOT_FOUND", `CapCut uid ${value} did not resolve to a public_id`);
   return prune({ uid: value, publicId: data.public_id, profileUrl: `${WEB2}/profile/${data.public_id}` });
 }
 function creatorRef(input) {
@@ -24576,12 +24993,12 @@ function creatorRef(input) {
   if (inUrl) return { public_id: inUrl[1] };
   if (/^\d{10,}$/.test(value)) return { uid: value };
   if (/^[A-Za-z0-9_-]{20,}$/.test(value)) return { public_id: value };
-  fail43("CAPCUT_INVALID_INPUT", "creator public_id, numeric uid, or capcut.com/profile URL is required; username lookup is not live");
+  fail44("CAPCUT_INVALID_INPUT", "creator public_id, numeric uid, or capcut.com/profile URL is required; username lookup is not live");
 }
 async function creatorProfile(input) {
   const ref = creatorRef(input);
   const data = await editPost("/lv/v1/web/homepage/profile", ref);
-  if (!data.public_id && !data.uid) fail43("CAPCUT_NOT_FOUND", "CapCut creator was not found");
+  if (!data.public_id && !data.uid) fail44("CAPCUT_NOT_FOUND", "CapCut creator was not found");
   return prune({
     uid: data.uid ? String(data.uid) : void 0,
     publicId: data.public_id,
@@ -24602,7 +25019,7 @@ async function resolveUid(input) {
   const ref = creatorRef(input);
   if (ref.uid) return ref.uid;
   const profile = await creatorProfile(input);
-  if (!profile.uid) fail43("CAPCUT_NOT_FOUND", "CapCut creator public_id did not resolve to a numeric uid");
+  if (!profile.uid) fail44("CAPCUT_NOT_FOUND", "CapCut creator public_id did not resolve to a numeric uid");
   return profile.uid;
 }
 var creatorSummary = (user2) => prune({
@@ -24620,7 +25037,7 @@ async function followerCounts(input) {
   const uid = await resolveUid(input);
   const data = await feedPost("/lv/v1/homepage/profile", `{"uid":${uid}}`);
   const user2 = data.user || {};
-  if (!user2.uid) fail43("CAPCUT_NOT_FOUND", `CapCut creator uid ${uid} was not found on the app profile plane`);
+  if (!user2.uid) fail44("CAPCUT_NOT_FOUND", `CapCut creator uid ${uid} was not found on the app profile plane`);
   const statistics = data.user_statistics || {};
   return prune({
     ...creatorSummary(user2),
@@ -24641,7 +25058,7 @@ async function followerCounts(input) {
 async function relationList(kind, input, options2 = {}) {
   const uid = await resolveUid(input);
   const cursor = String(options2.cursor ?? "0").trim();
-  if (!/^\d+$/.test(cursor)) fail43("CAPCUT_INVALID_INPUT", "cursor must be a non-negative integer cursor from the previous page");
+  if (!/^\d+$/.test(cursor)) fail44("CAPCUT_INVALID_INPUT", "cursor must be a non-negative integer cursor from the previous page");
   const count = clamp2(options2.count, 20, 1, 20);
   const data = await feedPost(`/lv/v1/relation/${kind}_list`, `{"uid":${uid},"count":${count},"cursor":${cursor}}`);
   const users = (data.relation_list || []).map((entry) => creatorSummary(entry.user || entry));
@@ -24767,8 +25184,8 @@ var MSG = {
   CAPCUT_NOT_LIVE: "Template ini Pro / premium, jadi download tanpa watermark & paket template tidak tersedia. Gunakan /download/capcut-preview (dengan watermark).",
   CAPCUT_RATE_LIMITED: "CapCut membatasi permintaan (HTTP 429), coba lagi beberapa saat lagi."
 };
-var fail44 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE8, message });
-var send10 = (res, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: "Sukses", source: SOURCE8, result });
+var fail45 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE8, message });
+var send11 = (res, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, message: "Sukses", source: SOURCE8, result });
 var bad3 = (message) => Object.assign(new Error(message), { code: "CAPCUT_INVALID_INPUT" });
 var MEDIA_KEY = /(cover|preview|origin|package|avatar|download|play)Url$/i;
 function proxied(req, v, key = "") {
@@ -24784,10 +25201,10 @@ function clean4(v) {
 }
 var wrap23 = (fn) => async (req, res) => {
   try {
-    return send10(res, proxied(req, clean4(await fn(req))));
+    return send11(res, proxied(req, clean4(await fn(req))));
   } catch (e) {
     const code = CODE[e?.code] || (e?.name === "TimeoutError" ? 504 : 500);
-    return fail44(res, code, MSG[e?.code] || e?.message || "Gagal mengambil data CapCut");
+    return fail45(res, code, MSG[e?.code] || e?.message || "Gagal mengambil data CapCut");
   }
 };
 var need12 = (req, label, ...names) => {
@@ -24871,14 +25288,14 @@ var MIME3 = {
 };
 var EXT = Object.fromEntries(Object.entries(MIME3).reverse().map(([e, m]) => [m, e]));
 var err19 = (status, message) => Object.assign(new Error(message), { status });
-var fail45 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message });
+var fail46 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message });
 var ok10 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE9, message, result });
 var wrap24 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502);
-    return fail45(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
+    return fail46(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
   }
 };
 var formatBytes = (b) => {
@@ -25019,14 +25436,14 @@ var SOURCE10 = BASE25 + "/";
 var UA40 = "AyakaSync/1.0 (+https://ayakasync.biz.id)";
 var HARD_MAX_MB = 50;
 var err20 = (status, message) => Object.assign(new Error(message), { status });
-var fail46 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message });
+var fail47 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message });
 var ok11 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE10, message, result });
 var wrap25 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 502);
-    return fail46(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
+    return fail47(res, status, status === 504 ? "Upload timeout, coba lagi atau kecilkan ukuran file" : e?.message || "Gagal mengupload file");
   }
 };
 async function getJson4(url, init = {}, ms = 2e4) {
@@ -25129,14 +25546,14 @@ var MAX_SIDE3 = 2048;
 var SIZE = 224;
 var CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"];
 var err21 = (status, message) => Object.assign(new Error(message), { status });
-var fail47 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE11, message });
+var fail48 = (res, code, message) => res.status(code).json({ status: false, creator: CREATOR2, channel: CHANNEL2, source: SOURCE11, message });
 var ok12 = (res, message, result) => res.status(200).json({ status: true, creator: CREATOR2, channel: CHANNEL2, source: SOURCE11, message, result });
 var wrap26 = (fn) => async (req, res) => {
   try {
     return await fn(req, res);
   } catch (e) {
     const status = Number(e?.status) || (e?.name === "TimeoutError" || e?.name === "AbortError" ? 504 : 500);
-    return fail47(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
+    return fail48(res, status, status === 504 ? "Download gambar timeout (melebihi 25 detik)" : e?.message || "Gagal memindai gambar");
   }
 };
 var formatBytes2 = (b) => {
@@ -27367,6 +27784,7 @@ var routers = {
   ...prefixed("stalker", tiktokV2Routes),
   ...prefixed("stalker", mlbbStalkRoutes),
   ...prefixed("chrome", chromeRoutes),
+  ...prefixed("tools", iloveimgRoutes),
   ...prefixed("search", ebookRoutes),
   ...prefixed("search", applemusicRoutes),
   ...prefixed("tools", winkRoutes),

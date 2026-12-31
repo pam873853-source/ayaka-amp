@@ -1,5 +1,38 @@
 [
     {
+        "name": "iLoveIMG Upscale Image",
+        "endpoint": "/api/v1/tools/iloveimg",
+        "filename": "iloveimg",
+        "method": "GET",
+        "params": [
+            {
+                "name": "url",
+                "required": true,
+                "description": "Link gambar JPG / PNG / WebP / GIF (maks 6 MB). Bisa juga POST JSON { file: base64 }",
+                "example": "https://avatars.githubusercontent.com/u/9919?s=200"
+            },
+            {
+                "name": "scale",
+                "required": false,
+                "description": "Skala upscale: 2 (default) atau 4",
+                "example": "2"
+            },
+            {
+                "name": "tier",
+                "required": false,
+                "description": "standard (default) atau advanced (kuota terbatas)",
+                "example": "standard"
+            },
+            {
+                "name": "type",
+                "required": false,
+                "description": "image (default, kirim file gambar) atau json (info + base64)",
+                "example": "image"
+            }
+        ],
+        "response": "image"
+    },
+    {
         "name": "Short URL",
         "endpoint": "/api/v1/tools/shorturl",
         "filename": "shorturl",

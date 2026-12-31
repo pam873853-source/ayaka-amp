@@ -334,6 +334,7 @@ const REST_DESC = {
     'download/capcut': 'Download video template CapCut kualitas HD tanpa watermark, lengkap dengan judul, author, dan cover.',
     'tools/getzip': 'Simpan source website (HTML, CSS, JS, gambar) jadi file .zip. Hasil berisi link download lewat server Ayaka. Creator: AyakaSync.',
     'tools/getzip/download': 'Download file .zip hasil GetZip langsung lewat server Ayaka (respon berupa file ZIP).',
+    'tools/iloveimg': 'AI upscale gambar 2x / 4x lewat iLoveIMG (tanpa login). Kirim url gambar atau POST JSON { file: base64 }, maks 6 MB. Default balasan file gambar, pakai type=json untuk info ukuran + base64.',
     'tools/mediafire': 'Ambil link download langsung dari file MediaFire, lengkap dengan nama file, tipe, ukuran, dan tanggal upload.',
     'download/getdl': 'Download media dari berbagai platform (TikTok, Instagram, YouTube, Facebook, X, dll) lewat GetDL. Jika GetDL gagal, otomatis memakai AIO Downloader Ayaka.',
     'download/aio': 'All-in-one downloader: TikTok, Instagram, YouTube, Facebook, X, dan lainnya. Cukup kirim URL, dapat semua link media (video/audio/foto).',

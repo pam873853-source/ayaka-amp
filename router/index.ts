@@ -94,6 +94,8 @@ import { tiktokV2Routes } from './stalker/tiktok_v2';
 import { mlbbStalkRoutes } from './stalker/mlbb';
 // AyakaSync — Google Chrome (permukaan guest resmi Chrome, scraper ayashiiiyo)
 import { chromeRoutes } from './chrome/index';
+// AyakaSync — iLoveIMG Upscale (AI upscale 2x/4x anonim, scraper ayashiiiyo)
+import { iloveimgRoutes } from './tools/iloveimg/index';
 // AyakaSync — Ebook BacaGratis (bacagratis.my.id)
 import { ebookRoutes } from './search/ebook';
 // AyakaSync — Apple Music (iTunes Search/Lookup + LRCLIB), diproses server Ayaka sendiri
@@ -172,6 +174,7 @@ export const routers: Record<string, (req: any, res: any) => any> = {
     ...prefixed('stalker', tiktokV2Routes),
     ...prefixed('stalker', mlbbStalkRoutes),
     ...prefixed('chrome', chromeRoutes),
+    ...prefixed('tools', iloveimgRoutes),
     ...prefixed('search', ebookRoutes),
     ...prefixed('search', applemusicRoutes),
     ...prefixed('tools', winkRoutes),
