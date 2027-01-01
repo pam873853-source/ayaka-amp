@@ -97,6 +97,8 @@ export async function ensureAccountTables(sql) {
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_updated_at BIGINT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS cover TEXT`;
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS cover_updated_at BIGINT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_reset_day TEXT`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_limit INTEGER NOT NULL DEFAULT 0`;
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS addon_total INTEGER NOT NULL DEFAULT 0`;
@@ -176,6 +178,7 @@ export function publicUser(u) {
         ...starterInfo(u, now),
         // Foto tidak dikirim di setiap heartbeat; cukup versinya. Klien ambil via getAvatar bila berubah.
         avatarVer: u.avatar_updated_at == null ? 0 : Number(u.avatar_updated_at),
+        coverVer: u.cover_updated_at == null ? 0 : Number(u.cover_updated_at),
         planStartedAt: u.plan_started_at == null ? null : Number(u.plan_started_at),
         planExpiresAt: u.plan_expires_at == null ? null : Number(u.plan_expires_at)
     };
@@ -628,6 +631,7 @@ export async function myBills(sql, req) {
 // ---------------- Profil (nama + foto) ----------------
 const AVATAR_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 const AVATAR_MAX = 300 * 1024; // ~300 KB data URL (klien sudah kompres ke 256px)
+const COVER_MAX = 700 * 1024;  // ~700 KB data URL (klien sudah kompres ke 1200x400)
 
 export async function updateProfile(sql, req, data) {
     const s = await getSession(sql, req);
@@ -654,7 +658,19 @@ export async function updateProfile(sql, req, data) {
         const r = await sql`UPDATE users SET avatar = ${av}, avatar_updated_at = ${now}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
         user = r[0] || user;
     }
-    return { status: 200, body: { success: true, user: publicUser(user), avatar: user.avatar || null } };
+    if (data.cover !== undefined) {
+        const cv = data.cover === null || data.cover === '' ? null : String(data.cover);
+        if (cv && (!AVATAR_RE.test(cv) || cv.length > COVER_MAX)) return { status: 400, body: { success: false, error: 'Foto sampul tidak valid atau terlalu besar (maks 700 KB)' } };
+        const r = await sql`UPDATE users SET cover = ${cv}, cover_updated_at = ${now}, updated_at = ${now} WHERE user_id = ${user.user_id} RETURNING *`;
+        user = r[0] || user;
+    }
+    return { status: 200, body: { success: true, user: publicUser(user), avatar: user.avatar || null, cover: user.cover || null } };
+}
+
+export async function getCover(sql, req) {
+    const s = await getSession(sql, req);
+    if (!s || s.ended) return { status: 401, body: { success: false, loggedIn: false, error: 'Sesi tidak aktif' } };
+    return { status: 200, body: { success: true, cover: s.user.cover || null, coverVer: s.user.cover_updated_at == null ? 0 : Number(s.user.cover_updated_at) } };
 }
 
 export async function getAvatar(sql, req) {

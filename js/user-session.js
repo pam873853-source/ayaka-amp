@@ -51,7 +51,7 @@ function resetToGuest() {
     Object.assign(userAccountState, {
         isLoggedIn: false, userId: '', username: 'Guest User', email: '', plan: 'none',
         remainingLimit: 0, maxLimit: 0, hasClaimedFreePlan: false, planStartedAt: null, planExpiresAt: null,
-        freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0,
+        freeTrialStartedAt: null, freeTrialEndsAt: null, sessionId: '', loginTimestamp: 0, devicesOnline: 0, devicesTotal: 0, avatarVer: 0, coverVer: 0,
         baseLimit: 0, addonLimit: 0, addonTotal: 0, addonExpiresAt: null, dailyLimit: null, nextResetAt: null, customOrderId: null, customOrderIdAllowed: false,
         starterClaimedAt: null, starterExpiresAt: null, starterNextClaimAt: null, starterCanClaim: false
     });
@@ -70,6 +70,7 @@ export function applyServerAccount(p) {
         hasClaimedFreePlan: u.hasClaimedFree, planStartedAt: u.planStartedAt, planExpiresAt: u.planExpiresAt,
         ...(u.freeTrialEndsAt !== undefined ? { freeTrialStartedAt: u.freeTrialStartedAt, freeTrialEndsAt: u.freeTrialEndsAt } : {}),
         avatarVer: u.avatarVer || 0,
+        coverVer: u.coverVer || 0,
         baseLimit: u.baseLimit ?? u.remainingLimit, addonLimit: u.addonLimit || 0, addonTotal: u.addonTotal || 0,
         addonExpiresAt: u.addonExpiresAt || null, dailyLimit: u.dailyLimit || null, nextResetAt: u.nextResetAt || null,
         customOrderId: u.customOrderId || null, customOrderIdAllowed: !!u.customOrderIdAllowed,

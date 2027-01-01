@@ -1,5 +1,7 @@
 // =======================================================
-// PROFIL: ganti nama & foto profil (tersimpan di server)
+// PROFIL: ganti nama, foto profil & foto sampul (tersimpan di server)
+// - Foto sampul disimpan di kolom users.cover, disinkronkan via `coverVer`
+//   dengan cara yang sama seperti foto profil (real-time, tidak hilang saat refresh).
 // - Foto disimpan di kolom users.avatar (Neon), jadi tidak hilang saat refresh
 //   dan ikut berubah di semua perangkat yang login dengan akun yang sama.
 // - Heartbeat sesi (tiap 5 dtk) hanya membawa `avatarVer`; foto diunduh ulang
@@ -177,6 +179,136 @@ window.saveProfileName = async function(e) {
     }
 };
 
+// =======================================================
+// FOTO SAMPUL (cover) — disimpan di users.cover (Neon)
+// =======================================================
+const COVER_KEY = 'ayaka_cover_v1';
+const COVER_W = 1200, COVER_H = 400;
+let coverCache = (() => { try { return JSON.parse(localStorage.getItem(COVER_KEY) || 'null'); } catch (e) { return null; } })();
+let coverFetching = null;
+let coverBusy = false;
+
+function writeCover(c) {
+    coverCache = c;
+    try { c ? localStorage.setItem(COVER_KEY, JSON.stringify(c)) : localStorage.removeItem(COVER_KEY); }
+    catch (e) { try { localStorage.removeItem(COVER_KEY); } catch (_) {} } // kuota penuh → tetap tampil dari memori
+}
+function currentCover() {
+    if (!userAccountState.isLoggedIn || !coverCache || coverCache.userId !== userAccountState.userId) return null;
+    return coverCache.data || null;
+}
+
+export function renderCover() {
+    const el = $('profile-cover');
+    if (!el) return;
+    const data = currentCover();
+    let img = el.querySelector('img');
+    if (data) {
+        if (!img) { img = document.createElement('img'); img.alt = 'Foto sampul'; img.decoding = 'async'; el.insertBefore(img, el.firstChild); }
+        if (img.getAttribute('src') !== data) img.src = data;
+    } else if (img) img.remove();
+    el.classList.toggle('has-img', !!data);
+    const logged = userAccountState.isLoggedIn;
+    $('btn-cover-change')?.classList.toggle('hidden', !logged || coverBusy);
+    $('cover-uploading')?.classList.toggle('hidden', !coverBusy);
+    const rm = $('btn-cover-remove'); if (rm) rm.disabled = !data || coverBusy;
+}
+window.__ayakaRenderCover = renderCover;
+
+// Sinkron dengan server bila versi sampul berubah (mis. diganti dari HP lain)
+async function syncCover() {
+    if (!userAccountState.isLoggedIn) {
+        if (coverCache) writeCover(null);
+        return renderCover();
+    }
+    const ver = userAccountState.coverVer || 0;
+    const fresh = coverCache && coverCache.userId === userAccountState.userId && coverCache.ver === ver;
+    if (fresh || coverBusy) return renderCover();
+    if (!ver) { writeCover({ userId: userAccountState.userId, ver: 0, data: null }); return renderCover(); }
+    if (coverFetching) return;
+    coverFetching = neonDb.getCover()
+        .then(r => { writeCover({ userId: userAccountState.userId, ver: r.coverVer || ver, data: r.cover || null }); renderCover(); })
+        .catch(() => {})
+        .finally(() => { coverFetching = null; });
+}
+onAccountChange(syncCover);
+
+// Potong tengah ke rasio 3:1 lalu kompres (WebP → JPEG fallback) ≤ ~650 KB
+async function toCoverDataUrl(file) {
+    const img = await loadImage(file);
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) throw new Error('Ukuran gambar tidak valid');
+    const ratio = COVER_W / COVER_H;
+    let sw = iw, sh = iw / ratio;
+    if (sh > ih) { sh = ih; sw = ih * ratio; }
+    const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    const c = document.createElement('canvas');
+    c.width = COVER_W; c.height = COVER_H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, COVER_W, COVER_H);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, COVER_W, COVER_H);
+    let out = c.toDataURL('image/webp', 0.82);
+    if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', 0.82);
+    for (let q = 0.7; out.length > 650 * 1024 && q >= 0.35; q -= 0.12) out = c.toDataURL('image/jpeg', q);
+    if (out.length > 650 * 1024) throw new Error('Gambar terlalu detail, coba foto lain');
+    return out;
+}
+
+function setCoverBusy(on, label) {
+    coverBusy = on;
+    const st = $('profile-save-state');
+    if (st) st.textContent = label || (on ? 'Menyimpan…' : 'Tersimpan di server');
+    renderCover();
+}
+
+async function saveCover(data) {
+    const prev = coverCache;
+    writeCover({ userId: userAccountState.userId, ver: -1, data }); // tampil langsung (optimistis)
+    setCoverBusy(true, data ? 'Mengunggah sampul…' : 'Menghapus sampul…');
+    try {
+        const r = await neonDb.updateProfile({ cover: data });
+        writeCover({ userId: r.user.userId, ver: r.user.coverVer, data: r.cover });
+        applyServerUser(r.user);
+        setCoverBusy(false);
+        return true;
+    } catch (e) {
+        writeCover(prev);
+        setCoverBusy(false, 'Gagal menyimpan');
+        throw e;
+    }
+}
+
+window.openCoverPicker = function() {
+    if (!userAccountState.isLoggedIn) { showToast('Login dulu untuk mengganti foto sampul.', 'warn'); return; }
+    if (coverBusy) return;
+    $('cover-file-input')?.click();
+};
+
+window.handleCoverFile = async function(input) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showToast('Pilih file gambar (JPG, PNG, atau WebP).', 'warn'); return; }
+    if (file.size > 10 * 1024 * 1024) { showToast('Ukuran gambar maksimal 10 MB.', 'warn'); return; }
+    try {
+        const data = await toCoverDataUrl(file);
+        await saveCover(data);
+        appendTerminalLog('Foto sampul diperbarui & disinkronkan ke server.', 'success');
+        showToast('Foto sampul berhasil diganti.', 'success');
+    } catch (e) {
+        showToast('Gagal mengganti sampul: ' + e.message, 'error');
+    }
+};
+
+window.removeCover = async function() {
+    if (!currentCover() || coverBusy) return;
+    const ok = await window.showConfirm('Foto sampul akan dihapus dari semua perangkat.', { title: 'Hapus foto sampul?', okText: 'Hapus', danger: true });
+    if (!ok) return;
+    try { await saveCover(null); showToast('Foto sampul dihapus.', 'info'); }
+    catch (e) { showToast('Gagal menghapus sampul: ' + e.message, 'error'); }
+};
+
 // ---------- Custom Order ID ----------
 const DEFAULT_ORDER_PREFIX = 'GPA';
 const COID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
@@ -233,3 +365,4 @@ document.addEventListener('input', e => {
 });
 renderCoid();
 renderAvatar();
+renderCover();
