@@ -631,7 +631,7 @@ export async function myBills(sql, req) {
 // ---------------- Profil (nama + foto) ----------------
 const AVATAR_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 const AVATAR_MAX = 300 * 1024; // ~300 KB data URL (klien sudah kompres ke 256px)
-const COVER_MAX = 700 * 1024;  // ~700 KB data URL (klien sudah kompres ke 1200x400)
+const COVER_MAX = 700 * 1024;  // ~700 KB data URL (klien sudah kompres ke 1200x560)
 
 export async function updateProfile(sql, req, data) {
     const s = await getSession(sql, req);

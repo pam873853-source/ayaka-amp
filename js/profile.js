@@ -183,7 +183,7 @@ window.saveProfileName = async function(e) {
 // FOTO SAMPUL (cover) — disimpan di users.cover (Neon)
 // =======================================================
 const COVER_KEY = 'ayaka_cover_v1';
-const COVER_W = 1200, COVER_H = 400;
+const COVER_W = 1200, COVER_H = 560;
 let coverCache = (() => { try { return JSON.parse(localStorage.getItem(COVER_KEY) || 'null'); } catch (e) { return null; } })();
 let coverFetching = null;
 let coverBusy = false;
@@ -202,9 +202,9 @@ export function renderCover() {
     const el = $('profile-cover');
     if (!el) return;
     const data = currentCover();
-    let img = el.querySelector('img');
+    let img = el.querySelector(':scope > img.cover-img');
     if (data) {
-        if (!img) { img = document.createElement('img'); img.alt = 'Foto sampul'; img.decoding = 'async'; el.insertBefore(img, el.firstChild); }
+        if (!img) { img = document.createElement('img'); img.className = 'cover-img'; img.alt = 'Foto sampul'; img.decoding = 'async'; el.insertBefore(img, el.firstChild); }
         if (img.getAttribute('src') !== data) img.src = data;
     } else if (img) img.remove();
     el.classList.toggle('has-img', !!data);
@@ -233,7 +233,7 @@ async function syncCover() {
 }
 onAccountChange(syncCover);
 
-// Potong tengah ke rasio 3:1 lalu kompres (WebP → JPEG fallback) ≤ ~650 KB
+// Potong tengah ke rasio ~2:1 lalu kompres (WebP → JPEG fallback) ≤ ~650 KB
 async function toCoverDataUrl(file) {
     const img = await loadImage(file);
     const iw = img.naturalWidth, ih = img.naturalHeight;

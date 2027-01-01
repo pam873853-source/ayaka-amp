@@ -28,7 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
-    <link rel="stylesheet" href="/css/style.css?v=perf13">
+    <link rel="stylesheet" href="/css/style.css?v=perf14">
     <link rel="stylesheet" href="/css/docs-theme.css?v=2">
     <link rel="stylesheet" href="/css/tw.css?v=2">
 </head>
@@ -1335,19 +1335,19 @@
             <div id="profile-cover" class="profile-cover" aria-label="Foto sampul profil">
                 <button type="button" id="btn-cover-change" onclick="openCoverPicker()" class="cover-cam hidden" title="Ganti foto sampul" aria-label="Ganti foto sampul"><i class="fa-solid fa-camera"></i><span>Sampul</span></button>
                 <span id="cover-uploading" class="cover-busy hidden"><i class="fa-solid fa-spinner animate-spin"></i></span>
-            </div>
-            <div class="flex items-center gap-3.5 profile-head">
-                <div class="avatar-wrap shrink-0">
-                    <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-yellow-400 border-3 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center font-black text-2xl overflow-hidden">?</div>
-                    <button type="button" id="btn-avatar-change" onclick="openAvatarPicker()" class="avatar-cam hidden" title="Ganti foto profil" aria-label="Ganti foto profil"><i class="fa-solid fa-camera"></i></button>
-                    <span id="avatar-uploading" class="avatar-busy hidden"><i class="fa-solid fa-spinner animate-spin"></i></span>
-                </div>
-                <div class="space-y-0.5 flex-1 min-w-0">
-                    <h2 id="profile-display-name" class="text-base font-black truncate">Guest User</h2>
-                    <p id="profile-display-email" class="text-xs font-bold text-gray-500 truncate">Belum login email</p>
-                    <div class="flex items-center gap-1.5 pt-1">
-                        <span id="profile-plan-tag" class="text-[10px] font-black uppercase bg-zinc-900 text-yellow-400 px-2 py-0.5 rounded">PLAN FREE</span>
-                        <span id="profile-limit-tag" class="text-[10px] font-black font-mono bg-emerald-200 border border-black px-2 py-0.5 rounded">0 / 10 Limit</span>
+                <div class="flex items-center gap-3.5 profile-head">
+                    <div class="avatar-wrap shrink-0">
+                        <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-yellow-400 border-3 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center font-black text-2xl overflow-hidden">?</div>
+                        <button type="button" id="btn-avatar-change" onclick="openAvatarPicker()" class="avatar-cam hidden" title="Ganti foto profil" aria-label="Ganti foto profil"><i class="fa-solid fa-camera"></i></button>
+                        <span id="avatar-uploading" class="avatar-busy hidden"><i class="fa-solid fa-spinner animate-spin"></i></span>
+                    </div>
+                    <div class="space-y-0.5 flex-1 min-w-0">
+                        <h2 id="profile-display-name" class="text-base font-black truncate">Guest User</h2>
+                        <p id="profile-display-email" class="text-xs font-bold text-gray-500 truncate">Belum login email</p>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span id="profile-plan-tag" class="text-[10px] font-black uppercase bg-zinc-900 text-yellow-400 px-2 py-0.5 rounded">PLAN FREE</span>
+                            <span id="profile-limit-tag" class="text-[10px] font-black font-mono bg-emerald-200 border border-black px-2 py-0.5 rounded">0 / 10 Limit</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1385,7 +1385,7 @@
                     <button type="button" onclick="openCoverPicker()" class="neo-btn py-2 text-[11px] flex items-center justify-center gap-1.5"><i class="fa-solid fa-panorama"></i> Ganti Sampul</button>
                     <button type="button" id="btn-cover-remove" onclick="removeCover()" class="neo-btn py-2 text-[11px] flex items-center justify-center gap-1.5" disabled><i class="fa-solid fa-trash"></i> Hapus Sampul</button>
                 </div>
-                <p class="text-[10px] font-semibold text-gray-500">JPG/PNG/WebP maks 10 MB. Foto profil otomatis dipotong persegi, foto sampul dipotong melebar (3:1), lalu dikompres. Perubahan langsung terlihat di perangkat lain yang login dengan akun ini.</p>
+                <p class="text-[10px] font-semibold text-gray-500">JPG/PNG/WebP maks 10 MB. Foto profil otomatis dipotong persegi, foto sampul dipotong melebar (2:1), lalu dikompres. Perubahan langsung terlihat di perangkat lain yang login dengan akun ini.</p>
                 <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" onchange="handleAvatarFile(this)">
                 <input type="file" id="cover-file-input" accept="image/png,image/jpeg,image/webp,image/*" class="hidden" onchange="handleCoverFile(this)">
             </div>
